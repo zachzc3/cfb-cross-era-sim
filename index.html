@@ -131,7 +131,7 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one neutral field</h1>
-<p class="lede" id="lede">Pick two FBS team-seasons from 2005 to 2026 and play the game 10,000 times. Ratings are built from every FBS game score since 2005.</p>
+<p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
 <nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a></nav>
 </div></header>
 
@@ -180,7 +180,7 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 </div>
 
 <section style="margin-top:34px" class="card">
-  <h2>Best team-seasons since 2005</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Best team-seasons</h2><div><label for="bestEra">Seasons</label><select id="bestEra" style="width:auto"><option value="1869-2026">All-time</option><option value="2000-2026">2000–2026</option><option value="1970-1999">1970–1999</option><option value="1940-1969">1940–1969</option><option value="1869-1939">Before 1940</option></select></div></div>
   <p class="note" style="margin:0 0 10px">By net points rating. Tap a row to put it in a slot.</p>
   <div class="scroll"><table class="best" id="best"></table></div>
   <div style="margin-top:10px;display:flex;gap:8px"><button id="toA">Load into A</button><button id="toB">Load into B</button><span class="note" id="selNote" style="align-self:center;margin:0"></span></div>
@@ -189,9 +189,9 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 <section class="method" style="margin-top:34px">
   <h2>How it works, and what it can't know</h2>
   <p><b>Points rating.</b> For each season, every team gets an offense and defense number fitted from all FBS game scores that year, adjusted for opponents and home field, with margins capped at 38 so blowouts of weak teams don't inflate a rating. FCS opponents are grouped together. The projected score uses these numbers.</p>
-  <p><b>Elo.</b> Every team starts at 1500 in 2005. Ratings move after each game based on result and margin, and drift a third of the way back toward 1500 each offseason. The first couple of seasons are less settled. The end-of-season Elo is converted to points using how Elo gaps translated into real margins from 2008 on.</p>
+  <p><b>Elo.</b> Every team starts at 1500 when it first appears (1869 for Rutgers and Princeton). Ratings move after each game based on result and margin, and drift a third of the way back toward 1500 each offseason. A team’s first few seasons are less settled. The end-of-season Elo is converted to points using how Elo gaps translated into real margins since 1950.</p>
   <p><b>The simulation.</b> Each game draws a margin from a bell curve around the projected spread, with the spread of real results around predictions (<span id="sdTxt"></span> points). Ties go to overtime.</p>
-  <p><b>The big caveat.</b> Every rating measures a team against the rest of college football that same year. Comparing seasons assumes the average FBS team stayed equally good, which misses real changes like the transfer portal, NIL, rule changes and scoring trends. <span id="thru"></span></p>
+  <p><b>The big caveat.</b> Every rating measures a team against the rest of college football that same year. Comparing seasons assumes the average top-division team stayed equally good, which misses real changes like the forward pass, integration, scholarship limits, the transfer portal and NIL. The further apart two eras are, the shakier that assumption gets. <span id="thru"></span></p>
   <p class="note">Game data: ESPN public scoreboard. Ratings and simulation computed for this page.</p>
 </section>
 </div></main>
@@ -203,6 +203,7 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
   <div><label for="eFrom">From</label><select id="eFrom"></select></div>
   <div><label for="eTo">To</label><select id="eTo"></select></div>
 </div>
+<div class="presets" id="ePresets"><button data-r="1869-2026">All-time</button><button data-r="1950-2026">Since 1950</button><button data-r="2000-2026">Since 2000</button><button data-r="2017-2026">Last 10 seasons</button></div>
 <div class="chips" id="chips"></div>
 <p id="estatus" class="note">Loading game-by-game Elo…</p>
 <div class="card" style="margin-top:12px">
@@ -210,7 +211,7 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
   <p class="note"><svg class="ico" width="16" height="16" viewBox="-10 -10 20 20"><use href="#i-star" fill="var(--acc)"/></svg>highest Elo &nbsp; <svg class="ico" width="16" height="16" viewBox="-10 -10 20 20"><use href="#i-frown" fill="var(--acc)"/></svg>lowest Elo, within the seasons shown. Dashed lines are offseasons, where every rating drifts a third of the way back toward 1500. Hover or tap the chart for each game.</p>
 </div>
 <div class="card" style="margin-top:20px"><div class="scroll"><table class="leg stack" id="eleg"></table></div></div>
-<p class="note">Every team starts at 1500 in 2005, so the first two seasons are still settling. An average FBS team is about 1500; 1800+ is a national contender.</p>
+<p class="note">Every team starts at 1500 when it first appears, so its first few seasons are still settling. An average top-division team is about 1500; 1800+ is a national contender.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vTeam" hidden><div class="wrap">
 <div class="ectl"><div class="grow" style="flex:0 1 340px"><label for="hTeam">Team</label><select id="hTeam"></select></div>
@@ -242,9 +243,11 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 <script>
 {
 const $=id=>document.getElementById(id);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&/logos\//.test(t.getAttribute('src')||''))t.style.visibility='hidden';else if(t.tagName==='image')t.remove()},true);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,M,byTeam={},state={site:'n',model:'blend'},last=null,sel=null;
-const PRESETS=[['Alabama',2019,'Alabama',2026],['LSU',2019,'Alabama',2020],['USC',2005,'Texas',2005],['Florida State',2013,'Clemson',2018],['Georgia',2021,'Georgia',2022],['Michigan',2023,'Ohio State',2024]];
+const PRESETS=[['Alabama',2019,'Alabama',2026],['Nebraska',1995,'Ohio State',2019],['Nebraska',1971,'Miami',2001],['Notre Dame',1946,'Army',1945],['LSU',2019,'Alabama',2020],['USC',2005,'Texas',2005],['Oklahoma',1956,'Georgia',2021]];
+const recTxt=t=>`${t.w}–${t.l}${t.t?'–'+t.t:''}`;
 const fmt=(x,d=1)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(d);
 const pct=x=>(x*100).toFixed(x>.995||x<.005?1:0)+'%';
 function hex(c){c=(c||'666666').replace('#','');return /^[0-9a-f]{6}$/i.test(c)?'#'+c:'#666666'}
@@ -301,8 +304,8 @@ function render(){
   const {A,B,pr,wA,ms}=last;
   const [cA,cB]=colorsFor(A,B);last.cA=cA;last.cB=cB;document.documentElement.style.setProperty('--a',cA);document.documentElement.style.setProperty('--b',cB);
   $('board').hidden=false;$('detail').hidden=false;$('status').hidden=true;
-  $('lgA').src='logos/'+encodeURIComponent(A.id)+'.png';$('lgB').src='logos/'+encodeURIComponent(B.id)+'.png';$('yrA').textContent=A.y;$('nmA').textContent=A.n;$('recA').textContent=`${A.w}–${A.l} · #${A.rk} of ${A.of} that year`;
-  $('yrB').textContent=B.y;$('nmB').textContent=B.n;$('recB').textContent=`${B.w}–${B.l} · #${B.rk} of ${B.of} that year`;
+  $('lgA').style.visibility='';$('lgB').style.visibility='';$('lgA').src='logos/'+encodeURIComponent(A.id)+'.png';$('lgB').src='logos/'+encodeURIComponent(B.id)+'.png';$('yrA').textContent=A.y;$('nmA').textContent=A.n;$('recA').textContent=`${recTxt(A)} · #${A.rk} of ${A.of} that year`;
+  $('yrB').textContent=B.y;$('nmB').textContent=B.n;$('recB').textContent=`${recTxt(B)} · #${B.rk} of ${B.of} that year`;
   let a=last.medA,b=last.medB;if(a===b){wA>=.5?a++:b++}
   if((a>b)!==(wA>=.5)){[a,b]=[b,a]}
   $('scA').textContent=a;$('scB').textContent=b;
@@ -314,7 +317,7 @@ function render(){
   $('fOT').textContent=pct(last.ot);
   const row=(l,fa,fb,hi)=>{const va=fa(A),vb=fb?fb(B):fa(B);let ca='',cb='';if(hi){const x=hi(A),y=hi(B);if(x>y)ca='win';else if(y>x)cb='win'}return `<tr><td>${l}</td><td class="${ca}">${esc(va)}</td><td class="${cb}">${esc(vb)}</td></tr>`};
   $('tape').innerHTML=`<thead><tr><th></th><th><span class="dot" style="background:${cA}"></span>${A.y}</th><th><span class="dot" style="background:${cB}"></span>${B.y}</th></tr></thead><tbody>`+
-   row('Record',t=>`${t.w}–${t.l}`,null,t=>t.w/(t.w+t.l))+
+   row('Record',t=>recTxt(t),null,t=>(t.w+(t.t||0)/2)/(t.w+t.l+(t.t||0)))+
    row('Points per game',t=>t.ppg.toFixed(1),null,t=>t.ppg)+
    row('Allowed per game',t=>t.papg.toFixed(1),null,t=>-t.papg)+
    row('Offense rating',t=>fmt(t.o),null,t=>t.o)+
@@ -342,12 +345,13 @@ function drawHist(){
 }
 const ro=new ResizeObserver(drawHist);ro.observe(hs);
 function renderBest(){
-  const top=D.rows.slice().sort((a,b)=>b.net-a.net).slice(0,25);
+  const [e0,e1]=$('bestEra').value.split('-').map(Number);const top=D.rows.filter(r=>r.y>=e0&&r.y<=e1).sort((a,b)=>b.net-a.net).slice(0,25);
   $('best').innerHTML='<thead><tr><th>#</th><th>Team</th><th>Record</th><th>Off</th><th>Def</th><th>Net</th><th>Elo</th></tr></thead><tbody>'+
-   top.map((r,i)=>`<tr data-id="${esc(r.id)}" data-y="${r.y}" tabindex="0"><td>${i+1}</td><td><img class="lg" src="logos/${esc(r.id)}.png" alt="" width="26" height="26" loading="lazy">${r.y} ${esc(r.n)}</td><td>${r.w}–${r.l}</td><td>${fmt(r.o)}</td><td>${fmt(r.d)}</td><td><b>${fmt(r.net)}</b></td><td>${r.e}</td></tr>`).join('')+'</tbody>';
+   top.map((r,i)=>`<tr data-id="${esc(r.id)}" data-y="${r.y}" tabindex="0"><td>${i+1}</td><td><img class="lg" src="logos/${esc(r.id)}.png" alt="" width="26" height="26" loading="lazy">${r.y} ${esc(r.n)}</td><td>${recTxt(r)}</td><td>${fmt(r.o)}</td><td>${fmt(r.d)}</td><td><b>${fmt(r.net)}</b></td><td>${r.e}</td></tr>`).join('')+'</tbody>';
 }
 function pickRow(tr){if(!tr||!tr.dataset.id)return;sel=[tr.dataset.id,tr.dataset.y];for(const r of $('best').querySelectorAll('tr'))r.style.outline='';tr.style.outline='2px solid var(--acc)';$('selNote').textContent=`Selected ${tr.dataset.y} ${byTeam[tr.dataset.id].n}`}
 $('best').addEventListener('click',e=>pickRow(e.target.closest('tr')));
+$('bestEra').addEventListener('change',()=>{if(D)renderBest()});
 $('best').addEventListener('keydown',e=>{if(e.key==='Enter')pickRow(e.target.closest('tr'))});
 $('toA').onclick=()=>{if(sel){setSide('A',...sel);save();simulate();$('board').scrollIntoView({behavior:'smooth'})}};
 $('toB').onclick=()=>{if(sel){setSide('B',...sel);save();simulate();$('board').scrollIntoView({behavior:'smooth'})}};
@@ -370,15 +374,15 @@ fetch('ratings.json').then(r=>r.json()).then(d=>{
 }).catch(()=>{$('status').textContent='Ratings could not load. Reload the page to try again.'});
 /* ---------- Elo by team view ---------- */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-let E=null,eTeams=[],eRange=[2005,2026],eLoad=null,eCols={},ePx=[];
+let E=null,eTeams=[],eRange=[2000,2026],eLoad=null,eCols={},ePx=[];
 const dayDate=d=>{const t=new Date(2005,0,1);t.setDate(t.getDate()+d);return t};
 const seasonOf=dt=>dt.getMonth()>=6?dt.getFullYear():dt.getFullYear()-1;
 const xPos=d=>{const dt=dayDate(d),s=seasonOf(dt);return s+Math.max(0,Math.min(.93,(dt-new Date(s,7,15))/864e5/165))};
 const fmtD=dt=>`${MON[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
 const tName=id=>(E.teams[id]||[id])[0];
-const TEXTS={sim:['Any team, any season, one neutral field','Pick two FBS team-seasons from 2005 to 2026 and play the game 10,000 times. Ratings are built from every FBS game score since 2005.'],
+const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.'],
   team:['Every opponent, every stadium, since 1869','Pick a program and a span of seasons to see its record against everyone it played, where those games happened, and every game of each series.'],
-  elo:['Every game, every rating, since 2005','Follow up to three programs through every game since 2005. The star marks each team’s best Elo, the frown its worst.']};
+  elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst.']};
 function route(){
   const v=location.hash==='#elo'?'elo':location.hash==='#team'?'team':'sim';
   $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';
@@ -392,7 +396,7 @@ function loadElo(){
     E=d;
     const ids=d.fbs.slice().sort((a,b)=>tName(a).localeCompare(tName(b)));
     $('eTeam').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(tName(id))}</option>`).join('');
-    const yrs=[];for(let y=2005;y<=2026;y++)yrs.push(`<option>${y}</option>`);
+    const yrs=[];for(let y=1869;y<=2026;y++)yrs.push(`<option>${y}</option>`);
     $('eFrom').innerHTML=yrs.join('');$('eTo').innerHTML=yrs.join('');
     let s=null;try{s=JSON.parse(localStorage.getItem('cfbelo'))}catch(e){}
     eTeams=(s&&Array.isArray(s.t)?s.t:['333','61']).filter(id=>d.h[id]).slice(0,3);
@@ -439,11 +443,11 @@ function drawElo(){
   lo=Math.floor((lo-30)/50)*50;hi=Math.ceil((hi+30)/50)*50;
   const x0=eRange[0],x1=eRange[1]+1,X=x=>pl+(x-x0)/(x1-x0)*iw,Y=y=>pt+(hi-y)/(hi-lo)*ih;
   let s='';const n=x1-x0,sw=iw/n;
-  for(let y=x0;y<x1;y++)if((y-x0)%2)s+=`<rect x="${X(y)}" y="${pt}" width="${sw}" height="${ih}" fill="currentColor" opacity=".04"/>`;
+  if(sw>=8)for(let y=x0;y<x1;y++)if((y-x0)%2)s+=`<rect x="${X(y)}" y="${pt}" width="${sw}" height="${ih}" fill="currentColor" opacity=".04"/>`;
   const step=hi-lo>500?100:50;
   for(let v=lo;v<=hi;v+=step)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v===1500?.35:.12}" ${v===1500?'stroke-dasharray="4 4"':''}/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".65">${v}</text>`;
-  const short=sw<36,every=Math.max(1,Math.ceil((short?24:36)/sw));
-  for(let y=x0;y<x1;y++)if((y-x0)%every===0)s+=`<text x="${X(y+.47)}" y="${H-10}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${short?"’"+String(y).slice(2):y}</text>`;
+  const span=x1-x0,short=sw<36&&span<=40,every=span<=40?Math.max(1,Math.ceil((short?24:36)/sw)):yearStep(sw*1.15);
+  for(let y=x0;y<x1;y++)if(span<=40?(y-x0)%every===0:y%every===0)s+=`<text x="${X(y+.47)}" y="${H-10}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${short?"’"+String(y).slice(2):y}</text>`;
   ePx=[];
   for(const {id,p} of S){
     const c=eCols[id];let solid='',dash='';
@@ -496,6 +500,7 @@ $('eAdd').onclick=()=>{const id=$('eTeam').value;
   if(eTeams.length>=3){$('estatus').textContent='Up to three teams at once. Remove one to add another.';return}
   $('estatus').textContent='';eTeams.push(id);eSave();renderElo()};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eTeams=eTeams.filter(t=>t!==b.dataset.id);$('estatus').textContent='';eSave();renderElo()});
+$('ePresets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E)return;eRange=b.dataset.r.split('-').map(Number);$('eFrom').value=eRange[0];$('eTo').value=eRange[1];eSave();renderElo()});
 for(const k of ['eFrom','eTo'])$(k).onchange=()=>{let a=+$('eFrom').value,b=+$('eTo').value;if(a>b)[a,b]=[b,a];eRange=[a,b];$('eFrom').value=a;$('eTo').value=b;eSave();renderElo()};
 const eRo=new ResizeObserver(drawElo);eRo.observe(es);
 /* ---------- Team history view ---------- */

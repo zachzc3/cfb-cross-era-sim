@@ -2,7 +2,7 @@
 Usage: python build_cfbd.py <cfbd_dir> <site_dir> <ratings_games_dir>
 Writes:
   <site_dir>/history.json   every game with at least one FBS (top-division) team, 1869-2026
-  <ratings_games_dir>/<year>.json + teams.json   2005-2026 input for ratings.py
+  <ratings_games_dir>/<year>.json + teams.json   1869-2026 input for ratings.py
 """
 import json, sys, os, datetime as dt
 
@@ -51,8 +51,7 @@ for y in range(1869, 2027):
         note = (g.get('notes') or '').strip()
         post = 1 if g.get('seasonType') == 'postseason' else 0
         games.append([g['season'], (d - D0).days, str(h), str(a), g['homePoints'], g['awayPoints'], 1 if g.get('neutralSite') else 0, post, v, est, g.get('attendance') or 0, note])
-        if 2005 <= g['season'] <= 2026:
-            by_year.setdefault(g['season'], []).append(dict(d=g['startDate'][:10], h=str(h), a=str(a), hs=g['homePoints'], as_=g['awayPoints'], n=bool(g.get('neutralSite')), st=3 if post else 2))
+        by_year.setdefault(g['season'], []).append(dict(d=g['startDate'][:10], h=str(h), a=str(a), hs=g['homePoints'], as_=g['awayPoints'], n=bool(g.get('neutralSite')), st=3 if post else 2, hf=hf, af=af))
 
 games.sort(key=lambda r: (r[1], r[2]))
 teams = {}
