@@ -122,6 +122,18 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 .range input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--acc);outline-offset:2px}
 .rticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:0 4px}
 #rPresets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
+.editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.editbar .chip{min-height:36px;font-size:14px;font-weight:500;padding:0 12px;border-color:var(--acc)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.srank tbody tr{cursor:pointer}.srank tbody tr:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}.srank tr.sel{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.srank td:nth-child(3),.srank th:nth-child(3){text-align:left}.srank td:nth-child(2){font-size:13px;font-weight:600}
+.ssched th,.ssched td{text-align:left;vertical-align:middle}.ssched small{display:block;color:var(--mute);font-size:12px}.ssched small.rk{display:inline;margin-right:2px}
+.ssched tr.edited{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.sc2{white-space:nowrap}.sc2 input{width:58px;min-height:40px;font:inherit;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}.sc2 span{margin:0 4px}
+.sc2 .res{display:inline-block;width:18px;font-weight:700}
+.ssched button{min-height:36px;font-size:14px;padding:0 10px;margin-right:4px}
+#sSimT th{padding:0}#sSimT th button{border:0;background:none;min-height:40px;width:100%;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px;text-align:inherit}
+@media(max-width:1100px){.sgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}.facts.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.mfig{min-height:230px}.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}#hOpps td:nth-child(6),#hOpps th:nth-child(6){display:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -132,7 +144,7 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -234,6 +246,25 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 <p class="note">Each bar is one game: above the line is a win by that many points, below is a loss.</p>
 <div class="scroll" style="margin-top:8px"><table id="hSerList"></table></div></div>
 <p class="note">Covers every game involving a top-division (today’s FBS) team from 1869 through November 29, 2026, from CollegeFootballData.com. Older records don’t always say which stadium a game was in, so those home and away games are placed at the home team’s current stadium. Records count games as played on the field, so vacated or forfeited wins still show as wins. Base map from the U.S. Census via us-atlas.</p>
+</div></main>
+<main class="band" style="padding-top:0" id="vSeason" hidden><div class="wrap">
+<div class="ectl">
+  <div><label for="sYear">Season</label><div style="display:flex;gap:6px"><button id="sPrev" aria-label="Previous season">‹</button><select id="sYear" style="width:110px"></select><button id="sNext" aria-label="Next season">›</button></div></div>
+  <button id="sRun" class="primary">Replay this season 2,000 times</button>
+</div>
+<p id="sstatus" class="note"></p>
+<div class="card editbar" id="sEdits" style="margin-top:14px"></div>
+<div class="sgrid">
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Rankings</h2><button id="sMore"></button></div>
+    <p class="note" style="margin:4px 0 8px">Ranked by this site’s points rating (the same one the simulator uses), recalculated from every score this season, including your changes. ▲▼ is the move from the real ranking. Tap a team to see its schedule.</p>
+    <div class="scroll"><table id="sRank" class="srank"></table></div><p class="note" id="sRefNote"></p></div>
+  <div class="card" id="sSchedCard"><div class="serhead" id="sSchedHead"></div>
+    <div style="margin:10px 0"><label for="sTeam">Team</label><select id="sTeam"></select></div>
+    <p class="note" style="margin:0 0 8px">Type a new score or hit Flip to swap the result. The rankings update as soon as you leave the box.</p>
+    <div class="scroll"><table id="sSched" class="ssched"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Replay the season</h2><p class="note" id="sSimNote">Each replay plays every game again from the teams’ ratings, with the usual randomness, then re-ranks everyone. Hit the button above to run it.</p><div id="sSimOut"></div></div>
+<p class="note">Older seasons are thin: early teams played few games against each other, so their ratings swing more. Ratings rank teams against their own season only.</p>
 </div></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="i-star" d="M0-9.5 2.6-3.2 9.3-3 4.1 1.3 5.9 7.8 0 4.1-5.9 7.8-4.1 1.3-9.3-3-2.6-3.2Z"/>
@@ -359,7 +390,7 @@ for(const g of ['site','model'])$(g).addEventListener('click',e=>{const b=e.targ
 ['A','B'].forEach(s=>{$('t'+s).onchange=()=>{yearOpts(s,$('y'+s).value);save();simulate()};$('y'+s).onchange=()=>{save();simulate()}});
 $('again').onclick=simulate;
 function save(){try{localStorage.setItem('cfbsim',JSON.stringify({a:[$('tA').value,$('yA').value],b:[$('tB').value,$('yB').value],site:state.site,model:state.model}))}catch(e){}}
-fetch('ratings.json').then(r=>r.json()).then(d=>{
+const ratingsP=fetch('ratings.json').then(r=>r.json()).then(d=>{
   D=d;M=d.meta;
   for(const r of d.rows){(byTeam[r.id]??={n:r.n,s:{}}).s[r.y]=r}
   teamOpts();
@@ -381,14 +412,15 @@ const xPos=d=>{const dt=dayDate(d),s=seasonOf(dt);return s+Math.max(0,Math.min(.
 const fmtD=dt=>`${MON[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
 const tName=id=>(E.teams[id]||[id])[0];
 const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.'],
+  season:['Rewrite any season','Pick a year, change any score and watch the rankings move. Or replay the whole season 2,000 times to see who was lucky.'],
   team:['Every opponent, every stadium, since 1869','Pick a program and a span of seasons to see its record against everyone it played, where those games happened, and every game of each series.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst.']};
 function route(){
-  const v=location.hash==='#elo'?'elo':location.hash==='#team'?'team':'sim';
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';
-  for(const [a,k] of [['navSim','sim'],['navElo','elo'],['navTeam','team']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season'}[location.hash]||'sim';
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';
+  for(const [a,k] of [['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -517,22 +549,23 @@ function hColor(id){
   if(dist(rgb(c),bg)<110){const p=rgb(c),dark=bg[0]<128;c=toHex(p.map(v=>dark?v*.4+200*.6:v*.4+40*.6))}
   return c;
 }
-async function fetchProgress(url,label){
+async function fetchProgress(url,label,st='hstatus'){
   const r=await fetch(url);if(!r.ok)throw new Error(url);
   const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.json();
-  const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('hstatus').textContent=`${label} ${(n/1048576).toFixed(1)} MB…`}
+  const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$(st).textContent=`${label} ${(n/1048576).toFixed(1)} MB…`}
   const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
   return JSON.parse(new TextDecoder().decode(all));
 }
+let histP=null;
+function getHist(st){if(!histP)histP=fetchProgress('history.json','Loading every game since 1869:',st).then(h=>{HI=h;HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}return h}).catch(e=>{histP=null;throw e});return histP}
 function loadTeam(){
   if(!hLoad){
     $('hstatus').textContent='Loading every game since 1869…';
-    hLoad=Promise.all([fetchProgress('history.json','Loading every game since 1869:'),fetch('states.json').then(r=>r.json()),
+    hLoad=Promise.all([getHist('hstatus'),fetch('states.json').then(r=>r.json()),
       window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'),
       window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')])
     .then(([h,us])=>{
-      HI=h;hGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
-      HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}
+      hGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
       const ids=Object.keys(h.teams).filter(id=>h.teams[id][4]&&HI.byTeam[id]).sort((a,b)=>hName(a).localeCompare(hName(b)));
       $('hTeam').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(hName(id))}</option>`).join('');
       let s=null;try{s=JSON.parse(localStorage.getItem('cfbteam2'))}catch(e){}
@@ -689,6 +722,117 @@ function renderSeries(){
     return `<tr><td>${esc(fmtD(hDate(x.d)))}</td><td class="${x.us>x.them?'up':x.us<x.them?'down':''}"><b>${res(x)}</b> ${x.us}–${x.them}</td><td>${x.loc==='h'?'Home':x.loc==='a'?'Away':'Neutral'}</td><td>${v?esc([v[0],v[1]].filter(Boolean).join(', ')):''}${x.est?'<small>exact stadium not recorded</small>':''}${x.note?'<small>'+esc(x.note)+'</small>':''}</td></tr>`}).join('')+'</tbody>';
 }
 const hRo=new ResizeObserver(()=>{if(HI&&!$('vTeam').hidden)renderTeam()});hRo.observe($('hSeasonSvg'));
+/* ---------- Season view: re-rank with edited scores, replay the season ---------- */
+let SR=null,sLoad=null,sY=null,sMod=null,sBase=null,sCur=null,sEdits=new Map(),sTeam=null,sAll=false,sSim=null,sSimSort={k:'p1',d:-1},sSimAll=false,sBusy=false;
+const LAM=2.0,CAP=38;
+const SIMNOTE='Each replay plays every game again from the teams’ ratings, with the usual randomness, then re-ranks everyone. Hit the button above to run it.';
+function loadSeason(){
+  if(!sLoad){
+    $('sstatus').textContent='Loading every game since 1869…';
+    sLoad=Promise.all([getHist('sstatus'),fetch('seasonref.json').then(r=>r.json()),ratingsP]).then(([h,ref])=>{
+      SR=ref;const yrs=[];for(let y=Y1;y>=Y0;y--)yrs.push(`<option>${y}</option>`);$('sYear').innerHTML=yrs.join('');
+      let s=null;try{s=JSON.parse(localStorage.getItem('cfbseason'))}catch(e){}
+      sY=s&&s.y?s.y:Y1;$('sYear').value=sY;
+      if(s&&s.y===sY&&Array.isArray(s.e))for(const [k,v] of s.e)sEdits.set(k,v);
+      sTeam=s&&s.t||null;$('sstatus').textContent='';buildSeason();
+    }).catch(()=>{sLoad=null;$('sstatus').textContent='Season data could not load. Reload the page to try again.'});
+  }
+  return sLoad.then(()=>{if(sMod)renderSeason()});
+}
+function sSave(){try{localStorage.setItem('cfbseason',JSON.stringify({y:sY,t:sTeam,e:[...sEdits]}))}catch(e){}}
+function chol(A,m){const L=new Float64Array(m*m);for(let j=0;j<m;j++){let s=A[j*m+j];for(let k=0;k<j;k++)s-=L[j*m+k]**2;const d=Math.sqrt(Math.max(s,1e-12));L[j*m+j]=d;for(let i=j+1;i<m;i++){let t=A[i*m+j];for(let k=0;k<j;k++)t-=L[i*m+k]*L[j*m+k];L[i*m+j]=t/d}}return L}
+function cholSolve(L,m,b){const y=new Float64Array(m);for(let i=0;i<m;i++){let s=b[i];for(let k=0;k<i;k++)s-=L[i*m+k]*y[k];y[i]=s/L[i*m+i]}const x=new Float64Array(m);for(let i=m-1;i>=0;i--){let s=y[i];for(let k=i+1;k<m;k++)s-=L[k*m+i]*x[k];x[i]=s/L[i*m+i]}return x}
+function buildSeason(){
+  const gi=[];HI.games.forEach((g,i)=>{if(g[0]===sY)gi.push(i)});
+  const fbs=new Set();for(const i of gi){const g=HI.games[i];if(g[12]&1)fbs.add(g[2]);if(g[12]&2)fbs.add(g[3])}
+  const ids=[...fbs].sort(),n=ids.length+1,ix=new Map(ids.map((t,i)=>[t,i])),F=n-1,m=2+2*n;
+  const tid=t=>ix.has(t)?ix.get(t):F;
+  const rows=[];for(const i of gi){const g=HI.games[i],h=tid(g[2]),a=tid(g[3]);if(h===a)continue;rows.push({i,h,a,s:g[6]?0:.5})}
+  const A=new Float64Array(m*m),add=(idx,val)=>{for(let p=0;p<4;p++)for(let q=0;q<4;q++)A[idx[p]*m+idx[q]]+=val[p]*val[q]};
+  for(const r of rows){add([0,1,2+r.h,2+n+r.a],[1,r.s,1,1]);add([0,1,2+r.a,2+n+r.h],[1,-r.s,1,1])}
+  for(let k=2;k<m;k++)A[k*m+k]+=(k===2+F||k===2+n+F)?.01:LAM;A[0]+=1e-9;A[m+1]+=1e-9;
+  sMod={ids,n,m,F,rows,gi,L:chol(A,m)};
+  sBase=rate(i=>HI.games[i].slice(4,6));
+  if(!sTeam||!ix.has(sTeam))sTeam=ix.has('333')?'333':ids.slice().sort((a,b)=>sBase.net[ix.get(b)]-sBase.net[ix.get(a)])[0];
+  $('sTeam').innerHTML=ids.slice().sort((a,b)=>hName(a).localeCompare(hName(b))).map(t=>`<option value="${esc(t)}">${esc(hName(t))}</option>`).join('');
+  $('sTeam').value=sTeam;sSim=null;$('sSimOut').innerHTML='';$('sSimNote').textContent=SIMNOTE;
+  recompute();
+}
+const scoreOf=i=>sEdits.get(i)||HI.games[i].slice(4,6);
+function rate(sc){
+  const {n,m,rows,L,F}=sMod,b=new Float64Array(m);
+  for(const r of rows){const [hs,as]=sc(r.i),tot=hs+as,mc=Math.max(-CAP,Math.min(CAP,hs-as)),h2=(tot+mc)/2,a2=(tot-mc)/2;
+    b[0]+=h2+a2;b[1]+=r.s*h2-r.s*a2;b[2+r.h]+=h2;b[2+n+r.a]+=h2;b[2+r.a]+=a2;b[2+n+r.h]+=a2}
+  const x=cholSolve(L,m,b);let oo=0,dd=0;const k=n-1;for(let t=0;t<k;t++){oo+=x[2+t];dd+=x[2+n+t]}oo/=k;dd/=k;
+  const O=new Float64Array(n),Dd=new Float64Array(n),net=new Float64Array(n);
+  for(let t=0;t<n;t++){O[t]=x[2+t]-oo;Dd[t]=-(x[2+n+t]-dd);net[t]=O[t]+Dd[t]}
+  const order=[...Array(k).keys()].sort((a,c)=>net[c]-net[a]),rank=new Int32Array(n);order.forEach((t,i)=>rank[t]=i+1);
+  return {x,O,D:Dd,net,rank,order,mu:x[0]+oo+dd,hfa:x[1]};
+}
+function records(){
+  const {ids,rows}=sMod,rec=ids.map(()=>[0,0,0]);
+  for(const r of rows){const [hs,as]=scoreOf(r.i);for(const [t,u,v] of [[r.h,hs,as],[r.a,as,hs]])if(t<ids.length)rec[t][u>v?0:u<v?1:2]++}
+  return rec;
+}
+function recompute(){sCur=rate(scoreOf);sRec=records();renderSeason()}
+let sRec=null;
+const recS=r=>`${r[0]}–${r[1]}${r[2]?'–'+r[2]:''}`;
+function renderSeason(){
+  if(!sMod)return;const {ids}=sMod,ref=SR[sY]||{},ix=new Map(ids.map((t,i)=>[t,i]));
+  const hasAP=!!ref.ap,hasCFP=!!ref.cfp,hasFPI=!!ref.fpi;
+  const ed=sEdits.size;
+  $('sEdits').innerHTML=ed?`<b>${ed} result${ed>1?'s':''} changed</b> `+[...sEdits].map(([i,v])=>{const g=HI.games[i];return `<button class="chip ed" data-i="${i}" title="Undo this change">${esc(hName(g[3]))} ${v[1]} at ${esc(hName(g[2]))} ${v[0]} <span aria-hidden="true">×</span></button>`}).join('')+` <button id="sReset">Reset all</button>`:'No results changed yet. Edit a score in the schedule to see the rankings move.';
+  const list=(sAll?sCur.order:sCur.order.slice(0,25));
+  $('sRank').innerHTML=`<thead><tr><th>#</th><th></th><th>Team</th><th>Record</th><th>Net</th><th>Off</th><th>Def</th>${hasAP?`<th title="AP poll, ${esc(ref.apLabel||'final')}">AP</th>`:''}${hasCFP?'<th title="College Football Playoff committee, final ranking">CFP</th>':''}${hasFPI?'<th title="ESPN FPI rank">FPI</th>':''}</tr></thead><tbody>`+
+    list.map(t=>{const id=ids[t],d=sBase.rank[t]-sCur.rank[t],r=sRec[t];
+      return `<tr data-t="${esc(id)}"${id===sTeam?' class="sel"':''}><td>${sCur.rank[t]}</td><td class="${d>0?'up':d<0?'down':''}">${d>0?'▲'+d:d<0?'▼'+(-d):''}</td><td>${hLogo(id,22)}${esc(hName(id))}</td><td>${recS(r)}</td><td><b>${fmt(sCur.net[t])}</b></td><td>${fmt(sCur.O[t])}</td><td>${fmt(sCur.D[t])}</td>${hasAP?`<td>${ref.ap[id]||''}</td>`:''}${hasCFP?`<td>${ref.cfp[id]||''}</td>`:''}${hasFPI?`<td>${ref.fpi[id]?ref.fpi[id][1]??'':''}</td>`:''}</tr>`}).join('')+'</tbody>';
+  $('sMore').textContent=sAll?'Show top 25':`Show all ${ids.length}`;
+  $('sRefNote').textContent=[hasAP?`AP is the ${ref.apLabel==='final'?'final':'latest ('+ref.apLabel+')'} AP poll.`:'No AP poll this season (it started in 1936).',hasCFP?'CFP is the playoff committee’s last ranking.':'',hasFPI?'FPI is ESPN’s rank.':''].filter(Boolean).join(' ');
+  renderSched();
+}
+function renderSched(){
+  const {ids,rows}=sMod,ix=new Map(ids.map((t,i)=>[t,i])),me=sTeam,t=ix.get(me);
+  const mine=rows.filter(r=>HI.games[r.i][2]===me||HI.games[r.i][3]===me);
+  $('sSchedHead').innerHTML=`${hLogo(me,40,'blogo')}<div><h2 style="margin:0">${esc(hName(me))} ${sY}</h2><div class="note" style="margin:0">${recS(sRec[t])} · #${sCur.rank[t]} of ${ids.length-0}${sBase.rank[t]!==sCur.rank[t]?` (was #${sBase.rank[t]})`:''}</div></div>`;
+  $('sSched').innerHTML='<thead><tr><th>Date</th><th>Opponent</th><th>Score</th><th></th></tr></thead><tbody>'+mine.map(r=>{const g=HI.games[r.i],home=g[2]===me,opp=home?g[3]:g[2],[hs,as]=scoreOf(r.i),us=home?hs:as,th=home?as:hs,res=us>th?'W':us<th?'L':'T',edited=sEdits.has(r.i),oi=ix.get(opp);
+    const orig=home?`${g[4]}–${g[5]}`:`${g[5]}–${g[4]}`;
+    return `<tr class="${edited?'edited':''}" data-i="${r.i}" data-home="${home?1:0}"><td style="white-space:nowrap">${esc((d=>MON[d.getMonth()]+' '+d.getDate())(hDate(g[1])))}${g[7]?`<small>${esc(g[11]||'Bowl')}</small>`:''}</td><td>${g[6]?'vs':home?'vs':'at'} ${hLogo(opp,20)}${oi!==undefined?`<small class="rk">#${sCur.rank[oi]}</small> `:''}${esc(hName(opp))}</td><td class="sc2"><span class="res ${res==='W'?'up':res==='L'?'down':''}">${res}</span><input type="number" min="0" max="250" inputmode="numeric" class="su" value="${us}" aria-label="${esc(hName(me))} points"><span>–</span><input type="number" min="0" max="250" inputmode="numeric" class="st" value="${th}" aria-label="${esc(hName(opp))} points"></td><td><button class="flip" title="Swap the score">Flip</button>${edited?`<button class="undo" title="Back to the real score, ${orig}">Undo</button><small>real ${orig}</small>`:''}</td></tr>`}).join('')+'</tbody>';
+}
+function setScore(i,home,us,th){const g=HI.games[i];const v=home?[us,th]:[th,us];if(v[0]===g[4]&&v[1]===g[5])sEdits.delete(i);else sEdits.set(i,v);sSim=null;$('sSimOut').innerHTML='';$('sSimNote').textContent=sEdits.size?'Results changed since the last replay. Run it again to include them.':'';sSave();recompute()}
+$('sSched').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const us=Math.max(0,Math.round(+tr.querySelector('.su').value||0)),th=Math.max(0,Math.round(+tr.querySelector('.st').value||0));setScore(+tr.dataset.i,tr.dataset.home==='1',us,th)});
+$('sSched').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;
+  if(e.target.closest('.flip')){const us=+tr.querySelector('.su').value,th=+tr.querySelector('.st').value;setScore(i,tr.dataset.home==='1',th,us)}
+  else if(e.target.closest('.undo')){sEdits.delete(i);sSave();recompute()}});
+$('sEdits').addEventListener('click',e=>{if(e.target.closest('#sReset')){sEdits.clear();sSave();recompute();return}const b=e.target.closest('.ed');if(b){sEdits.delete(+b.dataset.i);sSave();recompute()}});
+$('sRank').addEventListener('click',e=>{const tr=e.target.closest('tr[data-t]');if(!tr)return;sTeam=tr.dataset.t;$('sTeam').value=sTeam;sSave();renderSeason();if(innerWidth<900)$('sSchedCard').scrollIntoView({behavior:'smooth'})});
+$('sMore').onclick=()=>{sAll=!sAll;renderSeason()};
+$('sTeam').onchange=()=>{sTeam=$('sTeam').value;sSave();renderSeason()};
+$('sYear').onchange=()=>{sY=+$('sYear').value;sEdits.clear();sSave();buildSeason()};
+$('sPrev').onclick=()=>{if(sY>Y0){sY--;$('sYear').value=sY;sEdits.clear();sSave();buildSeason()}};
+$('sNext').onclick=()=>{if(sY<Y1){sY++;$('sYear').value=sY;sEdits.clear();sSave();buildSeason()}};
+$('sRun').onclick=()=>{if(sBusy||!sMod)return;sBusy=true;const N=2000,{ids,rows,n}=sMod,k=ids.length,base=sCur,sd=(M&&M.sd)||14;
+  const pred=rows.map(r=>{const x=base.x,hm=x[0]+x[2+r.h]+x[2+n+r.a]+x[1]*r.s,aw=x[0]+x[2+r.a]+x[2+n+r.h]-x[1]*r.s;return [hm-aw,hm+aw]});
+  const T={w:new Float64Array(k),un:new Float64Array(k),p1:new Float64Array(k),p4:new Float64Array(k),p12:new Float64Array(k)};let done=0;const sims=new Map();
+  const step=()=>{const end=Math.min(N,done+100);for(;done<end;done++){
+      rows.forEach((r,j)=>{const [pm,pt]=pred[j];let mg=pm+sd*normal(),tt=Math.max(6,pt+11*normal());let hs=Math.max(0,Math.round((tt+mg)/2)),as=Math.max(0,Math.round((tt-mg)/2));if(hs===as){if(Math.random()<Phi(pm/sd))hs+=Math.random()<.6?7:3;else as+=Math.random()<.6?7:3}sims.set(r.i,[hs,as])});
+      const R=rate(i=>sims.get(i)),L=new Int32Array(k),W=new Int32Array(k);
+      rows.forEach(r=>{const [hs,as]=sims.get(r.i);if(r.h<k){if(hs>as)W[r.h]++;else L[r.h]++}if(r.a<k){if(as>hs)W[r.a]++;else L[r.a]++}});
+      for(let t=0;t<k;t++){T.w[t]+=W[t];if(!L[t])T.un[t]++;const rk=R.rank[t];if(rk===1)T.p1[t]++;if(rk<=4)T.p4[t]++;if(rk<=12)T.p12[t]++}}
+    $('sSimNote').textContent=`Replaying ${sY}… ${done.toLocaleString()} of ${N.toLocaleString()}`;
+    if(done<N)setTimeout(step,0);else{sBusy=false;sSim={N,T};$('sSimNote').textContent=`${N.toLocaleString()} replays of ${sY}${sEdits.size?` with your ${sEdits.size} change${sEdits.size>1?'s':''}`:''}. Each replay re-plays every game from the ratings, then re-ranks everyone from those made-up scores.`;renderSim()}};
+  step()};
+function renderSim(){
+  if(!sSim)return;const {ids}=sMod,{N,T}=sSim,k=ids.length;
+  const rows=[...Array(k).keys()].map(t=>({t,id:ids[t],real:sRec[t],ew:T.w[t]/N,luck:sRec[t][0]-T.w[t]/N,un:T.un[t]/N,p1:T.p1[t]/N,p4:T.p4[t]/N,p12:T.p12[t]/N}));
+  const key={n:r=>hName(r.id),ew:r=>r.ew,luck:r=>r.luck,un:r=>r.un,p1:r=>r.p1,p4:r=>r.p4,p12:r=>r.p12}[sSimSort.k];
+  rows.sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*sSimSort.d||b.p4-a.p4});
+  const show=sSimAll?rows:rows.slice(0,25),pc=x=>x>=.995?'>99%':x<.005&&x>0?'<1%':(x*100).toFixed(0)+'%';
+  const th=(k2,l)=>`<th data-k="${k2}"><button>${l}${sSimSort.k===k2?(sSimSort.d>0?' ↑':' ↓'):''}</button></th>`;
+  $('sSimOut').innerHTML=`<div class="scroll"><table id="sSimT"><thead><tr>${th('n','Team')}<th>Real</th>${th('ew','Expected wins')}${th('luck','Luck')}${th('un','Unbeaten')}${th('p1','Rated #1')}${th('p4','Top 4')}${th('p12','Top 12')}</tr></thead><tbody>`+
+    show.map(r=>`<tr><td>${hLogo(r.id,22)}${esc(hName(r.id))}</td><td>${recS(r.real)}</td><td>${r.ew.toFixed(1)}</td><td class="${r.luck>.5?'up':r.luck<-.5?'down':''}">${r.luck>0?'+':r.luck<0?'−':''}${Math.abs(r.luck).toFixed(1)}</td><td>${pc(r.un)}</td><td><b>${pc(r.p1)}</b></td><td>${pc(r.p4)}</td><td>${pc(r.p12)}</td></tr>`).join('')+
+    `</tbody></table></div><button id="sSimMore" style="margin-top:10px">${sSimAll?'Show top 25':'Show all '+k}</button><p class="note">Luck is real wins minus expected wins: positive means the team won more than its play suggests.</p>`;
+}
+$('sSimOut').addEventListener('click',e=>{if(e.target.closest('#sSimMore')){sSimAll=!sSimAll;renderSim();return}const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;sSimSort=sSimSort.k===k?{k,d:-sSimSort.d}:{k,d:k==='n'?1:-1};renderSim()}});
 addEventListener('hashchange',route);route();
 }
 </script>

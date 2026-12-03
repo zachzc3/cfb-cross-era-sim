@@ -6,7 +6,9 @@ The **Elo by team** tab (`#elo`) charts up to three programs game by game since 
 
 The **Team history** tab (`#team`) covers every game involving a top-division team since 1869: records by any span of seasons (slider), season-by-season wins and losses, maps of opponents and stadiums, every opponent's series record, and game-by-game series detail.
 
-Open `index.html` through a local server (it loads `ratings.json`, `elo.json`, `history.json` and `states.json`):
+The **Season** tab (`#season`) re-ranks any season from 1869 to 2026 with the site's points rating. Change the score of any game and the whole season re-ranks at once; replay the season 2,000 times to see how often each team comes out on top. The final AP poll (from 1936), the CFP rankings (from 2014) and ESPN's FPI (from 2005) sit alongside for comparison. FPI itself can't be recomputed after an edit, so what-ifs use the site's own ratings.
+
+Open `index.html` through a local server (it loads `ratings.json`, `elo.json`, `history.json`, `seasonref.json` and `states.json`):
 
 ```
 python -m http.server 8000
@@ -20,6 +22,7 @@ Game data comes from [CollegeFootballData.com](https://collegefootballdata.com).
 python scripts/fetch_cfbd.py cfbd.key cfbd_raw
 python scripts/build_cfbd.py cfbd_raw . games_by_season
 python scripts/ratings.py games_by_season ratings.json 1869
+python scripts/fetch_ref.py cfbd.key cfbd_raw/teams.json seasonref.json
 ```
 
 Older games often have no recorded stadium; home and away games without one are mapped to the home team's current stadium. Records count results as played on the field (vacated wins still count). Base map: U.S. Census via [us-atlas](https://github.com/topojson/us-atlas).
