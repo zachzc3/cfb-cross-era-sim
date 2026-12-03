@@ -134,6 +134,21 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ssched button{min-height:36px;font-size:14px;padding:0 10px;margin-right:4px}
 #sSimT th{padding:0}#sSimT th button{border:0;background:none;min-height:40px;width:100%;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px;text-align:inherit}
 @media(max-width:1100px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;margin-top:16px;align-items:start}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;background:var(--card)}
+.pgh{font-size:13px;color:var(--mute);font-weight:600;margin:2px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.pt{display:flex;align-items:center;gap:8px;min-height:34px}
+.pt .sd{min-width:20px;text-align:right;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.pt .pnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt small{color:var(--mute);white-space:nowrap}
+.pt .pp{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;padding-left:8px}
+.pt.lose{opacity:.5}
+.pbye{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.pchamp{display:flex;gap:12px;align-items:center;font-size:20px;font-weight:700;margin:4px 0 14px}
+.pchk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:var(--ink);margin:0}
+.pchk input{width:20px;height:20px;margin:0}
+.pchk.off{opacity:.45}
 @media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}.facts.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.mfig{min-height:230px}.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}#hOpps td:nth-child(6),#hOpps th:nth-child(6){display:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -264,6 +279,19 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
     <div class="scroll"><table id="sSched" class="ssched"></table></div></div>
 </div>
 <div class="card" style="margin-top:20px"><h2>Replay the season</h2><p class="note" id="sSimNote">Each replay plays every game again from the teams’ ratings, with the usual randomness, then re-ranks everyone. Hit the button above to run it.</p><div id="sSimOut"></div></div>
+<div class="card" style="margin-top:20px" id="pCard"><h2>Try another era’s postseason</h2>
+<p class="note">Keep this season’s real regular season (and any scores you changed above) but crown the champion another era’s way. The field is picked from regular-season results only, then the bowls or playoff are played out from the teams’ ratings.</p>
+<div class="presets" id="pPresets"></div>
+<div class="ectl">
+  <div class="grow"><label for="pFmt">Postseason format</label><select id="pFmt"></select></div>
+  <div class="grow"><label for="pSel">How teams are ranked to pick the field</label><select id="pSel"><option value="poll">Like the polls: rating, minus 5 points per loss</option><option value="rating">Rating only (losses don’t count extra)</option></select></div>
+  <label class="pchk" id="pAutoL"><input type="checkbox" id="pAuto"> Top 5 conference champions get in</label>
+</div>
+<div class="ectl" style="margin-top:12px"><button id="pOnce">Play it once</button><button id="pRun" class="primary">Simulate it 5,000 times</button></div>
+<p class="note" id="pReal"></p>
+<div class="pgrid"><div><h3 style="margin:0 0 8px" id="pFieldH">The field</h3><div id="pField"></div></div><div><h3 style="margin:0 0 8px" id="pOutH">Results</h3><div id="pOut"><p class="note">Play it once to see one way it could go, or simulate it 5,000 times for each team’s title odds.</p></div></div></div>
+<p class="note" id="pHow"></p>
+</div>
 <p class="note">Older seasons are thin: early teams played few games against each other, so their ratings swing more. Ratings rank teams against their own season only.</p>
 </div></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -729,8 +757,8 @@ const SIMNOTE='Each replay plays every game again from the teams’ ratings, wit
 function loadSeason(){
   if(!sLoad){
     $('sstatus').textContent='Loading every game since 1869…';
-    sLoad=Promise.all([getHist('sstatus'),fetch('seasonref.json').then(r=>r.json()),ratingsP]).then(([h,ref])=>{
-      SR=ref;const yrs=[];for(let y=Y1;y>=Y0;y--)yrs.push(`<option>${y}</option>`);$('sYear').innerHTML=yrs.join('');
+    sLoad=Promise.all([getHist('sstatus'),fetch('seasonref.json').then(r=>r.json()),ratingsP,fetch('confs.json').then(r=>r.json())]).then(([h,ref,_,cf])=>{
+      SR=ref;CF=cf;const yrs=[];for(let y=Y1;y>=Y0;y--)yrs.push(`<option>${y}</option>`);$('sYear').innerHTML=yrs.join('');
       let s=null;try{s=JSON.parse(localStorage.getItem('cfbseason'))}catch(e){}
       sY=s&&s.y?s.y:Y1;$('sYear').value=sY;
       if(s&&s.y===sY&&Array.isArray(s.e))for(const [k,v] of s.e)sEdits.set(k,v);
@@ -742,16 +770,19 @@ function loadSeason(){
 function sSave(){try{localStorage.setItem('cfbseason',JSON.stringify({y:sY,t:sTeam,e:[...sEdits]}))}catch(e){}}
 function chol(A,m){const L=new Float64Array(m*m);for(let j=0;j<m;j++){let s=A[j*m+j];for(let k=0;k<j;k++)s-=L[j*m+k]**2;const d=Math.sqrt(Math.max(s,1e-12));L[j*m+j]=d;for(let i=j+1;i<m;i++){let t=A[i*m+j];for(let k=0;k<j;k++)t-=L[i*m+k]*L[j*m+k];L[i*m+j]=t/d}}return L}
 function cholSolve(L,m,b){const y=new Float64Array(m);for(let i=0;i<m;i++){let s=b[i];for(let k=0;k<i;k++)s-=L[i*m+k]*y[k];y[i]=s/L[i*m+i]}const x=new Float64Array(m);for(let i=m-1;i>=0;i--){let s=y[i];for(let k=i+1;k<m;k++)s-=L[k*m+i]*x[k];x[i]=s/L[i*m+i]}return x}
+function normalMatrix(rows,n,m,F){
+  const A=new Float64Array(m*m),add=(idx,val)=>{for(let p=0;p<4;p++)for(let q=0;q<4;q++)A[idx[p]*m+idx[q]]+=val[p]*val[q]};
+  for(const r of rows){add([0,1,2+r.h,2+n+r.a],[1,r.s,1,1]);add([0,1,2+r.a,2+n+r.h],[1,-r.s,1,1])}
+  for(let k=2;k<m;k++)A[k*m+k]+=(k===2+F||k===2+n+F)?.01:LAM;A[0]+=1e-9;A[m+1]+=1e-9;
+  return chol(A,m);
+}
 function buildSeason(){
   const gi=[];HI.games.forEach((g,i)=>{if(g[0]===sY)gi.push(i)});
   const fbs=new Set();for(const i of gi){const g=HI.games[i];if(g[12]&1)fbs.add(g[2]);if(g[12]&2)fbs.add(g[3])}
   const ids=[...fbs].sort(),n=ids.length+1,ix=new Map(ids.map((t,i)=>[t,i])),F=n-1,m=2+2*n;
   const tid=t=>ix.has(t)?ix.get(t):F;
   const rows=[];for(const i of gi){const g=HI.games[i],h=tid(g[2]),a=tid(g[3]);if(h===a)continue;rows.push({i,h,a,s:g[6]?0:.5})}
-  const A=new Float64Array(m*m),add=(idx,val)=>{for(let p=0;p<4;p++)for(let q=0;q<4;q++)A[idx[p]*m+idx[q]]+=val[p]*val[q]};
-  for(const r of rows){add([0,1,2+r.h,2+n+r.a],[1,r.s,1,1]);add([0,1,2+r.a,2+n+r.h],[1,-r.s,1,1])}
-  for(let k=2;k<m;k++)A[k*m+k]+=(k===2+F||k===2+n+F)?.01:LAM;A[0]+=1e-9;A[m+1]+=1e-9;
-  sMod={ids,n,m,F,rows,gi,L:chol(A,m)};
+  sMod={ids,n,m,F,rows,gi,L:normalMatrix(rows,n,m,F)};sPM=null;
   sBase=rate(i=>HI.games[i].slice(4,6));
   if(!sTeam||!ix.has(sTeam))sTeam=ix.has('333')?'333':ids.slice().sort((a,b)=>sBase.net[ix.get(b)]-sBase.net[ix.get(a)])[0];
   $('sTeam').innerHTML=ids.slice().sort((a,b)=>hName(a).localeCompare(hName(b))).map(t=>`<option value="${esc(t)}">${esc(hName(t))}</option>`).join('');
@@ -759,8 +790,8 @@ function buildSeason(){
   recompute();
 }
 const scoreOf=i=>sEdits.get(i)||HI.games[i].slice(4,6);
-function rate(sc){
-  const {n,m,rows,L,F}=sMod,b=new Float64Array(m);
+function rate(sc,mod=sMod){
+  const {n,m,rows,L,F}=mod,b=new Float64Array(m);
   for(const r of rows){const [hs,as]=sc(r.i),tot=hs+as,mc=Math.max(-CAP,Math.min(CAP,hs-as)),h2=(tot+mc)/2,a2=(tot-mc)/2;
     b[0]+=h2+a2;b[1]+=r.s*h2-r.s*a2;b[2+r.h]+=h2;b[2+n+r.a]+=h2;b[2+r.a]+=a2;b[2+n+r.h]+=a2}
   const x=cholSolve(L,m,b);let oo=0,dd=0;const k=n-1;for(let t=0;t<k;t++){oo+=x[2+t];dd+=x[2+n+t]}oo/=k;dd/=k;
@@ -774,7 +805,7 @@ function records(){
   for(const r of rows){const [hs,as]=scoreOf(r.i);for(const [t,u,v] of [[r.h,hs,as],[r.a,as,hs]])if(t<ids.length)rec[t][u>v?0:u<v?1:2]++}
   return rec;
 }
-function recompute(){sCur=rate(scoreOf);sRec=records();renderSeason()}
+function recompute(){sCur=rate(scoreOf);sRec=records();renderSeason();renderPost()}
 let sRec=null;
 const recS=r=>`${r[0]}–${r[1]}${r[2]?'–'+r[2]:''}`;
 function renderSeason(){
@@ -833,6 +864,157 @@ function renderSim(){
     `</tbody></table></div><button id="sSimMore" style="margin-top:10px">${sSimAll?'Show top 25':'Show all '+k}</button><p class="note">Luck is real wins minus expected wins: positive means the team won more than its play suggests.</p>`;
 }
 $('sSimOut').addEventListener('click',e=>{if(e.target.closest('#sSimMore')){sSimAll=!sSimAll;renderSim();return}const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;sSimSort=sSimSort.k===k?{k,d:-sSimSort.d}:{k,d:k==='n'?1:-1};renderSim()}});
+/* ---------- Another era's postseason ---------- */
+let CF=null,sPM=null,pP=null,pF=null;
+const LOSS=5,PN=5000;
+const PF={
+  bowls:{name:'Old bowl system, polls pick the champion (before 1992)'},
+  bcs:{name:'BCS title game, #1 vs #2 (1998–2013)',n:2},
+  p4:{name:'4-team playoff (2014–2023)',n:4},
+  p8:{name:'8-team playoff',n:8,auto:true},
+  p12:{name:'12-team playoff (2024 on)',n:12,auto:true,host:true},
+  p16:{name:'16-team playoff',n:16,auto:true,host:true},
+  p24:{name:'24-team playoff',n:24,auto:true,host:true}};
+const TIE=[['Rose',['Western','Big Ten'],['Pacific','AAWU','Pac-8','Pac-10','Pac-12']],['Sugar',['SEC']],['Orange',['Big 6','Big 7','Big 8','Big 12']],['Cotton',['Southwest']]];
+const PPRESETS=[[2007,'bowls','2007 in the old bowl system'],[1971,'bcs','1971 with a BCS title game'],[1945,'p24','1945 with a 24-team playoff'],[2026,'p4','2026 with a 4-team playoff'],[1984,'p12','1984 with a 12-team playoff']];
+const realFmt=y=>y<1936?'no poll and no title game: champions were named after the fact':y<1992?'the old bowl system, with the polls naming the champion':y<1998?'the Bowl Coalition and Alliance, which still couldn’t promise a #1 vs #2 game':y<2014?'the BCS, a #1 vs #2 title game':y<2024?'a 4-team playoff':'a 12-team playoff';
+$('pFmt').innerHTML=Object.entries(PF).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+$('pPresets').innerHTML=PPRESETS.map(([y,f,l],i)=>`<button data-i="${i}">${esc(l)}</button>`).join('');
+(()=>{let s=null;try{s=JSON.parse(localStorage.getItem('cfbpost'))}catch(e){}
+  $('pFmt').value=s&&PF[s.f]?s.f:'p12';$('pSel').value=s&&s.s==='rating'?'rating':'poll';$('pAuto').checked=s&&'a' in s?!!s.a:!!PF[$('pFmt').value].auto;pAutoState()})();
+function pAutoState(){const f=PF[$('pFmt').value],on=(f.n||0)>=8;$('pAuto').disabled=!on;$('pAutoL').classList.toggle('off',!on)}
+function pSave(){try{localStorage.setItem('cfbpost',JSON.stringify({f:$('pFmt').value,s:$('pSel').value,a:$('pAuto').checked}))}catch(e){}}
+const sdP=()=>(M&&M.sd)||14;
+function postSetup(){
+  if(!sPM||sPM.y!==sY){const {ids,n,m,F}=sMod,rows=sMod.rows.filter(r=>!HI.games[r.i][7]);sPM={y:sY,ids,n,m,F,rows,L:normalMatrix(rows,n,m,F)}}
+  const {ids,rows}=sPM,k=ids.length,R=rate(scoreOf,sPM),rec=ids.map(()=>[0,0,0]);
+  for(const r of rows){const [hs,as]=scoreOf(r.i);for(const [t,u,v] of [[r.h,hs,as],[r.a,as,hs]])if(t<k)rec[t][u>v?0:u<v?1:2]++}
+  const poll=$('pSel').value!=='rating',score=ids.map((_,t)=>R.net[t]-(poll?LOSS*(rec[t][1]+.5*rec[t][2]):0));
+  const gp=rec.map(r=>r[0]+r[1]+r[2]),med=gp.slice().sort((a,b)=>a-b)[k>>1];
+  const order=[...Array(k).keys()].filter(t=>gp[t]>=Math.max(1,med/2)).sort((a,b)=>score[b]-score[a]);
+  const ix=new Map(ids.map((t,i)=>[t,i])),confOf=new Array(k).fill(null),C=(CF&&CF[sY])||{};
+  for(const [c,mem] of Object.entries(C))for(const id of mem)if(ix.has(id))confOf[ix.get(id)]=c;
+  const cr={},ccg={},champ={},cg={};
+  for(const r of rows){if(r.h>=k||r.a>=k)continue;const c=confOf[r.h];if(!c||c!==confOf[r.a])continue;(cg[c]||(cg[c]=[])).push(r)}
+  for(const [c,list] of Object.entries(cg)){
+    let title=list.filter(r=>/championship/i.test(HI.games[r.i][11]||'')).sort((x,y)=>HI.games[y.i][1]-HI.games[x.i][1])[0];
+    if(!title&&hasCCG(c,sY)){const last=Math.max(...list.map(r=>HI.games[r.i][1])),late=list.filter(r=>HI.games[r.i][1]>=last-3);if(late.length===1)title=late[0]}
+    if(title){const [hs,as]=scoreOf(title.i);ccg[c]={w:hs>=as?title.h:title.a}}
+    for(const r of list){if(r===title)continue;const [hs,as]=scoreOf(r.i);for(const [t,u,v] of [[r.h,hs,as],[r.a,as,hs]]){const x=cr[t]||(cr[t]=[0,0]);x[0]+=u>v?1:u<v?0:.5;x[1]++}}}
+  for(const c of Object.keys(C)){if(ccg[c]){champ[c]=ccg[c].w;continue}let best=null,bp=-1;
+    for(let t=0;t<k;t++)if(confOf[t]===c&&cr[t]){const p=cr[t][0]/cr[t][1];if(p>bp+1e-9||(Math.abs(p-bp)<=1e-9&&score[t]>score[best])){bp=p;best=t}}
+    if(best!==null)champ[c]=best}
+  const champOf=new Map(Object.entries(champ).map(([c,t])=>[t,c]));
+  return {ids,R,rec,score,order,confOf,champ,champOf,ccgs:Object.keys(ccg).length,poll};
+}
+// years each conference held a title game (CollegeFootballData doesn't always label them)
+const CCGY={'SEC':[[1992,9999]],'Big 12':[[1996,2010],[2017,9999]],'ACC':[[2005,9999]],'Big Ten':[[2011,9999]],'Pac-12':[[2011,2023]],'Mid-American':[[1997,9999]],'Conference USA':[[2005,9999]],'Mountain West':[[2013,9999]],'American Athletic':[[2015,9999]],'Sun Belt':[[2018,9999]],'Western Athletic':[[1996,1998]]};
+const hasCCG=(c,y)=>(CCGY[c]||[]).some(([a,b])=>y>=a&&y<=b);
+function bracketOrder(S){let o=[1];while(o.length<S){const L=o.length*2;o=o.flatMap(s=>[s,L+1-s])}return o}
+function postField(P,f){
+  const fm=PF[f];
+  if(f==='bowls'){
+    const used=new Set(),bowls=TIE.map(([nm,a,b])=>({nm,slots:[a,b||null],teams:[null,null]}));
+    for(const b of bowls)b.slots.forEach((cs,j)=>{if(!cs)return;for(const c of cs){const t=P.champ[c];if(t!==undefined&&!used.has(t)){used.add(t);b.teams[j]={t,why:c+' champion'};break}}});
+    for(const nm of ['Sugar','Orange','Cotton','Rose']){const b=bowls.find(x=>x.nm===nm);for(let j=0;j<2;j++)if(!b.teams[j]){const t=P.order.find(t=>!used.has(t));used.add(t);b.teams[j]={t,why:'at-large'}}}
+    return {type:'bowls',bowls};
+  }
+  const n=Math.min(fm.n,P.order.length),field=[],auto=new Set();
+  if(fm.n>=8&&$('pAuto').checked)for(const t of Object.values(P.champ).filter(t=>P.order.includes(t)).sort((a,b)=>P.score[b]-P.score[a]).slice(0,5)){field.push(t);auto.add(t)}
+  for(const t of P.order){if(field.length>=n)break;if(!field.includes(t))field.push(t)}
+  field.sort((a,b)=>P.score[b]-P.score[a]);
+  let S=1;while(S<n)S*=2;
+  return {type:'bracket',field,auto,n,S,slots:bracketOrder(S).map(s=>s<=n?field[s-1]:null),host:!!fm.host};
+}
+function pGame(P,a,b,home,ties){
+  const sd=sdP(),pm=P.R.net[a]-P.R.net[b]+home*P.R.hfa;let m=Math.round(pm+sd*normal()),ot=false;
+  if(m===0&&!ties){ot=true;m=(Math.random()<Phi(pm/sd)?1:-1)*(Math.random()<.6?7:3)}
+  const tot=Math.max(Math.abs(m)+3,Math.round(2*P.R.mu+11*normal()));let as=Math.round((tot+m)/2),bs=as-m;if(bs<0){as-=bs;bs=0}
+  return {a,b,as,bs,m,pm,ot,home,w:m>0?a:m<0?b:null};
+}
+const pWin=(P,a,b,home=0)=>Phi((P.R.net[a]-P.R.net[b]+home*P.R.hfa)/sdP());
+const rdName=(len,rd)=>len===2?'Title game':len===4?'Semifinals':len===8?'Quarterfinals':rd===0?'First round':'Round of '+len;
+function playBracket(P,F){
+  let cur=F.slots.slice(),rd=0;const rounds=[];
+  while(cur.length>1){const nx=[],games=[],len=cur.length;
+    for(let j=0;j<len;j+=2){const a=cur[j],b=cur[j+1];
+      if(a===null||b===null){nx.push(a===null?b:a);continue}
+      const home=F.host&&rd===0?(F.field.indexOf(a)<F.field.indexOf(b)?1:-1):0,g=pGame(P,a,b,home,false);nx.push(g.w);games.push(g)}
+    rounds.push({name:rdName(len,rd),len,games});cur=nx;rd++}
+  return {champ:cur[0],rounds};
+}
+function playBowls(P,F){
+  const fin=P.score.slice(),games=[],pen=P.poll?LOSS:0;
+  for(const b of F.bowls){const [x,y]=b.teams.map(z=>z.t),g=pGame(P,x,y,0,true);g.bowl=b.nm;games.push(g);
+    const sur=.35*(g.m-g.pm);fin[x]+=sur;fin[y]-=sur;
+    if(g.w===x)fin[y]-=pen;else if(g.w===y)fin[x]-=pen;else{fin[x]-=pen/2;fin[y]-=pen/2}}
+  const poll=P.order.slice().sort((a,b)=>fin[b]-fin[a]);
+  return {champ:poll[0],games,poll,fin};
+}
+const ptName=(P,t)=>esc(hName(P.ids[t]));
+function tLine(P,t,{seed='',sub='',right='',cls=''}={}){const id=P.ids[t];return `<div class="pt ${cls}">${seed!==''?`<span class="sd">${seed}</span>`:''}${hLogo(id,22)}<span class="pnm"><b>${esc(hName(id))}</b> <small>${recS(P.rec[t])}${sub?' · '+esc(sub):''}</small></span><span class="pp">${right}</span></div>`}
+const pc=x=>x>=.995?'>99%':x<.005&&x>0?'<1%':(x*100).toFixed(0)+'%';
+function whyIn(P,F,t){const c=P.champOf.get(t);return F.auto&&F.auto.has(t)?c+' champion (auto bid)':c?c+' champion':'at-large'}
+function renderPost(){
+  if(!sMod||!CF)return;const f=$('pFmt').value;pP=postSetup();pF=postField(pP,f);const P=pP,F=pF;
+  const ref=(SR&&SR[sY])||{},ap1=ref.ap&&Object.keys(ref.ap).find(id=>ref.ap[id]===1);
+  $('pReal').innerHTML=`In real life, ${sY} had ${realFmt(sY)}.`+(ap1?` ${ref.apLabel==='final'?'The final AP #1 was':'The AP #1 right now ('+esc(ref.apLabel)+') is'} <b>${esc(hName(ap1))}</b>.`:'')+(sY===Y1&&!P.ccgs?' Conference title games haven’t been played yet, so each conference champion here is the team with the best conference record.':'');
+  if(F.type==='bowls'){
+    $('pFieldH').textContent='The bowls';
+    $('pField').innerHTML=F.bowls.map(b=>{const [x,y]=b.teams,p=pWin(P,x.t,y.t);return `<div class="pg"><div class="pgh">${b.nm} Bowl</div>${tLine(P,x.t,{seed:P.order.indexOf(x.t)+1,sub:x.why,right:pc(p)})}${tLine(P,y.t,{seed:P.order.indexOf(y.t)+1,sub:y.why,right:pc(1-p)})}</div>`}).join('')+
+      `<p class="pbye">Numbers are each team’s pre-bowl ranking. Percentages are chances to win the bowl.</p>`;
+  }else{
+    const first=[],byes=[];
+    $('pFieldH').textContent=F.n===2?'The title game':`The ${F.n}-team bracket`;
+    let html='';const len=F.slots.length,rdn=rdName(len,0);
+    for(let j=0;j<len;j+=2){const a=F.slots[j],b=F.slots[j+1];if(a===null||b===null){byes.push(a===null?b:a);continue}
+      const sa=F.field.indexOf(a),sb=F.field.indexOf(b),home=F.host?(sa<sb?1:-1):0,p=pWin(P,a,b,home);
+      first.push(`<div class="pg">${tLine(P,a,{seed:sa+1,sub:whyIn(P,F,a)+(home===1?' · home':''),right:pc(p)})}${tLine(P,b,{seed:sb+1,sub:whyIn(P,F,b)+(home===-1?' · home':''),right:pc(1-p)})}</div>`)}
+    html=`<div class="pgh">${rdn}${F.host?' · at the higher seed':''}</div>`+first.join('');
+    if(byes.length)html+=`<div class="pgh" style="margin-top:12px">First-round byes</div>`+byes.map(t=>`<div class="pg">${tLine(P,t,{seed:F.field.indexOf(t)+1,sub:whyIn(P,F,t)})}</div>`).join('');
+    const out=P.order.filter(t=>!F.field.includes(t)).slice(0,4);
+    if(out.length)html+=`<p class="pbye">First teams left out: ${out.map(t=>`${ptName(P,t)} (${recS(P.rec[t])})`).join(', ')}.</p>`;
+    $('pField').innerHTML=html;
+  }
+  $('pOutH').textContent='Results';
+  $('pOut').innerHTML='<p class="note">Play it once to see one way it could go, or simulate it 5,000 times for each team’s title odds.</p>';
+  $('pHow').textContent=`Teams are ranked ${P.poll?'like the polls: by the site’s rating from regular-season games, minus 5 points for each loss (that weighting matches the real final AP polls best)':'by the site’s rating from regular-season games only'}. Bowl and playoff games are replayed with the same randomness as the head-to-head simulator; real bowl results and any postseason scores you changed are set aside.`+(F.type==='bowls'?' Tie-ins are the classic ones: Rose (Big Ten vs Pac champion), Sugar (SEC), Orange (Big Eight / Big 12) and Cotton (Southwest). The best teams left fill the open spots. Ties can happen, and after the bowls the poll-style ranking names the champion.':F.host?' First-round games are at the higher seed; later rounds are on neutral fields.':' All games are on neutral fields.');
+}
+function champBanner(P,t,txt){const id=P.ids[t];return `<div class="pchamp">${hLogo(id,40,'blogo')}<div>${esc(hName(id))}<div class="note" style="margin:0;font-weight:400;font-size:14px">${txt}</div></div></div>`}
+function gLine(P,g,label=''){const wa=g.w===g.a,wb=g.w===g.b,sa=pF.type==='bracket'?pF.field.indexOf(g.a)+1:'',sb=pF.type==='bracket'?pF.field.indexOf(g.b)+1:'';
+  return `<div class="pg">${label?`<div class="pgh">${label}</div>`:''}${tLine(P,g.a,{seed:sa,cls:wb?'lose':'',right:g.as})}${tLine(P,g.b,{seed:sb,cls:wa?'lose':'',right:g.bs+(g.ot?' <small>OT</small>':'')})}${g.w===null?'<div class="pbye" style="margin:0">Tie</div>':''}</div>`}
+$('pOnce').onclick=()=>{if(!pF)return;const P=pP,F=pF;$('pOutH').textContent='One way it could go';
+  if(F.type==='bowls'){const r=playBowls(P,F);
+    $('pOut').innerHTML=champBanner(P,r.champ,'No. 1 in the final poll')+r.games.map(g=>gLine(P,g,g.bowl+' Bowl')).join('')+
+      `<div class="pgh" style="margin-top:12px">Final poll, top 5</div><div class="pg">`+r.poll.slice(0,5).map((t,i)=>tLine(P,t,{seed:i+1})).join('')+'</div>';
+  }else{const r=playBracket(P,F);
+    $('pOut').innerHTML=champBanner(P,r.champ,`${recS(P.rec[r.champ])} before the playoff · ${F.field.indexOf(r.champ)+1} seed`)+r.rounds.slice().reverse().map(rd=>`<div class="pgh" style="margin-top:8px">${rd.name}</div>`+rd.games.map(g=>gLine(P,g)).join('')).join('');
+  }};
+$('pRun').onclick=()=>{if(!pF)return;const P=pP,F=pF,k=P.ids.length,ch=new Float64Array(k),fin=new Float64Array(k),semi=new Float64Array(k),bw=new Float64Array(k),t0=performance.now();
+  for(let i=0;i<PN;i++){
+    if(F.type==='bowls'){const r=playBowls(P,F);ch[r.champ]++;for(const g of r.games)if(g.w!==null)bw[g.w]++}
+    else{const r=playBracket(P,F);ch[r.champ]++;for(const rd of r.rounds){if(rd.len===2)for(const g of rd.games){fin[g.a]++;fin[g.b]++}if(rd.len===4)for(const g of rd.games){semi[g.a]++;semi[g.b]++}}}}
+  let teams;
+  if(F.type==='bowls'){const bowlOf=new Map();F.bowls.forEach(b=>b.teams.forEach(x=>bowlOf.set(x.t,b.nm)));
+    teams=[...Array(k).keys()].filter(t=>ch[t]||bowlOf.has(t)).sort((a,b)=>ch[b]-ch[a]||bw[b]-bw[a]);
+    $('pOut').innerHTML=champBanner(P,teams[0],`Most likely champion: No. 1 in the final poll ${pc(ch[teams[0]]/PN)} of the time`)+
+      `<div class="scroll"><table><thead><tr><th>Team</th><th>Record</th><th>Bowl</th><th>Wins bowl</th><th>Finishes #1</th></tr></thead><tbody>`+
+      teams.slice(0,16).map(t=>`<tr><td>${hLogo(P.ids[t],22)}${ptName(P,t)}</td><td>${recS(P.rec[t])}</td><td>${bowlOf.get(t)||'—'}</td><td>${bowlOf.has(t)?pc(bw[t]/PN):'—'}</td><td><b>${pc(ch[t]/PN)}</b></td></tr>`).join('')+'</tbody></table></div>';
+  }else{teams=F.field.slice().sort((a,b)=>ch[b]-ch[a]||fin[b]-fin[a]);const hasS=F.S>=4&&F.n>2,hasF=F.n>2;
+    $('pOut').innerHTML=champBanner(P,teams[0],`Most likely champion: wins it ${pc(ch[teams[0]]/PN)} of the time`)+
+      `<div class="scroll"><table><thead><tr><th>Seed</th><th>Team</th><th>Record</th>${hasS?'<th>Makes semis</th>':''}${hasF?'<th>Makes final</th>':''}<th>Wins title</th></tr></thead><tbody>`+
+      teams.map(t=>`<tr><td>${F.field.indexOf(t)+1}</td><td>${hLogo(P.ids[t],22)}${ptName(P,t)}</td><td>${recS(P.rec[t])}</td>${hasS?`<td>${F.S===4?'—':pc(semi[t]/PN)}</td>`:''}${hasF?`<td>${pc(fin[t]/PN)}</td>`:''}<td><b>${pc(ch[t]/PN)}</b></td></tr>`).join('')+'</tbody></table></div>';
+  }
+  $('pOutH').textContent=`${PN.toLocaleString()} simulations`;
+  $('pOut').insertAdjacentHTML('beforeend',`<p class="note">${PN.toLocaleString()} runs in ${Math.round(performance.now()-t0)} ms.</p>`);
+};
+$('pFmt').onchange=()=>{$('pAuto').checked=!!PF[$('pFmt').value].auto;pAutoState();pSave();renderPost()};
+$('pSel').onchange=()=>{pSave();renderPost()};
+$('pAuto').onchange=()=>{pSave();renderPost()};
+$('pPresets').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||!sMod)return;const [y,f]=PPRESETS[+b.dataset.i];
+  $('pFmt').value=f;$('pAuto').checked=!!PF[f].auto;pAutoState();pSave();
+  if(y!==sY){sY=y;$('sYear').value=y;sEdits.clear();sSave();buildSeason()}else renderPost();
+  $('pRun').click();$('pCard').scrollIntoView({behavior:'smooth'})});
 addEventListener('hashchange',route);route();
 }
 </script>

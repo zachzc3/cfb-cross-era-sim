@@ -2,6 +2,7 @@
 Usage: python build_cfbd.py <cfbd_dir> <site_dir> <ratings_games_dir>
 Writes:
   <site_dir>/history.json   every game with at least one FBS (top-division) team, 1869-2026
+  <site_dir>/confs.json     each season's conferences and their top-division members
                             row: season, day, home, away, home pts, away pts, neutral, postseason, venue, venue estimated, attendance, note, division flags (1 home top-div, 2 away)
   <ratings_games_dir>/<year>.json + teams.json   1869-2026 input for ratings.py
 """
@@ -33,6 +34,7 @@ for t in teams_raw:
 logos = set(f[:-4] for f in os.listdir(os.path.join(site, 'logos')))
 games, everfbs, seen_names = [], set(), {}
 by_year = {}
+confs = {}   # season -> conference -> FBS team ids
 for y in range(1869, 2027):
     p = os.path.join(cdir, f'g{y}.json')
     if not os.path.exists(p): print('missing', y, file=sys.stderr); continue
@@ -41,6 +43,8 @@ for y in range(1869, 2027):
         hf, af = g.get('homeClassification') == 'fbs', g.get('awayClassification') == 'fbs'
         if not (hf or af): continue
         h, a = g['homeId'], g['awayId']
+        for f, i, c in ((hf, h, g.get('homeConference')), (af, a, g.get('awayConference'))):
+            if f and c and c != 'FBS Independents': confs.setdefault(g['season'], {}).setdefault(c, set()).add(str(i))
         if hf: everfbs.add(h)
         if af: everfbs.add(a)
         for i, n in ((h, g['homeTeam']), (a, g['awayTeam'])):
@@ -63,6 +67,7 @@ first = {}
 for g in games:
     for t in (g[2], g[3]): first.setdefault(t, g[0])
 json.dump(dict(d0=str(D0), venues=venues, teams=teams, games=games), open(os.path.join(site, 'history.json'), 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+json.dump({y: {c: sorted(v) for c, v in sorted(cc.items())} for y, cc in sorted(confs.items())}, open(os.path.join(site, 'confs.json'), 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
 
 os.makedirs(rdir, exist_ok=True)
 for y, G in by_year.items(): json.dump(G, open(os.path.join(rdir, f'{y}.json'), 'w'))
