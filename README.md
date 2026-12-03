@@ -2,7 +2,7 @@
 
 Pick any two FBS team-seasons from 2005 to 2026 (say, 2019 Alabama vs 2026 Alabama) and simulate the game 10,000 times.
 
-The **Elo by team** tab (`#elo`) charts up to three programs game by game since 2005, with a star at each team's highest Elo and a frown at its lowest.
+The **Elo by team** tab (`#elo`) charts up to three programs game by game since 2005, with a star at each team's highest Elo and a frown at its lowest. Team logos (`logos/`, 96px PNGs from ESPN's public logo CDN) mark each line's latest point.
 
 Open `index.html` through a local server (it loads `ratings.json` and `elo.json`):
 

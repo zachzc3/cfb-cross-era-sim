@@ -85,6 +85,8 @@ td.win{font-weight:700}
 .leg td,.leg th{vertical-align:middle}
 .leg small{display:block;color:var(--mute);font-size:13px;white-space:normal}
 .ico{vertical-align:-3px;margin-right:4px}
+.lg{vertical-align:middle;margin-right:8px;background:#fff;border-radius:50%;padding:2px;object-fit:contain}
+.chip{padding-left:6px}
 @media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.teams{grid-template-columns:minmax(0,1fr)}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}table{font-size:13px}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{content:none}}
@@ -367,14 +369,14 @@ function resultTxt(e){
 function renderElo(){
   if(!E)return;
   eColors();
-  $('chips').innerHTML=eTeams.length?eTeams.map(id=>`<span class="chip"><span class="dot" style="background:${eCols[id]}"></span>${esc(tName(id))}<button data-id="${esc(id)}" aria-label="Remove ${esc(tName(id))}">×</button></span>`).join(''):'<span class="note">Add a team to start.</span>';
+  $('chips').innerHTML=eTeams.length?eTeams.map(id=>`<span class="chip" style="border-color:${eCols[id]}"><img class="lg" src="logos/${esc(id)}.png" alt="" width="24" height="24">${esc(tName(id))}<button data-id="${esc(id)}" aria-label="Remove ${esc(tName(id))}">×</button></span>`).join(''):'<span class="note">Add a team to start.</span>';
   drawElo();renderLeg();
 }
 const es=$('esvg'),tip=$('etip');
 function drawElo(){
   if(!E||$('vElo').hidden)return;
   const W=es.clientWidth,H=es.clientHeight;if(!W)return;
-  const narrow=W<520,pl=narrow?38:46,pr=14,pt=18,pb=30,iw=W-pl-pr,ih=H-pt-pb;
+  const narrow=W<520,pl=narrow?38:46,pr=narrow?30:42,pt=18,pb=30,iw=W-pl-pr,ih=H-pt-pb;
   const S=eTeams.map(id=>({id,p:series(id)})).filter(s=>s.p.length);
   let lo=1500,hi=1500;for(const s of S)for(const p of s.p){lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}
   lo=Math.floor((lo-30)/50)*50;hi=Math.ceil((hi+30)/50)*50;
@@ -394,6 +396,11 @@ function drawElo(){
     s+=`<path d="${dash}" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 4" fill="none" opacity=".7"/><path d="${solid}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linejoin="round"/>`;
   }
   const bgc=getComputedStyle(document.body).backgroundColor;
+  const R=narrow?12:16,ends=S.map(({id,p})=>({id,x:X(p[p.length-1].x),y:Y(p[p.length-1].y)})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)if(Math.abs(ends[i].x-ends[i-1].x)<2*R&&ends[i].y-ends[i-1].y<2*R+2)ends[i].ly=(ends[i-1].ly??ends[i-1].y)+2*R+2;
+  for(const e of ends){const ly=Math.min(pt+ih-R,e.ly??e.y),lx=Math.min(W-R-2,e.x+R+4);
+    s+=`<line x1="${e.x}" y1="${e.y}" x2="${lx}" y2="${ly}" stroke="${eCols[e.id]}" stroke-width="1.5"/>`;
+    s+=`<circle cx="${lx}" cy="${ly}" r="${R}" fill="#fff" stroke="${eCols[e.id]}" stroke-width="2.5"/><image href="logos/${esc(e.id)}.png" x="${lx-R*.72}" y="${ly-R*.72}" width="${R*1.44}" height="${R*1.44}"><title>${esc(tName(e.id))}</title></image>`}
   for(const {id,p} of S){
     const g=p.filter(q=>q.e.length>2);if(!g.length)continue;
     const mx=g.reduce((a,b)=>b.y>a.y?b:a),mn=g.reduce((a,b)=>b.y<a.y?b:a);
@@ -425,7 +432,7 @@ function renderLeg(){
   $('eleg').innerHTML=`<thead><tr><th>Team</th><th>Latest</th><th>Highest</th><th>Lowest</th><th>Average</th></tr></thead><tbody>`+
     S.map(({id,p})=>{const g=p.filter(q=>q.e.length>2);if(!g.length)return `<tr><td>${esc(tName(id))}</td><td colspan="4">No games in these seasons</td></tr>`;
       const mx=g.reduce((a,b)=>b.y>a.y?b:a),mn=g.reduce((a,b)=>b.y<a.y?b:a),lt=g[g.length-1],avg=Math.round(g.reduce((a,b)=>a+b.y,0)/g.length);
-      return `<tr><td><span class="dot" style="background:${eCols[id]}"></span><b>${esc(tName(id))}</b></td><td><b>${lt.y}</b><small>${esc(fmtD(dayDate(lt.e[0])))}</small></td>${cell(mx,'star',eCols[id])}${cell(mn,'frown',eCols[id])}<td>${avg}</td></tr>`}).join('')+'</tbody>';
+      return `<tr><td><img class="lg" src="logos/${esc(id)}.png" alt="" width="28" height="28"><b>${esc(tName(id))}</b></td><td><b>${lt.y}</b><small>${esc(fmtD(dayDate(lt.e[0])))}</small></td>${cell(mx,'star',eCols[id])}${cell(mn,'frown',eCols[id])}<td>${avg}</td></tr>`}).join('')+'</tbody>';
 }
 $('eAdd').onclick=()=>{const id=$('eTeam').value;
   if(eTeams.includes(id))return;
