@@ -2,7 +2,9 @@
 
 Pick any two FBS team-seasons from 2005 to 2026 (say, 2019 Alabama vs 2026 Alabama) and simulate the game 10,000 times.
 
-Open `index.html` through a local server (it loads `ratings.json`):
+The **Elo by team** tab (`#elo`) charts up to three programs game by game since 2005, with a star at each team's highest Elo and a frown at its lowest.
+
+Open `index.html` through a local server (it loads `ratings.json` and `elo.json`):
 
 ```
 python -m http.server 8000
@@ -11,7 +13,7 @@ python -m http.server 8000
 ## How the ratings are built
 
 - `scripts/fetch.py <games_dir>` downloads every completed FBS game score from ESPN's public scoreboard, 2005–2026.
-- `scripts/ratings.py <games_dir> ratings.json` builds two ratings per team-season:
+- `scripts/ratings.py <games_dir> ratings.json` builds two ratings per team-season, and writes `elo.json` (every team's Elo after every game) next to it:
   - **Points rating**: per-season ridge fit of points scored and allowed, adjusted for opponent and home field, with margins capped at 38. Gives offense, defense and net ratings (points vs an average FBS team).
   - **Elo**: margin-aware Elo carried across seasons (start 1500 in 2005, 1/3 regression to the mean each offseason), converted to points using real margins from 2008 on.
 

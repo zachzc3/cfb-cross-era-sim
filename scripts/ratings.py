@@ -25,6 +25,10 @@ elo = {}
 pairs = []         # (pre-game elo diff incl hfa, margin) for calibration
 resid_all = []
 hfas = []
+hist = {}
+import datetime as _dt
+D0 = _dt.date(2005, 1, 1)
+day = lambda ds: (_dt.date.fromisoformat(ds) - D0).days
 lastd = ''
 for y in YEARS:
     G = sorted(load(y), key=lambda g: g['d'])
@@ -82,6 +86,9 @@ for y in YEARS:
     peak = {}
     rec = {t: [0, 0] for t in fbs}
     pf = {t: [0, 0, 0] for t in fbs}
+    first = day(G[0]['d']) - 4
+    for t in fbs:
+        hist.setdefault(t, []).append([first, round(elo.get(t, 1500))])
     for g in G:
         h, a = tid(g['h']), tid(g['a'])
         if h == a: continue
@@ -97,6 +104,9 @@ for y in YEARS:
         ch = K * mult * (sh - ph)
         if h != FCS: elo[h] += ch
         if a != FCS: elo[a] -= ch
+        loc = 'n' if g['n'] else None
+        for t, o, s_, o_, l in ((h, g['a'], g['hs'], g['as_'], loc or 'h'), (a, g['h'], g['as_'], g['hs'], loc or 'a')):
+            if t != FCS: hist[t].append([day(g['d']), round(elo[t]), o, s_, o_, l])
         for t, s, o in ((h, g['hs'], g['as_']), (a, g['as_'], g['hs'])):
             if t == FCS: continue
             peak[t] = max(peak.get(t, 0), elo[t])
@@ -124,4 +134,7 @@ import datetime as dt
 ld = dt.date.fromisoformat(lastd)
 meta = dict(hfa=round(sum(hfas)/len(hfas),1), thru=f'Data runs through games of {ld:%B} {ld.day}, {ld.year}; 2026 ratings will move with conference title games and the playoff.', eloPts=round(slope, 4), sd=round(sd, 2), hfaElo=HFA_ELO, years=[min(YEARS), max(YEARS)])
 json.dump(dict(meta=meta, rows=rows), open(out, 'w'), separators=(',', ':'))
+ids = set(hist) | {e[2] for v in hist.values() for e in v if len(e) > 2}
+tm = {i: [teams.get(i, {}).get('name', i), teams.get(i, {}).get('color') or '666666', teams.get(i, {}).get('alt') or ''] for i in ids}
+json.dump(dict(d0=str(D0), teams=tm, fbs=sorted(hist), h=hist), open(os.path.join(os.path.dirname(out) or '.', 'elo.json'), 'w'), separators=(',', ':'))
 print('slope pts/elo', slope, 'resid sd', sd, 'rows', len(rows), file=sys.stderr)
