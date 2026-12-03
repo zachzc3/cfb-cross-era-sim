@@ -1,0 +1,75 @@
+"""Turn CollegeFootballData downloads into the site's data files.
+Usage: python build_cfbd.py <cfbd_dir> <site_dir> <ratings_games_dir>
+Writes:
+  <site_dir>/history.json   every game with at least one FBS (top-division) team, 1869-2026
+  <ratings_games_dir>/<year>.json + teams.json   2005-2026 input for ratings.py
+"""
+import json, sys, os, datetime as dt
+
+cdir, site, rdir = sys.argv[1:4]
+teams_raw = json.load(open(os.path.join(cdir, 'teams.json'), encoding='utf8'))
+venues_raw = json.load(open(os.path.join(cdir, 'venues.json'), encoding='utf8'))
+D0 = dt.date(1869, 1, 1)
+
+vidx, venues = {}, []
+def add_venue(key, name, city, state, lat, lon, country):
+    if key in vidx: return vidx[key]
+    vidx[key] = len(venues)
+    venues.append([name or '', city or '', state or '', round(lat, 4) if lat is not None else None, round(lon, 4) if lon is not None else None, country or ''])
+    return vidx[key]
+for v in venues_raw:
+    add_venue(v['id'], v.get('name'), v.get('city'), v.get('state'), v.get('latitude'), v.get('longitude'), v.get('countryCode'))
+
+T = {}
+for t in teams_raw:
+    loc = t.get('location') or {}
+    hv = None
+    if loc.get('venueId') in vidx: hv = vidx[loc['venueId']]
+    elif loc.get('latitude') is not None:
+        hv = add_venue(('team', t['id']), loc.get('name'), loc.get('city'), loc.get('state'), loc.get('latitude'), loc.get('longitude'), loc.get('countryCode'))
+    T[t['id']] = dict(name=t['school'], color=(t.get('color') or '#666666').lstrip('#'), alt=(t.get('alternateColor') or '').lstrip('#'), hv=hv)
+
+logos = set(f[:-4] for f in os.listdir(os.path.join(site, 'logos')))
+games, everfbs, seen_names = [], set(), {}
+by_year = {}
+for y in range(1869, 2027):
+    p = os.path.join(cdir, f'g{y}.json')
+    if not os.path.exists(p): print('missing', y, file=sys.stderr); continue
+    for g in json.load(open(p, encoding='utf8')):
+        if g.get('homePoints') is None or g.get('awayPoints') is None: continue
+        hf, af = g.get('homeClassification') == 'fbs', g.get('awayClassification') == 'fbs'
+        if not (hf or af): continue
+        h, a = g['homeId'], g['awayId']
+        if hf: everfbs.add(h)
+        if af: everfbs.add(a)
+        for i, n in ((h, g['homeTeam']), (a, g['awayTeam'])):
+            seen_names.setdefault(i, n)
+        d = dt.date.fromisoformat(g['startDate'][:10])
+        v, est = -1, 0
+        if g.get('venueId') in vidx: v = vidx[g['venueId']]
+        elif not g.get('neutralSite') and T.get(h, {}).get('hv') is not None: v, est = T[h]['hv'], 1
+        note = (g.get('notes') or '').strip()
+        post = 1 if g.get('seasonType') == 'postseason' else 0
+        games.append([g['season'], (d - D0).days, str(h), str(a), g['homePoints'], g['awayPoints'], 1 if g.get('neutralSite') else 0, post, v, est, g.get('attendance') or 0, note])
+        if 2005 <= g['season'] <= 2026:
+            by_year.setdefault(g['season'], []).append(dict(d=g['startDate'][:10], h=str(h), a=str(a), hs=g['homePoints'], as_=g['awayPoints'], n=bool(g.get('neutralSite')), st=3 if post else 2))
+
+games.sort(key=lambda r: (r[1], r[2]))
+teams = {}
+for i in set(int(g[2]) for g in games) | set(int(g[3]) for g in games):
+    t = T.get(i, {})
+    teams[str(i)] = [t.get('name') or seen_names.get(i, str(i)), t.get('color') or '666666', t.get('alt') or '', t.get('hv'), 1 if i in everfbs else 0, 1 if str(i) in logos else 0]
+first = {}
+for g in games:
+    for t in (g[2], g[3]): first.setdefault(t, g[0])
+json.dump(dict(d0=str(D0), venues=venues, teams=teams, games=games), open(os.path.join(site, 'history.json'), 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+
+os.makedirs(rdir, exist_ok=True)
+for y, G in by_year.items(): json.dump(G, open(os.path.join(rdir, f'{y}.json'), 'w'))
+json.dump({k: {'name': v[0], 'full': v[0], 'abbr': '', 'color': v[1], 'alt': v[2]} for k, v in teams.items()}, open(os.path.join(rdir, 'teams.json'), 'w', encoding='utf8'), ensure_ascii=False)
+
+fb = [k for k, v in teams.items() if v[4]]
+print('games', len(games), 'teams', len(teams), 'ever-FBS', len(fb), 'venues', len(venues),
+      'games with venue', sum(1 for g in games if g[8] >= 0), 'estimated', sum(g[9] for g in games),
+      'ever-FBS without home location', sum(1 for k in fb if teams[k][3] is None), file=sys.stderr)
+for y in (1925, 1970, 2005, 2006, 2019, 2026): print(y, len([g for g in games if g[0] == y]), file=sys.stderr)
