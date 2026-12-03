@@ -2,6 +2,7 @@
 Usage: python build_cfbd.py <cfbd_dir> <site_dir> <ratings_games_dir>
 Writes:
   <site_dir>/history.json   every game with at least one FBS (top-division) team, 1869-2026
+                            (an overtime game has a 14th field: the tied score after regulation; known 2001 on)
   <site_dir>/confs.json     each season's conferences and their top-division members
                             row: season, day, home, away, home pts, away pts, neutral, postseason, venue, venue estimated, attendance, note, division flags (1 home top-div, 2 away)
   <ratings_games_dir>/<year>.json + teams.json   1869-2026 input for ratings.py
@@ -56,6 +57,9 @@ for y in range(1869, 2027):
         note = (g.get('notes') or '').strip()
         post = 1 if g.get('seasonType') == 'postseason' else 0
         games.append([g['season'], (d - D0).days, str(h), str(a), g['homePoints'], g['awayPoints'], 1 if g.get('neutralSite') else 0, post, v, est, g.get('attendance') or 0, note, (1 if hf else 0) | (2 if af else 0)])
+        hl, al = g.get('homeLineScores') or [], g.get('awayLineScores') or []
+        if len(hl) > 4 and len(al) > 4 and sum(hl[:4]) == sum(al[:4]) and sum(hl) == g['homePoints'] and sum(al) == g['awayPoints']:
+            games[-1].append(sum(hl[:4]))   # went to overtime: tied score at the end of regulation
         by_year.setdefault(g['season'], []).append(dict(d=g['startDate'][:10], h=str(h), a=str(a), hs=g['homePoints'], as_=g['awayPoints'], n=bool(g.get('neutralSite')), st=3 if post else 2, hf=hf, af=af))
 
 games.sort(key=lambda r: (r[1], r[2]))

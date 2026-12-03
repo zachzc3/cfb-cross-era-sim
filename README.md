@@ -8,6 +8,8 @@ The **Team history** tab (`#team`) covers every game involving a top-division te
 
 The **Season** tab (`#season`) re-ranks any season from 1869 to 2026 with the site's points rating. Change the score of any game and the whole season re-ranks at once; replay the season 2,000 times to see how often each team comes out on top. The final AP poll (from 1936), the CFP rankings (from 2014) and ESPN's FPI (from 2005) sit alongside for comparison. FPI itself can't be recomputed after an edit, so what-ifs use the site's own ratings.
 
+The **No overtime** switch turns every game that went to overtime into a tie at the score after regulation, then re-ranks the season (and replays it with ties allowed). Overtime games are found from quarter-by-quarter scores, which the data has from 2001 (partly) and 2002 on, so it can't be shown for 1996–2000. Replays of seasons before 1996 now allow ties too, as the games did then.
+
 At the bottom of the Season tab, **Try another era's postseason** keeps a season's real regular season (plus any scores you changed) and crowns the champion another era's way: the old bowl system with its classic tie-ins and a poll-style final ranking, a BCS #1 vs #2 title game, or a 4, 8, 12, 16 or 24-team playoff (optionally with automatic bids for the top five conference champions). Play it once, or simulate it 5,000 times for each team's title odds. Teams are ranked to pick the field like the polls: the rating minus 5 points per loss, the weighting that best matches the real final AP polls.
 
 Open `index.html` through a local server (it loads `ratings.json`, `elo.json`, `history.json`, `seasonref.json`, `confs.json` and `states.json`):
