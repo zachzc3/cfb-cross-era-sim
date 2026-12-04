@@ -6,6 +6,8 @@ The **Elo by team** tab (`#elo`) charts up to three programs game by game since 
 
 The **Team history** tab (`#team`) covers every game involving a top-division team since 1869: records by any span of seasons (slider), season-by-season wins and losses, maps of opponents and stadiums, every opponent's series record, and game-by-game series detail.
 
+The **Coaches** tab (`#coach`) compares up to three head coaches: records, bowl and playoff results, record against AP-ranked teams, final AP finishes, their best teams by the site's rating, a chart of career wins or team rating by career or calendar year, every game their teams played against each other, and a season-by-season list. Coaches come from each season's Wikipedia article (the first-listed coach gets the whole season).
+
 The **Season** tab (`#season`) re-ranks any season from 1869 to 2026 with the site's points rating. Change the score of any game and the whole season re-ranks at once; replay the season 2,000 times to see how often each team comes out on top. The final AP poll (from 1936), the CFP rankings (from 2014) and ESPN's FPI (from 2005) sit alongside for comparison. FPI itself can't be recomputed after an edit, so what-ifs use the site's own ratings.
 
 The **No overtime** switch turns every game that went to overtime into a tie at the score after regulation, then re-ranks the season (and replays it with ties allowed). Overtime games are found from quarter-by-quarter scores, which the data has from 2001 (partly) and 2002 on, so it can't be shown for 1996–2000. Replays of seasons before 1996 now allow ties too, as the games did then.
