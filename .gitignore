@@ -1,2 +1,3 @@
 cfbd.key
 *.key
+__pycache__/
