@@ -157,6 +157,7 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .atl b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.atl span.n{font-weight:600}
 .att ol{list-style:none;margin:0;padding:0}.att li{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px;cursor:pointer}.att li img,.att li .dot{width:20px;height:20px;object-fit:contain;flex:none}.att li .dot{border-radius:50%;display:inline-block}
 .att li .k{width:16px;color:var(--mute);font-size:12px}.att li .v{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}.att li.me{font-weight:700}
+#bTbl .mv{display:inline;font-size:11px;margin-left:4px}#bTbl .mv.up{color:#2b8a3e}#bTbl .mv.dn{color:#c92a2a}
 #rsSched td,#rsSched th{vertical-align:top;text-align:start}#rsSimOut .n,#rsSched .n{text-align:end;font-variant-numeric:tabular-nums}#rsSched small{display:block;color:var(--mute);font-size:12px}
 .rlc{border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-height:96px;background:var(--card);transition:background .15s,border-color .15s}
 .rlc.lab{border-style:dashed;border-width:2px}
@@ -575,7 +576,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><h2>All-time rankings</h2><p class="note" id="bAtNote" style="margin:0 0 12px"></p><div class="atg" id="bAt"></div></div>
 <div class="card" style="margin-top:20px"><h2 id="bIdxH">Blue Blood Index</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label>Measured by</label><div class="seg" id="bIxM"><button data-v="uni">Everything, 1869 on</button><button data-v="chart">Same as the chart</button></div></div>
-  <div id="bIxSW"><label for="bIxA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="bIxA" style="width:auto" aria-label="First season"></select><span>to</span><select id="bIxB" style="width:auto" aria-label="Last season"></select></div></div></div>
+  <div id="bIxSW"><label for="bIxA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="bIxA" style="width:auto" aria-label="First season"></select><span>to</span><select id="bIxB" style="width:auto" aria-label="Last season"></select><button id="bIxPlay" class="primary" style="min-width:96px">▶ Play</button></div></div></div>
+  <p class="note" id="bIxPN" style="margin:0 0 8px" hidden></p>
   <div class="presets" id="bIxP" style="margin:0 0 10px"></div>
   <details id="bIxWD" open style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:600">Weights: <span id="bIxWS"></span></summary>
     <div class="presets" id="bIxWP" style="margin:8px 0"></div>
@@ -586,7 +588,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><h2 id="bWH">Most wins</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label for="bWA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="bWA" style="width:auto" aria-label="First season"></select><span>to</span><select id="bWB" style="width:auto" aria-label="Last season"></select></div></div>
   <div><label>Rank by</label><div class="seg" id="bWM"><button data-v="w">Wins</button><button data-v="waa">Wins above average</button></div></div>
-  <div><label>Lines on the chart</label><div class="seg" id="bWN"><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div></div>
+  <div><label>Lines on the chart</label><div class="seg" id="bWN"><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div>
+  <div><button id="bWPlay" class="primary" style="min-width:96px">▶ Play</button></div></div>
   <div class="presets" id="bWP" style="margin:0 0 10px"></div>
   <div class="fig" id="bWFig" style="min-height:0"><svg id="bWSvg" role="img" aria-label="Wins added up season by season for the programs with the most wins" style="position:static;display:block;width:100%"></svg><div class="tip" id="bWTip" hidden></div></div>
   <p class="note" id="bWNote" style="margin:6px 0 8px"></p>
@@ -2302,7 +2305,7 @@ function bUni(a,b){const key=a+'-'+b+bPollKey()+JSON.stringify(bWts())+(bSt.vac?
 function renderUniTable(){
   let a=Math.max(1869,Math.min(BY1,+bSt.ia||1869)),b=Math.max(1869,Math.min(BY1,+bSt.ib||BY1));if(a>b)[a,b]=[b,a];
   const yo=(v)=>{let o='';for(let y=1869;y<=BY1;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};
-  $('bIxA').innerHTML=yo(a);$('bIxB').innerHTML=yo(b);
+  $('bIxA').innerHTML=yo(a);$('bIxB').innerHTML=yo(b);if(bIxPY)b=Math.max(a,Math.min(b,bIxPY));
   $('bIxP').innerHTML=BIXP.map((p,i)=>`<button data-i="${i}" aria-pressed="${p[1]===a&&p[2]===b}">${p[0]}</button>`).join('')+`<button data-i="chart">Match the chart (${bV().join('–')})</button>`;
   const {rows:R0,cov}=bUni(a,b),lbl=a===b?a:a+'–'+b,pn=bPollKey()==='both'?'AP and Coaches polls':bPollKey()==='ap'?'AP poll':'Coaches Poll',pc=v=>(v*100).toFixed(v*100%1?1:0);
   $('bIdxH').textContent=`Blue Blood Index, ${lbl}`;
@@ -2323,16 +2326,16 @@ function renderUniTable(){
   const KS={idx:o=>o.idx,n:o=>bName(o.id),tt:o=>o.tt,w:o=>o.w,pct:o=>o.pct,waa:o=>o.sg?o.waa:-1e9,e25:o=>o.e25,e5:o=>o.e5,e1:o=>o.e1,ept:o=>o.ept,wk:o=>o.wk,pts:o=>o.pts},ok=!!KS[bSort.k]&&(cov||!['wk','pts'].includes(bSort.k)),key=ok?KS[bSort.k]:KS.idx,sd=ok?bSort.d:-1;
   const rows=R0.slice().sort((x,y)=>{const p=key(x),q=key(y);return (p<q?-1:p>q?1:0)*sd||y.idx-x.idx});
   const th=(k,l)=>`<th data-k="${k}" aria-sort="${bSort.k===k?(bSort.d>0?'ascending':'descending'):'none'}"><button>${l}${bSort.k===k?(bSort.d>0?' ↑':' ↓'):''}</button></th>`;
-  const show=bAll?rows:rows.slice(0,25),mxI=Math.max(1,...R0.map(o=>o.idx));
+  const show=bAll?rows:rows.slice(0,25),mxI=Math.max(1,...R0.map(o=>o.idx)),mv=o=>{if(!bIxPrev)return '';const p=bIxPrev.get(o.id);if(!p)return ' <small class="mv up">new</small>';const d=p-o.rk;return d?` <small class="mv ${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</small>`:''};
   $('bTbl').innerHTML=`<thead><tr><th>#</th>${th('n','Team')}${th('idx','Index')}${th('tt','Titles')}${th('w','Wins')}${th('pct','Record')}${th('waa','Wins above avg')}${th('e25','Elo top 25')}${th('e5','Elo top 5')}${th('e1','Elo #1')}${cov?th('wk','Weeks ranked')+th('pts','Poll points'):''}</tr></thead><tbody>`+
-    show.map(o=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td>${o.rk}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td><b>${o.idx.toFixed(1)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${(o.idx/mxI*100).toFixed(1)}%;max-width:90px;background:${bCol(o.id)}"></span></td><td>${o.tt?o.tt+trophy(o.id,(TT[o.id]?TT[o.id].n:[]).find(y=>y>=a&&y<=b),14):''}</td><td>${o.w.toLocaleString()}</td><td>${o.w}–${o.l}${o.t?'–'+o.t:''} <small style="display:inline">${(o.pct*100).toFixed(1)}%</small></td><td>${o.sg?(o.waa>=0?'+':'−')+Math.abs(o.waa).toFixed(1):''}</td><td>${o.e25||''}</td><td>${o.e5||''}</td><td>${o.e1||''}</td>${cov?`<td>${o.wk?o.wk.toLocaleString():''}</td><td>${o.pts?o.pts.toLocaleString():''}</td>`:''}</tr>`).join('')+'</tbody>';
+    show.map(o=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td style="white-space:nowrap">${o.rk}${mv(o)}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td><b>${o.idx.toFixed(1)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${(o.idx/mxI*100).toFixed(1)}%;max-width:90px;background:${bCol(o.id)}"></span></td><td>${o.tt?o.tt+trophy(o.id,(TT[o.id]?TT[o.id].n:[]).find(y=>y>=a&&y<=b),14):''}</td><td>${o.w.toLocaleString()}</td><td>${o.w}–${o.l}${o.t?'–'+o.t:''} <small style="display:inline">${(o.pct*100).toFixed(1)}%</small></td><td>${o.sg?(o.waa>=0?'+':'−')+Math.abs(o.waa).toFixed(1):''}</td><td>${o.e25||''}</td><td>${o.e5||''}</td><td>${o.e1||''}</td>${cov?`<td>${o.wk?o.wk.toLocaleString():''}</td><td>${o.pts?o.pts.toLocaleString():''}</td>`:''}</tr>`).join('')+'</tbody>';
   $('bMore').textContent=bAll?'Show the top 25':`Show all ${rows.length} programs`;$('bMore').hidden=rows.length<=25;
 }
 /* most wins over any span: each program's wins season by season (official or as played, per the switch) */
 /* sos.json, per program and season: [games, average opponent Elo going in, wins an average top-division team would
    expect against that schedule at the same sites, actual wins (ties half)]. Only games in our game data have an Elo.
    With official records, vacated games come off (the expected wins shrink with them) and forfeits flip the result. */
-let bWC={},bWAll=false,bWSort=null,bLoaded=false;
+let bWC={},bWAll=false,bWSort=null,bLoaded=false,bWPT=0,bIxPT=0,bIxPY=0,bIxPrev=null;
 const bSos=(id,y)=>{const q=BSOS[id]&&BSOS[id][y];if(!q)return null;let [g,op,ex,ac]=q;const v=!bSt.vac&&BVAC[id]&&BVAC[id][y];
   if(v){const g2=Math.max(0,g+v[0]+v[1]+v[2]);ex=g?ex*g2/g:0;ac=Math.max(0,ac+v[0]+v[2]/2);g=g2}return [g,op,ex,ac]};
 function bWinsRange(a,b){const key=a+'-'+b+(bSt.vac?'v':'o');if(bWC[key])return bWC[key];const rows=[];
@@ -2356,7 +2359,16 @@ function renderAllTime(){
     return `<div class="att"><h3>${h}${sub?` <small style="text-transform:none;letter-spacing:0">· ${sub}</small>`:''}</h3><div class="atl" data-id="${esc(id)}">${bIcon(id)}<div><span class="n">${esc(nm(id))}</span><b>${f(v)}</b></div></div><ol>`+
       L.slice(1).map(([id,v],i)=>`<li data-id="${esc(id)}"><span class="k">${i+2}</span>${bIcon(id)}<span>${esc(nm(id))}</span><span class="v">${f(v)}</span></li>`).join('')+'</ol></div>'}).join('');
   $('bAtNote').textContent=`The all-time leaders, 1869 to now, whatever the eras say: the top 5 in each category. ${bSt.vac?'Wins the NCAA later vacated or forfeited count, as played.':'Wins follow the NCAA’s official records (vacated wins left out).'} Poll categories start with the AP poll in 1936. Tap a team to open its Team history.`}
-function renderWins(){
+/* play: the race season by season, the leaders at each point on the lines */
+function bWStop(){clearInterval(bWPT);bWPT=0;$('bWPlay').textContent='▶ Play'}
+function bWPlay(){if(bWPT){bWStop();renderWins();return}
+  let a=Math.max(1869,Math.min(BY1,+bSt.wa||1869)),b=Math.max(1869,Math.min(BY1,+bSt.wb||BY1));if(a>b)[a,b]=[b,a];if(b-a<2)return;
+  const wa=bSt.wm==='waa',N=+bSt.wn||5,R0=bWinsRange(a,b),st=Math.max(1,Math.round((b-a)/170)),lbl=a===b?String(a):a+'–'+b;let y=a+1;
+  const frame=()=>{if($('vBB').hidden){bWStop();return}const k=y-a,mk=o=>(wa?o.cumA:o.cum)[k];
+    const top=R0.slice().sort((p,q)=>mk(q)-mk(p)).slice(0,N);$('bWH').textContent=`${wa?'Wins above average':'Most wins'}, ${a}–${y}`;drawWins(a,b,top,wa,y);
+    if(y>=b){bWStop();renderWins();return}y=Math.min(b,y+st)};
+  $('bWPlay').textContent='❚❚ Pause';frame();bWPT=setInterval(frame,90)}
+function renderWins(){if(bWPT)bWStop();
   let a=Math.max(1869,Math.min(BY1,+bSt.wa||1869)),b=Math.max(1869,Math.min(BY1,+bSt.wb||BY1));if(a>b)[a,b]=[b,a];
   const yo=v=>{let o='';for(let y=1869;y<=BY1;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};
   $('bWA').innerHTML=yo(a);$('bWB').innerHTML=yo(b);
@@ -2380,28 +2392,29 @@ function renderWins(){
     show.map(o=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td>${o.rk}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td>${wa?'':'<b>'}${o.w.toLocaleString()}${wa?'':'</b>'}</td><td>${o.w}–${o.l}${o.t?'–'+o.t:''}</td><td>${(o.pct*100).toFixed(1)}%</td><td>${o.op?Math.round(o.op):''}</td><td>${o.sg?o.ex.toFixed(1):''}</td><td>${o.sg?(wa?'<b>':'')+sg(o.waa)+(wa?'</b>':''):''}</td><td>${o.sg?sg(o.waa/o.sg*12):''}</td><td>${o.n}</td></tr>`).join('')+'</tbody>';
   renderAllTime();
   $('bWMore').textContent=bWAll?'Show the top 25':`Show all ${rows.length} programs`;$('bWMore').hidden=rows.length<=25}
-function drawWins(a,b,top,wa){const cv=t=>wa?t.cumA:t.cum,fv=v=>wa?(v>=0?'+':'−')+Math.abs(v).toFixed(1):v.toLocaleString();
+function drawWins(a,b,top,wa,cut){const k=cut?Math.max(1,Math.min(b,cut)-a+1):b-a+1,cv=t=>(wa?t.cumA:t.cum).slice(0,k),fv=v=>wa?(v>=0?'+':'−')+Math.abs(v).toFixed(1):v.toLocaleString();
   const svg=$('bWSvg'),fig=$('bWFig'),tp=$('bWTip'),W=svg.clientWidth;if(!W)return;
   const narrow=W<560,H=narrow?300:400,pl=narrow?40:52,pr=narrow?10:178,pt=14,pb=28,n=b-a+1;
   svg.style.height=H+'px';svg.setAttribute('height',H);
   if(!top.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6">No games in these seasons</text>`;return}
-  const all=top.flatMap(cv),M=Math.max(1,...all),m0=Math.min(0,...all),X=y=>pl+(n>1?(y-a)/(n-1):.5)*(W-pl-pr),Y=v=>pt+(1-(v-m0)/(M-m0))*(H-pt-pb);
+  const all=top.flatMap(cv),M=Math.max(wa?5:10,...all),m0=Math.min(0,...all),X=y=>pl+(n>1?(y-a)/(n-1):.5)*(W-pl-pr),Y=v=>pt+(1-(v-m0)/(M-m0))*(H-pt-pb);
   const step=[1,2,5,10,20,25,50,100,200,250,500].find(s=>(M-m0)/s<=6)||1000,ys=[1,2,5,10,20,25,50].find(s=>n/s<=(narrow?5:10))||100;
   let o='';
   for(let v=Math.ceil(m0/step)*step;v<=M;v+=step)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v===0&&m0<0?.35:.1}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${wa&&v>0?'+':''}${(v||0).toLocaleString()}</text>`;
   for(let y=Math.ceil(a/ys)*ys;y<=b;y+=ys)o+=`<text x="${X(y)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`;
   /* end labels, pushed apart so they don't overlap */
-  const lab=top.map(o=>({o,y:Y(cv(o)[n-1])})).sort((p,q)=>p.y-q.y);for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+17);
+  const lab=top.map(o=>({o,y:Y(cv(o)[k-1])})).sort((p,q)=>p.y-q.y);for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+17);
   const over=lab.length?lab[lab.length-1].y-(H-pb):0;if(over>0)for(const l of lab)l.y-=over;
   top.slice().reverse().forEach(t=>{const pts=cv(t).map((v,i)=>`${X(a+i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
     o+=`<polyline class="wl" data-id="${esc(t.id)}" points="${pts}" fill="none" stroke="${bTCol(t.id)}" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/>`});
   if(!narrow)for(const l of lab){const t=l.o,lg=BLOGO.has(String(t.id))?`<image href="logos/${esc(t.id)}.png" x="${W-pr+8}" y="${l.y-8}" width="16" height="16"/>`:`<circle cx="${W-pr+16}" cy="${l.y}" r="6" fill="${bTCol(t.id)}"/>`;
-    o+=`<g class="wlab" data-id="${esc(t.id)}"><line x1="${X(b)}" x2="${W-pr+6}" y1="${Y(cv(t)[n-1])}" y2="${l.y}" stroke="${bTCol(t.id)}" opacity=".5"/>${lg}<text x="${W-pr+28}" y="${l.y+4}" font-size="12" fill="currentColor"><tspan font-weight="600">${esc(bName(t.id))}</tspan> ${fv(cv(t)[n-1])}</text></g>`}
+    o+=`<g class="wlab" data-id="${esc(t.id)}"><line x1="${X(a+k-1)}" x2="${W-pr+6}" y1="${Y(cv(t)[k-1])}" y2="${l.y}" stroke="${bTCol(t.id)}" opacity=".5"/>${lg}<text x="${W-pr+28}" y="${l.y+4}" font-size="12" fill="currentColor"><tspan font-weight="600">${esc(bName(t.id))}</tspan> ${fv(cv(t)[k-1])}</text></g>`}
+  if(cut)o+=`<text x="${pl+14}" y="${pt+44}" font-size="${narrow?30:44}" font-weight="700" fill="currentColor" opacity=".16">${a+k-1}</text>`;
   o+=`<line id="bWHov" y1="${pt}" y2="${H-pb}" stroke="currentColor" stroke-dasharray="3 3" opacity="0" pointer-events="none"/><g id="bWDots"></g><rect id="bWHit" x="${pl}" y="${pt}" width="${Math.max(1,W-pl-pr)}" height="${H-pt-pb}" fill="transparent"/>`;
   svg.innerHTML=o;
   const hov=$('bWHov'),dots=$('bWDots');
   svg.onpointermove=svg.onpointerdown=ev=>{const sb=svg.getBoundingClientRect(),px=(ev.clientX-sb.left)*W/sb.width;if(px<pl||px>W-pr){tp.hidden=true;hov.setAttribute('opacity',0);dots.innerHTML='';return}
-    const y=Math.max(a,Math.min(b,Math.round(a+(n>1?(px-pl)/(W-pl-pr)*(n-1):0)))),i=y-a,fb=fig.getBoundingClientRect();
+    const y=Math.max(a,Math.min(a+k-1,Math.round(a+(n>1?(px-pl)/(W-pl-pr)*(n-1):0)))),i=y-a,fb=fig.getBoundingClientRect();
     hov.setAttribute('x1',X(y));hov.setAttribute('x2',X(y));hov.setAttribute('opacity',.5);
     /* the line nearest the pointer stands out, since team colors can be close */
     const py=(ev.clientY-sb.top)*H/sb.height,near=top.reduce((m,t)=>Math.abs(Y(cv(t)[i])-py)<Math.abs(Y(cv(m)[i])-py)?t:m,top[0]);
@@ -2411,6 +2424,15 @@ function drawWins(a,b,top,wa){const cv=t=>wa?t.cumA:t.cum,fv=v=>wa?(v>=0?'+':'�
     const L=top.map(t=>[t,cv(t)[i],cv(t)[i]-(i?cv(t)[i-1]:0)]).sort((p,q)=>q[1]-p[1]);
     tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${a===y?y:a+'–'+y}</b><br>`+L.map(([t,c,d],k)=>`${k+1}. <span style="color:${bTCol(t.id)}">●</span> ${t===near?'<u>':''}${esc(bName(t.id))}${t===near?'</u>':''} <b>${fv(c)}</b> <small>(${wa?fv(d):d} in ${y})</small>`).join('<br>'))};
   svg.onpointerleave=()=>{tp.hidden=true;hov.setAttribute('opacity',0);dots.innerHTML='';for(const l of svg.querySelectorAll('polyline.wl')){l.setAttribute('opacity',.9);l.setAttribute('stroke-width',2.5)}for(const g of svg.querySelectorAll('g.wlab'))g.setAttribute('opacity',1)}}
+/* play the index forward: the seasons grow from the first season picked to the last, with each program's move since the last step */
+function bIxStop(){clearInterval(bIxPT);bIxPT=0;bIxPY=0;bIxPrev=null;$('bIxPlay').textContent='▶ Play';$('bIxPN').hidden=true}
+function bIxPlay(){if(bIxPT){bIxStop();renderBBTable(bV());return}
+  let a=Math.max(1869,Math.min(BY1,+bSt.ia||1869)),b=Math.max(1869,Math.min(BY1,+bSt.ib||BY1));if(a>b)[a,b]=[b,a];if(b-a<2)return;
+  const st=Math.max(1,Math.round((b-a)/120));let y=Math.min(b,a+4);bAll=false;bSort={k:'idx',d:-1};
+  $('bIxPN').hidden=false;$('bIxPN').textContent='Counting the seasons from the first one picked up to the year shown; arrows give each program’s move since the last step. Press pause to stop.';
+  const frame=()=>{if($('vBB').hidden){bIxStop();return}bIxPY=y;renderBBTable(bV());const {rows}=bUni(a,y);bIxPrev=new Map(rows.map(o=>[o.id,o.rk]));
+    if(y>=b){clearInterval(bIxPT);bIxPT=0;bIxPY=0;$('bIxPlay').textContent='▶ Play';setTimeout(()=>{if(!bIxPT){bIxPrev=null;$('bIxPN').hidden=true}},4000);return}y=Math.min(b,y+st)};
+  $('bIxPlay').textContent='❚❚ Pause';bIxPrev=null;frame();bIxPT=setInterval(frame,260)}
 function renderBBTable(V){
   const uni=bSt.ix!=='chart';for(const b of $('bIxM').children)b.setAttribute('aria-pressed',b.dataset.v===bSt.ix);$('bIxSW').hidden=$('bIxP').hidden=$('bIxWD').hidden=!uni;
   if(uni)return renderUniTable();
@@ -2513,16 +2535,17 @@ function bStart(){const cum=bSt.w==='cum',w=cum?0:+bSt.w;let V=bV();
   $('bIxW').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(!i)return;bSt.iw={...bWts(),[i.dataset.k]:+i.value};bSave();renderBBTable(bV())});
   $('bIxWP').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const q=BWPRE[+b.dataset.i][1];bSt.iw=Object.fromEntries(BWK.map(([k])=>[k,+q[k]||0]));bSave();renderBBTable(bV())});
   $('bIxM').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt.ix=b.dataset.v;bSave();renderBBTable(bV())});
-  for(const [i,k] of [['bIxA','ia'],['bIxB','ib']])$(i).addEventListener('change',()=>{bSt[k]=+$(i).value;bSave();renderBBTable(bV())});
+  for(const [i,k] of [['bIxA','ia'],['bIxB','ib']])$(i).addEventListener('change',()=>{if(bIxPT)bIxStop();bSt[k]=+$(i).value;bSave();renderBBTable(bV())});
   $('bIxP').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const p=b.dataset.i==='chart'?[0,...bV()]:BIXP[+b.dataset.i];bSt.ia=p[1];bSt.ib=p[2];bSave();renderBBTable(bV())});
   new ResizeObserver(()=>{if(PW&&!$('vBB').hidden)drawBB(bV())}).observe($('bSvg'));
   new ResizeObserver(()=>{if(PW&&!$('vBB').hidden)drawEras(bV())}).observe($('bEraFig'));
-  new ResizeObserver(()=>{if(PW&&bLoaded&&!$('vBB').hidden)renderWins()}).observe($('bWFig'));
-  for(const [i,k] of [['bWA','wa'],['bWB','wb']])$(i).addEventListener('change',()=>{bSt[k]=+$(i).value;bSave();renderWins()});
+  new ResizeObserver(()=>{if(PW&&bLoaded&&!$('vBB').hidden&&!bWPT)renderWins()}).observe($('bWFig'));
+  for(const [i,k] of [['bWA','wa'],['bWB','wb']])$(i).addEventListener('change',()=>{if(bWPT)bWStop();bSt[k]=+$(i).value;bSave();renderWins()});
   $('bWP').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const q=BIXP[+b.dataset.i];bSt.wa=q[1];bSt.wb=q[2];bSave();renderWins()});
   $('bWM').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;bSt.wm=b.dataset.v;bWSort=null;bSave();renderWins()});
   $('bWN').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;bSt.wn=+b.dataset.v;bSave();renderWins()});
   $('bWMore').addEventListener('click',()=>{bWAll=!bWAll;renderWins()});
+  $('bWPlay').addEventListener('click',bWPlay);$('bIxPlay').addEventListener('click',bIxPlay);
   $('bAt').addEventListener('click',e=>{const x=e.target.closest('[data-id]');if(x&&byTeam[x.dataset.id])bGoTeam(x.dataset.id)});
   $('bWTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;bWSort=bWSort&&bWSort.k===k?{k,d:-bWSort.d}:{k,d:k==='n'?1:-1};if(k==='rk')bWSort=null;renderWins();return}const tr=e.target.closest('tr[data-id]');if(tr)bGoTeam(tr.dataset.id)});
   $('bWTbl').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr)bGoTeam(tr.dataset.id)}})}
