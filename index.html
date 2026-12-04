@@ -26,6 +26,7 @@ h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:end;margin-top:22px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;border-top:6px solid var(--a);background:var(--card);padding:12px;border-radius:6px}
 .side.b{border-color:var(--b)}
+.cpick{grid-column:1/-1}.cpick .search{min-height:40px;font-size:15px}
 .vs{font:600 22px "Barlow Condensed";color:var(--mute);padding-bottom:20px}
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
 select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
@@ -169,10 +170,12 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
 <div class="pick">
-  <div class="side a"><div><label for="tA">Team A</label><select id="tA"></select></div><div><label for="yA">Season</label><select id="yA"></select></div></div>
+  <div class="side a"><div><label for="tA">Team A</label><select id="tA"></select></div><div><label for="yA">Season</label><select id="yA"></select></div><div class="cpick"><label for="cA">Or pick by head coach</label><input id="cA" class="search" list="coachSeasons" placeholder="Type a coach, e.g. Nick Saban" autocomplete="off"></div></div>
   <div class="vs">vs</div>
-  <div class="side b"><div><label for="tB">Team B</label><select id="tB"></select></div><div><label for="yB">Season</label><select id="yB"></select></div></div>
+  <div class="side b"><div><label for="tB">Team B</label><select id="tB"></select></div><div><label for="yB">Season</label><select id="yB"></select></div><div class="cpick"><label for="cB">Or pick by head coach</label><input id="cB" class="search" list="coachSeasons" placeholder="Type a coach, e.g. Bear Bryant" autocomplete="off"></div></div>
 </div>
+<datalist id="coachSeasons"></datalist>
+<div class="presets" id="cpresets"></div>
 <div class="opts">
   <div><label>Site</label><div class="seg" id="site"><button data-v="n" aria-pressed="true">Neutral</button><button data-v="a" aria-pressed="false">A at home</button><button data-v="b" aria-pressed="false">B at home</button></div></div>
   <div><label>Model</label><div class="seg" id="model"><button data-v="blend" aria-pressed="true">Blend</button><button data-v="pts" aria-pressed="false">Points</button><button data-v="elo" aria-pressed="false">Elo</button></div></div>
@@ -183,8 +186,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 <section class="board" id="board" hidden aria-live="polite">
   <div class="teams">
-    <div class="tm a"><div class="tid"><img class="blogo" id="lgA" alt="" width="64" height="64"><div><div class="yr" id="yrA"></div><div class="nm" id="nmA"></div><div class="rec" id="recA"></div></div></div><div class="sc num" id="scA"></div></div>
-    <div class="tm b"><div class="tid"><img class="blogo" id="lgB" alt="" width="64" height="64"><div><div class="yr" id="yrB"></div><div class="nm" id="nmB"></div><div class="rec" id="recB"></div></div></div><div class="sc num" id="scB"></div></div>
+    <div class="tm a"><div class="tid"><img class="blogo" id="lgA" alt="" width="64" height="64"><div><div class="yr" id="yrA"></div><div class="nm" id="nmA"></div><div class="rec" id="coA"></div><div class="rec" id="recA"></div></div></div><div class="sc num" id="scA"></div></div>
+    <div class="tm b"><div class="tid"><img class="blogo" id="lgB" alt="" width="64" height="64"><div><div class="yr" id="yrB"></div><div class="nm" id="nmB"></div><div class="rec" id="coB"></div><div class="rec" id="recB"></div></div></div><div class="sc num" id="scB"></div></div>
   </div>
   <div class="odds">
     <div class="bar"><i id="barA"></i><i id="barB"></i></div>
@@ -224,7 +227,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <p><b>Elo.</b> Every team starts at 1500 when it first appears (1869 for Rutgers and Princeton). Ratings move after each game based on result and margin, and drift a third of the way back toward 1500 each offseason. A team’s first few seasons are less settled. The end-of-season Elo is converted to points using how Elo gaps translated into real margins since 1950.</p>
   <p><b>The simulation.</b> Each game draws a margin from a bell curve around the projected spread, with the spread of real results around predictions (<span id="sdTxt"></span> points). Ties go to overtime.</p>
   <p><b>The big caveat.</b> Every rating measures a team against the rest of college football that same year. Comparing seasons assumes the average top-division team stayed equally good, which misses real changes like the forward pass, integration, scholarship limits, the transfer portal and NIL. The further apart two eras are, the shakier that assumption gets. <span id="thru"></span></p>
-  <p class="note">Game data: ESPN public scoreboard. Ratings and simulation computed for this page.</p>
+  <p class="note">Game data: CollegeFootballData.com. Stadiums, attendance, AP ranks at kickoff and head coaches: each season’s Wikipedia article (CC BY-SA). Ratings and simulation computed for this page.</p>
 </section>
 </div></main>
 
@@ -328,6 +331,11 @@ const $=id=>document.getElementById(id);
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&/logos\//.test(t.getAttribute('src')||''))t.style.visibility='hidden';else if(t.tagName==='image')t.remove()},true);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,M,byTeam={},state={site:'n',model:'blend'},last=null,sel=null;
+let HC={};
+const coachesP=fetch('coaches.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+const coachOf=t=>t&&HC[t.y]&&HC[t.y][t.id]||'';
+const CPRE2=[['Nick Saban','Kirby Smart'],['Bear Bryant','Nick Saban'],['Knute Rockne','Lou Holtz'],['Tom Osborne','Urban Meyer'],['Woody Hayes','Bo Schembechler']];
+let coachPick=new Map();
 const PRESETS=[['Alabama',2019,'Alabama',2026],['Nebraska',1995,'Ohio State',2019],['Nebraska',1971,'Miami',2001],['Notre Dame',1946,'Army',1945],['LSU',2019,'Alabama',2020],['USC',2005,'Texas',2005],['Oklahoma',1956,'Georgia',2021]];
 const recTxt=t=>`${t.w}–${t.l}${t.t?'–'+t.t:''}`;
 const fmt=(x,d=1)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(d);
@@ -387,6 +395,7 @@ function render(){
   const [cA,cB]=colorsFor(A,B);last.cA=cA;last.cB=cB;document.documentElement.style.setProperty('--a',cA);document.documentElement.style.setProperty('--b',cB);
   $('board').hidden=false;$('detail').hidden=false;$('status').hidden=true;
   $('lgA').style.visibility='';$('lgB').style.visibility='';$('lgA').src='logos/'+encodeURIComponent(A.id)+'.png';$('lgB').src='logos/'+encodeURIComponent(B.id)+'.png';$('yrA').textContent=A.y;$('nmA').textContent=A.n;$('recA').textContent=`${recTxt(A)} · #${A.rk} of ${A.of} that year`;
+  for(const [k,T] of [['A',A],['B',B]]){const co=coachOf(T);$('co'+k).textContent=co?'Coach '+co:'';$('co'+k).hidden=!co}
   $('yrB').textContent=B.y;$('nmB').textContent=B.n;$('recB').textContent=`${recTxt(B)} · #${B.rk} of ${B.of} that year`;
   let a=last.medA,b=last.medB;if(a===b){wA>=.5?a++:b++}
   if((a>b)!==(wA>=.5)){[a,b]=[b,a]}
@@ -399,6 +408,7 @@ function render(){
   $('fOT').textContent=pct(last.ot);
   const row=(l,fa,fb,hi)=>{const va=fa(A),vb=fb?fb(B):fa(B);let ca='',cb='';if(hi){const x=hi(A),y=hi(B);if(x>y)ca='win';else if(y>x)cb='win'}return `<tr><td>${l}</td><td class="${ca}">${esc(va)}</td><td class="${cb}">${esc(vb)}</td></tr>`};
   $('tape').innerHTML=`<thead><tr><th></th><th><span class="dot" style="background:${cA}"></span>${A.y}</th><th><span class="dot" style="background:${cB}"></span>${B.y}</th></tr></thead><tbody>`+
+   (coachOf(A)||coachOf(B)?row('Head coach',t=>coachOf(t)||'Not listed',null,null):'')+
    row('Record',t=>recTxt(t),null,t=>(t.w+(t.t||0)/2)/(t.w+t.l+(t.t||0)))+
    row('Points per game',t=>t.ppg.toFixed(1),null,t=>t.ppg)+
    row('Allowed per game',t=>t.papg.toFixed(1),null,t=>-t.papg)+
@@ -429,7 +439,7 @@ const ro=new ResizeObserver(drawHist);ro.observe(hs);
 function renderBest(){
   const [e0,e1]=$('bestEra').value.split('-').map(Number);const top=D.rows.filter(r=>r.y>=e0&&r.y<=e1).sort((a,b)=>b.net-a.net).slice(0,25);
   $('best').innerHTML='<thead><tr><th>#</th><th>Team</th><th>Record</th><th>Off</th><th>Def</th><th>Net</th><th>Elo</th></tr></thead><tbody>'+
-   top.map((r,i)=>`<tr data-id="${esc(r.id)}" data-y="${r.y}" tabindex="0"><td>${i+1}</td><td><img class="lg" src="logos/${esc(r.id)}.png" alt="" width="26" height="26" loading="lazy">${r.y} ${esc(r.n)}</td><td>${recTxt(r)}</td><td>${fmt(r.o)}</td><td>${fmt(r.d)}</td><td><b>${fmt(r.net)}</b></td><td>${r.e}</td></tr>`).join('')+'</tbody>';
+   top.map((r,i)=>`<tr data-id="${esc(r.id)}" data-y="${r.y}" tabindex="0"><td>${i+1}</td><td><img class="lg" src="logos/${esc(r.id)}.png" alt="" width="26" height="26" loading="lazy">${r.y} ${esc(r.n)}${coachOf(r)?`<small style="display:block;color:var(--mute);font-size:13px;margin-left:34px">${esc(coachOf(r))}</small>`:''}</td><td>${recTxt(r)}</td><td>${fmt(r.o)}</td><td>${fmt(r.d)}</td><td><b>${fmt(r.net)}</b></td><td>${r.e}</td></tr>`).join('')+'</tbody>';
 }
 function pickRow(tr){if(!tr||!tr.dataset.id)return;sel=[tr.dataset.id,tr.dataset.y];for(const r of $('best').querySelectorAll('tr'))r.style.outline='';tr.style.outline='2px solid var(--acc)';$('selNote').textContent=`Selected ${tr.dataset.y} ${byTeam[tr.dataset.id].n}`}
 $('best').addEventListener('click',e=>pickRow(e.target.closest('tr')));
@@ -454,6 +464,19 @@ const ratingsP=fetch('ratings.json').then(r=>r.json()).then(d=>{
   $('sdTxt').textContent=M.sd.toFixed(1);$('thru').textContent=M.thru;
   renderBest();simulate();
 }).catch(()=>{$('status').textContent='Ratings could not load. Reload the page to try again.'});
+Promise.all([ratingsP,coachesP]).then(([_,c])=>{
+  if(!D)return;HC=c;const list=[],best={};
+  for(const [y,m] of Object.entries(c))for(const [id,nm] of Object.entries(m)){const r=byTeam[id]&&byTeam[id].s[y];if(!r)continue;
+    const label=`${nm}, ${y} ${r.n} (${recTxt(r)})`;list.push([nm,+y,label]);coachPick.set(label,[id,+y]);if(!best[nm]||r.net>best[nm].net)best[nm]=r}
+  list.sort((a,b)=>a[0].localeCompare(b[0])||b[1]-a[1]);
+  $('coachSeasons').innerHTML=list.map(x=>`<option value="${esc(x[2])}"></option>`).join('');
+  const pr=CPRE2.filter(([a,b])=>best[a]&&best[b]);
+  $('cpresets').innerHTML='<span class="note" style="align-self:center;margin-right:4px">Best teams of:</span>'+pr.map(([a,b],i)=>`<button data-i="${i}">${esc(a.split(' ').slice(-1)[0])} vs ${esc(b.split(' ').slice(-1)[0])}</button>`).join('');
+  $('cpresets').onclick=e=>{const bt=e.target.closest('button[data-i]');if(!bt)return;const [a,b]=pr[+bt.dataset.i],A=best[a],B=best[b];setSide('A',A.id,A.y);setSide('B',B.id,B.y);save();simulate()};
+  for(const k of ['A','B']){const inp=$('c'+k);const go=()=>{const v=coachPick.get(inp.value);if(!v){const nm=[...Object.keys(best)].find(n=>n.toLowerCase()===inp.value.trim().toLowerCase());if(!nm)return;const r=best[nm];setSide(k,r.id,r.y)}else setSide(k,...v);inp.value='';save();simulate()};
+    inp.addEventListener('change',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+  if(last)render();renderBest();
+});
 /* ---------- Elo by team view ---------- */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let E=null,eTeams=[],eRange=[2000,2026],eLoad=null,eCols={},ePx=[];
@@ -609,8 +632,7 @@ async function fetchProgress(url,label,st='hstatus'){
   return JSON.parse(new TextDecoder().decode(all));
 }
 let histP=null;
-let HC={};
-function getHist(st){if(!histP)histP=Promise.all([fetchProgress('history.json','Loading every game since 1869:',st),fetch('coaches.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([h,c])=>{HC=c;HI=h;HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}return h}).catch(e=>{histP=null;throw e});return histP}
+function getHist(st){if(!histP)histP=Promise.all([fetchProgress('history.json','Loading every game since 1869:',st),coachesP]).then(([h,c])=>{HC=c;HI=h;HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}return h}).catch(e=>{histP=null;throw e});return histP}
 function loadTeam(){
   if(!hLoad){
     $('hstatus').textContent='Loading every game since 1869…';
