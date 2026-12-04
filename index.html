@@ -374,6 +374,11 @@ const ttlTip=(k,y)=>k==='n'?`${y} national champion (NCAA-recognized)`:`${y} nat
 const trpBody=k=>`<path d="M6 4H3v2.2A4.3 4.3 0 0 0 7.2 10.5M18 4h3v2.2a4.3 4.3 0 0 1-4.2 4.3" fill="none" stroke="${TCOL[k]}" stroke-width="2"/><path d="M6 2h12v6.5a6 6 0 0 1-12 0zM10.4 14h3.2v4h-3.2zM6.5 18.5h11V22h-11z" fill="${TCOL[k]}" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>`;
 const trophy=(id,y,sz=15)=>{const k=ttl(id,y);return k?`<svg class="trp" width="${sz}" height="${sz}" viewBox="0 0 24 24" role="img" aria-label="${ttlTip(k,y)}"><title>${ttlTip(k,y)}</title>${trpBody(k)}</svg>`:''};
 const trpAt=(k,x,y,sz,y0)=>`<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 24 24" overflow="visible"><title>${ttlTip(k,y0)}</title>${trpBody(k)}</svg>`;
+const pollRk=(p,t)=>{if(!t)return null;if(p==='ap'){const r=apOf(t.id,t.y);if(r)return r[3]>0?{r:r[3]}:r[3]<0?{r:pollLatest('ap',t),live:1}:{r:0};return t.y>=1936?{r:0}:null}
+  const S=PW&&PW.polls.coaches[t.y];if(!S)return null;const v=S.t[t.id];const done=S.w[S.w.length-1]==='Final';return {r:v?v[v.length-1]||0:0,live:!done}};
+const pollLatest=(p,t)=>{const S=PW&&PW.polls[p][t.y],v=S&&S.t[t.id];return v?v[v.length-1]||0:0};
+const pollCell=x=>!x?'No poll that year':x.r?`#${x.r}${x.live?' (latest)':''}`:'Unranked';
+const cpTxt=t=>{const x=pollRk('coaches',t);return x&&x.r?` · Coaches #${x.r}`:''};
 const apTxt=t=>{const r=t&&apOf(t.id,t.y);return r&&r[3]>0?` · AP #${r[3]}`:r&&r[3]<0?'':t&&t.y>=1936?' · AP unranked':''};
 const coachOf=t=>t&&HC[t.y]&&HC[t.y][t.id]||'';
 const CPRE2=[['Nick Saban','Kirby Smart'],['Bear Bryant','Nick Saban'],['Knute Rockne','Lou Holtz'],['Tom Osborne','Urban Meyer'],['Woody Hayes','Bo Schembechler']];
@@ -436,9 +441,9 @@ function render(){
   const {A,B,pr,wA,ms}=last;
   const [cA,cB]=colorsFor(A,B);last.cA=cA;last.cB=cB;document.documentElement.style.setProperty('--a',cA);document.documentElement.style.setProperty('--b',cB);
   $('board').hidden=false;$('detail').hidden=false;$('status').hidden=true;
-  $('lgA').style.visibility='';$('lgB').style.visibility='';$('lgA').src='logos/'+encodeURIComponent(A.id)+'.png';$('lgB').src='logos/'+encodeURIComponent(B.id)+'.png';$('yrA').textContent=A.y;$('nmA').innerHTML=esc(A.n)+trophy(A.id,A.y,22);$('recA').textContent=`${recTxt(A)} · #${A.rk} of ${A.of} that year${apTxt(A)}`;
+  $('lgA').style.visibility='';$('lgB').style.visibility='';$('lgA').src='logos/'+encodeURIComponent(A.id)+'.png';$('lgB').src='logos/'+encodeURIComponent(B.id)+'.png';$('yrA').textContent=A.y;$('nmA').innerHTML=esc(A.n)+trophy(A.id,A.y,22);$('recA').textContent=`${recTxt(A)} · #${A.rk} of ${A.of} that year${apTxt(A)}${cpTxt(A)}`;
   for(const [k,T] of [['A',A],['B',B]]){const co=coachOf(T);$('co'+k).textContent=co?'Coach '+co:'';$('co'+k).hidden=!co}
-  $('yrB').textContent=B.y;$('nmB').innerHTML=esc(B.n)+trophy(B.id,B.y,22);$('recB').textContent=`${recTxt(B)} · #${B.rk} of ${B.of} that year${apTxt(B)}`;
+  $('yrB').textContent=B.y;$('nmB').innerHTML=esc(B.n)+trophy(B.id,B.y,22);$('recB').textContent=`${recTxt(B)} · #${B.rk} of ${B.of} that year${apTxt(B)}${cpTxt(B)}`;
   let a=last.medA,b=last.medB;if(a===b){wA>=.5?a++:b++}
   if((a>b)!==(wA>=.5)){[a,b]=[b,a]}
   $('scA').textContent=a;$('scB').textContent=b;
@@ -457,7 +462,9 @@ function render(){
    row('Offense rating',t=>fmt(t.o),null,t=>t.o)+
    row('Defense rating',t=>fmt(t.d),null,t=>t.d)+
    row('Net rating',t=>fmt(t.net),null,t=>t.net)+
-   row('Rank that season',t=>`#${t.rk}`,null,t=>-t.rk)+
+   row('Rank that season (site rating)',t=>`#${t.rk}`,null,t=>-t.rk)+
+   (A.y>=1936||B.y>=1936?row('Final AP poll',t=>pollCell(pollRk('ap',t)),null,t=>{const x=pollRk('ap',t);return x&&x.r?-x.r:-99}):'')+
+   (A.y>=1950||B.y>=1950?row('Final Coaches Poll',t=>pollCell(pollRk('coaches',t)),null,t=>{const x=pollRk('coaches',t);return x&&x.r?-x.r:-99}):'')+
    row('Elo, end of season',t=>t.e,null,t=>t.e)+
    row('Elo, season peak',t=>t.ep,null,t=>t.ep)+
    row('All-time percentile',t=>t.pct.toFixed(1),null,t=>t.pct)+'</tbody>';
@@ -518,6 +525,7 @@ Promise.all([ratingsP,coachesP]).then(([_,c])=>{
   for(const k of ['A','B']){const inp=$('c'+k);const go=()=>{const v=coachPick.get(inp.value);if(!v){const nm=[...Object.keys(best)].find(n=>n.toLowerCase()===inp.value.trim().toLowerCase());if(!nm)return;const r=best[nm];setSide(k,r.id,r.y)}else setSide(k,...v);inp.value='';save();simulate()};
     inp.addEventListener('change',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
   if(last)render();renderBest();
+  loadPW().then(()=>{if(last)render()}).catch(()=>{});
 });
 /* ---------- Elo by team view ---------- */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
