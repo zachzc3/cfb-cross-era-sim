@@ -1,19 +1,27 @@
 """Add the games our data lacks to each program's season records, so all-time wins count them.
-Usage: python build_seasons.py <seasons.jsonl from fetch_seasons.py> <ratings.json> <out seasonsx.json>
+Usage: python build_seasons.py <seasons.jsonl from fetch_seasons.py> <ratings.json> <out seasonsx.json> [winsi.json from fetch_winsipedia.py] [vacated.json]
+
+Season records come from Winsipedia where it has the program, and from its Wikipedia seasons list otherwise
+(programs Winsipedia doesn't cover, mostly ones that no longer play top-level football).
 
 CollegeFootballData only has games involving a top-division team, so it lacks a program's seasons outside the
 top division and, in early seasons, its games against small colleges. This reads the overall record of every
-season in each program's Wikipedia seasons list ({{CFB Yearly Record Entry}}). A list is used only if it agrees
+season in each program's Wikipedia seasons list ({{CFB Yearly Record Entry}} or a plain table). A source is used only if it agrees
 with our records in at least 85% of the seasons since 1950 that we both have (all shared seasons if none).
 Added, for seasons up to the program's last top-division season (so the Ivy League stops after 1981):
   - seasons we lack: the whole record;
-  - seasons where Wikipedia's record holds ours plus more games: the difference.
-Seasons after 2025 are left alone, and where Wikipedia shows fewer wins (vacated wins, say) ours stand.
+  - seasons where the source's record holds ours plus more games: the difference.
+Winsipedia gives the NCAA's official records (vacated wins taken off, forfeits flipped), so it is compared with
+ours after vacated.json is applied, and what it adds is measured the same way.
+Seasons after 2025 are left alone, and where the source shows fewer wins (vacated or forfeited ones, say) ours stand,
+so these stay records as played; vacated.json turns them into the NCAA's official ones.
 Writes {team id: {season: [wins, losses, ties] to add}}.
 """
 import json, re, sys
 
 src, ratp, outp = sys.argv[1:4]
+winp = sys.argv[4] if len(sys.argv) > 4 else None
+vac = json.load(open(sys.argv[5], encoding='utf8')) if len(sys.argv) > 5 else {}
 have = {}
 for r in json.load(open(ratp, encoding='utf8'))['rows']:
     have.setdefault(r['id'], {})[r['y']] = (r['w'], r['l'], r['t'])
@@ -77,9 +85,9 @@ def table_records(text):
             # a season record must look like one: no more than 17 wins or losses, 10 ties, and at least one game
             if rec and rec[0] <= 17 and rec[1] <= 17 and rec[2] <= 10 and sum(rec) and int(ys[0]) not in found: found[int(ys[0])] = rec
     return found
-out, report = {}, []
+sources = {}                                    # team id -> [(where from, {season: (w, l, t)}), ...], best first
 for line in open(src, encoding='utf8'):
-    p = json.loads(line); tid = p['id']; mine = have.get(tid, {})
+    p = json.loads(line)
     wiki = {}
     for e in ENTRY.findall(p['text']):
         f = dict((k.strip().lower(), v) for k, v in re.findall(r'\|[ \t]*(\w+)[ \t]*=[ \t]*(.*?)(?=\n\s*\||\Z)', e, re.S))
@@ -88,17 +96,34 @@ for line in open(src, encoding='utf8'):
         if y and m and int(y.group(1)) not in wiki:
             wiki[int(y.group(1))] = (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
     if not wiki: wiki = table_records(p['text'])
+    sources.setdefault(p['id'], []).append((p['title'], wiki))
+if winp:                                        # Winsipedia, where it has the program, comes first
+    for tid, rec in json.load(open(winp, encoding='utf8')).items():
+        sources.setdefault(tid, []).insert(0, ('Winsipedia', {int(y): tuple(r) for y, r in rec.items()}))
+out, report = {}, []
+def agrees(wiki, mine):
     both = [y for y in wiki if y in mine]; recent = [y for y in both if y >= 1950] or both
     ok = sum(wiki[y] == mine[y] for y in recent)
-    if not wiki or not mine or (recent and ok < .85 * len(recent)):
-        report.append((p['title'], len(wiki), len(recent), ok, 'skipped')); continue
+    return len(recent), ok, bool(wiki) and bool(mine) and not (recent and ok < .85 * len(recent))
+def official(tid):
+    m = dict(have.get(tid, {}))
+    for y, d in vac.get(tid, {}).items():
+        if int(y) in m: m[int(y)] = tuple(max(0, a + b) for a, b in zip(m[int(y)], d))
+    return m
+for tid, cands in sources.items():
+    for title, wiki in cands:                   # the first source that agrees with our records since 1950
+        mine = official(tid) if title == 'Winsipedia' else have.get(tid, {})
+        nr, ok, good = agrees(wiki, mine)
+        if good: break
+        report.append((title, tid, len(wiki), nr, ok, 'skipped'))
+    else: continue
     last, add = max(mine), {}
     for y, r in wiki.items():
         if y > last or y > 2025 or r[0] > 17 or r[1] > 17 or r[2] > 10 or not sum(r): continue
         if y not in mine: add[y] = list(r)
         elif r != mine[y] and all(a >= b for a, b in zip(r, mine[y])): add[y] = [a - b for a, b in zip(r, mine[y])]
     if add: out[tid] = {str(y): r for y, r in sorted(add.items())}
-    report.append((p['title'], len(wiki), len(recent), ok, f'+{sum(r[0] for r in add.values())} wins in {len(add)} seasons'))
+    report.append((title, tid, len(wiki), nr, ok, f'+{sum(r[0] for r in add.values())} wins in {len(add)} seasons'))
 json.dump(out, open(outp, 'w', encoding='utf8'), separators=(',', ':'))
 for r in sorted(report): print(*r, sep=' | ')
 print(len(out), 'programs gained seasons')
