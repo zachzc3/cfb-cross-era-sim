@@ -353,6 +353,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </div>
 <div class="presets" id="bPresets"></div>
 <label class="pchk" style="margin-top:6px" id="bPreL"><input type="checkbox" id="bPre"> Count national titles and wins from before the AP poll (1869–1935) when the seasons start in 1936</label>
+<label class="pchk" style="margin-top:2px"><input type="checkbox" id="bVac"> Count wins the NCAA later vacated (off matches the NCAA’s official records)</label>
 <p id="bstatus" class="note"></p>
 <div class="card" style="margin-top:12px"><h2 id="bH">Blue bloods</h2><div class="note zbar" id="bZoom"></div><div class="bnow" id="bNow"></div>
   <div class="fig" id="bFig" style="min-height:540px;margin-top:4px"><svg id="bSvg" role="img" aria-label="Programs by weeks ranked and weeks near the top of the poll"></svg><div class="tip" id="bTip" hidden></div></div>
@@ -1810,11 +1811,12 @@ new ResizeObserver(()=>{if(CI&&!$('vCoach').hidden)drawCoach(cSel.map(coachData)
 let BY0=1936;const BY1=2026,BLOGO=new Set('2,3,5,6,7,8,9,12,16,21,23,24,25,26,30,33,36,38,41,43,46,48,50,52,55,57,58,59,61,62,65,66,68,70,77,79,80,84,87,89,96,97,98,99,103,107,108,109,112,113,120,121,127,130,135,142,143,145,147,149,150,151,152,153,154,158,159,163,164,166,167,171,172,183,189,193,194,195,197,201,202,204,213,218,219,221,222,225,228,231,235,236,238,239,242,245,248,249,251,252,254,255,256,257,258,259,262,264,265,266,268,275,276,277,278,282,290,295,297,309,322,324,326,328,333,338,340,344,348,349,356,455,2005,2006,2016,2026,2032,2050,2083,2084,2086,2102,2116,2117,2121,2132,2141,2142,2144,2146,2155,2166,2168,2175,2181,2184,2199,2226,2229,2230,2234,2247,2287,2294,2296,2305,2306,2309,2320,2335,2348,2373,2377,2382,2383,2390,2393,2398,2401,2426,2429,2433,2439,2440,2444,2449,2458,2459,2483,2509,2519,2534,2553,2557,2564,2567,2572,2579,2582,2588,2623,2628,2633,2634,2636,2638,2640,2641,2643,2649,2653,2655,2678,2686,2687,2688,2704,2711,2714,2717,2729,2731,2751,2755,2810,2977'.split(','));
 /* games CollegeFootballData lacks (seasons outside the top division, early games against small colleges),
    from each program's Wikipedia seasons list: {id:{season:[w,l,t] to add}} */
-let BX={};
-const bWLT=(id,y)=>{const r=byTeam[id]&&byTeam[id].s[y],x=BX[id]&&BX[id][y];return r||x?[(r?r.w:0)+(x?x[0]:0),(r?r.l:0)+(x?x[1]:0),(r?r.t:0)+(x?x[2]:0)]:null};
+let BX={},BVAC={};
+/* with the switch off, wins the NCAA vacated come off (a vacated game is neither a win nor a loss) */
+const bWLT=(id,y)=>{const r=byTeam[id]&&byTeam[id].s[y],x=BX[id]&&BX[id][y];if(!r&&!x)return null;const v=!bSt.vac&&BVAC[id]&&BVAC[id][y]||0;return [Math.max(0,(r?r.w:0)+(x?x[0]:0)-v),(r?r.l:0)+(x?x[1]:0),(r?r.t:0)+(x?x[2]:0)]};
 const bYears=id=>[...new Set([...Object.keys(byTeam[id]?byTeam[id].s:{}),...Object.keys(BX[id]||{})])];
 let bLoad=null,bCache={},bPlayT=0,bPD=null,bAll=false,bSort={k:'idx',d:-1},bRows=[];
-let bSt=(()=>{const d={p:'ap',y:'t5',z:null,w:10,pre:true,es:'bb',em:'mix',ix:'uni',ia:1869,ib:2026,iw:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbbb'))||{})}catch(e){return d}})();
+let bSt=(()=>{const d={p:'ap',y:'t5',z:null,w:10,pre:true,es:'bb',em:'mix',ix:'uni',ia:1869,ib:2026,iw:null,vac:true};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbbb'))||{})}catch(e){return d}})();
 const bSave=()=>{try{localStorage.setItem('cfbbb',JSON.stringify(bSt))}catch(e){}};
 const bHist=()=>bSt.p==='elo'||bSt.p==='wins',bPollKey=()=>bHist()?'ap':bSt.p;
 /* what each measure calls its parts: across, the three choices up the side, and the index columns */
@@ -1831,7 +1833,7 @@ const BYL={t10:'Weeks in the top 10',t5:'Weeks in the top 5',n1:'Weeks at #1'};
 const bName=id=>PW.teams[id]?PW.teams[id][0]:byTeam[id]?byTeam[id].n:id,bCol=id=>{const c=(PW.teams[id]||[])[1];if(c)return '#'+c;const S=byTeam[id]&&byTeam[id].s,r=S&&S[Object.keys(S).pop()];return r&&r.c?'#'+r.c:'#888'};
 function loadBB(){
   if(!bLoad){$('bstatus').textContent='Loading every poll…';
-    bLoad=Promise.all([loadPW(),ratingsP,fetch('seasonsx.json').then(r=>r.json()).then(d=>{BX=d}).catch(()=>{}),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')]).then(()=>{
+    bLoad=Promise.all([loadPW(),ratingsP,fetch('seasonsx.json').then(r=>r.json()).then(d=>{BX=d}).catch(()=>{}),fetch('vacated.json').then(r=>r.json()).then(d=>{BVAC=d}).catch(()=>{}),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')]).then(()=>{
       $('bstatus').textContent=''})
     .catch(()=>{bLoad=null;$('bstatus').textContent='The poll data could not load. Reload the page to try again.'})}
   return bLoad.then(()=>{if(PW)renderBB()});
@@ -1946,7 +1948,7 @@ function renderBB(){
   for(const b of $('bY').children)b.textContent=MD.btn[b.dataset.v];
   $('bWinCum').textContent=`${BY0} to now, a season at a time`;$('bPreL').hidden=bHist();
   for(const [g,k] of [['bPoll','p'],['bY','y']])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===bSt[k]);
-  $('bWin').value=bSt.w;$('bPre').checked=!!bSt.pre;
+  $('bWin').value=bSt.w;$('bPre').checked=!!bSt.pre;$('bVac').checked=bSt.vac!==false;
   const V=bV();bRows=bAgg(V[0],V[1],true);
   drawBB(V);renderBNow(V);drawEras(V);if(bSt.ix==='chart'||!bPlayT)renderBBTable(V);if(!bPlayT){if(bGeo)drawBMap();else loadBMap()}
 }
@@ -2038,7 +2040,7 @@ function renderUniTable(){
   const used=BWK.filter(([k])=>ew[k]>0).map(([k])=>`${nm[k]} (${pc(ew[k])}%)`);
   $('bIdxAbout').textContent=!wsum?'Every weight is at zero. Move a slider or pick a preset to score the programs.':
     !used.length?`Only the polls have weight, and there were no polls in ${lbl} (they began in 1936). Pick later seasons or give another part some weight.`:
-    `One score out of 100 for each program, counting everything from ${lbl}. Each part is measured against the leader in that part: ${used.join(', ')}.${(W.wk+W.pts)&&cov<1?(cov?` The polls began in 1936, so they count for ${pc(ew.wk+ew.pts)}% instead of ${pc((W.wk+W.pts)/wsum)}%; the rest moves to the other parts.`:' There were no polls before 1936, so their weight moves to the other parts.'):''}${ew.ept?' Elo points give 25 for finishing a season #1 in Elo, down to 1 for #25.':''}${ew.pts?' Poll points give 25 for each week at #1, down to 1 for #25.':''} Wins and records also count games our game data lacks (seasons a program spent outside the top division, early games against small colleges), from each program’s Wikipedia seasons list, up to its last top-division season.${ew.pct?' Win percentage is measured above .500 against the best record among programs that played at least a quarter as many games as the busiest; programs with fewer games count for less.':''} Tap a column to sort, or a team to open its Team history.`;
+    `One score out of 100 for each program, counting everything from ${lbl}. Each part is measured against the leader in that part: ${used.join(', ')}.${(W.wk+W.pts)&&cov<1?(cov?` The polls began in 1936, so they count for ${pc(ew.wk+ew.pts)}% instead of ${pc((W.wk+W.pts)/wsum)}%; the rest moves to the other parts.`:' There were no polls before 1936, so their weight moves to the other parts.'):''}${ew.ept?' Elo points give 25 for finishing a season #1 in Elo, down to 1 for #25.':''}${ew.pts?' Poll points give 25 for each week at #1, down to 1 for #25.':''} Wins and records also count games our game data lacks (seasons a program spent outside the top division, early games against small colleges), from each program’s Wikipedia seasons list, up to its last top-division season.${bSt.vac===false?' Wins the NCAA vacated are left out, as in its official records.':' Wins the NCAA later vacated still count, as played.'}${ew.pct?' Win percentage is measured above .500 against the best record among programs that played at least a quarter as many games as the busiest; programs with fewer games count for less.':''} Tap a column to sort, or a team to open its Team history.`;
   const KS={idx:o=>o.idx,n:o=>bName(o.id),tt:o=>o.tt,w:o=>o.w,pct:o=>o.pct,e25:o=>o.e25,e5:o=>o.e5,e1:o=>o.e1,ept:o=>o.ept,wk:o=>o.wk,pts:o=>o.pts},ok=!!KS[bSort.k]&&(cov||!['wk','pts'].includes(bSort.k)),key=ok?KS[bSort.k]:KS.idx,sd=ok?bSort.d:-1;
   const rows=R0.slice().sort((x,y)=>{const p=key(x),q=key(y);return (p<q?-1:p>q?1:0)*sd||y.idx-x.idx});
   const th=(k,l)=>`<th data-k="${k}" aria-sort="${bSort.k===k?(bSort.d>0?'ascending':'descending'):'none'}"><button>${l}${bSort.k===k?(bSort.d>0?' ↑':' ↓'):''}</button></th>`;
@@ -2139,6 +2141,7 @@ function bStart(){const cum=bSt.w==='cum',w=cum?0:+bSt.w;let V=bV();
   for(const [g,k] of [['bEraS','es'],['bEraM','em']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt[k]=b.dataset.v;bSave();const V=bV();renderBNow(V);drawEras(V);drawBMap()});
   $('bPoll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt.p=b.dataset.v;reDom();redraw()});
   $('bY').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt.y=b.dataset.v;reDom();redraw()});
+  $('bVac').addEventListener('change',()=>{bSt.vac=$('bVac').checked;delete bCache.wins;bEraC={};bUniC={};redraw()});
   $('bPre').addEventListener('change',()=>{bSt.pre=$('bPre').checked;redraw()});
   $('bWin').addEventListener('change',()=>{bSt.w=$('bWin').value==='cum'?'cum':+$('bWin').value;const was=!!bPlayT;bStop();if(was)bStart();else bSave()});
   $('bPlay').addEventListener('click',()=>{if(!PW)return;if(bPlayT)bStop();else bStart()});
