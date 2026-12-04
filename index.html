@@ -363,6 +363,11 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <div><label>Measured by</label><div class="seg" id="bEraM"><button data-v="mix">All four</button><button data-v="tt">Titles &amp; top 10</button><button data-v="poll">Polls</button><button data-v="w">Wins</button><button data-v="elo">Elo</button></div></div></div>
   <p class="note" style="margin:0 0 8px" id="bEraAbout"></p>
   <div class="fig" id="bEraFig" style="min-height:0"><svg id="bEraSvg" role="img" aria-label="When each program was a blue blood" style="position:static;display:block;width:100%"></svg><div class="tip" id="bEraTip" hidden></div></div></div>
+<div class="card" style="margin-top:20px"><h2 id="bMapH">Where the blue bloods were</h2>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px"><button id="bMapPlay" class="primary" style="min-width:96px">▶ Play</button><input type="range" id="bMapY" min="1869" max="2026" step="1" style="flex:1;min-width:180px;max-width:520px" aria-label="Season"><b id="bMapYL" style="font-size:22px;min-width:56px"></b></div>
+  <div class="bnow" id="bMapReg"></div>
+  <div class="fig" id="bMapFig" style="min-height:0"><svg id="bMapSvg" role="img" aria-label="Map of where the blue bloods were each season" style="position:static;display:block;width:100%"></svg><div class="tip" id="bMapTip" hidden></div></div>
+  <p class="note" id="bMapNote"></p></div>
 <div class="card" style="margin-top:20px"><h2 id="bIdxH">Blue Blood Index</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label>Measured by</label><div class="seg" id="bIxM"><button data-v="uni">Everything, 1869 on</button><button data-v="chart">Same as the chart</button></div></div>
   <div id="bIxSW"><label for="bIxA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="bIxA" style="width:auto" aria-label="First season"></select><span>to</span><select id="bIxB" style="width:auto" aria-label="Last season"></select></div></div></div>
@@ -630,7 +635,7 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function')bStop();
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
   $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';
   for(const [a,k] of [['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
@@ -1933,7 +1938,7 @@ function renderBB(){
   for(const [g,k] of [['bPoll','p'],['bY','y']])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===bSt[k]);
   $('bWin').value=bSt.w;$('bPre').checked=!!bSt.pre;
   const V=bV();bRows=bAgg(V[0],V[1],true);
-  drawBB(V);renderBNow(V);drawEras(V);if(bSt.ix==='chart'||!bPlayT)renderBBTable(V);
+  drawBB(V);renderBNow(V);drawEras(V);if(bSt.ix==='chart'||!bPlayT)renderBBTable(V);if(!bPlayT){if(bGeo)drawBMap();else loadBMap()}
 }
 function drawBB(V){
   const svg=$('bSvg'),fig=$('bFig'),tp=$('bTip'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!window.d3)return;
@@ -2022,6 +2027,68 @@ function renderBBTable(V){
   $('bMore').textContent=bAll?'Show the top 25':`Show all ${rows.length} programs`;$('bMore').hidden=rows.length<=25;
 }
 function bGoTeam(id){location.hash='#team';loadTeam().then(()=>{if(HI&&HI.byTeam[id]){$('hTeam').value=id;$('hTeam').dispatchEvent(new Event('change'));window.scrollTo({top:0})}})}
+/* ---------- map: where the programs with status were, season by season, and their center ---------- */
+const BREG={Northeast:'CT ME MA NH RI VT NJ NY PA',Midwest:'IL IN MI OH WI IA KS MN MO NE ND SD',South:'DE FL GA MD NC SC VA DC WV AL KY MS TN AR LA OK TX',West:'AZ CO ID MT NV NM UT WY AK CA HI OR WA'},
+  BREGC={Northeast:'#4e79a7',Midwest:'#59a14f',South:'#e15759',West:'#f28e2b'},bRegOf={};
+for(const [r,l] of Object.entries(BREG))for(const st of l.split(' '))bRegOf[st]=r;
+let bGeoP=null,bGeo=null,bLoc=null,bMapT=0,bMapY=BY1;
+function loadBMap(){if(!bGeoP)bGeoP=Promise.all([fetch('states.json').then(r=>r.json()),fetch('teamloc.json').then(r=>r.json()),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')])
+  .then(([us,loc])=>{bGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};bLoc=loc;drawBMap()}).catch(()=>{bGeoP=null;$('bMapNote').textContent='The map could not load. Reload the page to try again.'});return bGeoP}
+/* the average spot of the programs with status in each season */
+function bCenters(){const E=bEras();if(E.cen)return E.cen;const c={};
+  for(let y=1869;y<=BY1;y++){const L=[...(E.by[y]||[])].map(id=>bLoc[id]).filter(Boolean);if(L.length)c[y]=[L.reduce((t,l)=>t+l[1],0)/L.length,L.reduce((t,l)=>t+l[0],0)/L.length,L.length]}
+  /* smooth over this season and the 4 before it, so one program coming or going doesn't jerk the line */
+  const sm={};for(const k of Object.keys(c).map(Number)){const w=[0,1,2,3,4].map(i=>c[k-i]).filter(Boolean);sm[k]=[w.reduce((t,q)=>t+q[0],0)/w.length,w.reduce((t,q)=>t+q[1],0)/w.length]}
+  return E.cen=sm}
+function drawBMap(){
+  const svg=$('bMapSvg'),fig=$('bMapFig'),tp=$('bMapTip'),W=svg.clientWidth;if(!W||!bGeo||!window.d3)return;
+  const E=bEras(),BW=bWord(),y=bMapY,H=Math.round(Math.min(620,W*.62)),narrow=W<560,sz=narrow?20:28;
+  svg.style.height=H+'px';svg.setAttribute('height',H);$('bMapY').value=y;$('bMapYL').textContent=y;
+  $('bMapH').textContent=bSt.es==='bb'?'Where the blue bloods were':'Where the dominant programs were';
+  const proj=d3.geoAlbersUsa().fitExtent([[8,8],[W-8,H-8]],bGeo.nation),path=d3.geoPath(proj),P=id=>{const l=bLoc[id];return l?proj([l[1],l[0]]):null};
+  const sel=d3.select(svg);
+  if(sel.select('#bmBase').empty()||svg.dataset.w!=W){svg.dataset.w=W;sel.html(`<g id="bmBase"><path d="${path(bGeo.nation)}" fill="currentColor" opacity=".06"/><path d="${path(bGeo.states)}" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width=".7"/></g><g id="bmGone"></g><g id="bmTrail"></g><g id="bmLogos"></g><g id="bmCen"></g>`)}
+  const now=[...(E.by[y]||[])],gone=Object.keys(E.eras).filter(id=>!now.includes(id)&&E.eras[id][0][0]<=y);
+  /* former programs: faint grey marks */
+  const gs=sel.select('#bmGone').selectAll('g').data(gone.filter(id=>P(id)),d=>d);
+  gs.exit().remove();
+  const ge=gs.enter().append('g').style('opacity',0);ge.each(function(id){const g=d3.select(this),q=P(id);
+    if(BLOGO.has(String(id)))g.append('image').attr('href',`logos/${id}.png`).attr('width',sz*.62).attr('height',sz*.62).attr('x',q[0]-sz*.31).attr('y',q[1]-sz*.31).style('filter','grayscale(1)');
+    else g.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',sz*.18).attr('fill','currentColor')});
+  ge.merge(gs).transition().duration(300).style('opacity',.28);
+  /* current: logos, nudged apart where they crowd (the old Northeast) */
+  const pts=now.map(id=>{const q=P(id);return q&&{id,x0:q[0],y0:q[1],x:q[0],y:q[1]}}).filter(Boolean),md=sz*.95;
+  for(let it=0;it<40;it++){let moved=false;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<md){if(d<.01){dx=1;dy=0;d=1}const k=(md-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true}}
+    for(const a of pts){a.x+=(a.x0-a.x)*.05;a.y+=(a.y0-a.y)*.05}if(!moved)break}
+  const lg=sel.select('#bmLogos').selectAll('g.bml').data(pts,d=>d.id),dur=bMapT?200:350;
+  lg.exit().attr('class','bmx').transition().duration(dur).style('opacity',0).remove();
+  const le=lg.enter().append('g').attr('class','bml').style('opacity',0).style('cursor','pointer').attr('transform',d=>`translate(${d.x},${d.y})`);
+  le.append('line').attr('stroke','currentColor').attr('stroke-opacity',.35);
+  le.each(function(d){const g=d3.select(this);if(BLOGO.has(String(d.id)))g.append('image').attr('href',`logos/${d.id}.png`).attr('width',sz).attr('height',sz).attr('x',-sz/2).attr('y',-sz/2);
+    else g.append('circle').attr('r',sz*.32).attr('fill',bTCol(d.id)).attr('stroke','var(--card)').attr('stroke-width',1.5)});
+  const la=le.merge(lg);la.transition().duration(dur).style('opacity',1).attr('transform',d=>`translate(${d.x},${d.y})`);
+  la.select('line').attr('x1',0).attr('y1',0).attr('x2',d=>d.x0-d.x).attr('y2',d=>d.y0-d.y);
+  /* the center and its path so far */
+  const C=bCenters(),ys=Object.keys(C).map(Number).filter(k=>k<=y),cp=k=>proj([C[k][0],C[k][1]]);
+  let tr='';for(let i=1;i<ys.length;i++){const a=cp(ys[i-1]),b=cp(ys[i]);if(!a||!b)continue;tr+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" opacity="${(.15+.65*i/ys.length).toFixed(2)}"/>`}
+  for(const k of ys)if(k%20===0||k===ys[0]){const a=cp(k);if(a)tr+=`<circle cx="${a[0]}" cy="${a[1]}" r="3" fill="var(--acc)" opacity=".7"/><text x="${a[0]+5}" y="${a[1]-5}" font-size="11" font-weight="600" fill="var(--acc)" opacity=".85">${k}</text>`}
+  sel.select('#bmTrail').html(tr);
+  let cen='',cst='';const c=C[y]&&cp(y);
+  if(c){const f=bGeo.states.features.find(f=>d3.geoContains(f,[C[y][0],C[y][1]]));cst=f?f.properties.name:'';
+    cen=`<circle cx="${c[0]}" cy="${c[1]}" r="11" fill="none" stroke="var(--acc)" stroke-width="3"/><circle cx="${c[0]}" cy="${c[1]}" r="3.5" fill="var(--acc)"/><line x1="${c[0]-17}" x2="${c[0]+17}" y1="${c[1]}" y2="${c[1]}" stroke="var(--acc)" stroke-width="2"/><line y1="${c[1]-17}" y2="${c[1]+17}" x1="${c[0]}" x2="${c[0]}" stroke="var(--acc)" stroke-width="2"/>`}
+  sel.select('#bmCen').html(cen);
+  /* by region */
+  const rc={Northeast:0,Midwest:0,South:0,West:0};for(const id of now){const l=bLoc[id],r=l&&bRegOf[l[3]];if(r)rc[r]++}
+  $('bMapReg').innerHTML=`<span><b>${BW.now} in ${y}</b> (${now.length})</span>`+Object.entries(rc).map(([r,n])=>`<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:2px;background:${BREGC[r]};opacity:${n?1:.3}"></i>${r} <b>${n}</b></span>`).join('')+
+    (c?`<span style="color:var(--acc)">⊕ Center: <b>${cst||'off the map'}</b></span>`:'');
+  la.on('pointerenter pointerdown',function(e,d){const b=fig.getBoundingClientRect(),l=bLoc[d.id],era=E.eras[d.id].find(r=>r[0]<=y&&r[1]>=y);tipAt(fig,tp,e.clientX-b.left,e.clientY-b.top,`<b>${esc(bTName(d.id))}</b><br>${esc(l[2])}, ${esc(l[3])}${era?`<br>${BW.a[0].toUpperCase()+BW.a.slice(1)} ${era[0]}–${era[1]>=BY1?'now':era[1]}`:''}`)}).on('pointerleave',()=>tp.hidden=true).on('click',(e,d)=>bGoTeam(d.id));
+  $('bMapNote').textContent=`Each logo sits at the program’s home stadium, for the programs that are ${BW.a} in ${y} by the eras chart above (change “Look at” or “Measured by” there and the map follows). Faded grey logos had the status before ${y} and lost it. The orange crosshair is the center of them all: the average of their locations, smoothed over the last 5 seasons. The orange line is where that center has traveled since 1869, labeled every 20 years. Press play to watch the game spread from the Northeast to the Midwest, the South and the West.`;
+}
+function bMapStop(){if(bMapT){clearInterval(bMapT);bMapT=0;$('bMapPlay').textContent='▶ Play'}}
+function bMapStart(){if(bMapY>=BY1)bMapY=1869;$('bMapPlay').textContent='❚❚ Pause';drawBMap();bMapT=setInterval(()=>{if(bMapY>=BY1){bMapStop();return}bMapY++;drawBMap()},220)}
+$('bMapPlay').addEventListener('click',()=>{if(!bGeo)return;if(bMapT)bMapStop();else bMapStart()});
+$('bMapY').addEventListener('input',()=>{bMapStop();bMapY=+$('bMapY').value;drawBMap()});
+new ResizeObserver(()=>{if(bGeo&&!$('vBB').hidden)drawBMap()}).observe($('bMapFig'));
 /* play: slide a window of the chosen width from the first season to the last */
 function bStop(){if(bPlayT){clearInterval(bPlayT);bPlayT=0;$('bPlay').textContent='▶ Play';if(PW&&!$('vBB').hidden)renderBB()}}
 function bStart(){const cum=bSt.w==='cum',w=cum?0:+bSt.w;let V=bV();
@@ -2033,7 +2100,7 @@ function bStart(){const cum=bSt.w==='cum',w=cum?0:+bSt.w;let V=bV();
   $('bZoom').addEventListener('click',e=>{if(!e.target.closest('button[data-z]'))return;bSt.z=null;redraw()});
   $('bPresets').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;bStop();const p=bPresetList()[+b.dataset.i];bSt.z=+b.dataset.i===0?null:[p[1],p[2]];redraw()});
   const reDom=()=>{if(bPlayT){if(bSt.w==='cum'){const t=bAgg(BY0,BY1,false);bPD=[Math.max(...t.map(o=>o.wk)),Math.max(...t.map(o=>o[bSt.y]))]}else bPD=bPlayDomain(+bSt.w)}};
-  for(const [g,k] of [['bEraS','es'],['bEraM','em']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt[k]=b.dataset.v;bSave();const V=bV();renderBNow(V);drawEras(V)});
+  for(const [g,k] of [['bEraS','es'],['bEraM','em']])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt[k]=b.dataset.v;bSave();const V=bV();renderBNow(V);drawEras(V);drawBMap()});
   $('bPoll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt.p=b.dataset.v;reDom();redraw()});
   $('bY').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bSt.y=b.dataset.v;reDom();redraw()});
   $('bPre').addEventListener('change',()=>{bSt.pre=$('bPre').checked;redraw()});
