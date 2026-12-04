@@ -132,6 +132,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .srank tbody tr{cursor:pointer}.srank tbody tr:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}.srank tr.sel{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .srank td:nth-child(3),.srank th:nth-child(3){text-align:left}.srank td:nth-child(2){font-size:13px;font-weight:600}
 .trp{display:inline-block;vertical-align:-2px;margin-left:5px;flex:none}.ttls{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14.5px;color:inherit}.ttls small{opacity:.7;font-size:12.5px}.ttls b{font-size:16px}.ttls span{display:inline-block}.ttls .trp{margin:0 4px 0 0!important}@media(max-width:600px){.ttls small{display:none}.ttls{font-size:13.5px}}.ttls .trp{margin:0}
+.atd summary{cursor:pointer;font-weight:600;margin-top:6px}#hAttTbl td,#hAttTbl th{text-align:start}#hAttTbl small{display:block;color:var(--mute);font-size:12.5px}@media(max-width:600px){#hAttTbl th:nth-child(4),#hAttTbl td:nth-child(4){display:none}#hAttTbl td:last-child{min-width:140px}}
 .cosm{display:block;color:var(--mute);font-size:12px;font-weight:400;white-space:normal}.srank .cosm{margin-left:28px}
 .ssched th,.ssched td{text-align:left;vertical-align:middle}.ssched small{display:block;color:var(--mute);font-size:12px}.ssched small.rk{display:inline;margin-right:2px}
 .ssched tr.edited{background:color-mix(in srgb,var(--acc) 12%,transparent)}
@@ -266,6 +267,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><p class="note">Wins above the line, losses below. A gold trophy is a national title the NCAA recognizes; a bronze one is a title the school claims that the NCAA list doesn’t include. Hover a season for its coach and its bowl or playoff games.</p></div>
+<div class="card" style="margin-top:20px" id="hAttCard"><h2>Average home attendance</h2><p class="note" id="hAttSum" style="margin:0 0 6px"></p><div class="fig" id="hAttFig" style="min-height:210px"><svg id="hAttSvg" role="img" aria-label="Average home attendance by season"></svg><div class="tip" id="hAttTip" hidden></div></div><p class="note" id="hAttNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hAttTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
 <div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div class="mleg" id="hMapLeg"></div></div>
 <div class="maps" style="margin-top:12px">
@@ -745,12 +747,12 @@ function renderTeam(){
   $('hHead').innerHTML=`${hLogo(id,84,'blogo')}<div><div class="nm">${esc(hName(id))}</div><div class="rec">${hv?esc([hv[0],hv[1]&&hv[2]?hv[1]+', '+hv[2]:hv[1]].filter(Boolean).join(' · ')):''}</div>${ttlLine(id)}</div>`;
   const yrs=hRange[0]===hRange[1]?`${hRange[0]}`:`${hRange[0]}–${hRange[1]}`;
   if(!G.length){$('hFacts').innerHTML=`<div style="grid-column:1/-1"><b>No games</b><span>${esc(hName(id))} has no top-division games in ${yrs}. Widen the years above.</span></div>`;hRows=[];
-    $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons([],c);drawMaps([],{},c);return}
+    $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons([],c);drawAtt([],c);drawMaps([],{},c);return}
   const all=wl(G),h=wl(G.filter(x=>x.loc==='h')),a=wl(G.filter(x=>x.loc==='a')),n=wl(G.filter(x=>x.loc==='n')),p=wl(G.filter(x=>x.post));
   const pf=G.reduce((s,x)=>s+x.us,0),pa=G.reduce((s,x)=>s+x.them,0);
   const fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   const era=eraOf();$('hFacts').innerHTML=fact(all.txt,`Overall, ${era?esc(era.label)+' ('+yrs+')':yrs} (${(all.pct*100).toFixed(1)}%)`)+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
-  drawSeasons(G,c);renderCoaches(G);
+  drawSeasons(G,c);drawAtt(G,c);renderCoaches(G);
   const byOpp={};for(const x of G)(byOpp[x.opp]??=[]).push(x);
   hRows=Object.entries(byOpp).map(([o,a])=>{const r=wl(a),lastG=a[a.length-1];const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';let k=0,kind=res(lastG);for(let i=a.length-1;i>=0;i--){if(res(a[i])!==kind)break;k++}
     return {o,a,r,g:a.length,n:hName(o),last:lastG,streak:kind+k,sv:(kind==='W'?1:kind==='L'?-1:0)*k}});
@@ -814,6 +816,33 @@ function drawSeasons(G,c){
     const y=yrs[i],a=by[y]||[],k=wl(a);
     const co=HC[y]&&HC[y][hTeam];const tk=ttl(hTeam,y);tipAt(fig,tp,sx,e.clientY-b.top,a.length?`<b>${y}</b>: ${k.txt}${co?' · '+esc(co):''}${tk?'<br>'+trophy(hTeam,y,14)+' '+ttlTip(tk,y):''}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
   s.onpointerleave=()=>tp.hidden=true;
+}
+const kfmt=v=>v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':Math.round(v).toLocaleString();
+function attBy(G){const by={};for(const x of G){if(x.loc!=='h')continue;const r=by[x.s]??={y:x.s,home:0,n:0,sum:0,top:null,vs:new Map()};r.home++;
+    if(x.att>0){r.n++;r.sum+=x.att;if(!r.top||x.att>r.top.att)r.top=x;if(x.v!=null)r.vs.set(x.v,(r.vs.get(x.v)||0)+1)}}
+  for(const r of Object.values(by))r.avg=r.n?r.sum/r.n:0;return by}
+function drawAtt(G,c){
+  const fig=$('hAttFig'),s=$('hAttSvg'),tp=$('hAttTip');const by=attBy(G),rows=Object.values(by).filter(r=>r.n);
+  if(!rows.length){$('hAttSum').textContent='No home crowd figures in these years.';s.innerHTML='';$('hAttNote').textContent='';$('hAttTbl').innerHTML='';fig.style.display='none';return}
+  fig.style.display='';const W=s.clientWidth,H=s.clientHeight;
+  const best=rows.reduce((a,b)=>b.avg>a.avg?b:a),tot=rows.reduce((a,r)=>a+r.sum,0),ng=rows.reduce((a,r)=>a+r.n,0),top=rows.reduce((a,r)=>!a||r.top.att>a.att?r.top:a,null);
+  const vName=r=>{const v=[...r.vs].sort((a,b)=>b[1]-a[1])[0];return v?HI.venues[v[0]][0]:''};
+  $('hAttSum').innerHTML=`Best season: <b>${Math.round(best.avg).toLocaleString()}</b> a game in ${best.y} · Across these years: <b>${Math.round(tot/ng).toLocaleString()}</b> a game · Biggest home crowd: <b>${top.att.toLocaleString()}</b> vs ${esc(hName(top.opp))}, ${esc(fmtD(hDate(top.d)))}`;
+  const yrs=[];for(let y=hRange[0];y<=hRange[1];y++)yrs.push(y);
+  if(W){const pl=44,pr=8,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,bw=iw/yrs.length,mx=Math.max(...rows.map(r=>r.avg));
+    const st=[5e3,1e4,2e4,25e3,5e4].find(v=>mx/v<=5)||1e5,hi=Math.ceil(mx/st)*st,Y=v=>pt+ih-v/hi*ih;let o='';
+    for(let v=0;v<=hi;v+=st)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v?.1:.35}"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v?kfmt(v):'0'}</text>`;
+    const step=yearStep(bw),gap=bw>4?.14:0;
+    yrs.forEach((y,i)=>{const r=by[y];if(r&&r.n)o+=`<rect x="${pl+i*bw+bw*gap}" y="${Y(r.avg)}" width="${Math.max(1,bw*(1-2*gap))}" height="${ih-(Y(r.avg)-pt)}" fill="${c}"${r===best?'':' opacity=".8"'}${bw>4?' rx="2"':''}/>`;
+      if(y%step===0||step===1)o+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${step===1&&bw<34?"’"+String(y).slice(2):y}</text>`});
+    o+=`<rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/>`;s.innerHTML=o;
+    s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,i=Math.floor((sx-pl)/bw);if(i<0||i>=yrs.length){tp.hidden=true;return}
+      const y=yrs[i],r=by[y];tipAt(fig,tp,sx,e.clientY-b.top,r&&r.n?`<b>${y}</b>: ${Math.round(r.avg).toLocaleString()} a game<br><small>${r.n} of ${r.home} home game${r.home>1?'s':''} with a crowd figure${vName(r)?' · '+esc(vName(r)):''}</small><br>Biggest: ${r.top.att.toLocaleString()} vs ${esc(hName(r.top.opp))}`:`<b>${y}</b>: ${r?'no crowd figures':'no home games'}`)};
+    s.onpointerleave=()=>tp.hidden=true}
+  const miss=Object.values(by).filter(r=>r.home&&!r.n).length;
+  $('hAttNote').textContent=`Average paid or announced crowd at true home games (neutral-site games left out), counting only games with a crowd figure, from CollegeFootballData and each season’s Wikipedia article.${miss?` ${miss} season${miss>1?'s':''} in this range have home games but no crowd figures.`:''} Hover or tap a season.`;
+  $('hAttTbl').innerHTML='<thead><tr><th>Season</th><th>Average</th><th>Games</th><th>Total</th><th>Biggest crowd</th></tr></thead><tbody>'+
+    rows.sort((a,b)=>b.y-a.y).map(r=>`<tr><td>${r.y}</td><td><b>${Math.round(r.avg).toLocaleString()}</b></td><td>${r.n}${r.n<r.home?` <small style="display:inline">of ${r.home}</small>`:''}</td><td>${r.sum.toLocaleString()}</td><td>${r.top.att.toLocaleString()}<small>vs ${esc(hName(r.top.opp))}${vName(r)?' · '+esc(vName(r)):''}</small></td></tr>`).join('')+'</tbody>';
 }
 let hMapBy=(()=>{try{return localStorage.getItem('cfbmapby')||'rec'}catch(e){return 'rec'}})();
 const MAPPAL=['#2f6fdb','#e0662b','#2a9d6f','#c2408f','#8a63d2','#c9a227','#1f9bb5','#d1495b'];
@@ -927,6 +956,7 @@ function buildSeason(){
   recompute();
 }
 const isOT=i=>HI.games[i][13]>=0;
+let sAttC={};function sAtt(id){if(!sAttC[sY]){const m={};for(const g of HI.games)if(g[0]===sY&&!g[6]&&g[10]>0){const r=m[g[2]]??=[0,0];r[0]+=g[10];r[1]++}sAttC[sY]=m}const r=sAttC[sY][id];return r?r[0]/r[1]:0}
 const sCo=id=>(HC[sY]&&HC[sY][id])||'',coSm=(id,cls='cosm')=>sCo(id)?`<small class="${cls}">${esc(sCo(id))}</small>`:'';
 const scoreOf=i=>sEdits.get(i)||(sNoOT&&isOT(i)?[HI.games[i][13],HI.games[i][13]]:HI.games[i].slice(4,6));
 const otAvail=y=>y>=2001;
@@ -961,9 +991,9 @@ function renderSeason(){
   const ed=sEdits.size,nOT=sNoOT&&otAvail(sY)?sMod.rows.filter(r=>isOT(r.i)&&!sEdits.has(r.i)).length:0;
   $('sEdits').innerHTML=(nOT?`<b>No overtime:</b> ${nOT} overtime game${nOT>1?'s are':' is'} a tie here. `:'')+(ed?`<b>${ed} result${ed>1?'s':''} changed</b> `+[...sEdits].map(([i,v])=>{const g=HI.games[i];return `<button class="chip ed" data-i="${i}" title="Undo this change">${esc(hName(g[3]))} ${v[1]} at ${esc(hName(g[2]))} ${v[0]} <span aria-hidden="true">×</span></button>`}).join('')+` <button id="sReset">Reset all</button>`:'No results changed yet. Edit a score in the schedule to see the rankings move.');
   const list=(sAll?sCur.order:sCur.order.slice(0,25));
-  $('sRank').innerHTML=`<thead><tr><th>#</th><th></th><th>Team</th><th>Record</th><th>Net</th><th>Off</th><th>Def</th>${hasAP?`<th title="AP poll, ${esc(ref.apLabel||'final')}">AP</th>`:''}${hasCFP?'<th title="College Football Playoff committee, final ranking">CFP</th>':''}${hasFPI?'<th title="ESPN FPI rank">FPI</th>':''}</tr></thead><tbody>`+
+  $('sRank').innerHTML=`<thead><tr><th>#</th><th></th><th>Team</th><th>Record</th><th>Net</th><th>Off</th><th>Def</th>${hasAP?`<th title="AP poll, ${esc(ref.apLabel||'final')}">AP</th>`:''}${hasCFP?'<th title="College Football Playoff committee, final ranking">CFP</th>':''}${hasFPI?'<th title="ESPN FPI rank">FPI</th>':''}<th title="Average home attendance">Home crowd</th></tr></thead><tbody>`+
     list.map(t=>{const id=ids[t],d=sBase.rank[t]-sCur.rank[t],r=sRec[t];
-      return `<tr data-t="${esc(id)}"${id===sTeam?' class="sel"':''}><td>${sCur.rank[t]}</td><td class="${d>0?'up':d<0?'down':''}">${d>0?'▲'+d:d<0?'▼'+(-d):''}</td><td>${hLogo(id,22)}${esc(hName(id))}${trophy(id,sY)}${coSm(id)}</td><td>${recS(r)}</td><td><b>${fmt(sCur.net[t])}</b></td><td>${fmt(sCur.O[t])}</td><td>${fmt(sCur.D[t])}</td>${hasAP?`<td>${ref.ap[id]||''}</td>`:''}${hasCFP?`<td>${ref.cfp[id]||''}</td>`:''}${hasFPI?`<td>${ref.fpi[id]?ref.fpi[id][1]??'':''}</td>`:''}</tr>`}).join('')+'</tbody>';
+      return `<tr data-t="${esc(id)}"${id===sTeam?' class="sel"':''}><td>${sCur.rank[t]}</td><td class="${d>0?'up':d<0?'down':''}">${d>0?'▲'+d:d<0?'▼'+(-d):''}</td><td>${hLogo(id,22)}${esc(hName(id))}${trophy(id,sY)}${coSm(id)}</td><td>${recS(r)}</td><td><b>${fmt(sCur.net[t])}</b></td><td>${fmt(sCur.O[t])}</td><td>${fmt(sCur.D[t])}</td>${hasAP?`<td>${ref.ap[id]||''}</td>`:''}${hasCFP?`<td>${ref.cfp[id]||''}</td>`:''}${hasFPI?`<td>${ref.fpi[id]?ref.fpi[id][1]??'':''}</td>`:''}<td>${sAtt(id)?kfmt(sAtt(id)):''}</td></tr>`}).join('')+'</tbody>';
   $('sMore').textContent=sAll?'Show top 25':`Show all ${ids.length}`;
   $('sRefNote').textContent=[hasAP?`AP is the ${ref.apLabel==='final'?'final':'latest ('+ref.apLabel+')'} AP poll.`:'No AP poll this season (it started in 1936).',hasCFP?'CFP is the playoff committee’s last ranking.':'',hasFPI?'FPI is ESPN’s rank.':''].filter(Boolean).join(' ');
   renderSched();
