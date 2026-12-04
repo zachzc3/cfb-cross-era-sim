@@ -564,7 +564,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><h2 id="bEraH">Blue blood eras, 1869 to now</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label>Look at</label><div class="seg" id="bEraS"><button data-v="bb">Blue bloods (long memory)</button><button data-v="dom">Dominance (last 10 seasons)</button></div></div>
   <div><label>Measured by</label><div class="seg" id="bEraM"><button data-v="mix">All four</button><button data-v="tt">Titles &amp; top 10</button><button data-v="poll">Polls</button><button data-v="w">Wins</button><button data-v="elo">Elo</button></div></div>
-  <div id="bEraHW"><label>Memory</label><div class="seg" id="bEraHL"><button data-v="40">40-year half-life</button><button data-v="20">20-year</button><button data-v="inf">All-time (never fades)</button></div></div></div>
+  <div id="bEraHW"><label>Memory</label><div class="seg" id="bEraHL"><button data-v="30">30-year half-life</button><button data-v="20">20-year</button><button data-v="40">40-year</button><button data-v="inf">All-time (never fades)</button></div></div></div>
   <p class="note" style="margin:0 0 8px" id="bEraAbout"></p>
   <div class="fig" id="bEraFig" style="min-height:0"><svg id="bEraSvg" role="img" aria-label="When each program was a blue blood" style="position:static;display:block;width:100%"></svg><div class="tip" id="bEraTip" hidden></div></div></div>
 <div class="card" style="margin-top:20px"><h2 id="bMapH">Where the blue bloods were</h2>
@@ -2123,7 +2123,7 @@ function loadBB(){
    Dominance adds up the last 10 seasons; blue blood status uses a long memory, where a season counts half
    as much 20 seasons later. In each season the 8 best are in, if they have at least 40% of the leader.
    Gaps of 3 seasons or fewer are bridged and runs shorter than 3 seasons are dropped. */
-const BEM={mix:'all four measures',tt:'national titles and top-10 finishes',poll:'poll points',w:'wins',elo:'Elo'},BHALF=()=>bSt.hl==='inf'?Infinity:(+bSt.hl||40);
+const BEM={mix:'all four measures',tt:'national titles and top-10 finishes',poll:'poll points',w:'wins',elo:'Elo'},BHALF=()=>bSt.hl==='inf'?Infinity:(+bSt.hl||30);
 let bEraC={};
 const bWord=()=>bSt.es==='bb'?{h:'Blue blood eras',now:'Blue bloods',a:'a blue blood',up:'became a blue blood',down:'lost its status',still:'Still a blue blood'}:{h:'Dominance eras',now:'Dominant',a:'dominant',up:'became dominant',down:'fell off',still:'Still dominant'};
 function bEraScore(m,span){/* {year:{id:score}} */
@@ -2163,7 +2163,7 @@ function drawEras(V){
   const narrow=W<560,lw=narrow?96:150,pr=narrow?8:168,rh=narrow?17:20,pt=22,H=pt+ids.length*rh+6,X=y=>lw+(y-Y0)/(BY1+1-Y0)*(W-lw-pr);
   svg.style.height=H+'px';svg.setAttribute('height',H);const BW=bWord();$('bEraH').textContent=BW.h+', '+(bSt.em==='poll'?'1936':'1869')+' to now';
   for(const [g,k] of [['bEraS','es'],['bEraM','em']])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===bSt[k]);
-  for(const b of $('bEraHL').children)b.setAttribute('aria-pressed',b.dataset.v===String(bSt.hl||40));$('bEraHW').hidden=bSt.es!=='bb';
+  for(const b of $('bEraHL').children)b.setAttribute('aria-pressed',b.dataset.v===String(bSt.hl||30));$('bEraHW').hidden=bSt.es!=='bb';
   let o='';for(let y=1870;y<=BY1;y+=narrow?20:10)o+=`<line x1="${X(y)}" x2="${X(y)}" y1="${pt-4}" y2="${H}" stroke="currentColor" opacity=".08"/><text x="${X(y)}" y="${pt-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`;
   o+=`<rect x="${X(1936)}" y="${pt-4}" width="${X(BY1+1)-X(1936)}" height="${H-pt+4}" fill="currentColor" opacity=".03"/>`;
   ids.forEach((id,i)=>{const e=E.eras[id],live=e[e.length-1][1]>=BY1-1,col=live?bTCol(id):'currentColor',y=pt+i*rh,cy=y+rh/2;
