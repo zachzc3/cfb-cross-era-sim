@@ -1269,9 +1269,13 @@ function drawMaps(G,byOpp,c){
   else $('hMapFocus').hidden=true;
   /* only the most-played opponents (of this coach, when one is picked); both maps keep just those games */
   for(const b of $('hMapTop').children)b.setAttribute('aria-pressed',+b.dataset.v===hMapTop);
+  const GV=G;let topV=null;
   if(hMapTop){const top=Object.entries(byOpp).sort((p,q)=>q[1].length-p[1].length||Math.max(...q[1].map(x=>x.s))-Math.max(...p[1].map(x=>x.s))).slice(0,hMapTop),keep=new Set(top.map(t=>t[0]));
     G=G.filter(x=>keep.has(String(x.opp)));byOpp=Object.fromEntries(top);
-    $('hMapTopNote').hidden=false;$('hMapTopNote').innerHTML=`<b>Top ${top.length} opponent${top.length===1?'':'s'}${hMapCo?` under ${esc(hMapCo)}`:''}</b>, by games played: `+top.map(([o,a])=>`<button class="linkish" data-o="${esc(o)}" style="color:inherit">${esc(hName(o))}</button> ${wl(a).txt}`).join(' · ')}
+    const bv={};for(const x of GV)if(x.v!=null)(bv[x.v]??=[]).push(x);
+    topV=Object.entries(bv).sort((p,q)=>q[1].length-p[1].length||Math.max(...q[1].map(x=>x.s))-Math.max(...p[1].map(x=>x.s))).slice(0,hMapTop);
+    $('hMapTopNote').hidden=false;$('hMapTopNote').innerHTML=`<b>Top ${top.length} opponent${top.length===1?'':'s'}${hMapCo?` under ${esc(hMapCo)}`:''}</b>, by games played: `+top.map(([o,a])=>`<button class="linkish" data-o="${esc(o)}" style="color:inherit">${esc(hName(o))}</button> ${wl(a).txt}`).join(' · ')+
+      `<br><b>Top ${topV.length} stadium${topV.length===1?'':'s'}</b>, by games played: `+topV.map(([v,a])=>`${esc(HI.venues[v][0]||HI.venues[v][1]||'Stadium')} <span style="white-space:nowrap">${a.length} game${a.length===1?'':'s'}, ${wl(a).txt}</span>`).join(' · ')}
   else $('hMapTopNote').hidden=true;
   for(const kind of ['opp','ven']){
     const fig=$(kind==='opp'?'hMapOpp':'hMapVen'),s=fig.querySelector('svg'),tp=fig.querySelector('.tip');
@@ -1287,7 +1291,7 @@ function drawMaps(G,byOpp,c){
         pts.push({xy,n:a.length,pct:r.pct,key:oid,col:coachCol(a),html:`${hLogo(oid,20)}<b>${esc(hName(oid))}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt} in ${a.length} game${a.length>1?'s':''}${byCoachTxt(a)}`})}
       if(hp)for(const p of pts)o+=`<line x1="${hp[0]}" y1="${hp[1]}" x2="${p.xy[0]}" y2="${p.xy[1]}" stroke="${c}" stroke-opacity="${pts.length>120?.06:.13}"/>`;
     }else{
-      const byV={};for(const x of G){if(x.v==null){unknown++;continue}(byV[x.v]??=[]).push(x)}
+      let byV={};if(topV)byV=Object.fromEntries(topV);else for(const x of GV){if(x.v==null){unknown++;continue}(byV[x.v]??=[]).push(x)}
       for(const [vi,a] of Object.entries(byV)){const v=HI.venues[vi];const r=wl(a),est=a.filter(x=>x.est).length;const xy=P(v);
         if(!xy){abroad.push(`${v[0]||v[1]} (${[v[1],v[5]].filter(Boolean).join(', ')}): ${r.txt}`);continue}
         pts.push({xy,n:a.length,pct:r.pct,col:coachCol(a),html:`<b>${esc(v[0]||'Stadium')}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt}${+vi===t[3]?' · home stadium':''}${byCoachTxt(a)}${est?`<br><small>${est} older game${est>1?'s':''} placed at the home team’s stadium</small>`:''}`})}
