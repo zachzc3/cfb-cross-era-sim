@@ -3138,8 +3138,17 @@ const aRankLbl=k=>k==='t5'?'in the top 5':k==='t10'?'in the top 10':k==='t25'?'r
 let rsSt=(()=>{const d={y:null,src:1,f:'',t:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbrs'))||{})}catch(e){return d}})();
 let rsM=null,rsOne=null,rsSim=null,rsBusy=0,rsAll=false;
 const rsSave=()=>{try{localStorage.setItem('cfbrs',JSON.stringify(rsSt))}catch(e){}};
-const RSF={poll:'No playoff: the final ranking names the champion',bcs:'Title game, #1 vs #2',p4:'4-team playoff',p8:'8-team playoff',p12:'12-team playoff',p16:'16-team playoff'},RSN={bcs:2,p4:4,p8:8,p12:12,p16:16};
-const rsEraF=y=>y<1998?'poll':y<2014?'bcs':y<2024?'p4':'p12',rsF=()=>rsSt.f&&RSF[rsSt.f]?rsSt.f:rsEraF(rsM?rsM.y:RLY1);
+/* postseason formats: field size, who gets an automatic bid (c5: the 5 best-ranked conference champions; p4g1: the Power 4 champions
+   and the best-ranked other champion) and whether the top 4 seeds go to conference champions */
+const RSC={poll:{l:'No playoff: the final ranking names the champion'},bcs:{l:'Title game, #1 vs #2',n:2},p4:{l:'4-team playoff',n:4},
+  p8:{l:'8-team playoff: the 5 best-ranked conference champions get in',n:8,aq:'c5'},
+  p12a:{l:'12-team playoff, 2024 model: 5 conference champions get in, and the 4 best-ranked of them get the byes',n:12,aq:'c5',cb:true},
+  p12b:{l:'12-team playoff, 2025 model: 5 conference champions get in, seeded straight by ranking',n:12,aq:'c5'},
+  p12c:{l:'12-team playoff, 2026 model: the Power 4 champions and the best other champion get in, seeded straight',n:12,aq:'p4g1'},
+  p16:{l:'16-team playoff: 5 conference champions get in',n:16,aq:'c5'},
+  p24:{l:'24-team playoff: 5 conference champions get in, the top 8 seeds get byes',n:24,aq:'c5'}};
+const RSF=Object.fromEntries(Object.entries(RSC).map(([k,v])=>[k,v.l])),RSN=Object.fromEntries(Object.entries(RSC).filter(([,v])=>v.n).map(([k,v])=>[k,v.n]));
+const rsEraF=y=>y<1998?'poll':y<2014?'bcs':y<2024?'p4':y<2025?'p12a':y<2026?'p12b':'p12c',rsF=()=>rsSt.f&&RSF[rsSt.f]?rsSt.f:rsEraF(rsM?rsM.y:RLY1);
 const rsUse=()=>rsSt.src!==0&&rlMoves().length>0;
 const rsR=(w,l,t)=>`${w||0}–${l||0}${t?'–'+t:''}`,rsPc=x=>x>=.995?'>99%':x<.005&&x>0?'<1%':(x*100).toFixed(0)+'%';
 function loadRS(){
@@ -3222,10 +3231,13 @@ function rsPlay(){
   const O={W,L,T,cw,cl,ct,res,champ,ccg,stand,score,order};O.post=rsPost(O,rsF());return O}
 function rsPost(O,f){const {order,champ,score}=O,E=rsM.E,hfa=(M&&M.hfaElo)||55;
   if(f==='poll')return {type:'poll',champ:order[0],field:order.slice(0,4)};
-  const n=Math.min(RSN[f],order.length),field=[],auto=new Set();
-  if(n>=8)for(const t of Object.values(champ).filter(t=>order.includes(t)).sort((a,b)=>score[b]-score[a]).slice(0,5)){field.push(t);auto.add(t)}
+  const C=RSC[f],n=Math.min(C.n,order.length),by=(a,b)=>score[b]-score[a],field=[],auto=new Set(),chs=Object.values(champ).filter(t=>order.includes(t)).sort(by);
+  /* the Power 4 here are the four conferences with the best average Elo this season (with your realignment, that can change) */
+  const p4=rsM.confs.slice(0,4),aqs=C.aq==='c5'?chs.slice(0,5):C.aq==='p4g1'?[...p4.map(k=>champ[k]).filter(t=>t!=null&&order.includes(t)),...chs.filter(t=>!p4.includes(rsM.NC[t])).slice(0,1)]:[];
+  for(const t of aqs){if(field.length<n&&!field.includes(t)){field.push(t);auto.add(t)}}
   for(const t of order){if(field.length>=n)break;if(!field.includes(t))field.push(t)}
-  field.sort((a,b)=>score[b]-score[a]);let S=1;while(S<n)S*=2;
+  field.sort(by);
+  if(C.cb){const c4=field.filter(t=>chs.includes(t)).slice(0,4);field.splice(0,field.length,...c4,...field.filter(t=>!c4.includes(t)))}let S=1;while(S<n)S*=2;
   let cur=bracketOrder(S).map(s=>s<=n?field[s-1]:null),rd=0;const rounds=[],host=n>=12;
   while(cur.length>1){const nx=[],gs=[],pos=[],len=cur.length;
     for(let j=0;j<len;j+=2){const a=cur[j],b=cur[j+1];if(a==null||b==null){nx.push(a??b);pos.push({bye:a??b});continue}
@@ -3258,9 +3270,9 @@ function renderRSPost(){
   if(P.type==='bracket')h+=rsBracket(P);
   else h+='<p class="note">No playoff: the team at the top of the final ranking is the champion.</p>';
   $('rsPost').innerHTML=h;requestAnimationFrame(rsLines);
-  $('rsRank').innerHTML=`<p class="note" style="margin:0 0 8px">Elo minus 100 for each loss${P.type==='bracket'?'; the playoff field is picked from this order'+(P.n>=8?', with the top 5 conference champions in':''):''}.</p><div class="pg">`+O.order.slice(0,25).map((t,i)=>rsLine(t,{seed:i+1,sub:O.champ[rsM.NC[t]]===t?rsName(rsM.NC[t])+' champion':rsName(rsM.NC[t]),cls:P.type==='bracket'&&!P.field.includes(t)?'lose':''})).join('')+'</div>'}
+  $('rsRank').innerHTML=`<p class="note" style="margin:0 0 8px">Elo minus 100 for each loss${P.type==='bracket'?'; the playoff field is picked from this order: '+(RSC[f].aq?esc(RSF[f].replace(/^[^:]*:\s*/,'')):`the top ${RSC[f].n} get in`)+(RSC[f].aq==='p4g1'?` (the Power 4 here: ${rsM.confs.slice(0,4).map(k=>esc(rsName(k))).join(', ')}, the best by average Elo)`:''):''}.</p><div class="pg">`+O.order.slice(0,25).map((t,i)=>rsLine(t,{seed:i+1,sub:O.champ[rsM.NC[t]]===t?rsName(rsM.NC[t])+' champion':rsName(rsM.NC[t]),cls:P.type==='bracket'&&!P.field.includes(t)?'lose':''})).join('')+'</div>'}
 function rsBracket(P){
-  const O=rsOne,n0=P.rounds[0].pos.length,H=n0*80,sd=t=>P.field.indexOf(t)+1,c=P.champ;
+  const O=rsOne,n0=P.rounds[0].pos.length,H=n0*(n0>8?66:80),sd=t=>P.field.indexOf(t)+1,c=P.champ;
   const ln=(t,sc,lose,ot,bye)=>`<div class="pt${lose?' lose':''}"><span class="sd">${sd(t)}</span>${hLogo(t,18)}<span class="pnm" title="${esc(bName(t))}${P.auto.has(t)?' · '+esc(rsName(rsM.NC[t]))+' champion':''}"><b>${esc(bName(t))}</b>${bye?'':` <small>${rsR(O.W[t],O.L[t],O.T[t])}</small>`}</span><span class="pp">${sc}${ot?' <small>OT</small>':''}</span></div>`;
   const cols=P.rounds.map((rd,r)=>`<div class="bkc"><div class="pgh">${rd.name}</div><div class="bkb" style="height:${H}px">`+
     rd.pos.map(x=>`<div class="bkx">${x.g?`<div class="bm">${ln(x.g.a,x.g.as,x.g.w!==x.g.a)}${ln(x.g.b,x.g.bs,x.g.w!==x.g.b,x.g.ot)}</div>`:`<div class="bm bye" title="${esc(bName(x.bye))} ${rsR(O.W[x.bye],O.L[x.bye],O.T[x.bye])}, first-round bye">${ln(x.bye,'',false,false,true)}<span class="byl">bye</span></div>`}</div>`).join('')+'</div></div>').join('');
@@ -3295,7 +3307,7 @@ function renderRSSim(){
     `</tbody></table></div><button id="rsMore" style="margin-top:10px">${rsAll?'Show top 25':'Show all '+rows.length}</button>`+
     `<h3 style="margin:18px 0 6px">By conference</h3><div class="scroll"><table><thead><tr><th>Conference</th><th class="n">Teams</th><th class="n">National titles</th><th class="n">${f==='poll'?'Teams in the top 4':'Teams in the field'}, per season</th></tr></thead><tbody>`+
     ck.filter(k=>cs[k].nt||cs[k].pf).map(k=>`<tr><td>${esc(rsName(k||null))}</td><td class="n">${cs[k].n}</td><td class="n"><b>${rsPc(cs[k].nt/N)}</b></td><td class="n">${(cs[k].pf/N).toFixed(2)}</td></tr>`).join('')+'</tbody></table></div>'}
-function rsHow(){$('rsHow').textContent=`How it works: every team keeps its real regular season where it can. Games between teams that are conference-mates here count as conference games. Real conference games between teams your moves split up are dropped. In a conference that changed, each member gets new conference games against members it didn’t play, up to the conference’s usual number (the middle of its members’ real counts), with home games balanced. A team short of its real number of games gets back the games against its old conference-mates as non-conference games, and a team over it loses non-conference games (lower-division opponents first). Every game is played from the teams’ season-end Elo (moved teams at their moved Elo), with home field, the head-to-head simulator’s spread of results and this season’s typical scoring${rsM&&rsM.ties?'; before 1996 games can end in ties':''}. Conference champions are the best conference record (then overall record, then Elo); a conference plays a title game between its top two in the seasons it really did, and a changed or new conference of 12 or more from 1992 on. Teams are ranked by Elo minus 100 for each loss (about the 5 points a loss costs in the Season tab’s poll-style ranking). In playoffs of 8 or more, the top 5 conference champions get in, and 12- and 16-team playoffs open at the higher seed.`}
+function rsHow(){$('rsHow').textContent=`How it works: every team keeps its real regular season where it can. Games between teams that are conference-mates here count as conference games. Real conference games between teams your moves split up are dropped. In a conference that changed, each member gets new conference games against members it didn’t play, up to the conference’s usual number (the middle of its members’ real counts), with home games balanced. A team short of its real number of games gets back the games against its old conference-mates as non-conference games, and a team over it loses non-conference games (lower-division opponents first). Every game is played from the teams’ season-end Elo (moved teams at their moved Elo), with home field, the head-to-head simulator’s spread of results and this season’s typical scoring${rsM&&rsM.ties?'; before 1996 games can end in ties':''}. Conference champions are the best conference record (then overall record, then Elo); a conference plays a title game between its top two in the seasons it really did, and a changed or new conference of 12 or more from 1992 on. Teams are ranked by Elo minus 100 for each loss (about the 5 points a loss costs in the Season tab’s poll-style ranking). The postseason follows the format you pick: in fields of 8 or more the 5 best-ranked conference champions get in (the 2024 12-team model also gives them the top 4 seeds; the 2026 model takes the Power 4 champions, meaning the four conferences with the best average Elo that season, plus the best-ranked other champion), and playoffs of 12 or more open at the higher seed.`}
 $('rsYear').onchange=()=>{rsSt.y=+$('rsYear').value;rsBuild();rsHow()};
 $('rsPrev').onclick=()=>{if(rsM&&rsM.y>1887){rsSt.y=rsM.y-1;rsBuild();rsHow()}};
 $('rsNext').onclick=()=>{if(rsM&&rsM.y<RLY1){rsSt.y=rsM.y+1;rsBuild();rsHow()}};
