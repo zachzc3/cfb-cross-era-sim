@@ -110,6 +110,13 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .mfig{min-height:300px}.mfig svg .pt{cursor:pointer}
 /* realignment lab: conference bins of team marbles */
 .rlb{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.stb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap;border:1px solid currentColor}
+.stb.s0{color:#2c7a4b}.stb.s1{color:#a86b00}.stb.s2{color:#c4453c}.stb.s3{color:#fff;background:#8a2c26;border-color:#8a2c26}
+.stw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:6px 0 10px}
+.stw label{display:flex;justify-content:space-between;font-size:14px;margin:0 0 2px}.stw input{width:100%}
+#stTbl td,#stTbl th{text-align:start;vertical-align:top}#stTbl .n{text-align:end;font-variant-numeric:tabular-nums}#stTbl small{display:block;color:var(--mute);font-size:12px;white-space:normal;max-width:320px}
+#stEv td,#stEv th{text-align:start}#stEv .n{text-align:end;font-variant-numeric:tabular-nums}
+.stwarn{color:#c4453c;font-weight:600}
 .rsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;align-items:start}
 .rsc{border:1px solid var(--line);border-radius:10px;padding:8px 10px 6px;background:var(--card)}
 .rsc.lab{border-style:dashed;border-width:2px}
@@ -440,6 +447,18 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <p class="note" style="margin:0 0 8px" id="cfCNote"></p>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><div class="presets" id="cfLeg" style="margin:0" aria-label="Conferences on the chart: tap one to take it off"></div><select id="cfAdd" style="width:auto" aria-label="Add a conference to the chart"></select></div>
   <div class="fig" id="cfFig" style="min-height:0"><svg id="cfSvg" role="img" aria-label="Average Elo of each conference's members, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="cfTip" hidden></div></div></div>
+<div class="card" style="margin-top:20px"><h2 id="stH">Conference stability</h2>
+  <p class="note" style="margin:0 0 8px" id="stNote"></p>
+  <div class="fig" id="stFig" style="min-height:0"><svg id="stSvg" role="img" aria-label="Stability of each conference on the chart above, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="stTip" hidden></div></div>
+  <h3 style="margin:16px 0 4px" id="stTH">Every conference</h3>
+  <div class="scroll"><table id="stTbl"></table></div>
+  <h3 style="margin:18px 0 4px">Experiment with the metric</h3>
+  <p class="note" style="margin:0 0 6px">How much each warning sign counts. The test below scores every conference season from 1895 to 2023 against what really happened next.</p>
+  <div class="stw" id="stW"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button id="stReset">Back to the defaults</button></div>
+  <p class="note" id="stBT" style="margin:0 0 8px"></p>
+  <details><summary style="cursor:pointer;font-weight:600">Every breakup since 1895, and what the metric said before it</summary><div class="scroll" style="margin-top:8px"><table id="stEv"></table></div></details>
+</div>
 <div class="card" style="margin-top:20px"><h2 id="cfMH">Inside a conference</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label for="cfSel">Conference</label><select id="cfSel" style="width:auto"></select></div></div>
   <h3 id="cfTH" style="margin:16px 0 4px">Every member’s Elo, season by season</h3>
@@ -2626,7 +2645,7 @@ const CFC=['var(--bw1)','var(--bw2)','var(--bw3)','var(--bw4)','var(--bw5)','var
 const cfLin=c=>CFLIN[c]||c,cfIsH=k=>String(k).startsWith('h:'),cfH=k=>cfSt.hyp[+String(k).slice(2)];
 /* When the realignment lab has moves, the whole tab can follow them: members come from the lab's seasons, Elo is each
    team's moved Elo, and the lab's own conferences join the list. cfReal(f) runs f as things really were. */
-let cfForceReal=false,cfRLS=null;
+let cfForceReal=false,cfRLS=null,stT=0;
 function cfSnap(){if(!cfRLS){const on=cfSt.rl!==false&&!!CFD&&rlMoves().length>0,R=on?rlRun():null;cfRLS={on,R,tag:on?'@'+rlHash(R.key):''}}return cfRLS}
 const cfUseRL=()=>!cfForceReal&&cfSnap().on,cfReal=f=>{cfForceReal=true;try{return f()}finally{cfForceReal=false}};
 const cfE=(id,y)=>{const r=byTeam[id]&&byTeam[id].s[y];if(!r)return null;return cfUseRL()?cfRLS.R.CE(id,y):r.e};
@@ -2733,7 +2752,7 @@ function drawConf(a,b){
     for(const e of svg.querySelectorAll('.cfl,.cflab'))e.setAttribute('opacity',!near||e.dataset.k===near.k?1:.3);
     dots.innerHTML=L.map(([s,v])=>`<circle cx="${X(y)}" cy="${Y(v)}" r="4" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('');
     tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${y}</b><br>`+(L.length?L.map(([s,v])=>`<span style="color:${s.c}">●</span> ${s===near?'<u>':''}${esc(cfLbl(s.k))}${s===near?'</u>':''} <b>${Math.round(v)}</b>${s.rp&&s.rp[i][1]!=null&&Math.round(s.rp[i][1])!==Math.round(v)?` <small style="display:inline">(really ${Math.round(s.rp[i][1])})</small>`:''}`).join('<br>'):'No members this season'))};
-  svg.onpointerleave=reset}
+  svg.onpointerleave=reset;renderStab(a,b)}
 function renderConfMembers(a,b,rows){
   const keys=rows.map(o=>o.k);if(!keys.includes(cfSt.sel))cfSt.sel=keys[0];
   $('cfSel').innerHTML=keys.slice().sort((x,y)=>cfIsH(y)-cfIsH(x)||cfLbl(x).localeCompare(cfLbl(y))).map(k=>`<option value="${esc(k)}"${k===cfSt.sel?' selected':''}>${esc(cfLbl(k))}</option>`).join('');
@@ -2820,15 +2839,16 @@ function renderRLBoard(anim){
   if(anim&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)anim=0;
   $('rlBY').value=y;$('rlBYL').textContent=y;
   const by={};for(const [id,k] of Object.entries(where))(by[k]??=[]).push(id);
+  const SX=stCtx(true),SXR=stCtx(false);
   const ks=[...rlLab(),...rlOrder().filter(k=>by[k])];if(by.Independent)ks.push('Independent');$('rlAddY').textContent=y;
   /* what changed since last season */
   const chg=Object.keys(where).filter(id=>prev[id]&&prev[id]!==where[id]).sort((p,q)=>bName(p).localeCompare(bName(q)));
   const nc=ks.filter(k=>k!=='Independent').length;
-  $('rlChg').innerHTML=`<span><b>${y}</b>: ${Object.keys(where).length} top-division teams, ${nc} conference${nc===1?'':'s'}</span>`+(chg.length?chg.slice(0,8).map(id=>`<span>${esc(bName(id))}: ${esc(rlNameAt(prev[id],y-1))} → <b>${esc(rlNameAt(where[id],y))}</b>${R.mv.some(q=>q.id===id&&q.y===y)?' <small style="display:inline;color:var(--acc)">(your move)</small>':''}</span>`).join('')+(chg.length>8?`<span>and ${chg.length-8} more</span>`:''):'');
+  $('rlChg').innerHTML=(()=>{/* conferences your moves put in danger this season */const warn=Object.keys(SX.setsAt(y)).map(k=>{const c=SX.comp(k,y),sc=stScore(c),l=stLevel(c,sc),r=SXR.comp(k,y),rl_=r?stLevel(r,stScore(r)):null;return {k,c,sc,l,worse:rl_==null?l>=2:l>rl_}}).filter(x=>x.c&&x.c.n>=2&&x.l>=2&&x.worse);return warn.length?warn.map(x=>`<span class="stwarn">⚠ ${esc(CFD.G[x.k]?rlNameAt(x.k,y):'◆ '+x.k)}: ${x.l===3?`a zombie conference in ${y}`:`at risk of collapse in ${y}`} (stability ${Math.round(x.sc)}${x.l===3?x.c.n<6?`, ${x.c.n} member${x.c.n>1?'s':''} left`:`, ${Math.round(x.c.kept*100)}% of its brand from ${x.c.pky}`:''})</span>`).join(''):''})()+`<span><b>${y}</b>: ${Object.keys(where).length} top-division teams, ${nc} conference${nc===1?'':'s'}</span>`+(chg.length?chg.slice(0,8).map(id=>`<span>${esc(bName(id))}: ${esc(rlNameAt(prev[id],y-1))} → <b>${esc(rlNameAt(where[id],y))}</b>${R.mv.some(q=>q.id===id&&q.y===y)?' <small style="display:inline;color:var(--acc)">(your move)</small>':''}</span>`).join('')+(chg.length>8?`<span>and ${chg.length-8} more</span>`:''):'');
   const old=new Map();if(anim)for(const m of B.querySelectorAll('.mb'))old.set(m.dataset.id,m.getBoundingClientRect());
   B.innerHTML=ks.map(k=>{const ids=(by[k]||[]).slice().sort((p,q)=>bName(p).localeCompare(bName(q))),nm=rlNameAt(k,y);
-    let hd='';if(rlIsLab(k))hd=`<small>${ids.length}${ids.length?' · avg '+Math.round(ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length):' · drop teams here'}</small><button class="rlx" data-del="${esc(k)}" title="Take this conference off the board" aria-label="Remove ${esc(k)}">✕</button>`;else if(k!=='Independent'){const a0=rlAvg(k,y,false),a1=ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length,d=a0!=null?a1-a0:0;
-      hd=`<small>${ids.length} · avg ${Math.round(a1)}${Math.abs(d)>=1?` <b style="color:${d>0?'#2c69b0':'#c4453c'}">${cfSgn(d)}</b>`:''}</small>`}else hd=`<small>${ids.length}</small>`;
+    let hd='';if(rlIsLab(k))hd=`<small>${ids.length}${ids.length?' · avg '+Math.round(ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length):' · drop teams here'}${ids.length>=2?(c=>c?stBadge(c,stScore(c)):'')(SX.comp(k,y)):''}</small><button class="rlx" data-del="${esc(k)}" title="Take this conference off the board" aria-label="Remove ${esc(k)}">✕</button>`;else if(k!=='Independent'){const a0=rlAvg(k,y,false),a1=ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length,d=a0!=null?a1-a0:0;
+      hd=`<small>${ids.length} · avg ${Math.round(a1)}${Math.abs(d)>=1?` <b style="color:${d>0?'#2c69b0':'#c4453c'}">${cfSgn(d)}</b>`:''}${(c=>c?stBadge(c,stScore(c)):'')(SX.comp(k,y))}</small>`}else hd=`<small>${ids.length}</small>`;
     return `<div class="rlc${rlIsLab(k)?' lab':''}" data-conf="${esc(k)}"><h4><span>${rlIsLab(k)?'◆ ':''}${esc(nm)}${nm!==k&&k!=='Independent'?` <small style="font-weight:400;opacity:.7">(${esc(k)})</small>`:''}</span>${hd}</h4>${sel&&where[sel]!==k?`<button class="rlh" data-to="${esc(k)}">Move ${esc(bName(sel))} here</button>`:''}<div class="rlm">`+
       ids.map(id=>{const m=rlActive(id,y,R.mv),on=!!(m&&m.to!=='*'),col=bCol(id),lg=BLOGO.has(String(id)),tn=bName(id);
         return `<button class="mb${on?' mv':''}${sel===id?' sel':''}" data-id="${esc(id)}" title="${esc(tn)}: Elo ${Math.round(R.CE(id,y))} in ${y}${on?` (you moved it to the ${esc(m.to)} in ${m.y})`:''}" aria-label="${esc(tn)}${on?`, moved in ${m.y}`:''}" style="border-color:${col};${lg?`background-image:url(logos/${esc(id)}.png)`:`background:${col}`}">${lg?'':esc(tn.replace(/[^A-Z]/g,'').slice(0,3)||tn.slice(0,2))}${on?`<i>${String(m.y).slice(2)}</i>`:''}</button>`}).join('')+'</div></div>'}).join('');
@@ -2911,6 +2931,85 @@ function drawRL(){const svg=$('rlSvg'),fig=$('rlFig'),tp=$('rlTip'),W=svg.client
   svg.onpointerleave=()=>{tp.hidden=true;hov.setAttribute('opacity',0);dots.innerHTML=''}}
 /* a change in the lab: save it and redraw the whole tab, which may follow the realignment */
 function rlCommit(anim){cfSave();cfRLS=null;renderRL(anim);renderConf(true)}
+/* ---------- Conference stability ----------
+   A conference holds together while its members are better off in it. Four warning signs, each 0 to 1:
+   size (fewer than 8 members), brand lost (its members' combined brand against its best of the last 5 seasons),
+   behind the power line (its members' average brand below the average of the 4 best conferences), and
+   stars with better options (the share of its brand held by members good enough for a power conference while it isn't one).
+   A team's brand is its average Elo over the last 10 seasons; its brand value is 10^((brand-1500)/400), so big brands count most.
+   Stability = 100 x the product of (1 - weight x sign). */
+const STW0=[.4,.3,.9,.6],STN=['Few members','Brand lost','Behind the power line','Stars with better options'];
+const stW=()=>Array.isArray(cfSt.sw)&&cfSt.sw.length===4?cfSt.sw:STW0;
+let stCx={};
+function stCtx(rl){const R=rl&&CFD&&rlMoves().length?rlRun():null,key=R?'rl'+R.key:'real';if(stCx[key])return stCx[key];if(Object.keys(stCx).length>4)stCx={};
+  const E=R?(id,y)=>R.CE(id,y):rlE,BC=new Map(),B=(id,y)=>{const k=id+'|'+y;let v=BC.get(k);if(v===undefined){let t=0,n=0;for(let q=y-9;q<=y;q++){const e=E(id,q);if(e!=null){t+=e;n++}}v=n?t/n:null;BC.set(k,v)}return v};
+  const SC={},setsAt=y=>SC[y]??=(()=>{const S=R?rlSetsAt(y):(()=>{const o={};for(const [k,G] of Object.entries(CFD.G))if(G[y])o[k]=G[y];return o})(),o={};for(const [k,st] of Object.entries(S)){const m=[...st].filter(i=>E(i,y)!=null);if(m.length)o[k]=m}return o})();
+  const PLC={},PL=y=>PLC[y]??=(()=>{const a=Object.values(setsAt(y)).filter(m=>m.length>=6).map(m=>m.reduce((t,i)=>t+B(i,y),0)/m.length).sort((p,q)=>q-p).slice(0,4);return a.length?a.reduce((t,x)=>t+x,0)/a.length:1500})();
+  const VV=b=>Math.pow(10,(b-1500)/400),CC={};
+  const comp=(k,y)=>{const ck=k+'|'+y;if(ck in CC)return CC[ck];const m=setsAt(y)[k];if(!m||!m.length)return CC[ck]=null;
+    const n=m.length,bs=m.map(i=>[i,B(i,y)]),a=bs.reduce((t,x)=>t+x[1],0)/n,Vt=bs.reduce((t,x)=>t+VV(x[1]),0),pl=PL(y);
+    let pk=Vt,pky=y;for(let q=y-4;q<y;q++){const P=setsAt(q)[k];if(P&&P.length){const v=P.reduce((t,i)=>t+VV(B(i,q)),0);if(v>pk){pk=v;pky=q}}}
+    const g=pl-a,stars=bs.filter(x=>x[1]>=pl-40&&x[1]>=a+40).sort((p,q)=>q[1]-p[1]),starV=stars.reduce((t,x)=>t+VV(x[1]),0)/Vt;
+    return CC[ck]={n,a,pl,kept:Vt/pk,pky,stars:stars.map(x=>x[0]),sig:[Math.max(0,Math.min(1,(8-n)/4)),Math.max(0,Math.min(1,(1-Vt/pk)/.5)),Math.max(0,Math.min(1,g/250)),Math.min(1,starV*1.5)*Math.max(0,Math.min(1,g/60))]}};
+  return stCx[key]={R,E,B,setsAt,PL,comp}}
+const stScore=(c,w=stW())=>c?100*c.sig.reduce((t,v,i)=>t*(1-w[i]*v),1):null;
+/* the four levels: a zombie has lost most of what made it a conference (under 6 members, or under half its recent brand) */
+const stLevel=(c,sc)=>!c?null:(c.n<6||c.kept<.5)?3:sc<25?2:sc<45?1:0,STL=['Stable','Shaky','Collapse risk','Zombie'];
+const stBadge=(c,sc,full)=>{if(!c)return '';const l=stLevel(c,sc);return `<span class="stb s${l}" title="Stability ${Math.round(sc)} of 100${l===3?(c.n<6?`: only ${c.n} member${c.n>1?'s':''}`:`: kept ${Math.round(c.kept*100)}% of its brand from ${c.pky}`):''}">${l>=2?'⚠ ':''}${STL[l]}${full?' '+Math.round(sc):''}</span>`};
+/* the breakups: after a season a conference dissolved (most of its members still top-division) or lost 35% or more of its brand value to members leaving */
+let stEvs=null;
+function stEvents(){if(stEvs)return stEvs;const X=stCtx(false),out=[];
+  for(const [k,G] of Object.entries(CFD.G))for(const y of Object.keys(G).map(Number)){if(y>=RLY1)continue;const m=X.setsAt(y)[k];if(!m||m.length<4)continue;const N=new Set(X.setsAt(y+1)[k]||[]);
+    let tot=0,lost=0,stay=0;const gone=[];for(const i of m){const v=Math.pow(10,(X.B(i,y)-1500)/400);tot+=v;if(rlE(i,y+1)!=null){stay++;if(!N.has(i)){lost+=v;gone.push([i,v])}}}
+    const dis=N.size<2&&stay>=m.length/2;if(dis||lost/tot>=.35)out.push({k,y,dis,share:lost/tot,gone:gone.sort((p,q)=>q[1]-p[1]).map(g=>g[0])})}
+  return stEvs=out.sort((p,q)=>p.y-q.y||p.k.localeCompare(q.k))}
+function stBacktest(w){const X=stCtx(false),ev=new Set(stEvents().map(e=>e.k+'|'+e.y)),P=[],N=[];
+  for(const [k,G] of Object.entries(CFD.G))for(const y of Object.keys(G).map(Number)){if(y<1895||y>2023)continue;const c=X.comp(k,y);if(!c||c.n<4)continue;const v=stScore(c,w);(ev.has(k+'|'+y)||ev.has(k+'|'+(y+1))||ev.has(k+'|'+(y+2))?P:N).push(v)}
+  let a=0;const Ns=N.slice().sort((p,q)=>p-q);for(const p of P){let lo=0,hi=Ns.length;while(lo<hi){const m=(lo+hi)>>1;if(Ns[m]<=p)lo=m+1;else hi=m}let eq=0;for(let j=lo-1;j>=0&&Ns[j]===p;j--)eq++;a+=(Ns.length-lo)+eq*.5}
+  const mean=x=>x.reduce((t,v)=>t+v,0)/x.length,at=t=>[P.filter(v=>v<t).length,N.filter(v=>v<t).length];
+  return {auc:a/P.length/N.length,P:P.length,N:N.length,mp:mean(P),mn:mean(N),a45:at(45),a25:at(25)}}
+function renderStab(a,b){
+  if(!CFD)return;const rl=cfUseRL(),X=stCtx(rl),XR=stCtx(false),w=stW(),y=b;
+  $('stH').textContent=`Conference stability, ${a===b?a:a+'–'+b}${rl?', with your realignment':''}`;
+  $('stNote').innerHTML=`Will the conference hold together? 100 is rock solid. Four warning signs pull it down: few members, brand lost (its members’ combined brand against its best of the last 5 seasons, where a team’s brand is its average Elo over 10 seasons and the biggest brands count far more), being behind the power line (the average brand of the 4 best conferences), and stars with better options (members good enough for a power conference while theirs isn’t one). <span class="stb s0">Stable</span> 45 and up, <span class="stb s1">Shaky</span> 25 to 44, <span class="stb s2">⚠ Collapse risk</span> under 25, and <span class="stb s3">⚠ Zombie</span> for a conference left with under 6 members or under half its recent brand. ✕ marks a real breakup. Elo can’t see TV money, so a collapse driven by a media deal (the Pac-12 in 2023) shows only as a mild warning.`;
+  drawStab(a,b,X,rl);
+  /* the table: the last season of the range */
+  const ks=Object.keys(X.setsAt(y)).filter(k=>X.setsAt(y)[k].length>=2).map(k=>[k,X.comp(k,y)]).map(([k,c])=>({k,c,sc:stScore(c,w),rc:rl?XR.comp(k,y):null})).sort((p,q)=>p.sc-q.sc);
+  $('stTH').textContent=`Every conference in ${y}${rl?', with your realignment':''}`;
+  const nm=k=>CFD.G[k]?rlNameAt(k,y):'◆ '+k,pc=v=>Math.round(v*100)+'%';
+  $('stTbl').innerHTML=`<thead><tr><th>Conference</th><th class="n">Members</th><th>Stability</th>${rl?'<th class="n">Really</th>':''}<th class="n">Brand kept</th><th class="n">Behind the power line</th><th>Stars with better options</th></tr></thead><tbody>`+
+    ks.map(({k,c,sc,rc})=>{const rs=rc?stScore(rc,w):null;return `<tr><td>${esc(nm(k))}</td><td class="n">${c.n}</td><td>${stBadge(c,sc,true)}</td>${rl?`<td class="n">${rc?Math.round(rs):'—'}${rc&&Math.abs(rs-sc)>=1?` <small style="display:inline;color:${sc<rs?'#c4453c':'#2c69b0'}">${sc<rs?'−':'+'}${Math.abs(Math.round(sc-rs))}</small>`:''}</td>`:''}<td class="n">${pc(Math.min(1,c.kept))}${c.kept<.995?`<small>of ${c.pky}</small>`:''}</td><td class="n">${c.pl-c.a>0?Math.round(c.pl-c.a)+' Elo':'—'}</td><td>${c.sig[3]>0?c.stars.slice(0,4).map(i=>esc(bName(i))).join(', ')+(c.stars.length>4?` and ${c.stars.length-4} more`:''):'—'}</td></tr>`}).join('')+'</tbody>';
+  /* the weights and the test */
+  if(!$('stW').children.length)$('stW').innerHTML=STN.map((t,i)=>`<div><label for="stw${i}"><span>${t}</span><b id="stwv${i}"></b></label><input type="range" id="stw${i}" min="0" max="100" step="5" data-i="${i}"></div>`).join('');
+  w.forEach((v,i)=>{$('stw'+i).value=Math.round(v*100);$('stwv'+i).textContent=Math.round(v*100)+'%'});
+  renderStabTest()}
+function renderStabTest(){const w=stW(),T=stBacktest(w);
+  $('stBT').innerHTML=`Against history: ${T.P} conference seasons were followed by a breakup within 3 seasons, ${T.N} weren’t. The first group averages <b>${Math.round(T.mp)}</b>, the rest <b>${Math.round(T.mn)}</b>. Pick one season of each at random and the one that broke up scores lower <b>${Math.round(T.auc*100)}%</b> of the time (50% would be a coin flip). Under 45 catches ${T.a45[0]} of ${T.P} breakups with ${T.a45[1]} false alarms; under 25 catches ${T.a25[0]} with ${T.a25[1]}.`;
+  const X=stCtx(false),ev=stEvents();
+  $('stEv').innerHTML='<thead><tr><th>Conference</th><th>After</th><th>What happened</th><th class="n">2 seasons before</th><th class="n">1 before</th><th class="n">Its last season</th></tr></thead><tbody>'+ev.map(e=>{const v=d=>{const c=X.comp(e.k,e.y-d);return c?stBadge(c,stScore(c,w),true):'—'};
+    return `<tr><td>${esc(rlNameAt(e.k,e.y))}</td><td>${e.y}</td><td>${e.dis?'Broke up':`Lost ${Math.round(e.share*100)}% of its brand`}${e.gone.length?`<small style="display:block;color:var(--mute)">${e.gone.slice(0,4).map(i=>esc(bName(i))).join(', ')}${e.gone.length>4?' and more':''} left</small>`:''}</td><td class="n">${v(2)}</td><td class="n">${v(1)}</td><td class="n">${v(0)}</td></tr>`}).join('')+'</tbody>'}
+function drawStab(a,b,X,rl){
+  const svg=$('stSvg'),fig=$('stFig'),tp=$('stTip'),W=svg.clientWidth;if(!W)return;
+  const narrow=W<560,H=narrow?260:320,pl=narrow?34:44,pr=narrow?10:170,pt=10,pb=26,n=b-a+1,w=stW();svg.style.height=H+'px';svg.setAttribute('height',H);
+  const ser=(cfSt.pick||[]).slice(0,7).map((k,i)=>k==null||cfIsH(k)?null:{k,c:CFC[i],pts:(()=>{const o=[];for(let y=a;y<=b;y++){const c=X.comp(k,y);o.push([y,c&&c.n>=2?stScore(c,w):null,c])}return o})()}).filter(s=>s&&s.pts.some(q=>q[1]!=null));
+  const ev=new Map(stEvents().map(e=>[e.k+'|'+e.y,e]));
+  const X_=y=>pl+(n>1?(y-a)/(n-1):.5)*(W-pl-pr),Y=v=>pt+(1-v/100)*(H-pt-pb);
+  let o=`<rect x="${pl}" y="${Y(25)}" width="${W-pl-pr}" height="${Y(0)-Y(25)}" fill="#c4453c" opacity=".07"/><rect x="${pl}" y="${Y(45)}" width="${W-pl-pr}" height="${Y(25)-Y(45)}" fill="#a86b00" opacity=".07"/>`;
+  for(const v of [0,25,45,75,100])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
+  const ys=[1,2,5,10,20,25].find(t=>n/t<=(narrow?5:10))||50;for(let y=Math.ceil(a/ys)*ys;y<=b;y+=ys)o+=`<text x="${X_(y)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`;
+  if(!ser.length){svg.innerHTML=o+`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6">Add a conference to the chart above</text>`;svg.onpointermove=null;return}
+  for(const s of ser.slice().reverse()){let d='',pen=false;for(const [y,v] of s.pts){if(v==null){pen=false;continue}d+=(pen?'L':'M')+X_(y).toFixed(1)+','+Y(v).toFixed(1);pen=true}
+    o+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"${rlIsLab(s.k)&&!CFD.G[s.k]?' stroke-dasharray="6 4"':''}/>`;
+    for(const [y,v] of s.pts)if(v!=null&&ev.has(s.k+'|'+y)){const cx=X_(y),cy=Y(v);o+=`<path d="M${cx-5},${cy-5}L${cx+5},${cy+5}M${cx-5},${cy+5}L${cx+5},${cy-5}" stroke="${s.c}" stroke-width="2.5"/>`}}
+  if(!narrow){const lab=ser.map(s=>{const q=[...s.pts].reverse().find(z=>z[1]!=null);return q&&{s,y:Y(q[1])}}).filter(Boolean).sort((p,q)=>p.y-q.y);for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+15);const ov=lab.length?lab[lab.length-1].y-(H-pb):0;if(ov>0)for(const l of lab)l.y-=ov;
+    for(const l of lab)o+=`<circle cx="${W-pr+10}" cy="${l.y}" r="4" fill="${l.s.c}"/><text x="${W-pr+18}" y="${l.y+4}" font-size="12" fill="currentColor">${esc(cfLbl(l.s.k).slice(0,24))}</text>`}
+  o+=`<line id="stHov" y1="${pt}" y2="${H-pb}" stroke="currentColor" stroke-dasharray="3 3" opacity="0"/><rect x="${pl}" y="${pt}" width="${Math.max(1,W-pl-pr)}" height="${H-pt-pb}" fill="transparent"/>`;
+  svg.innerHTML=o;const hov=$('stHov');
+  svg.onpointermove=svg.onpointerdown=e=>{const sb=svg.getBoundingClientRect(),px=(e.clientX-sb.left)*W/sb.width;if(px<pl||px>W-pr){tp.hidden=true;hov.setAttribute('opacity',0);return}
+    const y=Math.max(a,Math.min(b,Math.round(a+(n>1?(px-pl)/(W-pl-pr)*(n-1):0)))),i=y-a,fb=fig.getBoundingClientRect();hov.setAttribute('x1',X_(y));hov.setAttribute('x2',X_(y));hov.setAttribute('opacity',.5);
+    const L=ser.map(s=>[s,s.pts[i][1],s.pts[i][2]]).filter(q=>q[1]!=null).sort((p,q)=>p[1]-q[1]);
+    tipAt(fig,tp,e.clientX-fb.left,e.clientY-fb.top,`<b>${y}</b><br>`+(L.length?L.map(([s,v,c])=>{const E_=ev.get(s.k+'|'+y);return `<span style="color:${s.c}">●</span> ${esc(cfLbl(s.k))} <b>${Math.round(v)}</b>${stBadge(c,v)}<br><small style="display:inline;opacity:.8">${c.n} members · brand kept ${Math.round(Math.min(1,c.kept)*100)}%${c.pl-c.a>0?` · ${Math.round(c.pl-c.a)} Elo behind the power line`:''}${c.sig[3]>0&&c.stars.length?` · could leave: ${c.stars.slice(0,3).map(id=>esc(bName(id))).join(', ')}`:''}${E_?` · <b>${E_.dis?'broke up after this season':`lost ${Math.round(E_.share*100)}% of its brand after this season`}</b>`:''}</small>`}).join('<br>'):'No members this season'))};
+  svg.onpointerleave=()=>{tp.hidden=true;hov.setAttribute('opacity',0)}}
 function rlMove(id,to){if(!id||!to)return;const y=rlBY(),act=rlACOf(y)[id]||'Independent',nm=bName(id);rlSelId=null;
   if(rlWhere(y)[id]===to){renderRL();return}
   /* moves of this team from this season on are replaced; earlier ones stay */
@@ -3110,6 +3209,8 @@ function drawConfMap(){
     cfSt.mv=[...(cfSt.mv||[]).filter(m=>!(ids.includes(m.id)&&m.y>=y)),...ids.map(id=>({id,to:n,y}))];if(ids.length){cfSt.rf=ids[0];cfSt.rgy=null}
     $('rlMsg').textContent=ids.length?`◆ ${n} starts in ${y} with ${ids.length} team${ids.length>1?'s':''}${skip?` (${skip} weren’t top-division teams in ${y})`:''}. Each one plays a dummy schedule against the others from then on.`:`◆ ${n} is on the board, empty: drag teams into it (they join in ${y}).`;
     $('rlNewN').value='';rlCommit(350)});
+  $('stW').addEventListener('input',e=>{const x=e.target.closest('input[data-i]');if(!x)return;const w=stW().slice();w[+x.dataset.i]=+x.value/100;cfSt.sw=w;$('stwv'+x.dataset.i).textContent=x.value+'%';clearTimeout(stT);stT=setTimeout(()=>{cfSave();const [a,b]=cfRange();drawStab(a,b,stCtx(cfUseRL()),cfUseRL());renderStab(a,b);if(rlRun)renderRLBoard(0)},120)});
+  $('stReset').addEventListener('click',()=>{delete cfSt.sw;cfSave();renderStab(...cfRange());renderRLBoard(0)});
   $('cfRL').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;cfSt.rl=x.dataset.v==='1';cfSave();cfRLS=null;renderConf(true)});
   $('rlBY').addEventListener('input',()=>{rlStop();cfSt.ry=+$('rlBY').value;cfSave();renderRLBoard(0)});
   $('rlPlay').addEventListener('click',()=>{if(rlPlayT){rlStop();return}if(rlBY()>=RLY1)cfSt.ry=1887;rlSelId=null;$('rlPlay').textContent='❚❚ Pause';renderRLBoard(0);
@@ -3270,7 +3371,7 @@ function renderRS(){
   const indep=teams.filter(t=>!NC[t]);
   const card=(k,mem)=>{const lab=k&&!CFD.G[k],ch=O&&k?O.champ[k]:null,cg=O&&k?O.ccg[k]:null,ord=O&&k?O.stand[k]:mem.slice().sort((a,b)=>E(b)-E(a));
     const nC=k?tgt[k]:0,avg=mem.reduce((a,i)=>a+E(i),0)/mem.length;
-    return `<div class="rsc${lab?' lab':''}"><h3>${esc(rsName(k))}${k&&chg.has(k)&&!lab?' <span class="tg">changed</span>':''}</h3><p class="rsm">${mem.length} team${mem.length>1?'s':''} · avg Elo ${Math.round(avg)}${k&&nC?` · ${nC} conference game${nC>1?'s':''}`:''}</p><table><thead><tr><th>Team</th>${O?`${k?'<th class="n">Conf</th>':''}<th class="n">Overall</th>`:'<th class="n">Elo</th><th class="n">Expected</th>'}${Sm?`<th class="n" title="${k?'Wins the conference':'Wins the national title'}">${k?'Wins conf':'Title'}</th>`:''}</tr></thead><tbody>`+
+    return `<div class="rsc${lab?' lab':''}"><h3>${esc(rsName(k))}${k&&chg.has(k)&&!lab?' <span class="tg">changed</span>':''}${k?(c=>c?stBadge(c,stScore(c),true):'')(stCtx(rsM.use).comp(k,y)):''}</h3><p class="rsm">${mem.length} team${mem.length>1?'s':''} · avg Elo ${Math.round(avg)}${k&&nC?` · ${nC} conference game${nC>1?'s':''}`:''}</p><table><thead><tr><th>Team</th>${O?`${k?'<th class="n">Conf</th>':''}<th class="n">Overall</th>`:'<th class="n">Elo</th><th class="n">Expected</th>'}${Sm?`<th class="n" title="${k?'Wins the conference':'Wins the national title'}">${k?'Wins conf':'Title'}</th>`:''}</tr></thead><tbody>`+
       ord.map(t=>{const m=rsM.mv.length&&rlActive(t,y,rsM.mv),mvd=m&&m.to!=='*';
         return `<tr data-t="${esc(t)}" class="${t===ch?'ch':''}${t===rsSt.t?' sel':''}"><td>${hLogo(t,18)} ${esc(bName(t))}${mvd&&!lab?'<span class="tg" title="Moved here in your realignment">◆ moved</span>':''}${t===ch?' <span class="tg">champion</span>':''}</td>${O?`${k?`<td class="n">${rsR(O.cw[t],O.cl[t],O.ct[t])}</td>`:''}<td class="n">${rsR(O.W[t],O.L[t],O.T[t])}</td>`:`<td class="n">${Math.round(E(t))}</td><td class="n">${(rsM.ew[t]||0).toFixed(1)}–${((rsM.ng[t]||0)-(rsM.ew[t]||0)).toFixed(1)}</td>`}${Sm?`<td class="n">${rsPc((k?Sm.ct[t]:Sm.nt[t])/Sm.N)}</td>`:''}</tr>`}).join('')+'</tbody></table>'+
       (cg?`<p class="ccg">Title game: <b>${esc(bName(cg.w))}</b> ${Math.max(cg.as,cg.bs)}, ${esc(bName(cg.w===cg.a?cg.b:cg.a))} ${Math.min(cg.as,cg.bs)}${cg.ot?' (OT)':''}</p>`:'')+'</div>'};
