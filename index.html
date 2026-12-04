@@ -281,7 +281,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px" id="hDrawCard"><h2>Biggest road draws</h2><p id="hDrawSum" style="margin:0 0 10px"></p><div class="two"><div><h3 class="sub">Every team as the visitor</h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawTbl"></table></div></div><div><h3 class="sub" id="hDrawGH"></h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawGames"></table></div></div></div><p class="note" id="hDrawNote"></p></div>
 <div class="card" style="margin-top:20px" id="hAttCard"><h2>Average home attendance</h2><p class="note" id="hAttSum" style="margin:0 0 6px"></p><div class="note zbar" id="hAttZoom"></div><div class="fig" id="hAttFig" style="min-height:210px"><svg id="hAttSvg" role="img" aria-label="Average home attendance by season"></svg><div class="tip" id="hAttTip" hidden></div></div><svg id="hAttNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note" id="hAttNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hAttTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
-<div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div class="mleg" id="hMapLeg"></div></div><p class="note mfocus" id="hMapFocus" hidden></p>
+<div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div><label>Opponents</label><div class="seg" id="hMapTop"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div class="mleg" id="hMapLeg"></div></div><p class="note mfocus" id="hMapFocus" hidden></p><p class="note mfocus" id="hMapTopNote" hidden></p>
 <div class="maps" style="margin-top:12px">
   <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series.</p></div>
   <div class="card"><h2>Where they’ve played</h2><div class="fig mfig" id="hMapVen"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium.</p></div>
@@ -290,7 +290,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="scroll" style="margin-top:10px;max-height:520px;overflow-y:auto"><table id="hOpps"></table></div></div>
 <div class="card" id="hSeries" style="margin-top:20px;scroll-margin-top:12px"><div class="serhead" id="hSerHead"></div>
 <div class="note zbar" id="hSerZoom" style="margin-top:12px"></div><div class="fig" id="hSerFig" style="min-height:200px;margin-top:4px"><svg id="hSerSvg" role="img" aria-label="Margin of every game in the series"></svg><div class="tip" id="hSerTip" hidden></div></div><svg id="hSerNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg>
-<p class="note">Each bar is one game: above the line is a win by that many points, below is a loss.</p>
+<p class="note">Each bar is one game: above the line is a win by that many points, below is a loss. Seasons they didn’t play are left empty.</p>
 <div class="scroll" style="margin-top:8px"><table id="hSerList"></table></div></div>
 <p class="note">Covers every game involving a top-division (today’s FBS) team from 1869 through November 29, 2026, from CollegeFootballData.com. Older records don’t always say which stadium a game was in, so those home and away games are placed at the home team’s current stadium. Records count games as played on the field, so vacated or forfeited wins still show as wins. Base map from the U.S. Census via us-atlas.</p>
 </div></main>
@@ -1246,8 +1246,10 @@ function byCoachTxt(a,max=4){const m=new Map();for(const x of a){const k=hCoachO
   $('hMapLeg').addEventListener('click',e=>{const b=e.target.closest('button[data-co]');if(b)pick(b.dataset.co===hMapCo?null:b.dataset.co)});
   $('hMapLeg').addEventListener('change',e=>{if(e.target.id==='hMapMore')pick(e.target.value)});
   $('hMapFocus').addEventListener('click',e=>{if(e.target.closest('button[data-co]'))pick(null)})}
+$('hMapTop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hMapTop=+b.dataset.v;try{localStorage.setItem('cfbmaptop',hMapTop)}catch(e){}if(mapLast)drawMaps(...mapLast)});
+$('hMapTopNote').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b)pickOpp(b.dataset.o)});
 $('hMapBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hMapBy=b.dataset.v;try{localStorage.setItem('cfbmapby',hMapBy)}catch(e){}if(HI&&hTeam)renderTeam()});
-let hMapCo=null,mapLast=null;   /* a head coach picked in the map legend: the maps show only their games */
+let hMapCo=null,mapLast=null,hMapTop=(()=>{try{return +localStorage.getItem('cfbmaptop')||0}catch(e){return 0}})();   /* a head coach picked in the map legend: the maps show only their games */
 function drawMaps(G,byOpp,c){
   mapLast=[G,byOpp,c];
   const id=hTeam,t=HI.teams[id];
@@ -1265,6 +1267,12 @@ function drawMaps(G,byOpp,c){
     const r=wl(G),nv=new Set(G.filter(x=>x.v!=null).map(x=>x.v)).size,ys=[...new Set(G.map(x=>x.s))].sort((a,b)=>a-b),best=Object.entries(byOpp).sort((a,b)=>b[1].length-a[1].length)[0];
     $('hMapFocus').hidden=false;$('hMapFocus').innerHTML=`<b style="color:${coCol}">${esc(hMapCo)}</b>: ${r.txt} in ${G.length} games${ys.length?` (${ys[0]===ys[ys.length-1]?ys[0]:ys[0]+'–'+ys[ys.length-1]})`:''} against ${Object.keys(byOpp).length} opponents in ${nv} stadiums${best?` · played ${esc(hName(best[0]))} most (${wl(best[1]).txt})`:''}. Darker dots mean a better record. <button class="linkish" data-co="">Show every coach</button>`}
   else $('hMapFocus').hidden=true;
+  /* only the most-played opponents (of this coach, when one is picked); both maps keep just those games */
+  for(const b of $('hMapTop').children)b.setAttribute('aria-pressed',+b.dataset.v===hMapTop);
+  if(hMapTop){const top=Object.entries(byOpp).sort((p,q)=>q[1].length-p[1].length||Math.max(...q[1].map(x=>x.s))-Math.max(...p[1].map(x=>x.s))).slice(0,hMapTop),keep=new Set(top.map(t=>t[0]));
+    G=G.filter(x=>keep.has(String(x.opp)));byOpp=Object.fromEntries(top);
+    $('hMapTopNote').hidden=false;$('hMapTopNote').innerHTML=`<b>Top ${top.length} opponent${top.length===1?'':'s'}${hMapCo?` under ${esc(hMapCo)}`:''}</b>, by games played: `+top.map(([o,a])=>`<button class="linkish" data-o="${esc(o)}" style="color:inherit">${esc(hName(o))}</button> ${wl(a).txt}`).join(' · ')}
+  else $('hMapTopNote').hidden=true;
   for(const kind of ['opp','ven']){
     const fig=$(kind==='opp'?'hMapOpp':'hMapVen'),s=fig.querySelector('svg'),tp=fig.querySelector('.tip');
     const W=s.clientWidth,H=s.clientHeight;if(!W)continue;
@@ -1315,17 +1323,21 @@ function renderSeries(){
   if(!one)$('hSerZoom').innerHTML=`<span><b>${lbl}</b>: ${A.length} game${A.length===1?'':'s'}${hSerZ?`, ${esc(hName(id))} ${wl(A.map(q=>q.x)).txt}`:''}. Drag the timeline’s edges to zoom ${hSerZ?'in or out':'in'}, drag the window to move it, or tap a season on it.</span>${hSerZ?'<button data-z="out">Zoom out</button>':''}`;
   if(W&&!one){const lead={};let d=0,j=0;for(let y=Y0;y<=Y1;y++){while(j<r.a.length&&r.a[j].s===y){const x=r.a[j++];d+=x.us>x.them?1:x.us<x.them?-1:0}lead[y]=d}
     const vs=Object.values(lead);navDraw($('hSerNav'),30,8,Y0,Y1,V,[[y=>lead[y],c,.9]],Math.min(0,...vs),Math.max(1,...vs))}
-  if(W){const n=A.length,pl=30,pr=8,pt=10,pb=24,iw=W-pl-pr,ih=H-pt-pb,mx=Math.max(14,...A.map(q=>Math.abs(q.x.us-q.x.them))),mid=pt+ih/2,bw=hSerZ?iw/Math.max(1,n):Math.min(46,iw/n),gap=bw>4?.15:0;
-    let o=`<line x1="${pl}" x2="${pl+bw*n}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".4"/><text x="${pl-5}" y="${pt+10}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">+${mx}</text><text x="${pl-5}" y="${H-pb}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">−${mx}</text>`;
-    let lastX=-99;
-    A.forEach(({x},i)=>{const m=x.us-x.them,h=Math.abs(m)/mx*(ih/2),w=Math.max(1,Math.min(40,bw*(1-2*gap))),X=pl+i*bw+(bw-w)/2;
-      o+=`<rect x="${X}" y="${m>=0?mid-h:mid}" width="${w}" height="${Math.max(1,h)}" fill="${m>=0?c:oc}"${bw>4?' rx="2"':''}/>`;
-      const cx=pl+i*bw+bw/2;if(cx-lastX>=40){o+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${x.s}</text>`;lastX=cx}});
-    o+=`<rect x="${pl}" y="${pt}" width="${bw*n}" height="${ih}" fill="transparent"/>`;
-    s.innerHTML=o;s._map=sx=>{const i=Math.max(0,Math.min(n-1,Math.floor((sx-pl)/bw)));return A[i]&&A[i].x.s};
-    s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,i=Math.floor((sx-pl)/bw);if(i<0||i>=n){tp.hidden=true;return}
-      const x=A[i].x,v=x.v!=null?HI.venues[x.v]:null;
-      tipAt(fig,tp,sx,e.clientY-b.top,`<b>${esc(fmtD(hDate(x.d)))}</b><br>${x.us>x.them?'W':x.us<x.them?'L':'T'} ${x.us}–${x.them}${x.note?'<br>'+esc(x.note):''}${v?'<br>'+esc(v[0]||v[1]):''}<br><small>${esc(hName(id))} ${cum[A[i].i]} in the series after this game</small>`)};
+  if(W){const pl=30,pr=8,pt=10,pb=24,iw=W-pl-pr,ih=H-pt-pb,mx=Math.max(14,...A.map(q=>Math.abs(q.x.us-q.x.them))),mid=pt+ih/2,ny=V[1]-V[0]+1,yw=iw/ny,Xy=y=>pl+(y-V[0])*yw;
+    /* one slot per season, so the years they didn't play show as gaps; two games in a season share its slot */
+    const by={};A.forEach(q=>(by[q.x.s]??=[]).push(q));
+    const ocol=/^#[0-9a-f]{6}$/i.test(c)&&/^#[0-9a-f]{6}$/i.test(oc)&&hexD(c,oc)<90?'color-mix(in srgb,currentColor 40%,transparent)':oc;
+    let o=`<line x1="${pl}" x2="${pl+iw}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".4"/><text x="${pl-5}" y="${pt+10}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">+${mx}</text><text x="${pl-5}" y="${H-pb}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">−${mx}</text>`;
+    const st=yearStep(yw);for(let y=V[0];y<=V[1];y++){if(!by[y])o+=yw>=6?`<line x1="${Xy(y)+yw/2}" x2="${Xy(y)+yw/2}" y1="${mid-2}" y2="${mid+2}" stroke="currentColor" opacity=".25"/>`:'';
+      if(y%st===0||ny===1)o+=`<text x="${Xy(y)+yw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity="${by[y]?.75:.45}">${st===1&&yw<34?"’"+String(y).slice(2):y}</text>`}
+    for(const [y,qs] of Object.entries(by)){const k=qs.length,sl=yw/k;qs.forEach(({x},j)=>{const m=x.us-x.them,h=Math.abs(m)/mx*(ih/2),w=Math.max(1.5,Math.min(40,sl*.72)),X=Xy(+y)+j*sl+(sl-w)/2;
+      o+=`<rect x="${X}" y="${m>=0?mid-h:mid}" width="${w}" height="${Math.max(1,h)}" fill="${m>0?c:m<0?ocol:'currentColor'}"${w>4?' rx="2"':''}/>`})}
+    o+=`<rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/>`;
+    s.innerHTML=o;const yAt=sx=>Math.max(V[0],Math.min(V[1],V[0]+Math.floor((sx-pl)/yw)));s._map=yAt;
+    s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left;if(sx<pl||sx>pl+iw){tp.hidden=true;return}
+      const y=yAt(sx),qs=by[y];if(!qs){const pv=A.filter(q=>q.x.s<y).pop(),nx=A.find(q=>q.x.s>y);tipAt(fig,tp,sx,e.clientY-b.top,`<b>${y}</b>: didn’t play${pv&&nx?`<br><small>${nx.x.s-pv.x.s-1}-year gap, ${pv.x.s} to ${nx.x.s}</small>`:''}`);return}
+      const q=qs[Math.max(0,Math.min(qs.length-1,Math.floor((sx-Xy(y))/(yw/qs.length))))],x=q.x,v=x.v!=null?HI.venues[x.v]:null;
+      tipAt(fig,tp,sx,e.clientY-b.top,`<b>${esc(fmtD(hDate(x.d)))}</b><br>${x.us>x.them?'W':x.us<x.them?'L':'T'} ${x.us}–${x.them}${x.note?'<br>'+esc(x.note):''}${v?'<br>'+esc(v[0]||v[1]):''}<br><small>${esc(hName(id))} ${cum[q.i]} in the series after this game</small>`)};
     s.onpointerleave=()=>tp.hidden=true;}
   const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';
   $('hSerList').innerHTML='<thead><tr><th>Date</th><th>Result</th><th>Site</th><th>Where</th></tr></thead><tbody>'+r.a.slice().reverse().map(x=>{const v=x.v!=null?HI.venues[x.v]:null;
