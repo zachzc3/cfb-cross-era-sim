@@ -371,6 +371,10 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <p class="note" style="margin:0 0 8px" id="cfTNote"></p>
   <div class="presets" id="cfTLeg" style="margin:0 0 8px" aria-label="Highlighted programs: tap one to take it off"></div>
   <div class="fig" id="cfTFig" style="min-height:0"><svg id="cfTSvg" role="img" aria-label="Season-end Elo of every member of the conference, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="cfTTip" hidden></div></div>
+  <h3 id="cfLH" style="margin:28px 0 4px">Who was in it, and when</h3>
+  <p class="note" style="margin:0 0 8px" id="cfLNote"></p>
+  <div class="fig" id="cfLFig" style="min-height:0"><svg id="cfLSvg" role="img" aria-label="Timeline of the conference's members, one row per program, each season colored by its Elo" style="position:static;display:block;width:100%"></svg><div class="tip" id="cfLTip" hidden></div></div>
+  <div id="cfLLeg" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:13px"></div>
   <h3 id="cfMapH" style="margin:28px 0 8px">Where the power is</h3>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><div class="seg" id="cfMapM" aria-label="Color the map by"><button data-v="e">Elo</button><button data-v="d1">Change from last season</button><button data-v="d0">Change since joining</button></div></div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px"><button id="cfMapPlay" class="primary" style="min-width:96px">▶ Play</button><input type="range" id="cfMapY" step="1" style="flex:1;min-width:180px;max-width:520px" aria-label="Season"><b id="cfMapYL" style="font-size:22px;min-width:56px"></b></div>
@@ -2620,14 +2624,14 @@ function renderConfMembers(a,b,rows){
   const L=Object.values(m).sort((x,y)=>y.e/y.ns-x.e/x.ns);
   $('cfMH').textContent=`Inside ${cfLbl(k)}, ${a===b?a:a+'–'+b}`;
   {const key=k+'|'+a+'|'+b+'|'+cfKeyOf(k);let y0=null,y1=null;for(let y=a;y<=b;y++){const st=cfSetOf(k,y);if(st&&[...st].some(id=>byTeam[id]&&byTeam[id].s[y])){y0??=y;y1=y}}
-    if(!cfML||cfML.key!==key){cfMapStop();cfMapY=y1}cfML={key,k,a,b,L,y0,y1,cen:null};drawConfTeams();drawConfMap()}
+    if(!cfML||cfML.key!==key){cfMapStop();cfMapY=y1}cfML={key,k,a,b,L,y0,y1,cen:null};drawConfTeams();drawConfTimeline();drawConfMap()}
   $('cfMem').innerHTML=L.length?`<thead><tr><th>#</th><th>Team</th><th>Seasons</th><th>Avg Elo</th><th title="Season-end Elo in its last season in the conference minus its first, in these seasons">Elo change</th><th>Record</th><th>Titles</th><th>AP top 10</th></tr></thead><tbody>`+
     L.map((o,i)=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td>${i+1}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td>${o.ns}<small style="display:block;opacity:.7">${o.a===o.b?o.a:o.a+'–'+o.b}</small></td><td><b>${Math.round(o.e/o.ns)}</b></td><td>${o.pts.length>1?cfSgn(o.pts[o.pts.length-1][1]-o.pts[0][1]):''}</td><td>${o.w}–${o.l}${o.t?'–'+o.t:''}</td><td>${o.tt||''}</td><td>${o.t10||''}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td>No members in these seasons.</td></tr></tbody>'}
 /* inside one conference: every member's Elo, and a map of where its power is */
 let cfML=null,cfMapY=null,cfMapT=0,cfPin={k:null,ids:[]};
 const cfSgn=v=>{v=Math.round(v);return v>0?'+'+v:v<0?'−'+(-v):'0'};
-function cfDiv(v,D){if(v==null)return '#9a9a9a';const t=Math.max(-1,Math.min(1,v/D));return t<0?d3.interpolateLab('#b4b4b4','#c4453c')(-t):d3.interpolateLab('#b4b4b4','#2c69b0')(t)}
+function cfDiv(v,D){if(v==null)return '#9a9a9a';const t=Math.max(-1,Math.min(1,v/D)),c=t<0?[196,69,60]:[44,105,176],u=Math.abs(t);return `rgb(${[180,180,180].map((x,i)=>Math.round(x+(c[i]-x)*u)).join(',')})`}
 function drawConfTeams(){
   const svg=$('cfTSvg'),fig=$('cfTFig'),tp=$('cfTTip'),W=svg.clientWidth;if(!W||!cfML)return;
   const {k,a,b,L}=cfML,narrow=W<560,H=narrow?330:460,pl=narrow?40:50,pr=narrow?10:170,pt=12,pb=28,n=b-a+1;
@@ -2663,6 +2667,39 @@ function drawConfTeams(){
     tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc(bName(near.id))}</b>, ${y}<br>Elo <b>${Math.round(v)}</b>${pv!=null?` (${cfSgn(v-pv)} from ${y-1})`:''}<br>${here.indexOf(near)+1} of ${here.length} in the conference<br>Conference average ${Math.round(AV[y])}<br><small>Tap to ${pi>=0?'take it off':'highlight it'}</small>`)};
   svg.onpointerleave=reset;
   svg.onclick=()=>{if(!near)return;const i=cfPin.ids.indexOf(near.id);if(i>=0)cfPin.ids[i]=null;else{const f=cfPin.ids.indexOf(null);cfPin.ids[f>=0?f:4]=near.id}drawConfTeams()}}
+/* the timeline: one row per member, one cell per season in the conference, colored by season-end Elo */
+const cfStints=o=>{const r=[];for(const [y] of o.pts){const l=r[r.length-1];if(l&&y===l[1]+1)l[1]=y;else r.push([y,y])}return r.map(q=>q[0]===q[1]?q[0]:q[0]+'–'+q[1]).join(', ')};
+function cfLMark(){const m=$('cfLMk');if(!m||!cfML||cfML.lX==null)return;const x=cfML.lX(cfMapY??cfML.y1);m.setAttribute('x1',x);m.setAttribute('x2',x)}
+function drawConfTimeline(){
+  const svg=$('cfLSvg'),fig=$('cfLFig'),tp=$('cfLTip'),W=svg.clientWidth;if(!W||!cfML)return;
+  const {a,b,L}=cfML,narrow=W<560,pl=narrow?100:150,pr=10,pt=22,rh=narrow?14:16,n=b-a+1;
+  const rows=L.slice().sort((p,q)=>p.pts[0][0]-q.pts[0][0]||bName(p.id).localeCompare(bName(q.id)));
+  const H=pt+Math.max(1,rows.length)*rh+6;svg.style.height=H+'px';svg.setAttribute('height',H);
+  $('cfLNote').textContent=`Every program that was in ${cfLbl(cfML.k)} in ${a===b?a:a+'–'+b}, in the order they joined: a row is filled in the seasons it was a member, colored by its season-end Elo, so you can see who came, who left, and who was good when. Hover a cell for the details; tap it to show that season on the map below, or tap a name to open its Team history.`;
+  $('cfLLeg').innerHTML=`<span style="display:inline-flex;align-items:center;gap:8px">1200 or less<i style="display:inline-block;width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,${cfDiv(-300,300)},${cfDiv(0,300)},${cfDiv(300,300)})"></i>1800 or more</span><span style="display:inline-flex;align-items:center;gap:6px"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#fff" stroke="#222" stroke-width="1.2"/></svg>National title</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="display:inline-block;width:3px;height:14px;background:var(--acc)"></i>The season on the map</span>`;
+  if(!rows.length){svg.innerHTML=`<text x="${W/2}" y="${pt+10}" text-anchor="middle" fill="currentColor" opacity=".6">No members in these seasons</text>`;cfML.lX=null;return}
+  const cw=(W-pl-pr)/n,X=y=>pl+(y-a)*cw;cfML.lX=y=>X(y)+cw/2;
+  const ys=[1,2,5,10,20,25].find(t=>n/t<=(narrow?5:12))||50;
+  let o='';rows.forEach((r,i)=>{if(i%2)o+=`<rect x="${pl}" y="${pt+i*rh}" width="${W-pl-pr}" height="${rh}" fill="currentColor" opacity=".035"/>`});
+  for(let y=Math.ceil(a/ys)*ys;y<=b;y+=ys)o+=`<line x1="${X(y)+cw/2}" x2="${X(y)+cw/2}" y1="${pt-4}" y2="${H-4}" stroke="currentColor" opacity=".1"/><text x="${X(y)+cw/2}" y="12" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`;
+  const dr=Math.max(1.6,Math.min(cw*.42,rh*.24));
+  rows.forEach((r,i)=>{const top=pt+i*rh;
+    o+=`<text x="${pl-6}" y="${top+rh/2+4}" text-anchor="end" font-size="${narrow?10.5:12}" fill="currentColor" style="cursor:pointer">${esc(bName(r.id).slice(0,narrow?13:20))}</text>`;
+    for(const [y,e] of r.pts)o+=`<rect x="${X(y).toFixed(2)}" y="${top+1.5}" width="${(cw+.4).toFixed(2)}" height="${rh-3}" fill="${cfDiv(e-1500,300)}"/>`;
+    for(const [y] of r.pts)if(ttl(r.id,y)==='n')o+=`<circle cx="${(X(y)+cw/2).toFixed(2)}" cy="${top+rh/2}" r="${dr}" fill="#fff" stroke="#222" stroke-width="1"/>`});
+  o+=`<line id="cfLMk" y1="${pt-4}" y2="${H-4}" stroke="var(--acc)" stroke-width="2" pointer-events="none"/><rect id="cfLHl" x="0" width="${W}" height="${rh}" fill="none" stroke="currentColor" stroke-opacity=".5" pointer-events="none" visibility="hidden"/><rect x="0" y="${pt}" width="${W-pr}" height="${rows.length*rh}" fill="transparent" style="cursor:pointer"/>`;
+  svg.innerHTML=o;cfLMark();const hl=$('cfLHl');
+  const at=ev=>{const sb=svg.getBoundingClientRect(),px=(ev.clientX-sb.left)*W/sb.width,py=(ev.clientY-sb.top)*H/sb.height,i=Math.floor((py-pt)/rh);
+    if(i<0||i>=rows.length)return null;return {r:rows[i],i,y:px<pl?null:Math.max(a,Math.min(b,a+Math.floor((px-pl)/cw)))}};
+  svg.onpointermove=svg.onpointerdown=ev=>{const h=at(ev);if(!h){tp.hidden=true;hl.setAttribute('visibility','hidden');return}
+    hl.setAttribute('y',pt+h.i*rh);hl.setAttribute('visibility','visible');const fb=fig.getBoundingClientRect(),r=h.r,nt=r.pts.filter(q=>ttl(r.id,q[0])==='n').length;
+    let t=`<b>${esc(bName(r.id))}</b><br>In the conference ${cfStints(r)}${nt?`<br>${nt} national title${nt>1?'s':''} as a member`:''}`;
+    if(h.y!=null){const e=r.by[h.y];if(e!=null){const here=L.filter(m=>m.by[h.y]!=null).sort((p,q)=>q.by[h.y]-p.by[h.y]);t=`<b>${esc(bName(r.id))}</b>, ${h.y}<br>Elo <b>${Math.round(e)}</b>, ${here.indexOf(r)+1} of ${here.length} in the conference${ttl(r.id,h.y)==='n'?'<br>National champion':''}<br><small>In the conference ${cfStints(r)}</small>`}
+      else t+=`<br><small>Not a member in ${h.y}</small>`}
+    else t+='<br><small>Tap to open its Team history</small>';
+    tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,t)};
+  svg.onpointerleave=()=>{tp.hidden=true;hl.setAttribute('visibility','hidden')};
+  svg.onclick=ev=>{const h=at(ev);if(!h)return;if(h.y==null){bGoTeam(h.r.id);return}cfMapStop();cfMapY=Math.max(cfML.y0,Math.min(cfML.y1,h.y));drawConfMap()}}
 /* the plain average of the members' locations, and the center of power: the same average with each member weighted by
    its Elo strength, 10^((Elo − 1500)/400), the odds factor Elo itself uses, so a 1900 team pulls 10 times as hard as a 1500 one */
 function cfCenters(){if(cfML.cen)return cfML.cen;const C={};
@@ -2680,7 +2717,7 @@ function drawConfMap(){
   const {k,y0,y1,L}=cfML,m=['e','d1','d0'].includes(cfSt.mm)?cfSt.mm:'e',narrow=W<560,sz=narrow?24:32,H=Math.round(Math.min(600,W*.62));
   for(const x of $('cfMapM').children)x.setAttribute('aria-pressed',x.dataset.v===m);
   if(y0==null){svg.innerHTML='';$('cfMapSum').innerHTML='';$('cfMapLeg').innerHTML='';$('cfMapNote').textContent='No members in these seasons.';return}
-  const y=cfMapY=Math.max(y0,Math.min(y1,cfMapY??y1)),sl=$('cfMapY');sl.min=y0;sl.max=y1;sl.value=y;sl.disabled=y0===y1;$('cfMapYL').textContent=y;
+  const y=cfMapY=Math.max(y0,Math.min(y1,cfMapY??y1)),sl=$('cfMapY');cfLMark();sl.min=y0;sl.max=y1;sl.value=y;sl.disabled=y0===y1;$('cfMapYL').textContent=y;
   svg.style.height=H+'px';svg.setAttribute('height',H);
   /* zoom to every place the conference had members in these seasons (up to 3.5 times the whole country), so the view holds still during play */
   const all=[...new Set(L.map(o=>o.id))].map(id=>bLoc[id]).filter(Boolean).map(l=>[l[1],l[0]]);
@@ -2759,6 +2796,7 @@ function drawConfMap(){
   new ResizeObserver(()=>{if(CFD&&!$('vConf').hidden)drawConf(...cfRange())}).observe($('cfFig'));
   new ResizeObserver(()=>{if(CFD&&!$('vConf').hidden)drawConfTeams()}).observe($('cfTFig'));
   new ResizeObserver(()=>{if(CFD&&!$('vConf').hidden)drawConfMap()}).observe($('cfMapFig'));
+  new ResizeObserver(()=>{if(CFD&&!$('vConf').hidden)drawConfTimeline()}).observe($('cfLFig'));
   $('cfTLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-id]');if(!x)return;cfPin.ids=cfPin.ids.map(v=>v===x.dataset.id?null:v);drawConfTeams()});
   $('cfMapM').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;cfSt.mm=x.dataset.v;cfSave();drawConfMap()});
   $('cfMapY').addEventListener('input',()=>{cfMapStop();cfMapY=+$('cfMapY').value;drawConfMap()});
