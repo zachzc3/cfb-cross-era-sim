@@ -132,7 +132,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .srank tbody tr{cursor:pointer}.srank tbody tr:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}.srank tr.sel{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .srank td:nth-child(3),.srank th:nth-child(3){text-align:left}.srank td:nth-child(2){font-size:13px;font-weight:600}
 .trp{display:inline-block;vertical-align:-2px;margin-left:5px;flex:none}.ttls{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14.5px;color:inherit}.ttls small{opacity:.7;font-size:12.5px}.ttls b{font-size:16px}.ttls span{display:inline-block}.ttls .trp{margin:0 4px 0 0!important}@media(max-width:600px){.ttls small{display:none}.ttls{font-size:13.5px}}.ttls .trp{margin:0}
-.atd summary{cursor:pointer;font-weight:600;margin-top:6px}#hDrawTbl td,#hDrawTbl th,#hDrawGames td,#hDrawGames th,#hApTbl td,#hApTbl th,#hAttTbl td,#hAttTbl th,#hPtsTbl td,#hPtsTbl th{text-align:start}#hPtsTbl small{color:var(--mute);font-size:12.5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.two{grid-template-columns:1fr}}h3.sub{font-size:15px;margin:0 0 6px}@media(max-width:600px){#hDrawTbl th:nth-child(4),#hDrawTbl td:nth-child(4),#hDrawTbl th:nth-child(6),#hDrawTbl td:nth-child(6){display:none}}#hDrawTbl tr.me{background:color-mix(in srgb,var(--tc,var(--acc)) 14%,transparent);font-weight:600}#hDrawTbl tbody tr{cursor:pointer}#hDrawGames small{display:block;color:var(--mute);font-size:12.5px}
+.atd summary{cursor:pointer;font-weight:600;margin-top:6px}#aLead td,#aLead th,#hDrawTbl td,#hDrawTbl th,#hDrawGames td,#hDrawGames th,#hApTbl td,#hApTbl th,#hAttTbl td,#hAttTbl th,#hPtsTbl td,#hPtsTbl th{text-align:start}#hPtsTbl small{color:var(--mute);font-size:12.5px}#aLead tr.me{background:color-mix(in srgb,var(--tc,var(--acc)) 14%,transparent);font-weight:600}#aLead tbody tr{cursor:pointer}#aSvg{cursor:pointer}#aLead small{color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.two{grid-template-columns:1fr}}h3.sub{font-size:15px;margin:0 0 6px}@media(max-width:600px){#hDrawTbl th:nth-child(4),#hDrawTbl td:nth-child(4),#hDrawTbl th:nth-child(6),#hDrawTbl td:nth-child(6){display:none}}#hDrawTbl tr.me{background:color-mix(in srgb,var(--tc,var(--acc)) 14%,transparent);font-weight:600}#hDrawTbl tbody tr{cursor:pointer}#hDrawGames small{display:block;color:var(--mute);font-size:12.5px}
 .lgd{display:inline-flex;align-items:center;gap:5px;margin-right:12px}.lgd i{display:inline-block;width:14px;height:3px;border-radius:2px}#hAttTbl small{display:block;color:var(--mute);font-size:12.5px}@media(max-width:600px){#hAttTbl th:nth-child(4),#hAttTbl td:nth-child(4){display:none}#hAttTbl td:last-child{min-width:140px}}
 .cosm{display:block;color:var(--mute);font-size:12px;font-weight:400;white-space:normal}.srank .cosm{margin-left:28px}
 .ssched th,.ssched td{text-align:left;vertical-align:middle}.ssched small{display:block;color:var(--mute);font-size:12px}.ssched small.rk{display:inline;margin-right:2px}
@@ -172,7 +173,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">AP poll</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -334,6 +335,18 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><h2>When their teams met</h2><div id="cH2H"></div></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Lined up by year of their head-coaching career.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="cSeasons" class="cseas"></table></div></div>
 <p class="note">Head coaches come from each season’s Wikipedia article. The coach listed first gets the whole season, so interim coaches and mid-season changes aren’t split out. Records count top-division games in our data, as played (vacated wins still count). AP finishes use the final poll, which began in 1936. Team rating is the site’s points rating: points better than an average top-division team on a neutral field.</p>
+</div></main>
+<main class="band" style="padding-top:0" id="vAp" hidden><div class="wrap">
+<div class="ectl">
+  <div class="grow"><label for="aTeam">Team</label><select id="aTeam"></select></div>
+  <div><label for="aFrom">From</label><select id="aFrom"></select></div>
+  <div><label for="aTo">To</label><select id="aTo"></select></div>
+</div>
+<div class="presets" id="aPresets"></div>
+<p id="astatus" class="note"></p>
+<section class="board" style="margin-top:16px" id="aBoardTop" hidden><div class="thead" id="aHead"></div><div class="facts six" id="aFacts"></div></section>
+<div class="card" style="margin-top:20px" id="aChartCard" hidden><h2>Weeks at each spot in the poll</h2><div class="fig" id="aFig" style="min-height:270px"><svg id="aSvg" role="img" aria-label="Weeks at each AP poll ranking"></svg><div class="tip" id="aTip" hidden></div></div><p class="note" id="aNote"></p></div>
+<div class="card" style="margin-top:20px" id="aLeadCard" hidden><h2 id="aLeadH">Most weeks at a spot</h2><div class="ectl" style="margin-top:0;margin-bottom:10px"><div><label for="aRank">Spot in the poll</label><select id="aRank"></select></div></div><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="aLead"></table></div><p class="note">Tap a team to see its chart.</p></div>
 </div></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="i-star" d="M0-9.5 2.6-3.2 9.3-3 4.1 1.3 5.9 7.8 0 4.1-5.9 7.8-4.1 1.3-9.3-3-2.6-3.2Z"/>
@@ -512,14 +525,15 @@ const tName=id=>(E.teams[id]||[id])[0];
 const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.'],
   season:['Rewrite any season','Pick a year, change any score and watch the rankings move. Or replay the whole season 2,000 times to see who was lucky.'],
   team:['Every opponent, every stadium, since 1869','Pick a program and a span of seasons to see its record against everyone it played, where those games happened, and every game of each series.'],
+  ap:['Every week of the AP poll, since 1936','Pick a team to see how many weeks it spent at each spot in the AP poll, or pick a spot to see which teams held it longest.'],
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach'}[location.hash]||'sim';
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';
-  for(const [a,k] of [['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap'}[location.hash]||'sim';
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';
+  for(const [a,k] of [['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -1418,6 +1432,73 @@ $('cPresets').addEventListener('click',e=>{const b=e.target.closest('button[data
 $('cMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cMode=b.dataset.m;cSave();renderCoach()});
 $('cX').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cX=b.dataset.x;cSave();renderCoach()});
 new ResizeObserver(()=>{if(CI&&!$('vCoach').hidden)drawCoach(cSel.map(coachData))}).observe($('cSvg'));
+/* ---------- AP poll view ---------- */
+let AW=null,aLoad=null,aSt=(()=>{try{return Object.assign({t:'333',a:1936,b:2026,r:'1'},JSON.parse(localStorage.getItem('cfbap'))||{})}catch(e){return {t:'333',a:1936,b:2026,r:'1'}}})();
+const aSave=()=>{try{localStorage.setItem('cfbap',JSON.stringify(aSt))}catch(e){}};
+const aLogo=(id,sz,cls='lg')=>`<img class="${cls}" src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" loading="lazy">`;
+const aName=id=>(AW.teams[id]||[id])[0],aCol=id=>{const c=(AW.teams[id]||[])[1];return c?'#'+c:'#666'};
+const APRE=[['All-time (1936–)',1936,2026],['Playoff era (2014–)',2014,2026],['BCS era (1998–2013)',1998,2013],['Since 2000',2000,2026],['1980s',1980,1989],['1960s–70s',1960,1979]];
+const aRankOk=(r,k)=>k==='t5'?r<=5:k==='t10'?r<=10:k==='t25'?true:r===+k;
+const aRankLbl=k=>k==='t5'?'in the top 5':k==='t10'?'in the top 10':k==='t25'?'ranked':'at #'+k;
+function loadAp(){
+  if(aLoad)return aLoad.then(renderAp);
+  $('astatus').textContent='Loading every AP poll…';
+  aLoad=fetch('apweeks.json').then(r=>r.json()).then(d=>{AW=d;
+    const ids=Object.keys(d.teams).sort((a,b)=>aName(a).localeCompare(aName(b)));
+    $('aTeam').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(aName(id))}</option>`).join('');
+    const yo=[];for(let y=1936;y<=2026;y++)yo.push(`<option>${y}</option>`);$('aFrom').innerHTML=$('aTo').innerHTML=yo.join('');
+    $('aRank').innerHTML=[...Array(25).keys()].map(i=>`<option value="${i+1}">#${i+1}</option>`).join('')+'<option value="t5">Top 5</option><option value="t10">Top 10</option><option value="t25">Anywhere in the poll</option>';
+    $('aPresets').innerHTML=APRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+    if(!d.teams[aSt.t])aSt.t='333';$('astatus').textContent='';
+    for(const id of ['aBoardTop','aChartCard','aLeadCard'])$(id).hidden=false;
+  }).catch(()=>{$('astatus').textContent='The AP poll data could not load. Reload the page to try again.'});
+  return aLoad.then(renderAp);
+}
+function aCounts(id){const c=Array(26).fill(0),yrs=Array.from({length:26},()=>new Map());let tot=0;const seasons=new Set();
+  for(let y=aSt.a;y<=aSt.b;y++){const S=AW.y[y];if(!S||!S.t[id])continue;seasons.add(y);for(const r of S.t[id]){if(r<1||r>25)continue;c[r]++;tot++;yrs[r].set(y,(yrs[r].get(y)||0)+1)}}
+  return {c,yrs,tot,seasons}}
+function renderAp(){
+  if(!AW)return;const id=aSt.t,col=aCol(id);
+  $('aTeam').value=id;$('aFrom').value=aSt.a;$('aTo').value=aSt.b;$('aRank').value=aSt.r;
+  for(const b of $('aPresets').children){const p=APRE[+b.dataset.i];b.setAttribute('aria-pressed',p[1]===aSt.a&&p[2]===aSt.b)}
+  document.documentElement.style.setProperty('--tc',col);
+  const K=aCounts(id),yrs=aSt.a===aSt.b?`${aSt.a}`:`${aSt.a}–${aSt.b}`,sum=(a,b)=>K.c.slice(a,b+1).reduce((s,x)=>s+x,0);
+  $('aHead').innerHTML=`${aLogo(id,84,'blogo')}<div><div class="nm">${esc(aName(id))}</div><div class="rec">AP poll, ${yrs}</div></div>`;
+  const most=K.tot?K.c.indexOf(Math.max(...K.c.slice(1))):0,fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $('aFacts').innerHTML=fact(K.tot,'Weeks ranked')+fact(K.c[1],'Weeks at #1')+fact(sum(1,5),'Weeks in the top 5')+fact(sum(1,10),'Weeks in the top 10')+fact(K.seasons.size,'Seasons ranked')+fact(most?'#'+most:'—','Most common spot');
+  drawAp(K,col);renderApLead();
+  $('aNote').textContent=(AW.src==='cpa'?'Every weekly AP poll from College Poll Archive, preseason and final polls included. ':'Counted from each team’s AP rank going into every game, plus the final poll, so the preseason poll and weeks without a game are missed and totals run a little low. ')+'The poll ranked 20 teams in 1936–60 and 1968–88, 10 in 1961–67 and 25 since 1989. Hover a bar for the seasons; tap it to rank every team at that spot below.';
+}
+function drawAp(K,col){
+  const s=$('aSvg'),fig=$('aFig'),tp=$('aTip'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pl=36,pr=8,pt=18,pb=28,iw=W-pl-pr,ih=H-pt-pb,bw=iw/25,mx=Math.max(4,...K.c.slice(1)),st=[1,2,5,10,20,25,50,100,200].find(v=>mx/v<=5)||500,hi=Math.ceil(mx/st)*st,Y=v=>pt+ih-v/hi*ih;let o='';
+  for(let v=0;v<=hi;v+=st)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v?.1:.35}"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
+  for(let r=1;r<=25;r++){const x=pl+(r-1)*bw,v=K.c[r],w=bw*.72;
+    if(v)o+=`<rect x="${x+(bw-w)/2}" y="${Y(v)}" width="${w}" height="${ih-(Y(v)-pt)}" fill="${col}" rx="2"${r>5?' opacity=".82"':''}/>`;
+    if(v&&bw>=18)o+=`<text x="${x+bw/2}" y="${Y(v)-4}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${v}</text>`;
+    if(bw>=18||r===1||r%5===0)o+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".75">#${r}</text>`}
+  o+=`<rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/>`;s.innerHTML=o;
+  s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,r=Math.floor((sx-pl)/bw)+1;if(r<1||r>25){tp.hidden=true;return}
+    const ys=[...K.yrs[r]].sort((p,q)=>p[0]-q[0]),list=ys.map(([y,n])=>n>1?`${y} (${n})`:y);
+    tipAt(fig,tp,sx,e.clientY-b.top,`<b>#${r}</b>: ${K.c[r]} week${K.c[r]===1?'':'s'}${ys.length?`<br><small>${list.length>14?list.slice(0,6).join(', ')+' … '+list.slice(-6).join(', '):list.join(', ')}</small>`:''}`)};
+  s.onpointerleave=()=>tp.hidden=true;
+}
+function renderApLead(){
+  const k=aSt.r,yrs=aSt.a===aSt.b?`${aSt.a}`:`${aSt.a}–${aSt.b}`,T=new Map();
+  for(let y=aSt.a;y<=aSt.b;y++){const S=AW.y[y];if(!S)continue;for(const [id,rs] of Object.entries(S.t)){const n=rs.filter(r=>aRankOk(r,k)).length;if(!n)continue;let t=T.get(id);if(!t)T.set(id,t={id,n:0,s:0,last:0});t.n+=n;t.s++;t.last=y}}
+  const rows=[...T.values()].sort((a,b)=>b.n-a.n||b.last-a.last),me=rows.findIndex(r=>r.id===aSt.t);
+  $('aLeadH').textContent=`Most weeks ${aRankLbl(k)}, ${yrs}`;
+  let list=rows.slice(0,30).map((r,i)=>[r,i]);if(me>=30)list.push([rows[me],me]);
+  $('aLead').innerHTML='<thead><tr><th>#</th><th>Team</th><th>Weeks</th><th>Seasons</th><th>Last</th></tr></thead><tbody>'+(list.length?list.map(([r,i])=>`<tr data-id="${esc(r.id)}" tabindex="0"${r.id===aSt.t?' class="me"':''}><td>${i+1}</td><td>${aLogo(r.id,20)}${esc(aName(r.id))}</td><td><b>${r.n}</b></td><td>${r.s}</td><td>${r.last}</td></tr>`).join(''):`<tr><td colspan="5" class="note">No team was ${aRankLbl(k)} in ${yrs}.</td></tr>`)+'</tbody>';
+}
+$('aTeam').addEventListener('change',()=>{aSt.t=$('aTeam').value;aSave();renderAp()});
+for(const [el,k] of [['aFrom','a'],['aTo','b']])$(el).addEventListener('change',()=>{aSt[k]=+$(el).value;if(aSt.a>aSt.b)[aSt.a,aSt.b]=[aSt.b,aSt.a];aSave();renderAp()});
+$('aRank').addEventListener('change',()=>{aSt.r=$('aRank').value;aSave();renderApLead()});
+$('aPresets').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const p=APRE[+b.dataset.i];aSt.a=p[1];aSt.b=p[2];aSave();renderAp()});
+$('aLead').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;aSt.t=tr.dataset.id;aSave();renderAp();$('vAp').scrollIntoView({behavior:'smooth'})});
+$('aLead').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr)tr.click()}});
+$('aSvg').addEventListener('click',e=>{const b=$('aFig').getBoundingClientRect(),r=Math.floor((e.clientX-b.left-36)/((b.width-44)/25))+1;if(r>=1&&r<=25){aSt.r=String(r);aSave();renderApLead()}});
+new ResizeObserver(()=>{if(AW&&!$('vAp').hidden)drawAp(aCounts(aSt.t),aCol(aSt.t))}).observe($('aSvg'));
 addEventListener('hashchange',route);route();
 }
 </script>
