@@ -1,0 +1,140 @@
+"""Read the schedules in the Wikipedia season articles fetched by fetch_wiki_games.py and keep the games our game data lacks.
+Usage: python build_wiki_games.py <history.json> <seasonsx.json> <ratings.json> <articles.jsonl> <out extragames.json> [report.json]
+A season's true record is its record in ratings.json plus seasonsx.json (which holds what the ratings lack); the games
+missing from history.json are that record minus the games history.json has.
+For each program-season, the schedule's games are matched against the games history.json already has (same date within
+3 days, or same score against the same opponent); the rest are the missing games. A season is kept only when those
+games' wins, losses and ties add up exactly to what seasonsx.json says is missing; otherwise it is left to the season
+records and listed in the report. Opponents are matched to history.json's teams by name, or added as new teams.
+Writes {"teams": {id: name}, "games": [[y, day, home, away, home pts, away pts, neutral, 0, -1, 0, 0, note, source team]],
+"seasons": {id: [years covered]}} with days counted from Jan 1, 1869 like history.json.
+"""
+import json, sys, re, datetime, unicodedata
+from collections import defaultdict
+
+hist, sxp, ratp, artp, outp = sys.argv[1:6]
+repp = sys.argv[6] if len(sys.argv) > 6 else None
+H = json.load(open(hist, encoding='utf8')); SX = json.load(open(sxp, encoding='utf8'))
+RT = {(r['id'], r['y']): r for r in json.load(open(ratp, encoding='utf8'))['rows']}
+D0 = datetime.date(1869, 1, 1)
+MON = {m: i + 1 for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'])}
+
+def key(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    s = re.sub(r'\b(the|university|college|of|a&m|state|st)\b', lambda m: {'a&m': 'am', 'state': 'st', 'st': 'st'}.get(m.group(1), ''), s)
+    return re.sub(r'[^a-z0-9]', '', s)
+NAMES = defaultdict(list)
+for i, t in H['teams'].items(): NAMES[key(t[0])].append(i)
+BY = defaultdict(list)
+for g in H['games']:
+    BY[(g[2], g[0])].append(g); BY[(g[3], g[0])].append(g)
+
+def clean(v):
+    v = re.sub(r'<ref[^>]*/>', '', v); v = re.sub(r'<ref[^>]*>.*?</ref>', '', v, flags=re.S); v = re.sub(r'<!--.*?-->', '', v, flags=re.S)
+    v = re.sub(r'\{\{\s*(?:cfb link|cfblink|cbb link)\s*\|([^{}]*)\}\}', lambda m: dict(p.split('=', 1) if '=' in p else ('', p) for p in m.group(1).split('|')).get('title') or dict(p.split('=', 1) if '=' in p else ('', p) for p in m.group(1).split('|')).get('team', ''), v, flags=re.I)
+    v = re.sub(r'\{\{[^{}]*\}\}', '', v)
+    v = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', v)
+    v = re.sub(r"'''?|<[^>]+>", '', v)
+    return re.sub(r'\s+', ' ', v).strip()
+
+def entries(text):
+    """the {{CFB schedule entry ...}} templates, as dicts of their raw parameters"""
+    out, low = [], text.lower()
+    for m in re.finditer(r'\{\{\s*cfb schedule entry', low):
+        i, depth = m.start(), 0
+        for j in range(i, len(text) - 1):
+            if text[j:j + 2] == '{{': depth += 1
+            elif text[j:j + 2] == '}}':
+                depth -= 1
+                if depth == 0: break
+        body = text[m.end():j]
+        parts, buf, d2 = [], '', 0
+        for k, ch in enumerate(body):
+            if body[k:k + 2] in ('{{', '[['): d2 += 1
+            if body[k:k + 2] in ('}}', ']]'): d2 -= 1
+            if ch == '|' and d2 <= 0: parts.append(buf); buf = ''
+            else: buf += ch
+        parts.append(buf)
+        e = {}
+        for p in parts:
+            if '=' in p: a, b = p.split('=', 1); e[a.strip().lower()] = b.strip()
+        out.append(e)
+    return out
+
+def day(y, s):
+    m = re.search(r'(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})', s.lower())
+    if not m: return None
+    mo, dd = MON[m.group(1)], int(m.group(2))
+    yx = re.search(r'\b(18|19|20)\d\d\b', s)
+    yy = int(yx.group(0)) if yx else y + 1 if mo <= 2 and y >= 1880 else y
+    try: return (datetime.date(yy, mo, dd) - D0).days
+    except ValueError: return None
+
+new_teams, games, seasons, report = {}, [], defaultdict(list), []
+def opp_id(name, me):
+    k = key(name)
+    if k in NAMES and len(NAMES[k]) == 1 and NAMES[k][0] != me: return NAMES[k][0]
+    nid = 'w' + (k if not (k in NAMES and me in NAMES[k]) else re.sub(r'[^a-z0-9]', '', name.lower()))[:40]   # "Iowa College" is not Iowa
+    new_teams.setdefault(nid, name); return nid
+
+ARTS = sorted((json.loads(l) for l in open(artp, encoding='utf8')), key=lambda a: (a['id'], a['y']))
+carry, picked = {}, {}
+def springy(r, y):
+    if r['d'] is None: return False
+    dt = D0 + datetime.timedelta(r['d']); return dt.year > y and 3 <= dt.month <= 7
+def wlt(ex):
+    w = sum(1 for r, _ in ex if r['us'] > r['them']); l = sum(1 for r, _ in ex if r['us'] < r['them']); return [w, l, len(ex) - w - l]
+for a in ARTS:
+    i, y = a['id'], a['y']
+    x = SX.get(i, {}).get(str(y)) or [0, 0, 0]; r0 = RT.get((i, y))
+    hw = hl = ht = 0
+    for g in BY.get((i, y), []):
+        u, v = (g[4], g[5]) if g[2] == i else (g[5], g[4]); hw += u > v; hl += u < v; ht += u == v
+    want = [(r0['w'] if r0 else 0) + x[0] - hw, (r0['l'] if r0 else 0) + x[1] - hl, (r0['t'] if r0 else 0) + x[2] - ht]
+    if min(want) < 0 or not sum(want): want = None
+    cin = carry.pop((i, y), [])
+    E = entries(a['text'])
+    if not E and not cin: report.append([i, y, H['teams'][i][0], 'no schedule template']); continue
+    rows = []
+    for e in E:
+        wlr = clean(e.get('w/l', '')).lower()[:1]
+        sc = clean(e.get('score', '')).replace('½', '').replace('–', '-').replace('—', '-').replace('−', '-')
+        m = re.search(r'(\d+)\s*-\s*(\d+)', sc)
+        if wlr not in ('w', 'l', 't') or not m: continue          # cancelled, forfeited without a score, or not played
+        p, q = int(m.group(1)), int(m.group(2)); hi, lo = max(p, q), min(p, q)
+        us, them = (hi, lo) if wlr == 'w' else (lo, hi) if wlr == 'l' else (p, q)
+        on = clean(e.get('opponent', '')); on = re.sub(r'^(?:#|No\.)\s*\d+\s*', '', on).strip(' *†‡')
+        if not on: continue
+        loc = 'n' if e.get('neutral', '').lower().startswith('y') else 'a' if e.get('away', '').lower().startswith('y') else 'h'
+        rows.append(dict(opp=on, us=us, them=them, loc=loc, d=day(y, clean(e.get('date', ''))), site=clean(e.get('site_cityst', '')) or clean(e.get('site_stadium', ''))))
+    have = list(BY.get((i, y), []))
+    extra = []
+    for r in rows:
+        oid = opp_id(r['opp'], i); hit = None
+        for g in have:
+            home = g[2] == i; gu, gt = (g[4], g[5]) if home else (g[5], g[4]); go = g[3] if home else g[2]
+            if (r['d'] is not None and abs(g[1] - r['d']) <= 3) or (gu == r['us'] and gt == r['them'] and (go == oid or (r['d'] is not None and abs(g[1] - r['d']) <= 10))): hit = g; break
+        if hit: have.remove(hit)
+        else: extra.append((r, oid))
+    own = [x for x in extra if not springy(x[0], y)]; spr = [x for x in extra if springy(x[0], y)]
+    opts = [cin + extra, cin + own, extra, own]
+    pick = next((o for o in opts if want and wlt(o) == list(want)), None)
+    if pick is None:
+        w, l, t = wlt(cin + extra)
+        report.append([i, y, H['teams'][i][0], f'schedule gives {w}-{l}-{t} missing, season records say {"-".join(map(str, want or [0, 0, 0]))}']); continue
+    if spr and not any(x in pick for x in spr): carry[(i, y + 1)] = spr
+    seasons[i].append(y)
+    picked[(i, y)] = [(r, oid, r['d'] if r['d'] is not None else (datetime.date(y, 10, 1) - D0).days + n * 7) for n, (r, oid) in enumerate(pick)]
+# Each game carries the team whose article it came from (last field), and counts only for that team and for opponents
+# new to our data. Two kept seasons' articles often list the same game with another name for the opponent ("Mississippi
+# A&M") or another score; crediting each article's games only to its own team keeps every kept season exactly right.
+for (i, y), L in sorted(picked.items()):
+    for r, oid, d in L:
+        h, aw, hs, as_ = (oid, i, r['them'], r['us']) if r['loc'] == 'a' else (i, oid, r['us'], r['them'])
+        games.append([y, d, h, aw, hs, as_, 1 if r['loc'] == 'n' else 0, 0, -1, 0, 0, r['site'] if r['loc'] == 'n' else '', i])
+used = {g[2] for g in games} | {g[3] for g in games}
+json.dump({'teams': {k: v for k, v in new_teams.items() if k in used}, 'games': sorted(games), 'seasons': {k: sorted(v) for k, v in seasons.items()}},
+          open(outp, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+if repp: json.dump(report, open(repp, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+print(len(games), 'games in', sum(len(v) for v in seasons.values()), 'seasons kept;', len(report), 'seasons left to the season records;',
+      len([k for k in new_teams if k in used]), 'new opponents')
