@@ -1,6 +1,9 @@
-"""Wins the NCAA vacated, from Wikipedia's "List of vacated games in NCAA Division I FBS football".
+"""How the NCAA's official records differ from the games as played: vacated wins and forfeits.
 Usage: python build_vacated.py <ratings.json> <out vacated.json>
-Writes {team id: {season: wins vacated}}, the actual wins minus the adjusted wins in each row of the list.
+Vacated wins come from Wikipedia's "List of vacated games in NCAA Division I FBS football" (actual wins minus
+adjusted wins in each row); a vacated game is neither a win nor a loss. That list leaves out forfeits, so the
+NCAA-ordered forfeits are listed below by hand: the forfeiting team takes a loss, its opponent a win.
+Writes {team id: {season: [wins, losses, ties] to add}}.
 """
 import json, re, sys, gzip, urllib.request, urllib.parse
 
@@ -39,6 +42,16 @@ for row in re.split(r'\n\|-[^\n]*', table)[1:]:
     name = ALT.get(school, school)
     tid = ids.get(name)
     if tid is None: unknown.add(school); continue
-    if n > 0: out.setdefault(tid, {})[cells[j]] = n
+    if n > 0: out.setdefault(tid, {})[cells[j]] = [-n, 0, 0]
+# NCAA-ordered forfeits: (season, forfeiting team, [(opponent, result as played: 'W' or 'T')])
+FORFEITS = [(1993, 'Alabama', [('Tulane', 'W'), ('Vanderbilt', 'W'), ('Arkansas', 'W'), ('Louisiana Tech', 'W'), ('South Carolina', 'W'),
+                               ('Tennessee', 'T'), ('Ole Miss', 'W'), ('Southern Miss', 'W'), ('Mississippi State', 'W')])]
+def add(name, y, d):
+    a = out.setdefault(ids[name], {}).setdefault(str(y), [0, 0, 0])
+    for k in range(3): a[k] += d[k]
+for y, team, games in FORFEITS:
+    for opp, res in games:
+        add(team, y, [-1, 1, 0] if res == 'W' else [0, 1, -1])
+        add(opp, y, [1, -1, 0] if res == 'W' else [1, 0, -1])
 json.dump(out, open(outp, 'w', encoding='utf8'), separators=(',', ':'))
-print(sum(sum(v.values()) for v in out.values()), 'wins vacated across', len(out), 'programs; not matched:', sorted(unknown))
+print(-sum(r[0] for v in out.values() for r in v.values() if r[0] < 0), 'wins vacated or forfeited across', len(out), 'programs; not matched:', sorted(unknown))
