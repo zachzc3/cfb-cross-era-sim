@@ -287,7 +287,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><h2 style="margin:0">Every opponent</h2><p class="note" id="hOppCount" style="margin:0"></p></div><div style="flex:0 1 280px"><label for="hSearch">Find an opponent</label><input id="hSearch" class="search" type="search" placeholder="e.g. Auburn"></div></div>
 <div class="scroll" style="margin-top:10px;max-height:520px;overflow-y:auto"><table id="hOpps"></table></div></div>
 <div class="card" id="hSeries" style="margin-top:20px;scroll-margin-top:12px"><div class="serhead" id="hSerHead"></div>
-<div class="fig" id="hSerFig" style="min-height:200px;margin-top:12px"><svg id="hSerSvg" role="img" aria-label="Margin of every game in the series"></svg><div class="tip" id="hSerTip" hidden></div></div>
+<div class="note zbar" id="hSerZoom" style="margin-top:12px"></div><div class="fig" id="hSerFig" style="min-height:200px;margin-top:4px"><svg id="hSerSvg" role="img" aria-label="Margin of every game in the series"></svg><div class="tip" id="hSerTip" hidden></div></div><svg id="hSerNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg>
 <p class="note">Each bar is one game: above the line is a win by that many points, below is a loss.</p>
 <div class="scroll" style="margin-top:8px"><table id="hSerList"></table></div></div>
 <p class="note">Covers every game involving a top-division (today’s FBS) team from 1869 through November 29, 2026, from CollegeFootballData.com. Older records don’t always say which stadium a game was in, so those home and away games are placed at the home team’s current stadium. Records count games as played on the field, so vacated or forfeited wins still show as wins. Base map from the U.S. Census via us-atlas.</p>
@@ -1145,6 +1145,10 @@ function drawPtsGames(G,c,V){
     tipAt(fig,tp,sx,e.clientY-b.top,`<b>${esc((d=>MON[d.getMonth()]+' '+d.getDate()+', '+x.s)(hDate(x.d)))}</b>${x.post?` · ${esc(x.note||'Bowl')}`:''}<br>${x.loc==='a'?'at':'vs'} ${esc(hName(x.opp))}<br><b>${r} ${x.us}–${x.them}</b> (${f(x.us-x.them)})`)};
   s.onpointerleave=()=>{tp.hidden=true;const h=document.getElementById('ptsHot');if(h)h.setAttribute('visibility','hidden')};
 }
+{let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;$('hSerTip').hidden=true;if(HI&&hTeam&&hOpp)renderSeries()})};
+  navBrush($('hSerNav'),()=>hSerZ,z=>{hSerZ=z},redraw);
+  $('hSerSvg').addEventListener('dblclick',e=>{const sv=$('hSerSvg');if(!sv._map)return;const y=sv._map(e.clientX-sv.getBoundingClientRect().left);if(y==null)return;hSerZ=[y,y];redraw()});
+  $('hSerZoom').addEventListener('click',e=>{if(!e.target.closest('button[data-z]'))return;hSerZ=null;redraw()})}
 {const redraw=(()=>{let raf=0;return ()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(ptsLast)drawPts(...ptsLast)})}})();
   navBrush($('hPtsNav'),()=>hPZ,z=>{hPZ=z},redraw);
   $('hPtsSvg').addEventListener('dblclick',e=>{const sv=$('hPtsSvg');let y;if(sv._map)y=sv._map(e.clientX-sv.getBoundingClientRect().left);else{const g=$('hPtsNav')._g;if(!g)return;const W=sv.clientWidth,n=g.y1-g.y0+1;const V=hPZ||[g.y0,g.y1];y=V[0]+Math.floor((e.clientX-sv.getBoundingClientRect().left-40)/((W-48)/(V[1]-V[0]+1)))}hPZ=[y,y];redraw()});
@@ -1270,6 +1274,7 @@ function drawMaps(G,byOpp,c){
     s.onclick=kind==='opp'?e=>{const el=e.target.closest('.pt');if(el)pickOpp(pts[+el.dataset.i].key)}:null;
   }
 }
+let hSerZ=null,hSerKey='';
 function renderSeries(){
   const r=hRows.find(x=>x.o===hOpp);if(!r)return;
   const id=hTeam,c=hColor(id),oc=hex(HI.teams[hOpp][1]);
@@ -1279,17 +1284,26 @@ function renderSeries(){
   const yrs=hRange[0]===hRange[1]?`in ${hRange[0]}`:`from ${hRange[0]} to ${hRange[1]}`;
   $('hSerHead').innerHTML=`${hLogo(id,44,'blogo')}<span class="vs2">vs</span>${hLogo(hOpp,44,'blogo')}<div><h2 style="margin:0">${esc(hName(id))} vs ${esc(hName(hOpp))}</h2><div class="note" style="margin:0">${esc(lead)} ${yrs} · first met ${r.a[0].s}, last met ${r.last.s}${big.us!==big.them?` · biggest margin ${esc(big.us>big.them?hName(id):hName(hOpp))} by ${Math.abs(big.us-big.them)} (${big.s})`:''}</div></div>`;
   const s=$('hSerSvg'),fig=$('hSerFig'),tp=$('hSerTip');const W=s.clientWidth,H=s.clientHeight;
-  if(W){const n=r.a.length,pl=30,pr=8,pt=10,pb=24,iw=W-pl-pr,ih=H-pt-pb,mx=Math.max(14,...r.a.map(x=>Math.abs(x.us-x.them))),mid=pt+ih/2,bw=Math.min(46,iw/n),gap=bw>4?.15:0;
+  /* timeline over the years they met; the zoom keeps only those seasons' games */
+  const Y0=r.a[0].s,Y1=r.last.s,key=hTeam+'|'+hOpp;if(key!==hSerKey){hSerKey=key;hSerZ=null}
+  let V=hSerZ?[Math.max(hSerZ[0],Y0),Math.min(hSerZ[1],Y1)]:[Y0,Y1];if(V[0]>V[1])V=[Y0,Y1];
+  const cum=[];{let w=0,l=0,t=0;for(const x of r.a){if(x.us>x.them)w++;else if(x.us<x.them)l++;else t++;cum.push(`${w}–${l}${t?'–'+t:''}`)}}
+  const A=r.a.map((x,i)=>({x,i})).filter(q=>q.x.s>=V[0]&&q.x.s<=V[1]),lbl=V[0]===V[1]?V[0]:V[0]+'–'+V[1],one=Y0===Y1;
+  $('hSerZoom').style.display=one?'none':'';$('hSerNav').style.display=one?'none':'';
+  if(!one)$('hSerZoom').innerHTML=`<span><b>${lbl}</b>: ${A.length} game${A.length===1?'':'s'}${hSerZ?`, ${esc(hName(id))} ${wl(A.map(q=>q.x)).txt}`:''}. Drag the timeline’s edges to zoom ${hSerZ?'in or out':'in'}, drag the window to move it, or tap a season on it.</span>${hSerZ?'<button data-z="out">Zoom out</button>':''}`;
+  if(W&&!one){const lead={};let d=0,j=0;for(let y=Y0;y<=Y1;y++){while(j<r.a.length&&r.a[j].s===y){const x=r.a[j++];d+=x.us>x.them?1:x.us<x.them?-1:0}lead[y]=d}
+    const vs=Object.values(lead);navDraw($('hSerNav'),30,8,Y0,Y1,V,[[y=>lead[y],c,.9]],Math.min(0,...vs),Math.max(1,...vs))}
+  if(W){const n=A.length,pl=30,pr=8,pt=10,pb=24,iw=W-pl-pr,ih=H-pt-pb,mx=Math.max(14,...A.map(q=>Math.abs(q.x.us-q.x.them))),mid=pt+ih/2,bw=hSerZ?iw/Math.max(1,n):Math.min(46,iw/n),gap=bw>4?.15:0;
     let o=`<line x1="${pl}" x2="${pl+bw*n}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".4"/><text x="${pl-5}" y="${pt+10}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">+${mx}</text><text x="${pl-5}" y="${H-pb}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">−${mx}</text>`;
     let lastX=-99;
-    r.a.forEach((x,i)=>{const m=x.us-x.them,h=Math.abs(m)/mx*(ih/2),X=pl+i*bw+bw*gap,w=Math.max(1,bw*(1-2*gap));
+    A.forEach(({x},i)=>{const m=x.us-x.them,h=Math.abs(m)/mx*(ih/2),w=Math.max(1,Math.min(40,bw*(1-2*gap))),X=pl+i*bw+(bw-w)/2;
       o+=`<rect x="${X}" y="${m>=0?mid-h:mid}" width="${w}" height="${Math.max(1,h)}" fill="${m>=0?c:oc}"${bw>4?' rx="2"':''}/>`;
       const cx=pl+i*bw+bw/2;if(cx-lastX>=40){o+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${x.s}</text>`;lastX=cx}});
     o+=`<rect x="${pl}" y="${pt}" width="${bw*n}" height="${ih}" fill="transparent"/>`;
-    s.innerHTML=o;
+    s.innerHTML=o;s._map=sx=>{const i=Math.max(0,Math.min(n-1,Math.floor((sx-pl)/bw)));return A[i]&&A[i].x.s};
     s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,i=Math.floor((sx-pl)/bw);if(i<0||i>=n){tp.hidden=true;return}
-      const x=r.a[i],v=x.v!=null?HI.venues[x.v]:null;
-      tipAt(fig,tp,sx,e.clientY-b.top,`<b>${esc(fmtD(hDate(x.d)))}</b><br>${x.us>x.them?'W':x.us<x.them?'L':'T'} ${x.us}–${x.them}${x.note?'<br>'+esc(x.note):''}${v?'<br>'+esc(v[0]||v[1]):''}`)};
+      const x=A[i].x,v=x.v!=null?HI.venues[x.v]:null;
+      tipAt(fig,tp,sx,e.clientY-b.top,`<b>${esc(fmtD(hDate(x.d)))}</b><br>${x.us>x.them?'W':x.us<x.them?'L':'T'} ${x.us}–${x.them}${x.note?'<br>'+esc(x.note):''}${v?'<br>'+esc(v[0]||v[1]):''}<br><small>${esc(hName(id))} ${cum[A[i].i]} in the series after this game</small>`)};
     s.onpointerleave=()=>tp.hidden=true;}
   const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';
   $('hSerList').innerHTML='<thead><tr><th>Date</th><th>Result</th><th>Site</th><th>Where</th></tr></thead><tbody>'+r.a.slice().reverse().map(x=>{const v=x.v!=null?HI.venues[x.v]:null;
