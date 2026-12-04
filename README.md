@@ -33,6 +33,8 @@ python scripts/fetch_wiki.py history.json cfbd_raw/teams.json wiki_raw
 python scripts/build_wiki.py . wiki_raw/pages.jsonl census   # 2023 Census Gazetteer place file
 ```
 
+National titles show as trophies on every tab: gold for champions on the NCAA's FBS list ([ncaa.com/history/football/fbs](https://www.ncaa.com/history/football/fbs)), bronze for titles a school claims that the NCAA list leaves out (the "Claims by school" table of Wikipedia's *College football national championships in NCAA Division I FBS*). `scripts/build_titles.py` builds `titles.json`.
+
 Each season's Wikipedia team article ("1990 Notre Dame Fighting Irish football team") adds what CollegeFootballData lacks: the stadium and city of older games, attendance, both teams' AP ranks going into each game, and the head coach. Scores always come from CollegeFootballData; Wikipedia games are matched to them by date and score. Games with no stadium in either source are mapped to the home team's current stadium. Wikipedia text is CC BY-SA. Records count results as played on the field (vacated wins still count). Base map: U.S. Census via [us-atlas](https://github.com/topojson/us-atlas).
 
 ## How the ratings are built
