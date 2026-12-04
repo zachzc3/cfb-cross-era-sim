@@ -1,4 +1,4 @@
-"""Every game of 42 famous rivalries, for the Rivalries tab.
+"""Every game of 72 famous rivalries, for the Rivalries tab.
 Usage: python build_rivalries.py <history.json> <elo.json> <pollweeks.json> <out rivalries.json>
 
 The game data doesn't say which games are rivalries, so the list below is hand-picked. Every meeting of the two
@@ -29,7 +29,21 @@ RIV = [('The Game', 'Michigan', 'Ohio State'), ('Iron Bowl', 'Alabama', 'Auburn'
        ('Lone Star Showdown', 'Texas', 'Texas A&M'), ('Border War', 'Kansas', 'Missouri'), ('Sunflower Showdown', 'Kansas', 'Kansas State'),
        ('Pitt–Penn State', 'Pittsburgh', 'Penn State'), ('Backyard Brawl', 'Pittsburgh', 'West Virginia'), ('Commonwealth Cup', 'Virginia', 'Virginia Tech'),
        ('Victory Bell (Duke–UNC)', 'Duke', 'North Carolina'), ('Governor’s Cup (Kentucky–Louisville)', 'Kentucky', 'Louisville'),
-       ('Navy–Notre Dame', 'Navy', 'Notre Dame'), ('Army–Notre Dame', 'Army', 'Notre Dame')]
+       ('Navy–Notre Dame', 'Navy', 'Notre Dame'), ('Army–Notre Dame', 'Army', 'Notre Dame'),
+       # added later: new ones go at the end so the page's saved picks (by position) stay right
+       ('The Rivalry (Lafayette–Lehigh)', 'Lafayette', 'Lehigh'), ('Ohio State–Penn State', 'Ohio State', 'Penn State'),
+       ('Princeton–Yale', 'Princeton', 'Yale'), ('Harvard–Princeton', 'Harvard', 'Princeton'), ('Trustees’ Cup (Cornell–Penn)', 'Cornell', 'Pennsylvania'),
+       ('Megaphone Trophy (Michigan State–Notre Dame)', 'Michigan State', 'Notre Dame'), ('Shillelagh Trophy (Purdue–Notre Dame)', 'Purdue', 'Notre Dame'),
+       ('Beer Barrel (Kentucky–Tennessee)', 'Kentucky', 'Tennessee'), ('Tennessee–Vanderbilt', 'Tennessee', 'Vanderbilt'),
+       ('Golden Boot (Arkansas–LSU)', 'Arkansas', 'LSU'), ('Texas–Arkansas', 'Texas', 'Arkansas'), ('Miami–Florida', 'Miami', 'Florida'),
+       ('Catholics vs. Convicts (Miami–Notre Dame)', 'Miami', 'Notre Dame'), ('Oregon–Washington', 'Oregon', 'Washington'),
+       ('Colorado–Nebraska', 'Colorado', 'Nebraska'), ('Battle of the Brothers (Utah–Utah State)', 'Utah', 'Utah State'),
+       ('Heartland Trophy (Iowa–Wisconsin)', 'Iowa', 'Wisconsin'), ('Land of Lincoln Trophy (Illinois–Northwestern)', 'Illinois', 'Northwestern'),
+       ('Alabama–Georgia', 'Alabama', 'Georgia'), ('Iron Skillet (TCU–SMU)', 'TCU', 'SMU'), ('Revivalry (Baylor–TCU)', 'Baylor', 'TCU'),
+       ('Keg of Nails (Cincinnati–Louisville)', 'Cincinnati', 'Louisville'), ('Victory Bell (Cincinnati–Miami OH)', 'Cincinnati', 'Miami (OH)'),
+       ('Army–Air Force', 'Army', 'Air Force'), ('Navy–Air Force', 'Navy', 'Air Force'), ('South’s Oldest Rivalry (Virginia–UNC)', 'Virginia', 'North Carolina'),
+       ('NC State–North Carolina', 'NC State', 'North Carolina'), ('Georgia–South Carolina', 'Georgia', 'South Carolina'),
+       ('Clemson–Georgia Tech', 'Clemson', 'Georgia Tech'), ('Illibuck (Illinois–Ohio State)', 'Illinois', 'Ohio State')]
 
 hp, ep, pp, outp = sys.argv[1:5]
 H = json.load(open(hp, encoding='utf8')); E = json.load(open(ep, encoding='utf8')); PW = json.load(open(pp, encoding='utf8'))
