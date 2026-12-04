@@ -108,7 +108,7 @@ td.win{font-weight:700}
 tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:background .3s}
 .mleg i{width:12px;height:12px;border-radius:50%;display:inline-block}.mleg button.mco{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:14px;min-height:0;background:transparent;border:1px solid transparent}.mleg button.mco:hover{border-color:var(--line)}.mleg button.mco[aria-pressed="true"]{border-color:currentColor;background:color-mix(in srgb,currentColor 7%,transparent);font-weight:600}.mleg select{font-size:14px;padding:3px 6px;min-height:0;width:auto}.mfocus{font-size:14px;margin-top:8px}.linkish{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
 .mfig{min-height:300px}.mfig svg .pt{cursor:pointer}
-#hOpps th{padding:0}#hOpps th button,#bTbl th button,#bWTbl th button,#bwTbl th button{border:0;background:none;min-height:40px;width:100%;text-align:inherit;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px}
+#hOpps th{padding:0}#hOpps th button,#bTbl th button,#bWTbl th button,#bwTbl th button,#rvTbl th button{border:0;background:none;min-height:40px;width:100%;text-align:inherit;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px}
 #hOpps tbody tr{cursor:pointer}#hOpps tbody tr:hover{background:color-mix(in srgb,var(--tc,#888) 9%,transparent)}
 #hOpps tr.sel{background:color-mix(in srgb,var(--tc,#888) 16%,transparent)}
 td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80)}
@@ -177,7 +177,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -344,6 +344,23 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><h2>When their teams met</h2><div id="cH2H"></div></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Lined up by year of their head-coaching career.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="cSeasons" class="cseas"></table></div></div>
 <p class="note">Head coaches come from each season’s Wikipedia article. The coach listed first gets the whole season, so interim coaches and mid-season changes aren’t split out. Records count top-division games in our data, as played (vacated wins still count). AP finishes use the final poll, which began in 1936. Team rating is the site’s points rating: points better than an average top-division team on a neutral field.</p>
+</div></main>
+<main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
+<div class="mapctl" style="margin:0 0 8px"><div><label for="rvA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="rvA" style="width:auto" aria-label="First season"></select><span>to</span><select id="rvB" style="width:auto" aria-label="Last season"></select></div></div></div>
+<div class="presets" id="rvP"></div>
+<p id="rvStatus" class="note"></p>
+<div class="card" style="margin-top:12px"><h2 id="rvH">The biggest rivalries</h2>
+  <p class="note" style="margin:0 0 8px" id="rvAbout"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="rvCH">How strong the matchups were</h2>
+  <p class="note" style="margin:0 0 8px" id="rvCNote"></p>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><div class="presets" id="rvLeg" style="margin:0" aria-label="Rivalries on the chart: tap one to take it off"></div><select id="rvAdd" style="width:auto" aria-label="Add a rivalry to the chart"></select></div>
+  <div class="fig" id="rvFig" style="min-height:0"><svg id="rvSvg" role="img" aria-label="Average Elo of the two teams in each rivalry, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="rvTip" hidden></div></div></div>
+<div class="card" style="margin-top:20px"><h2 id="rvGH">Every game</h2>
+  <div class="mapctl" style="margin:0 0 10px"><div><label for="rvSel">Rivalry</label><select id="rvSel" style="width:auto"></select></div></div>
+  <p class="note" id="rvSer" style="margin:0 0 8px"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvGames"></table></div>
+  <p class="note" style="margin-top:8px">The rivalries are hand-picked: the game data doesn’t say which games are rivalries. Every meeting in our game data counts, bowl rematches included, as played (wins the NCAA later vacated still count); games only count while at least one team was in the top division, so Harvard–Yale stops after 1981. AP ranks are at kickoff, from CollegeFootballData and each season’s Wikipedia article (the poll began in 1936). Elo is the site’s.</p></div>
 </div></main>
 <main class="band" style="padding-top:0" id="vBowl" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px"><div><label for="bwA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="bwA" style="width:auto" aria-label="First season"></select><span>to</span><select id="bwB" style="width:auto" aria-label="Last season"></select></div></div></div>
@@ -662,14 +679,15 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   ap:['Every week of the AP and Coaches polls','Pick a team to see how many weeks it spent at each spot in the AP poll (since 1936) or the Coaches Poll (since 1950), or pick a spot to see which teams held it longest.'],
   bb:['Blue bloods, 1936 to now','Which programs lived at the top of the polls, and when? Every logo is a program placed by its weeks in the poll. Press play to watch the blue bloods rise and fall, and see every program’s blue-blood eras back to 1869.'],
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
+  riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';
-  for(const [a,k] of [['navBowl','bowl'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';
+  for(const [a,k] of [['navBowl','bowl'],['navRiv','riv'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -2350,6 +2368,102 @@ function renderBowlGames(a,b,rows){
   $('bwSel').addEventListener('change',()=>{bwSt.sel=$('bwSel').value;re()});
   $('bwLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-k]');if(!x)return;const o=new Set(bwSt.off||[]);o.has(x.dataset.k)?o.delete(x.dataset.k):o.add(x.dataset.k);bwSt.off=[...o];bwSave();drawBowl(...bwRange())});
   new ResizeObserver(()=>{if(BW&&!$('vBowl').hidden)drawBowl(...bwRange())}).observe($('bwFig'))}
+/* ---------- Rivalries view ---------- */
+/* rivalries.json (scripts/build_rivalries.py): games [season, date, rivalry, winner, loser, winner pts, loser pts, winner Elo, loser Elo,
+   winner AP at kickoff, loser AP at kickoff, flags: 1 winner was the AP champion, 2 loser was, 4 loser unbeaten going in, 8 winner unbeaten, 16 bowl] */
+let RV=null,rvLoad=null,rvSt=(()=>{const d={a:1869,b:2026,k:'elo',d:-1,sel:0,pick:[0,2,1,3,4,6,5]};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbriv'))||{})}catch(e){return d}})();
+const rvSave=()=>{try{localStorage.setItem('cfbriv',JSON.stringify(rvSt))}catch(e){}};
+const RVPRE=[['All-time (1869–)',1869,2026],['Since the AP poll (1936–)',1936,2026],['1936–67',1936,1967],['1968–97',1968,1997],['BCS era (1998–2013)',1998,2013],['Playoff era (2014–)',2014,2026],['Last 10 seasons',2017,2026]];
+const RVC=['var(--bw1)','var(--bw2)','var(--bw3)','var(--bw4)','var(--bw5)','var(--bw6)','var(--bw7)'];
+const rvName=id=>RV.teams[id]?RV.teams[id][0]:id,rvNm=r=>RV.rivalries[r][0],rvPair=r=>`${rvName(RV.rivalries[r][1])}–${rvName(RV.rivalries[r][2])}`;
+const rvLogo=(id,sz=20)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:4px" loading="lazy">`:`<span style="display:inline-block;width:${sz-6}px;height:${sz-6}px;border-radius:50%;background:#${(RV.teams[id]||[])[1]||'888'};vertical-align:-2px;margin-right:6px"></span>`;
+function loadRiv(){
+  if(!rvLoad){$('rvStatus').textContent='Loading every rivalry game…';
+    rvLoad=fetch('rivalries.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{RV=d;$('rvStatus').textContent=''}).catch(()=>{rvLoad=null;$('rvStatus').textContent='The rivalry data could not load. Reload the page to try again.'})}
+  return rvLoad.then(()=>{if(RV)renderRiv()})}
+function rvRange(){let a=Math.max(1869,Math.min(2026,+rvSt.a||1869)),b=Math.max(1869,Math.min(2026,+rvSt.b||2026));if(a>b)[a,b]=[b,a];return [a,b]}
+function rvAgg(a,b){const m=RV.rivalries.map((q,i)=>({r:i,n:0,elo:0,wa:0,wb:0,t:0,rk:0,rkn:0,both:0,t10:0,ch:0,spoil:0,close:0,up:0,ut:0,st:0,stT:null,cur:0,curT:null,bst:0,bstT:null}));
+  const G=RV.games.filter(g=>g[0]>=a&&g[0]<=b).sort((x,y)=>x[1].localeCompare(y[1]));
+  for(const g of G){const o=m[g[2]],[,A]=RV.rivalries[g[2]],tie=g[5]===g[6];o.n++;o.elo+=(g[7]+g[8])/2;
+    if(tie)o.t++;else if(g[3]===A)o.wa++;else o.wb++;
+    if(g[0]>=1936){o.rkn++;if(g[9]&&g[10])o.both++;if(g[9]&&g[9]<=10&&g[10]&&g[10]<=10)o.t10++}
+    if(g[11]&3)o.ch++;if(!tie&&g[11]&4)o.spoil++;if(g[5]-g[6]<=7)o.close++;if(!tie){o.ut++;if(g[7]<g[8])o.up++}
+    /* streaks */
+    if(tie){o.cur=0;o.curT=null}else if(o.curT===g[3])o.cur++;else{o.cur=1;o.curT=g[3]}if(o.cur>o.bst){o.bst=o.cur;o.bstT=o.curT}}
+  return m.filter(o=>o.n).map(o=>({...o,elo:o.elo/o.n,both:o.rkn?o.both/o.rkn:null,t10:o.rkn?o.t10/o.rkn:null,close:o.close/o.n,up:o.ut?o.up/o.ut:0,bal:o.n?Math.min(o.wa,o.wb)/Math.max(1,o.wa+o.wb):0}))}
+function rvSeries(o){const [,A,B]=RV.rivalries[o.r],lead=o.wa===o.wb?null:o.wa>o.wb?A:B,hi=Math.max(o.wa,o.wb),lo=Math.min(o.wa,o.wb);
+  return lead?`${esc(rvName(lead))} leads ${hi}–${lo}${o.t?'–'+o.t:''}`:`Tied ${hi}–${lo}${o.t?'–'+o.t:''}`}
+function renderRiv(){
+  if(!RV||$('vRiv').hidden)return;const [a,b]=rvRange(),lbl=a===b?String(a):a+'–'+b;
+  const yo=v=>{let o='';for(let y=1869;y<=2026;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};
+  $('rvA').innerHTML=yo(a);$('rvB').innerHTML=yo(b);
+  $('rvP').innerHTML=RVPRE.map((q,i)=>`<button data-i="${i}" aria-pressed="${q[1]===a&&q[2]===b}">${q[0]}</button>`).join('');
+  const rows=rvAgg(a,b),pct=v=>v==null?'':Math.round(v*100)+'%',ap=b>=1936;
+  $('rvH').textContent=`The biggest rivalries, ${lbl}`;
+  $('rvAbout').textContent=`${RV.rivalries.length} famous rivalries and every meeting in ${lbl}. Avg Elo is the average of the two teams’ Elo going in (an average top-division team is about 1500–1580). Ranked and Top-10 meetings use the AP poll at kickoff, so they count only games from 1936. Title team counts meetings where the eventual AP champion played. Spoilers count wins over a team that was unbeaten going in (3 or more games). Close is decided by 7 points or fewer; upsets are wins by the team with the lower Elo going in. Tap a column to sort, or a rivalry to see its games.`;
+  const KS={r:o=>rvNm(o.r),n:o=>o.n,elo:o=>o.elo,both:o=>o.both??-1,t10:o=>o.t10??-1,ch:o=>o.ch,spoil:o=>o.spoil,close:o=>o.close,bal:o=>o.bal,up:o=>o.up,bst:o=>o.bst};
+  const k=KS[rvSt.k]?rvSt.k:'elo',dd=rvSt.d||-1;rows.sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*dd||y.elo-x.elo});
+  const th=(c,l,t)=>`<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${k===c?(dd>0?'ascending':'descending'):'none'}"><button>${l}${k===c?(dd>0?' ↑':' ↓'):''}</button></th>`;
+  $('rvTbl').innerHTML=`<thead><tr><th>#</th>${th('r','Rivalry')}${th('n','Games')}${th('bal','Series','Sorts by how even the series is')}${th('elo','Avg Elo')}${ap?th('both','Both ranked')+th('t10','Top-10 meetings'):''}${th('ch','Title team','Meetings where the eventual AP champion played')}${th('spoil','Spoilers','Wins over a team unbeaten going in')}${th('close','Close')}${th('up','Upsets')}${th('bst','Longest streak')}</tr></thead><tbody>`+
+    rows.map((o,i)=>{const [n,A,B]=RV.rivalries[o.r];return `<tr data-r="${o.r}" tabindex="0" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${rvLogo(A)}${rvLogo(B)}${o.r===rvSt.sel?'<b>':''}${esc(n)}${o.r===rvSt.sel?'</b>':''}<small style="display:block;opacity:.7">${esc(rvPair(o.r))}</small></td><td>${o.n}</td><td><small style="display:inline">${rvSeries(o)}</small></td><td><b>${Math.round(o.elo)}</b></td>${ap?`<td>${pct(o.both)}</td><td>${pct(o.t10)}</td>`:''}<td>${o.ch||''}</td><td>${o.spoil||''}</td><td>${pct(o.close)}</td><td>${pct(o.up)}</td><td>${o.bst} <small style="display:inline">${esc(rvName(o.bstT))}</small></td></tr>`}).join('')+'</tbody>';
+  drawRiv(a,b);renderRivGames(a,b,rows)}
+function drawRiv(a,b){
+  const svg=$('rvSvg'),fig=$('rvFig'),tp=$('rvTip'),W=svg.clientWidth;if(!W)return;
+  const narrow=W<560,H=narrow?320:420,pl=narrow?40:50,pr=narrow?10:190,pt=12,pb=28,N=10,n=b-a+1;
+  svg.style.height=H+'px';svg.setAttribute('height',H);
+  /* each rivalry keeps its color slot while it's on the chart */
+  const slots=(rvSt.pick||[]).slice(0,7);while(slots.length<7)slots.push(null);rvSt.pick=slots;
+  const acc={};for(const g of RV.games){const q=(acc[g[2]]??={})[g[0]]??=[0,0];q[0]++;q[1]+=(g[7]+g[8])/2}
+  const ser=slots.map((r,i)=>r==null||!RV.rivalries[r]?null:{r,c:RVC[i],pts:(()=>{const p=[];for(let y=a;y<=b;y++){let c=0,t=0;for(let z=y-N+1;z<=y;z++){const q=acc[r]&&acc[r][z];if(q){c+=q[0];t+=q[1]}}p.push([y,c?t/c:null])}return p})()}).filter(Boolean);
+  $('rvLeg').innerHTML=ser.map(s=>`<button data-r="${s.r}" title="Take it off the chart"><span style="display:inline-block;width:12px;height:3px;border-radius:2px;background:${s.c};vertical-align:middle;margin-right:6px"></span>${esc(rvNm(s.r))} ✕</button>`).join('');
+  const free=slots.filter(x=>x==null).length;
+  $('rvAdd').innerHTML=`<option value="">${free?'Add a rivalry…':'Up to 7 at once: take one off to add another'}</option>`+(free?RV.rivalries.map((q,i)=>[q[0],i]).filter(([,i])=>!slots.includes(i)).sort((x,y)=>x[0].localeCompare(y[0])).map(([nm,i])=>`<option value="${i}">${esc(nm)}</option>`).join(''):'');$('rvAdd').disabled=!free;
+  $('rvCH').textContent=`How strong the matchups were, ${a===b?a:a+'–'+b}`;
+  $('rvCNote').textContent=`Average Elo of the two teams going in, pooled over the ${N} seasons ending in each season since most rivalries meet once a year. Up to 7 rivalries at a time; hover the chart to read any season.`;
+  const vals=ser.flatMap(s=>s.pts.map(q=>q[1]).filter(v=>v!=null));
+  if(!vals.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6">${ser.length?'No meetings in these seasons':'Add a rivalry to the chart'}</text>`;svg.onpointermove=null;return}
+  const lo=Math.floor(Math.min(...vals)/50)*50,hi=Math.ceil(Math.max(...vals)/50)*50,X=y=>pl+(n>1?(y-a)/(n-1):.5)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/Math.max(1,hi-lo))*(H-pt-pb);
+  const ys=[1,2,5,10,20,25].find(t=>n/t<=(narrow?5:10))||50;
+  let o='';for(let v=lo;v<=hi;v+=50)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
+  for(let y=Math.ceil(a/ys)*ys;y<=b;y+=ys)o+=`<text x="${X(y)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`;
+  for(const s of ser.slice().reverse()){let d='',pen=false;for(const [y,v] of s.pts){if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(y).toFixed(1)+','+Y(v).toFixed(1);pen=true}
+    o+=`<path class="rvl" data-r="${s.r}" d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
+  if(!narrow){const lab=ser.map(s=>{const q=[...s.pts].reverse().find(z=>z[1]!=null);return q&&{s,y:Y(q[1])}}).filter(Boolean).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+15);const ov=lab.length?lab[lab.length-1].y-(H-pb):0;if(ov>0)for(const l of lab)l.y-=ov;
+    for(const l of lab)o+=`<g class="rvlab" data-r="${l.s.r}"><circle cx="${W-pr+10}" cy="${l.y}" r="4" fill="${l.s.c}"/><text x="${W-pr+18}" y="${l.y+4}" font-size="12" fill="currentColor">${esc((rvNm(l.s.r).match(/\((.*)\)$/)||[0,rvNm(l.s.r)])[1].replace(/^Civil War \/ /,''))}</text></g>`}
+  o+=`<line id="rvHov" y1="${pt}" y2="${H-pb}" stroke="currentColor" stroke-dasharray="3 3" opacity="0" pointer-events="none"/><g id="rvDots"></g><rect x="${pl}" y="${pt}" width="${Math.max(1,W-pl-pr)}" height="${H-pt-pb}" fill="transparent"/>`;
+  svg.innerHTML=o;const hov=$('rvHov'),dots=$('rvDots');
+  const reset=()=>{tp.hidden=true;hov.setAttribute('opacity',0);dots.innerHTML='';for(const e of svg.querySelectorAll('.rvl,.rvlab'))e.setAttribute('opacity',1)};
+  svg.onpointermove=svg.onpointerdown=ev=>{const sb=svg.getBoundingClientRect(),px=(ev.clientX-sb.left)*W/sb.width,py=(ev.clientY-sb.top)*H/sb.height;if(px<pl||px>W-pr){reset();return}
+    const y=Math.max(a,Math.min(b,Math.round(a+(n>1?(px-pl)/(W-pl-pr)*(n-1):0)))),i=y-a,fb=fig.getBoundingClientRect();
+    const L=ser.map(s=>[s,s.pts[i][1]]).filter(q=>q[1]!=null).sort((p,q)=>q[1]-p[1]);
+    hov.setAttribute('x1',X(y));hov.setAttribute('x2',X(y));hov.setAttribute('opacity',.5);
+    const near=L.length?L.reduce((m,q)=>Math.abs(Y(q[1])-py)<Math.abs(Y(m[1])-py)?q:m,L[0])[0]:null;
+    for(const e of svg.querySelectorAll('.rvl,.rvlab'))e.setAttribute('opacity',!near||+e.dataset.r===near.r?1:.3);
+    dots.innerHTML=L.map(([s,v])=>`<circle cx="${X(y)}" cy="${Y(v)}" r="4" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('');
+    tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${y-N+1}–${y}</b> <small>(${N}-season pool)</small><br>`+(L.length?L.map(([s,v])=>`<span style="color:${s.c}">●</span> ${s===near?'<u>':''}${esc(rvNm(s.r))}${s===near?'</u>':''} <b>${Math.round(v)}</b>`).join('<br>'):'No meetings these seasons'))};
+  svg.onpointerleave=reset}
+function renderRivGames(a,b,rows){
+  if(!RV.rivalries[rvSt.sel])rvSt.sel=0;
+  $('rvSel').innerHTML=RV.rivalries.map((q,i)=>[q[0],i]).sort((x,y)=>x[0].localeCompare(y[0])).map(([nm,i])=>`<option value="${i}"${i===+rvSt.sel?' selected':''}>${esc(nm)}</option>`).join('');
+  const r=+rvSt.sel,G=RV.games.filter(g=>g[2]===r&&g[0]>=a&&g[0]<=b).sort((x,y)=>y[1].localeCompare(x[1])),o=rows.find(x=>x.r===r);
+  $('rvGH').textContent=`Every ${rvPair(r)} game, ${a===b?a:a+'–'+b}`;
+  $('rvSer').innerHTML=o?`<b>${esc(rvPair(r))}</b>: ${rvSeries(o)} in ${o.n} meeting${o.n>1?'s':''}. Longest streak: ${o.bst} by ${esc(rvName(o.bstT))}.`:'';
+  const rk=v=>v?`<small style="display:inline;opacity:.7">#${v} </small>`:'',fd=d=>{const [y,m,dd]=d.split('-');return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${+dd}, ${y}`};
+  $('rvGames').innerHTML=G.length?`<thead><tr><th>Season</th><th>Winner</th><th>Score</th><th>Loser</th><th>Avg Elo</th><th></th></tr></thead><tbody>`+
+    G.map(g=>{const tie=g[5]===g[6],f=g[11],W=esc(rvName(g[3])),L=esc(rvName(g[4]));
+      const notes=[f&1?`<b>${W} won the AP title</b>`:'',f&2?`<b>${L} won the AP title</b>`:'',!tie&&f&4&&f&8?'Both unbeaten going in':!tie&&f&4?`Ended ${L}’s unbeaten start`:'',tie&&f&4&&f&8?'Both unbeaten going in':'',f&16?'Bowl game':'',!tie&&g[7]<g[8]?'Upset by Elo':'',tie?'Tie':''].filter(Boolean).join(' · ');
+      return `<tr><td>${g[0]}<small style="display:block;opacity:.7">${fd(g[1])}</small></td><td>${rk(g[9])}${rvLogo(g[3])}${W}</td><td>${g[5]}–${g[6]}</td><td>${rk(g[10])}${rvLogo(g[4])}${L}</td><td>${Math.round((g[7]+g[8])/2)}</td><td><small style="display:inline">${notes}</small></td></tr>`}).join('')+'</tbody>'
+    :'<tbody><tr><td>No meetings in these seasons.</td></tr></tbody>'}
+{const re=()=>{rvSave();renderRiv()};
+  for(const [i,k] of [['rvA','a'],['rvB','b']])$(i).addEventListener('change',()=>{rvSt[k]=+$(i).value;re()});
+  $('rvP').addEventListener('click',e=>{const x=e.target.closest('button[data-i]');if(!x)return;const q=RVPRE[+x.dataset.i];rvSt.a=q[1];rvSt.b=q[2];re()});
+  $('rvTbl').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(t){const k=t.dataset.k;rvSt.d=rvSt.k===k?-(rvSt.d||-1):k==='r'?1:-1;rvSt.k=k;re();return}const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})}});
+  $('rvTbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re()}});
+  $('rvSel').addEventListener('change',()=>{rvSt.sel=+$('rvSel').value;re()});
+  $('rvLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-r]');if(!x)return;rvSt.pick=rvSt.pick.map(v=>v===+x.dataset.r?null:v);rvSave();drawRiv(...rvRange())});
+  $('rvAdd').addEventListener('change',()=>{const v=$('rvAdd').value;if(v==='')return;const i=rvSt.pick.indexOf(null);if(i>=0)rvSt.pick[i]=+v;rvSave();drawRiv(...rvRange())});
+  new ResizeObserver(()=>{if(RV&&!$('vRiv').hidden)drawRiv(...rvRange())}).observe($('rvFig'))}
 /* ---------- AP poll view ---------- */
 let AW=null,aLoad=null,aSt=(()=>{try{return Object.assign({t:'333',a:1936,b:2026,r:'1',p:'ap'},JSON.parse(localStorage.getItem('cfbap'))||{})}catch(e){return {t:'333',a:1936,b:2026,r:'1',p:'ap'}}})();
 const aSave=()=>{try{localStorage.setItem('cfbap',JSON.stringify(aSt))}catch(e){}};
