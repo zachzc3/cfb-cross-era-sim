@@ -1,12 +1,13 @@
 """Every week of the AP poll (1936-) and the Coaches Poll (1950-), for the AP poll tab.
 Usage: python build_pollweeks.py <site_dir> <rank_dir> <wiki_rankings_pages.json> <wiki_team_pages.jsonl> [<bcs_dir>]
-  rank_dir         rank<year>.json from fetch_rankings.py (CollegeFootballData /rankings): every AP poll, and Coaches Polls from 2001
+  rank_dir         rank<year>.json from fetch_rankings.py (CollegeFootballData /rankings): every AP poll, Coaches Polls from 2001
+                   and the College Football Playoff committee rankings from 2014
   wiki pages.json  {year: [title, wikitext]} of Wikipedia's "<year> ... football rankings" articles: Coaches Polls 1950-2000
                    (every week where the article has the weekly table, otherwise only the final poll)
   bcs_dir          <year>.json from fetch_bcs.py: the weekly BCS standings, 1998-2013
   pages.jsonl      the team-season articles from fetch_wiki.py, used to turn "1985 Iowa Hawkeyes football team" links into team ids
 Writes <site_dir>/pollweeks.json: {"teams": {id: [name, color]},
-  "polls": {"ap"|"coaches"|"bcs": {season: {"w": [week labels], "t": {id: [rank each week, 0 = unranked]}}}}}
+  "polls": {"ap"|"coaches"|"bcs"|"cfp": {season: {"w": [week labels], "t": {id: [rank each week, 0 = unranked]}}}}}
 """
 import json, os, re, sys, html
 
@@ -41,17 +42,21 @@ def team(name, y, links):
     if not t: miss[n] = miss.get(n, 0) + 1
     return t
 
-polls = {'ap': {}, 'coaches': {}, 'bcs': {}}
+polls = {'ap': {}, 'coaches': {}, 'bcs': {}, 'cfp': {}}
+CFP_POST = {2020}   # the selection-day ranking is filed as postseason only in 2020; other postseason lists repeat or garble the last one
+LIVE = 2026         # season still going: its last committee ranking is not the final one yet
 # ---- CollegeFootballData: AP every week; Coaches Poll from 2001
 for y in range(1936, 2027):
     p = os.path.join(rdir, f'rank{y}.json')
     if not os.path.exists(p): continue
     W = sorted(json.load(open(p)), key=lambda w: (w['seasonType'] == 'postseason', w['week']))
-    for key, name in (('ap', 'AP Top 25'), ('coaches', 'Coaches Poll')):
+    for key, name in (('ap', 'AP Top 25'), ('coaches', 'Coaches Poll'), ('cfp', 'Playoff Committee Rankings')):
         weeks = [(w, next((q for q in w['polls'] if q['poll'] == name and q['ranks']), None)) for w in W]
         weeks = [(w, q) for w, q in weeks if q]
+        if key == 'cfp': weeks = [(w, q) for w, q in weeks if w['seasonType'] == 'regular' or y in CFP_POST]
         if not weeks or (key == 'coaches' and y < 2001): continue
         lab = ['Final' if w['seasonType'] == 'postseason' else ('Preseason' if i == 0 and w['week'] == 1 else f"Week {w['week']}") for i, (w, q) in enumerate(weeks)]
+        if key == 'cfp' and y < LIVE: lab[-1] = 'Final'
         T = {}
         for i, (w, q) in enumerate(weeks):
             for r in q['ranks']:
