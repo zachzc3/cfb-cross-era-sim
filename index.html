@@ -199,7 +199,7 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 .range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:10px;border-radius:50%;background:var(--card);border:3px solid var(--tc,var(--acc));box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:grab}
 .range input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--card);border:3px solid var(--tc,var(--acc));cursor:grab}
 .range input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--acc);outline-offset:2px}
-.rticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:0 4px}
+.rticks{position:relative;height:16px;font-size:12px;color:var(--mute);margin:0 4px}.rticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.rticks span:first-child{transform:none}.rticks span:last-child{transform:translateX(-100%)}
 #rPresets button[aria-pressed=true],#rEras button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #rEras{margin-top:8px}#rEras .elab{align-self:center;font-size:13px;color:var(--mute);margin-right:2px}#rEras button small{font-weight:400;opacity:.75;margin-left:5px}
 #hCoaches tbody tr{cursor:pointer}#hCoaches tbody tr:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}#hCoaches tr.sel{background:color-mix(in srgb,var(--acc) 16%,transparent)}
@@ -344,7 +344,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="ectl"><div class="grow" style="flex:0 1 340px"><label for="hTeam">Team</label><select id="hTeam"></select></div>
 <div class="grow" style="flex:1 1 360px"><div class="rhead"><label for="rFrom">Seasons</label><b id="rLabel" class="num"></b></div>
 <div class="range"><div class="rtrack"><i id="rFill"></i></div><input type="range" id="rFrom" min="1869" max="2026" step="1" aria-label="First season"><input type="range" id="rTo" min="1869" max="2026" step="1" aria-label="Last season"></div>
-<div class="rticks"><span>1869</span><span>1900</span><span>1950</span><span>2000</span><span>2026</span></div></div></div>
+<div class="rticks" id="rTicks"></div></div></div>
 <div class="presets" id="rPresets"><button data-r="all">All-time</button><button data-r="2014">Playoff era (2014–)</button><button data-r="2000">Since 2000</button><button data-r="1950">1950–1999</button><button data-r="10">Last 10 seasons</button></div>
 <div class="presets" id="rEras" aria-label="Coaching eras"></div>
 <p class="note" id="rNote"></p>
@@ -1074,8 +1074,11 @@ function teamGames(id){
 const wl=a=>{let w=0,l=0,t=0;for(const x of a){if(x.us>x.them)w++;else if(x.us<x.them)l++;else t++}return {w,l,t,txt:`${w}–${l}${t?'–'+t:''}`,pct:(w+t/2)/Math.max(1,w+l+t)}};
 /* range slider */
 function syncSlider(){
-  const [a,b]=hRange;$('rFrom').value=a;$('rTo').value=b;
-  const p=v=>(v-Y0)/(Y1-Y0)*100;$('rFill').style.left=p(a)+'%';$('rFill').style.width=(p(b)-p(a))+'%';
+  /* the slider covers only the seasons this team played in the top division */
+  const [lo,hi]=hTeam&&HI?teamSpan(hTeam):[Y0,Y1],[a,b]=hRange;for(const i of ['rFrom','rTo']){$(i).min=lo;$(i).max=hi}$('rFrom').value=a;$('rTo').value=b;
+  const p=v=>hi>lo?(v-lo)/(hi-lo)*100:0;
+  if($('rTicks').dataset.k!==lo+'-'+hi){$('rTicks').dataset.k=lo+'-'+hi;const st=[10,25,50].find(x=>(hi-lo)/x<=4)||50,mid=[];for(let y=Math.ceil((lo+1)/st)*st;y<hi;y+=st)if(y-lo>=(hi-lo)*.1&&hi-y>=(hi-lo)*.1)mid.push(y);
+    $('rTicks').innerHTML=[lo,...mid,hi].filter((y,i,A)=>A.indexOf(y)===i).map(y=>`<span style="left:${p(y)}%">${y}</span>`).join('')}$('rFill').style.left=p(a)+'%';$('rFill').style.width=(p(b)-p(a))+'%';
   $('rLabel').textContent=a===b?`${a}`:`${a} – ${b}`;$('rFrom').style.zIndex=a>=Y1-3?3:1;
   const span=teamSpan(hTeam);$('rNote').textContent=hAll?`All-time: ${hName(hTeam)}’s first top-division game in our data is from ${span[0]}.`:`${b-a+1} season${b>a?'s':''}`;
   for(const btn of $('rPresets').children)btn.setAttribute('aria-pressed',btn.dataset.r===presetKey());
@@ -1100,7 +1103,7 @@ function renderEras(){
 $('rEras').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!HI)return;if(b.dataset.more){hEraAll=!hEraAll;renderEras();return}
   hRange=[+b.dataset.a,+b.dataset.b];hAll=false;hSave();renderTeam()});
 function presetKey(){const span=teamSpan(hTeam);if(hAll)return 'all';for(const [k,a,b] of PRE())if(hRange[0]===a&&hRange[1]===b)return k;return ''}
-const PRE=()=>[['all',teamSpan(hTeam)[0],Y1],['2014',2014,Y1],['2000',2000,Y1],['1950',1950,1999],['10',Y1-9,Y1]];
+const PRE=()=>[['all',teamSpan(hTeam)[0],teamSpan(hTeam)[1]],['2014',2014,Y1],['2000',2000,Y1],['1950',1950,1999],['10',Y1-9,Y1]];
 function onSlide(e){
   let a=+$('rFrom').value,b=+$('rTo').value;
   if(a>b){if(e&&e.target.id==='rFrom')a=b;else b=a}
@@ -1113,7 +1116,9 @@ function ttlLine(id){const t=TT[id];if(!t)return '';const one=(k,ys,l)=>ys.lengt
   return `<div class="ttls">${one('n',t.n,'NCAA-recognized national title')}${one('c',t.c,t.n.length?'more claimed by the school':t.c.length>1?'national titles claimed by the school':'national title claimed by the school')}</div>`}
 function renderTeam(){
   const id=hTeam;
-  if(hAll||!hRange)hRange=[teamSpan(id)[0],Y1];
+  const sp=teamSpan(id);if(hAll||!hRange)hRange=[sp[0],sp[1]];
+  else{const a=Math.max(sp[0],hRange[0]),b=Math.min(sp[1],hRange[1]);hRange=a<=b?[a,b]:[sp[0],sp[1]];if(a>b)hAll=true}
+  for(const btn of $('rPresets').children){const q=PRE().find(x=>x[0]===btn.dataset.r);btn.hidden=!!q&&(q[2]<sp[0]||q[1]>sp[1])}
   syncSlider();
   const G=teamGames(id),c=hColor(id),t=HI.teams[id];
   document.documentElement.style.setProperty('--tc',c);
