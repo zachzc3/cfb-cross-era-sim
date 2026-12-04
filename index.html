@@ -122,7 +122,9 @@ td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80
 .range input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--card);border:3px solid var(--tc,var(--acc));cursor:grab}
 .range input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--acc);outline-offset:2px}
 .rticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:0 4px}
-#rPresets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#rPresets button[aria-pressed=true],#rEras button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#rEras{margin-top:8px}#rEras .elab{align-self:center;font-size:13px;color:var(--mute);margin-right:2px}#rEras button small{font-weight:400;opacity:.75;margin-left:5px}
+#hCoaches tbody tr{cursor:pointer}#hCoaches tbody tr:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}#hCoaches tr.sel{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .sgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
 .editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.editbar .chip{min-height:36px;font-size:14px;font-weight:500;padding:0 12px;border-color:var(--acc)}
 button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -257,6 +259,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="range"><div class="rtrack"><i id="rFill"></i></div><input type="range" id="rFrom" min="1869" max="2026" step="1" aria-label="First season"><input type="range" id="rTo" min="1869" max="2026" step="1" aria-label="Last season"></div>
 <div class="rticks"><span>1869</span><span>1900</span><span>1950</span><span>2000</span><span>2026</span></div></div></div>
 <div class="presets" id="rPresets"><button data-r="all">All-time</button><button data-r="2014">Playoff era (2014–)</button><button data-r="2000">Since 2000</button><button data-r="1950">1950–1999</button><button data-r="10">Last 10 seasons</button></div>
+<div class="presets" id="rEras" aria-label="Coaching eras"></div>
 <p class="note" id="rNote"></p>
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
@@ -689,7 +692,26 @@ function syncSlider(){
   $('rLabel').textContent=a===b?`${a}`:`${a} – ${b}`;$('rFrom').style.zIndex=a>=Y1-3?3:1;
   const span=teamSpan(hTeam);$('rNote').textContent=hAll?`All-time: ${hName(hTeam)}’s first top-division game in our data is from ${span[0]}.`:`${b-a+1} season${b>a?'s':''}`;
   for(const btn of $('rPresets').children)btn.setAttribute('aria-pressed',btn.dataset.r===presetKey());
+  if(HI&&hTeam)renderEras();
 }
+let hEraAll=false;
+function teamEras(id){
+  const ys=[...new Set(HI.byTeam[id].map(g=>g[0]))].sort((a,b)=>a-b),out=[];
+  for(const y of ys){const co=(HC[y]&&HC[y][id])||'';const l=out[out.length-1];if(l&&l.co===co)l.b=y;else out.push({co,a:y,b:y})}
+  const eras=out.filter(e=>e.co);const last=n=>n.split(' ').slice(-1)[0].replace(/,$/,'');
+  for(const e of eras){e.n=e.b-e.a+1;e.label=last(e.co)+' era'}
+  for(const e of eras)if(eras.some(f=>f!==e&&f.label===e.label&&f.co!==e.co))e.label=e.co+' era';
+  return eras;
+}
+function eraOf(){return hAll?null:teamEras(hTeam).find(e=>e.a===hRange[0]&&e.b===hRange[1])||null}
+function renderEras(){
+  const eras=teamEras(hTeam),cur=eraOf();if(!eras.length){$('rEras').innerHTML='';return}
+  const big=eras.filter(e=>e.n>=3),show=hEraAll||big.length<4?eras:big;
+  $('rEras').innerHTML='<span class="elab">Coaching eras:</span>'+show.slice().reverse().map(e=>`<button data-a="${e.a}" data-b="${e.b}" aria-pressed="${cur&&cur.a===e.a&&cur.b===e.b}" title="${esc(e.co)}, ${e.a===e.b?e.a:e.a+'–'+e.b}">${esc(e.label)}<small>${e.a===e.b?e.a:e.a+'–'+String(e.b).slice(e.a<1900||String(e.a).slice(0,2)!==String(e.b).slice(0,2)?0:2)}</small></button>`).join('')+
+    (show.length<eras.length||hEraAll&&big.length>=4?`<button data-more="1">${hEraAll?'Only 3+ seasons':`All ${eras.length} coaches`}</button>`:'');
+}
+$('rEras').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!HI)return;if(b.dataset.more){hEraAll=!hEraAll;renderEras();return}
+  hRange=[+b.dataset.a,+b.dataset.b];hAll=false;hSave();renderTeam()});
 function presetKey(){const span=teamSpan(hTeam);if(hAll)return 'all';for(const [k,a,b] of PRE())if(hRange[0]===a&&hRange[1]===b)return k;return ''}
 const PRE=()=>[['all',teamSpan(hTeam)[0],Y1],['2014',2014,Y1],['2000',2000,Y1],['1950',1950,1999],['10',Y1-9,Y1]];
 function onSlide(e){
@@ -714,7 +736,7 @@ function renderTeam(){
   const all=wl(G),h=wl(G.filter(x=>x.loc==='h')),a=wl(G.filter(x=>x.loc==='a')),n=wl(G.filter(x=>x.loc==='n')),p=wl(G.filter(x=>x.post));
   const pf=G.reduce((s,x)=>s+x.us,0),pa=G.reduce((s,x)=>s+x.them,0);
   const fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-  $('hFacts').innerHTML=fact(all.txt,`Overall, ${yrs} (${(all.pct*100).toFixed(1)}%)`)+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
+  const era=eraOf();$('hFacts').innerHTML=fact(all.txt,`Overall, ${era?esc(era.label)+' ('+yrs+')':yrs} (${(all.pct*100).toFixed(1)}%)`)+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
   drawSeasons(G,c);renderCoaches(G);
   const byOpp={};for(const x of G)(byOpp[x.opp]??=[]).push(x);
   hRows=Object.entries(byOpp).map(([o,a])=>{const r=wl(a),lastG=a[a.length-1];const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';let k=0,kind=res(lastG);for(let i=a.length-1;i>=0;i--){if(res(a[i])!==kind)break;k++}
@@ -729,9 +751,11 @@ function renderCoaches(G){
   const span=ys=>{const v=[...ys].sort((a,b)=>a-b),out=[];let s0=v[0],p=v[0];for(const y of v.slice(1)){if(y!==p+1){out.push(s0===p?s0:s0+'–'+p);s0=y}p=y}out.push(s0===p?s0:s0+'–'+p);return out.join(', ')};
   const rk=a=>{const r=wl(a.filter(x=>x.ork));return r.w+r.l+r.t?r.txt:'—'};
   $('hCoaches').innerHTML='<thead><tr><th>Coach</th><th>Seasons</th><th>Record</th><th>Win %</th><th>Bowls and playoffs</th><th>vs AP-ranked</th></tr></thead><tbody>'+
-    rows.map(r=>{const k=wl(r.a),p=wl(r.a.filter(x=>x.post));return `<tr><td>${r.co?esc(r.co):'<span class="note">Not listed</span>'}</td><td>${span(r.ys)}</td><td>${k.txt}</td><td>${(k.pct*100).toFixed(0)}%</td><td>${p.w+p.l+p.t?p.txt:'—'}</td><td>${rk(r.a)}</td></tr>`}).join('')+'</tbody>';
-  $('hCoachNote').textContent=`${rows.filter(r=>r.co).length} head coach${rows.filter(r=>r.co).length===1?'':'es'} in these years, from each season’s Wikipedia article (the coach listed first, so mid-season changes count toward them). Records count top-division games in our data only.`;
+    rows.map(r=>{const k=wl(r.a),p=wl(r.a.filter(x=>x.post)),mn=Math.min(...r.ys),mx=Math.max(...r.ys);return `<tr${r.co?` data-a="${mn}" data-b="${mx}" tabindex="0" title="Show the ${esc(r.co)} years"`:''}${r.co&&hRange[0]===mn&&hRange[1]===mx&&!hAll?' class="sel"':''}><td>${r.co?esc(r.co):'<span class="note">Not listed</span>'}</td><td>${span(r.ys)}</td><td>${k.txt}</td><td>${(k.pct*100).toFixed(0)}%</td><td>${p.w+p.l+p.t?p.txt:'—'}</td><td>${rk(r.a)}</td></tr>`}).join('')+'</tbody>';
+  $('hCoachNote').textContent=`${rows.filter(r=>r.co).length} head coach${rows.filter(r=>r.co).length===1?'':'es'} in these years, from each season’s Wikipedia article (the coach listed first, so mid-season changes count toward them). Records count top-division games in our data only. Tap a coach to see just their years.`;
 }
+$('hCoaches').addEventListener('click',e=>{const tr=e.target.closest('tr[data-a]');if(!tr)return;hRange=[+tr.dataset.a,+tr.dataset.b];hAll=false;hSave();renderTeam();$('vTeam').scrollIntoView({behavior:'smooth'})});
+$('hCoaches').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-a]');if(tr)tr.click()}});
 function renderOppTable(){
   const q=$('hSearch').value.trim().toLowerCase();
   const key={n:r=>r.n,g:r=>r.g,w:r=>r.r.w,l:r=>r.r.l,p:r=>r.r.pct,last:r=>r.last.d,s:r=>r.sv}[hSort.k];
@@ -755,8 +779,13 @@ function drawSeasons(G,c){
   const by={};for(const x of G)(by[x.s]??=[]).push(x);
   const yrs=[];for(let y=hRange[0];y<=hRange[1];y++)yrs.push(y);
   let mxW=10,mxL=6;for(const y of yrs){const r=wl(by[y]||[]);mxW=Math.max(mxW,r.w);mxL=Math.max(mxL,r.l+r.t)}
-  const pl=30,pr=8,pt=12,pb=26,iw=W-pl-pr,ih=H-pt-pb,unit=ih/(mxW+mxL),mid=pt+mxW*unit,bw=iw/yrs.length;
-  let o=`<line x1="${pl}" x2="${W-pr}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".4"/>`;
+  const eras=teamEras(hTeam).filter(e=>e.b>=hRange[0]&&e.a<=hRange[1]),showE=eras.length>1&&!eraOf();
+  const pl=30,pr=8,pt=showE?28:12,pb=26,iw=W-pl-pr,ih=H-pt-pb,unit=ih/(mxW+mxL),mid=pt+mxW*unit,bw=iw/yrs.length;
+  let o='';
+  if(showE){let lastX=-1e9;eras.forEach((e,i)=>{const a=Math.max(e.a,hRange[0]),b=Math.min(e.b,hRange[1]),x=pl+(a-hRange[0])*bw,w=(b-a+1)*bw;
+    if(i%2===0)o+=`<rect x="${x}" y="${pt-16}" width="${w}" height="${ih+16}" fill="currentColor" opacity=".05"/>`;
+    const nm=e.co.split(' ').slice(-1)[0];if(w>=Math.min(70,nm.length*7+6)&&x>=lastX){o+=`<text x="${x+3}" y="${pt-5}" font-size="11.5" font-weight="600" fill="currentColor" opacity=".75">${esc(nm)}</text>`;lastX=x+nm.length*7+8}})}
+  o+=`<line x1="${pl}" x2="${W-pr}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".4"/>`;
   for(const v of [5,10,15])if(v<=mxW)o+=`<line x1="${pl}" x2="${W-pr}" y1="${mid-v*unit}" y2="${mid-v*unit}" stroke="currentColor" opacity=".08"/><text x="${pl-5}" y="${mid-v*unit+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
   for(const v of [5,10])if(v<=mxL)o+=`<text x="${pl-5}" y="${mid+v*unit+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
   const step=yearStep(bw),gap=bw>4?.14:0;
@@ -830,7 +859,7 @@ function renderSeries(){
   $('hSerList').innerHTML='<thead><tr><th>Date</th><th>Result</th><th>Site</th><th>Where</th></tr></thead><tbody>'+r.a.slice().reverse().map(x=>{const v=x.v!=null?HI.venues[x.v]:null;
     return `<tr><td>${esc(fmtD(hDate(x.d)))}</td><td class="${x.us>x.them?'up':x.us<x.them?'down':''}"><b>${res(x)}</b> ${x.us}–${x.them}${x.rk||x.ork?`<small>${x.rk?'#'+x.rk:'Unranked'} vs ${x.ork?'#'+x.ork:'unranked'} (AP)</small>`:''}</td><td>${x.loc==='h'?'Home':x.loc==='a'?'Away':'Neutral'}</td><td>${v?esc([v[0],v[1]].filter(Boolean).join(', ')):''}${x.est?'<small>exact stadium not recorded</small>':''}${x.att?'<small>'+x.att.toLocaleString()+' fans</small>':''}${x.note?'<small>'+esc(x.note)+'</small>':''}</td></tr>`}).join('')+'</tbody>';
 }
-const hRo=new ResizeObserver(()=>{if(HI&&!$('vTeam').hidden)renderTeam()});hRo.observe($('hSeasonSvg'));
+const hRo=new ResizeObserver(()=>{if(HI&&hTeam&&HI.byTeam[hTeam]&&!$('vTeam').hidden)renderTeam()});hRo.observe($('hSeasonSvg'));
 /* ---------- Season view: re-rank with edited scores, replay the season ---------- */
 let sNoOT=false,SR=null,sLoad=null,sY=null,sMod=null,sBase=null,sCur=null,sEdits=new Map(),sTeam=null,sAll=false,sSim=null,sSimSort={k:'p1',d:-1},sSimAll=false,sBusy=false;
 const LAM=2.0,CAP=38;

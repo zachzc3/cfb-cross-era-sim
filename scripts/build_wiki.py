@@ -72,7 +72,8 @@ def unlink(s):
     return html.unescape(s).replace('\xa0', ' ').strip()
 
 def fields(body):
-    return {k.lower(): v.strip() for k, v in re.findall(r'^\s*\|\s*([\w/]+)\s*=\s*(.*?)\s*$', body, re.M)}
+    # [ \t] rather than \s: an empty "| attend =" must not swallow the next line
+    return {k.lower(): v.strip() for k, v in re.findall(r'^[ \t]*\|[ \t]*([\w/]+)[ \t]*=[ \t]*(.*?)[ \t]*$', body, re.M)}
 
 ENTRY = re.compile(r'\{\{\s*CFB schedule entry(.*?)\n\s*\}\}', re.S | re.I)
 MON = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], 1)}
@@ -130,6 +131,7 @@ for ln in open(pagesp, encoding='utf8'):
         gi, _, home = cand[0]; stats['matched'] += 1
         rk = re.findall(r'\d+', unlink(f.get('rank', ''))); ork = re.findall(r'\d+', unlink(f.get('opprank', '')))
         mr, orr = (int(rk[0]) if rk else 0), (int(ork[0]) if ork else 0)
+        mr, orr = (mr if 1 <= mr <= 25 else 0), (orr if 1 <= orr <= 25 else 0)
         if y < 1936: mr = orr = 0   # the AP poll began in 1936
         if mr: (rank_h if home else rank_a)[gi] = mr
         if orr: (rank_a if home else rank_h).setdefault(gi, orr)
