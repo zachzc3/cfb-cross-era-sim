@@ -62,7 +62,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-o
 .facts span{font-size:13px;color:#a9adb3}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:26px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
-.zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px;min-height:34px}.zbar button{min-height:32px;font-size:13.5px;padding:0 12px}#hApNav{display:block;width:100%;height:58px;margin-top:4px;touch-action:none;cursor:grab;user-select:none}#hApNav:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px;min-height:34px}.zbar button{min-height:32px;font-size:13.5px;padding:0 12px}#hApNav,.tnav{display:block;width:100%;height:58px;margin-top:4px;touch-action:none;cursor:grab;user-select:none}#hApNav:focus-visible,.tnav:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -357,7 +357,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p class="note" style="margin:0 0 8px">Poll points piling up week by week or season by season (25 for each week at #1, down to 1 for #25), so the steepest line is the team that lived highest in the poll. Add up to six teams.</p>
 <div class="ectl" style="margin-top:0"><div class="grow"><label for="aCmpAdd">Add a team</label><select id="aCmpAdd"></select></div><div><label>Points from</label><div class="seg" id="aCmpMode"><button data-v="poll">This poll</button><button data-v="all">Every poll shown</button></div></div><div><label>Add up</label><div class="seg" id="aCmpStep"><button data-v="week">Week by week</button><button data-v="season">Season by season</button></div></div></div>
 <div class="chips" id="aCmpChips"></div>
-<div class="fig" id="aCmpFig" style="min-height:320px;margin-top:10px"><svg id="aCmpSvg" role="img" aria-label="Cumulative poll points by season"></svg><div class="tip" id="aCmpTip" hidden></div></div>
+<div class="note zbar" id="aCmpZoom" style="margin-top:10px"></div>
+<div class="fig" id="aCmpFig" style="min-height:320px"><svg id="aCmpSvg" role="img" aria-label="Cumulative poll points by season"></svg><div class="tip" id="aCmpTip" hidden></div></div><svg id="aCmpNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg>
 <div class="scroll"><table class="leg" id="aCmpTbl"></table></div><p class="note" id="aCmpNote"></p></div>
 </div></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1652,23 +1653,70 @@ function renderCmp(){
   $('aCmpNote').textContent=`Points from ${P.length===1?'the ':''}${pl}${P.length>1?` (${P.map(p=>PSHORT[p]).join(', ')})`:''}. Polls that ranked fewer than 25 teams (the AP’s top 10 and top 20 years) or only have a final ranking on record give fewer points in those seasons. ${WK?'Week by week, each step is one poll release; when several polls are added up they line up on their final week. ':''}Hover or tap the chart for each team’s running total.`;
   drawCmp(ser,slots);
 }
+let aCZ=null,cmpLast=null;   /* aCZ: [first, last] season the comparison chart is zoomed to */
 function drawCmp(ser,slots){
-  const s=$('aCmpSvg'),fig=$('aCmpFig'),tp=$('aCmpTip'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const lab=W>=560,pl=52,pr=lab?132:12,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=slots.length,X=i=>pl+(n>1?i/(n-1)*iw:iw/2);
-  const mx=Math.max(10,...ser.map(t=>t.tot)),st=[10,25,50,100,250,500,1000,2500,5000,10000,25000].find(v=>mx/v<=6)||50000,hi=Math.ceil(mx/st)*st,Y=v=>pt+ih-v/hi*ih;let o='';
-  for(let v=0;v<=hi;v+=st)o+=`<line x1="${pl}" x2="${pl+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v?.1:.35}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v.toLocaleString()}</text>`;
-  const ny=new Set(slots.map(x=>x.y)).size,ys=yearStep(iw/Math.max(1,ny));slots.forEach((x,i)=>{if((i===0||slots[i-1].y!==x.y)&&(x.y%ys===0||ny===1))o+=`<text x="${X(i)}" y="${H-8}" text-anchor="${ny===1?'start':'middle'}" font-size="11" fill="currentColor" opacity=".7">${x.y}</text>`});
-  for(const t of ser)o+=`<path d="${t.v.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[0]).toFixed(1)).join('')}" fill="none" stroke="${t.col}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  if(lab){const L=[...ser].sort((a,b)=>b.tot-a.tot).map(t=>({t,y:Y(t.tot)}));for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<14)L[i].y=L[i-1].y+14;
+  cmpLast=[ser,slots];
+  const s=$('aCmpSvg'),fig=$('aCmpFig'),tp=$('aCmpTip'),W=s.clientWidth,H=s.clientHeight;if(!W||!slots.length)return;
+  const y0=slots[0].y,y1=slots[slots.length-1].y;let V=aCZ?[Math.max(aCZ[0],y0),Math.min(aCZ[1],y1)]:[y0,y1];if(V[0]>V[1])V=[y0,y1];
+  const idx=[];slots.forEach((x,i)=>{if(x.y>=V[0]&&x.y<=V[1])idx.push(i)});
+  const lbl=V[0]===V[1]?V[0]:V[0]+'–'+V[1];
+  $('aCmpZoom').innerHTML=`<span><b>${lbl}</b>. Drag the timeline’s edges to zoom, drag the window to move it, or tap a season on it.</span>${aCZ?'<button data-z="out">Zoom out</button>':''}`;
+  const lab=W>=560,pl=52,pr=lab?132:12,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=idx.length,X=k=>pl+(n>1?k/(n-1)*iw:iw/2);
+  const first=i=>ser.map(t=>t.v[i][0]-t.v[i][1]),lo=Math.min(...first(idx[0])),hiV=Math.max(lo+10,...ser.map(t=>t.v[idx[n-1]][0]));
+  const st=[1,2,5,10,25,50,100,250,500,1000,2500,5000,10000,25000].find(v=>(hiV-lo)/v<=6)||50000,base=Math.floor(lo/st)*st,top=Math.max(base+st,Math.ceil(hiV/st)*st),Y=v=>pt+ih-(v-base)/(top-base)*ih;let o='';
+  for(let v=base;v<=top;v+=st)o+=`<line x1="${pl}" x2="${pl+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v===base?.35:.1}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v.toLocaleString()}</text>`;
+  const ny=V[1]-V[0]+1,ys=yearStep(iw/Math.max(1,ny));
+  if(ny===1){const ev=Math.max(1,Math.ceil(40/(iw/Math.max(1,n))));idx.forEach((i,k)=>{if(k%ev===0&&slots[i].lab)o+=`<text x="${X(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${esc(slots[i].lab.replace('Week ','Wk ').replace('Preseason','Pre'))}</text>`})}
+  else idx.forEach((i,k)=>{const x=slots[i];if((k===0||slots[idx[k-1]].y!==x.y)&&x.y%ys===0)o+=`<text x="${X(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${x.y}</text>`});
+  for(const t of ser)o+=`<path d="${idx.map((i,k)=>(k?'L':'M')+X(k).toFixed(1)+','+Y(t.v[i][0]).toFixed(1)).join('')}" fill="none" stroke="${t.col}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  if(n<=60)for(const t of ser)idx.forEach((i,k)=>{if(t.v[i][1])o+=`<circle cx="${X(k)}" cy="${Y(t.v[i][0])}" r="2.4" fill="${t.col}"/>`});
+  const end=idx[n-1];
+  if(lab){const L=[...ser].sort((a,b)=>b.v[end][0]-a.v[end][0]).map(t=>({t,y:Y(t.v[end][0])}));for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<14)L[i].y=L[i-1].y+14;
     const over=L.length?L[L.length-1].y-(pt+ih):0;if(over>0)for(const l of L)l.y-=over;
-    for(const l of L)o+=`<circle cx="${X(n-1)}" cy="${Y(l.t.tot)}" r="3.5" fill="${l.t.col}"/><text x="${X(n-1)+8}" y="${l.y+4}" font-size="12" font-weight="600" fill="${l.t.col}">${esc(aName(l.t.id))} <tspan fill="currentColor" font-weight="400" opacity=".7">${l.t.tot.toLocaleString()}</tspan></text>`}
+    for(const l of L)o+=`<circle cx="${X(n-1)}" cy="${Y(l.t.v[end][0])}" r="3.5" fill="${l.t.col}"/><text x="${X(n-1)+8}" y="${l.y+4}" font-size="12" font-weight="600" fill="${l.t.col}">${esc(aName(l.t.id))} <tspan fill="currentColor" font-weight="400" opacity=".7">${l.t.v[end][0].toLocaleString()}</tspan></text>`}
   o+=`<line id="cmpHot" y1="${pt}" y2="${pt+ih}" stroke="currentColor" opacity=".35" visibility="hidden"/><rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/>`;s.innerHTML=o;
+  s._map=x=>slots[idx[Math.max(0,Math.min(n-1,Math.round(n>1?(x-pl)/iw*(n-1):0)))]].y;
   s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,h=document.getElementById('cmpHot');if(!ser.length||sx<pl-4||sx>pl+iw+4){tp.hidden=true;h.setAttribute('visibility','hidden');return}
-    const i=Math.max(0,Math.min(n-1,Math.round(n>1?(sx-pl)/iw*(n-1):0)));h.setAttribute('x1',X(i));h.setAttribute('x2',X(i));h.setAttribute('visibility','visible');
+    const k=Math.max(0,Math.min(n-1,Math.round(n>1?(sx-pl)/iw*(n-1):0))),i=idx[k];h.setAttribute('x1',X(k));h.setAttribute('x2',X(k));h.setAttribute('visibility','visible');
     const rows=[...ser].sort((a,b)=>b.v[i][0]-a.v[i][0]).map(t=>`<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${t.col};margin-right:5px"></span>${esc(aName(t.id))}: <b>${t.v[i][0].toLocaleString()}</b>${t.v[i][1]?` <small>(+${t.v[i][1]})</small>`:''}`);
     tipAt(fig,tp,sx,e.clientY-b.top,`<b>Through ${slots[i].y}${slots[i].lab?' · '+esc(slots[i].lab):''}</b><br>${rows.join('<br>')}`)};
   s.onpointerleave=()=>{tp.hidden=true;const h=document.getElementById('cmpHot');if(h)h.setAttribute('visibility','hidden')};
+  drawCmpNav(ser,slots,y0,y1,V);
 }
+function drawCmpNav(ser,slots,y0,y1,V){
+  const s=$('aCmpNav'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pl=52,pr=W>=560?132:12,iw=W-pl-pr,nY=y1-y0+1,bw=iw/nY,X=y=>pl+(y-y0)*bw,bot=H-18,mx=Math.max(1,...ser.map(t=>t.tot)),Y=v=>bot-2-v/mx*(bot-8);let o='';
+  o+=`<rect x="${pl}" y="0" width="${iw}" height="${bot+2}" rx="5" fill="currentColor" opacity=".05"/>`;
+  const endOf={};slots.forEach((x,i)=>endOf[x.y]=i);
+  for(const t of ser){let d='';for(let y=y0;y<=y1;y++){const i=endOf[y];if(i===undefined)continue;d+=(d?'L':'M')+(X(y)+bw/2).toFixed(1)+','+Y(t.v[i][0]).toFixed(1)}o+=`<path d="${d}" fill="none" stroke="${t.col}" stroke-width="1.3" opacity=".8"/>`}
+  const st=yearStep(bw)*(bw<8?2:1);for(let y=y0;y<=y1;y++)if(y%st===0)o+=`<text x="${X(y)+bw/2}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${y}</text>`;
+  const a=X(V[0]),b=X(V[1])+bw,c='currentColor';
+  o+=`<rect x="${pl}" y="0" width="${Math.max(0,a-pl)}" height="${bot+2}" style="fill:var(--card)" opacity=".72"/><rect x="${b}" y="0" width="${Math.max(0,pl+iw-b)}" height="${bot+2}" style="fill:var(--card)" opacity=".72"/>`;
+  o+=`<rect x="${a}" y="1" width="${b-a}" height="${bot}" rx="4" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".7" stroke-width="1.5"/>`;
+  for(const x of [a,b])o+=`<rect x="${x-4}" y="${bot/2-11}" width="8" height="22" rx="3" fill="${c}" opacity=".8"/>`;
+  s.innerHTML=o;s._g={pl,bw,y0,y1,a,b};s.setAttribute('aria-valuetext',`${V[0]} to ${V[1]}`);
+}
+{const nav=$('aCmpNav'),sv=$('aCmpSvg'),fx=(el,e)=>e.clientX-el.getBoundingClientRect().left;let raf=0,nd=null;
+  const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(cmpLast)drawCmp(...cmpLast)})};
+  const setZ=(a,b)=>{const g=nav._g;a=Math.max(g.y0,Math.min(g.y1,a));b=Math.max(a,Math.min(g.y1,b));const z=a===g.y0&&b===g.y1?null:[a,b];if(String(z)!==String(aCZ)){aCZ=z;redraw()}};
+  const cur=()=>{const g=nav._g;return aCZ?[Math.max(aCZ[0],g.y0),Math.min(aCZ[1],g.y1)]:[g.y0,g.y1]};
+  const yAt=x=>{const g=nav._g;return Math.max(g.y0,Math.min(g.y1,g.y0+Math.floor((x-g.pl)/g.bw)))};
+  const modeAt=(x,t)=>{const g=nav._g,h=t==='touch'?16:10,nl=Math.abs(x-g.a)<=h,nr=Math.abs(x-g.b)<=h;return nl&&nr?'lr':nl?'l':nr?'r':x>g.a&&x<g.b?'pan':'new'};
+  nav.addEventListener('pointerdown',e=>{if(!nav._g||e.button>0)return;const x=fx(nav,e);nd={m:modeAt(x,e.pointerType),x0:x,V:cur(),y:yAt(x),moved:false};nav.setPointerCapture(e.pointerId);nav.style.cursor=nd.m==='pan'?'grabbing':nd.m==='new'?'crosshair':'ew-resize';e.preventDefault()});
+  nav.addEventListener('pointermove',e=>{const x=fx(nav,e);if(!nd){if(nav._g){const m=modeAt(x,e.pointerType);nav.style.cursor=m==='pan'?'grab':m==='new'?'pointer':'ew-resize'}return}
+    const g=nav._g,dy=Math.round((x-nd.x0)/g.bw),[a,b]=nd.V;if(Math.abs(x-nd.x0)>3)nd.moved=true;if(!nd.moved)return;if(nd.m==='lr')nd.m=x>nd.x0?'r':'l';
+    if(nd.m==='l')setZ(Math.min(a+dy,b),b);else if(nd.m==='r')setZ(a,Math.max(b+dy,a));
+    else if(nd.m==='pan'){const w=b-a,s0=Math.max(g.y0,Math.min(g.y1-w,a+dy));setZ(s0,s0+w)}
+    else{const y=yAt(x);setZ(Math.min(nd.y,y),Math.max(nd.y,y))}});
+  nav.addEventListener('pointerup',()=>{if(!nd)return;if(!nd.moved&&!['l','r','lr'].includes(nd.m))setZ(nd.y,nd.y);nd=null;nav.style.cursor=''});
+  nav.addEventListener('pointercancel',()=>{nd=null});
+  nav.addEventListener('keydown',e=>{if(!nav._g)return;const [a,b]=cur(),k=e.key;
+    if(k==='ArrowLeft'||k==='ArrowRight'){const d=k==='ArrowLeft'?-1:1;if(aCZ)setZ(a+d,b+d);e.preventDefault()}
+    else if(k==='+'||k==='='){if(b>a)setZ(a+(b-a>1?1:0),b-1);e.preventDefault()}else if(k==='-'||k==='_'){setZ(a-1,b+1);e.preventDefault()}
+    else if(k==='Escape'){aCZ=null;redraw()}});
+  sv.addEventListener('dblclick',e=>{if(!sv._map)return;const y=sv._map(fx(sv,e));aCZ=[y,y];redraw()});
+  $('aCmpZoom').addEventListener('click',e=>{if(!e.target.closest('button[data-z]'))return;aCZ=null;redraw()});
+  new ResizeObserver(()=>{if(cmpLast&&nav.clientWidth)redraw()}).observe(nav)}
 $('aCmpAdd').addEventListener('change',()=>{const id=$('aCmpAdd').value;$('aCmpAdd').value='';if(!id)return;const c=cmpIds();if(!c.includes(id)&&c.length<CMPMAX){aSt.cmp=[...c,id];aSave();renderCmp()}});
 $('aCmpChips').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;aSt.cmp=cmpIds().filter(id=>id!==b.dataset.x);if(!aSt.cmp.length)aSt.cmp=[aSt.t];aSave();renderCmp()});
 $('aCmpMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aSt.cm=b.dataset.v;aSave();renderCmp()});
