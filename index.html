@@ -111,6 +111,8 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 /* realignment lab: conference bins of team marbles */
 .rlb{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
 .rlc{border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-height:96px;background:var(--card);transition:background .15s,border-color .15s}
+.rlc.lab{border-style:dashed;border-width:2px}
+.rlc h4 .rlx{min-height:0;padding:0 6px;border:0;background:none;font-size:13px;opacity:.7}
 .rlc.over{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:var(--acc)}
 .rlc h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .rlc h4 small{font-weight:400;opacity:.75;font-size:12px;white-space:nowrap}
@@ -381,6 +383,10 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:0 0 10px">
     <div><label>Conference pull</label><div class="seg" id="rlPull"><button data-v="0">None</button><button data-v="5">Some (5%)</button><button data-v="10">Strong (10%)</button></div></div>
     <button id="rlReset">Undo every move</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 10px">
+    <div><label for="rlSrc">Put a conference of your own on the board</label><select id="rlSrc" style="width:auto"></select></div>
+    <div><label for="rlNewN">Name</label><input id="rlNewN" style="width:220px" maxlength="40" placeholder="Its name"></div>
+    <button id="rlAdd">Add it in <span id="rlAddY">2026</span></button></div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 6px"><button id="rlPlay" class="primary" style="min-width:96px">▶ Play</button><input type="range" id="rlBY" min="1887" max="2026" step="1" style="flex:1;min-width:180px;max-width:560px" aria-label="Season the board shows"><b id="rlBYL" style="font-size:22px;min-width:56px"></b></div>
   <div class="bnow" id="rlChg" style="min-height:1.6em"></div>
   <p class="note" id="rlMsg" style="margin:0 0 8px;min-height:1.4em" aria-live="polite"></p>
@@ -2680,10 +2686,11 @@ const rlRand=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a
 const rlE=(id,y)=>{const r=byTeam[id]&&byTeam[id].s[y];return r?r.e:null};
 function rlACOf(y){if(rlAC[y])return rlAC[y];const o={};for(const [k,G] of Object.entries(CFD.G))if(G[y])for(const id of G[y])o[id]=k;return rlAC[y]=o}
 function rlHome(){if(rlH)return rlH;const H={},a=rlACOf(RLY1);for(const [id,t] of Object.entries(byTeam))if(t.s[RLY1])H[id]=a[id]||'Independent';return rlH=H}
-function rlMoves(){return (cfSt.mv||[]).filter(m=>byTeam[m.id]&&(m.to==='Independent'||CFD.G[m.to]))}
-function rlRun(){const mv=rlMoves(),pull=(+(cfSt.pull??5)||0)/100,key=JSON.stringify([mv,pull]);if(rlR&&rlR.key===key)return rlR;
+const rlLab=()=>(cfSt.lc||[]),rlIsLab=k=>rlLab().includes(k);
+function rlMoves(){return (cfSt.mv||[]).filter(m=>byTeam[m.id]&&(m.to==='Independent'||CFD.G[m.to]||rlIsLab(m.to)))}
+function rlRun(){const mv=rlMoves(),pull=(+(cfSt.pull??5)||0)/100,key=JSON.stringify([mv,pull,rlLab()]);if(rlR&&rlR.key===key)return rlR;
   const y0=mv.length?Math.min(...mv.map(m=>m.y)):RLY1,sets={};
-  for(let y=y0;y<=RLY1;y++){const S={};for(const [k,G] of Object.entries(CFD.G))if(G[y])S[k]=new Set(G[y]);
+  for(let y=y0;y<=RLY1;y++){const S={};for(const [k,G] of Object.entries(CFD.G))if(G[y])S[k]=new Set(G[y]);for(const k of rlLab())S[k]=new Set();
     for(const m of mv){if(m.y>y||!rlE(m.id,y)||!S[m.to])continue;for(const x of Object.values(S))x.delete(m.id);S[m.to].add(m.id)}sets[y]=S}
   const AM={},am=y=>AM[y]??=(()=>{let t=0,n=0;for(const x of Object.values(byTeam)){const r=x.s[y];if(r){t+=r.e;n++}}return n?t/n:1500})();
   const mean=(ids,y,skip)=>{let t=0,n=0;for(const i of ids||[]){if(i===skip)continue;const e=rlE(i,y);if(e!=null){t+=e;n++}}return n?t/n:null};
@@ -2708,10 +2715,12 @@ function rlSched(T,y){const R=rlRun(),ck=T+'|'+y;if(R.sc[ck])return R.sc[ck];con
   if(!newSet){for(const g of G){const r=row(g),oe=rlE(r.opp,y)??1250;games.push({...r,conf:!!(actSet&&actSet.has(r.opp)),oe,p:P(oe,r.site),kept:true})}}
   else{const opps=[...newSet].filter(i=>i!==T).sort();
     let nC=actSet?G.filter(g=>actSet.has(row(g).opp)).length:0;
-    if(!nC){const B=CFD.G[m.to][y]||new Set(),cnt=[...B].map(i=>(((CFD.TS[i]||{})[y])||[]).filter(g=>!g[7]&&B.has(g[2]===i?g[3]:g[2])).length).filter(Boolean).sort((p,q)=>p-q);nC=cnt.length?cnt[cnt.length>>1]:Math.min(8,opps.length)}
+    if(!nC){const AC=rlACOf(y),cnt=opps.map(i=>{const B=AC[i]&&CFD.G[AC[i]][y];return B?(((CFD.TS[i]||{})[y])||[]).filter(g=>!g[7]&&B.has(g[2]===i?g[3]:g[2])).length:0}).filter(Boolean).sort((p,q)=>p-q);nC=cnt.length?cnt[cnt.length>>1]:Math.min(8,opps.length)}
     nC=Math.min(nC,opps.length);
     const cand=G.filter(g=>{const o=row(g).opp;return !(actSet&&actSet.has(o))&&!newSet.has(o)}).map(row),keep=cand.slice(0,Math.max(0,G.length-nC));
-    for(const r of keep){const oe=rlE(r.opp,y)??1250;games.push({...r,conf:false,oe,p:P(oe,r.site),kept:true})}
+    /* short of a full season (a small new conference): keep real games against old conference-mates too, as non-conference games */
+    const fill=G.filter(g=>{const o=row(g).opp;return actSet&&actSet.has(o)&&!newSet.has(o)}).map(row).slice(0,Math.max(0,G.length-keep.length-nC));
+    for(const r of [...keep,...fill]){const oe=rlE(r.opp,y)??1250;games.push({...r,conf:false,oe,p:P(oe,r.site),kept:true})}
     const off=opps.length?(y*7+rlHash(T))%opps.length:0;
     for(let i=0;i<nC;i++){const opp=opps[(off+i)%opps.length],site=(i+y)%2?'a':'h',oe=rlE(opp,y)??1250;games.push({opp,site,conf:true,oe,p:P(oe,site),kept:false})}}
   const rnd=rlRand(rlHash(T+'|'+y));let ew=0,sw=0,sl=0,cew=0,cn=0,csw=0;
@@ -2721,7 +2730,7 @@ const rlRec=(w,l,t)=>`${w}–${l}${t?'–'+t:''}`,rlX=v=>v.toFixed(1);
 let rlPlayT=0,rlOrd=null;
 const rlBY=()=>Math.max(1887,Math.min(RLY1,+cfSt.ry||RLY1));
 /* each season's conferences with the moves applied (before the first move, as they really were) */
-function rlSetsAt(y){const R=rlRun();if(R.sets[y])return R.sets[y];const S={};for(const [k,G] of Object.entries(CFD.G))if(G[y])S[k]=G[y];return S}
+function rlSetsAt(y){const R=rlRun();if(R.sets[y])return R.sets[y];const S={};for(const [k,G] of Object.entries(CFD.G))if(G[y])S[k]=G[y];for(const k of rlLab())S[k]=new Set();return S}
 /* a fixed order for the boxes, strongest conferences over all time first, so they hold still during play */
 function rlOrder(){if(rlOrd)return rlOrd;const sc={};for(const [k,G] of Object.entries(CFD.G)){let t=0,n=0;for(const [y,st] of Object.entries(G))for(const id of st){const e=rlE(id,+y);if(e!=null){t+=e;n++}}sc[k]=n?t/n:0}return rlOrd=Object.keys(sc).sort((p,q)=>sc[q]-sc[p])}
 const rlNameAt=(k,y)=>{if(k==='Independent')return 'Independents';const e=Object.entries(CFD.NM[k]||{}).find(([,ys])=>ys.includes(y));return e?e[0]:k};
@@ -2733,16 +2742,16 @@ function renderRLBoard(anim){
   if(anim&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)anim=0;
   $('rlBY').value=y;$('rlBYL').textContent=y;
   const by={};for(const [id,k] of Object.entries(where))(by[k]??=[]).push(id);
-  const ks=rlOrder().filter(k=>by[k]);if(by.Independent)ks.push('Independent');
+  const ks=[...rlLab(),...rlOrder().filter(k=>by[k])];if(by.Independent)ks.push('Independent');$('rlAddY').textContent=y;
   /* what changed since last season */
   const chg=Object.keys(where).filter(id=>prev[id]&&prev[id]!==where[id]).sort((p,q)=>bName(p).localeCompare(bName(q)));
   const nc=ks.filter(k=>k!=='Independent').length;
   $('rlChg').innerHTML=`<span><b>${y}</b>: ${Object.keys(where).length} top-division teams, ${nc} conference${nc===1?'':'s'}</span>`+(chg.length?chg.slice(0,8).map(id=>`<span>${esc(bName(id))}: ${esc(rlNameAt(prev[id],y-1))} → <b>${esc(rlNameAt(where[id],y))}</b>${mvd.has(id)&&mvd.get(id).y===y?' <small style="display:inline;color:var(--acc)">(your move)</small>':''}</span>`).join('')+(chg.length>8?`<span>and ${chg.length-8} more</span>`:''):'');
   const old=new Map();if(anim)for(const m of B.querySelectorAll('.mb'))old.set(m.dataset.id,m.getBoundingClientRect());
-  B.innerHTML=ks.map(k=>{const ids=by[k].slice().sort((p,q)=>bName(p).localeCompare(bName(q))),nm=rlNameAt(k,y);
-    let hd='';if(k!=='Independent'){const a0=rlAvg(k,y,false),a1=ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length,d=a0!=null?a1-a0:0;
+  B.innerHTML=ks.map(k=>{const ids=(by[k]||[]).slice().sort((p,q)=>bName(p).localeCompare(bName(q))),nm=rlNameAt(k,y);
+    let hd='';if(rlIsLab(k))hd=`<small>${ids.length}${ids.length?' · avg '+Math.round(ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length):' · drop teams here'}</small><button class="rlx" data-del="${esc(k)}" title="Take this conference off the board" aria-label="Remove ${esc(k)}">✕</button>`;else if(k!=='Independent'){const a0=rlAvg(k,y,false),a1=ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length,d=a0!=null?a1-a0:0;
       hd=`<small>${ids.length} · avg ${Math.round(a1)}${Math.abs(d)>=1?` <b style="color:${d>0?'#2c69b0':'#c4453c'}">${cfSgn(d)}</b>`:''}</small>`}else hd=`<small>${ids.length}</small>`;
-    return `<div class="rlc" data-conf="${esc(k)}"><h4><span>${esc(nm)}${nm!==k&&k!=='Independent'?` <small style="font-weight:400;opacity:.7">(${esc(k)})</small>`:''}</span>${hd}</h4>${sel&&where[sel]!==k?`<button class="rlh" data-to="${esc(k)}">Move ${esc(bName(sel))} here</button>`:''}<div class="rlm">`+
+    return `<div class="rlc${rlIsLab(k)?' lab':''}" data-conf="${esc(k)}"><h4><span>${rlIsLab(k)?'◆ ':''}${esc(nm)}${nm!==k&&k!=='Independent'?` <small style="font-weight:400;opacity:.7">(${esc(k)})</small>`:''}</span>${hd}</h4>${sel&&where[sel]!==k?`<button class="rlh" data-to="${esc(k)}">Move ${esc(bName(sel))} here</button>`:''}<div class="rlm">`+
       ids.map(id=>{const m=mvd.get(id),on=m&&m.y<=y,col=bCol(id),lg=BLOGO.has(String(id)),tn=bName(id);
         return `<button class="mb${on?' mv':''}${sel===id?' sel':''}" data-id="${esc(id)}" title="${esc(tn)}: Elo ${Math.round(R.CE(id,y))} in ${y}${m?` (you moved it to the ${esc(m.to)} from ${m.y})`:''}" aria-label="${esc(tn)}${on?`, moved in ${m.y}`:''}" style="border-color:${col};${lg?`background-image:url(logos/${esc(id)}.png)`:`background:${col}`}">${lg?'':esc(tn.replace(/[^A-Z]/g,'').slice(0,3)||tn.slice(0,2))}${on?`<i>${String(m.y).slice(2)}</i>`:''}</button>`}).join('')+'</div></div>'}).join('');
   if(anim)for(const m of B.querySelectorAll('.mb')){const r=old.get(m.dataset.id),n=m.getBoundingClientRect();
@@ -2750,6 +2759,7 @@ function renderRLBoard(anim){
     else m.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:anim})}}
 function renderRL(anim){
   if(!CFD)return;const R=rlRun(),mv=R.mv;
+  {const v=$('rlSrc').value;$('rlSrc').innerHTML='<option value="">An empty conference</option>'+(cfSt.hyp.length?'<optgroup label="Built above">'+cfSt.hyp.map((h,i)=>`<option value="h${i}">◆ ${esc(h.n)} (${h.ids.length})</option>`).join('')+'</optgroup>':'')+'<optgroup label="Ideas">'+CFIDEAS.map((q,i)=>`<option value="i${i}">${esc(q[0])} (${q[1].length})</option>`).join('')+'</optgroup>';if([...$('rlSrc').options].some(o=>o.value===v))$('rlSrc').value=v}
   const pl=String(cfSt.pull??5);for(const x of $('rlPull').children)x.setAttribute('aria-pressed',x.dataset.v===pl);
   $('rlAbout').textContent='Every top-division team is a marble in its conference for the season on the slider (2026 to start). Roll back to any season since 1887, or press play to watch the marbles move as conferences form, grow and break up. Drag a marble into another conference (or tap it, then tap “Move here”) to move that team in the season shown; you can change the season under “Your moves”. From then on, the team plays a dummy schedule: it keeps its real non-conference games (as many as fit), and its conference games become a rotation through the new conference’s members each season, home and away in turn, as many as it really played in conference (or the new conference’s usual number). If the new conference breaks up, the team goes back to where it really was. Win chances come from Elo, with opponents at their real season-end Elo. Elo already allows for who a team plays, so a tougher schedule changes its record but not, by itself, its rating; what can change the rating is the money, exposure and recruiting that come with a conference. “Conference pull” models that: each season, a moved team gains (or loses) that share of the gap between its new conference’s average Elo and its old one’s. Everyone else keeps their real Elo and schedules.';
   renderRLBoard(anim);
@@ -2764,13 +2774,13 @@ function renderRL(anim){
 /* every conference the moves touch: 2026 and the average since the first move */
 function renderRLConf(){const R=rlRun(),mv=R.mv,y0=R.y0;$('rlCI').hidden=false;
   const touched=new Set();for(const m of mv){if(m.to!=='Independent')touched.add(m.to);for(const st of Object.values(R.tm[m.id]||{}))if(st.inNew&&st.ac)touched.add(st.ac)}
-  const live=Object.keys(CFD.G).filter(k=>CFD.G[k][RLY1]),rk=cf=>{const v=live.map(k=>[k,rlAvg(k,RLY1,cf)]).filter(q=>q[1]!=null).sort((p,q)=>q[1]-p[1]);return Object.fromEntries(v.map((q,i)=>[q[0],i+1]))},r0=rk(false),r1=rk(true);
-  const span=k=>{let a=0,b=0,n=0;for(let y=y0;y<=RLY1;y++){const p=rlAvg(k,y,false),q=rlAvg(k,y,true);if(p!=null&&q!=null){a+=p;b+=q;n++}}return n?[a/n,b/n,n]:null};
+  const live=[...Object.keys(CFD.G).filter(k=>CFD.G[k][RLY1]),...rlLab()],rk=cf=>{const v=live.map(k=>[k,rlAvg(k,RLY1,cf)]).filter(q=>q[1]!=null).sort((p,q)=>q[1]-p[1]);return Object.fromEntries(v.map((q,i)=>[q[0],i+1]))},r0=rk(false),r1=rk(true);
+  const span=k=>{let a=0,b=0,n=0,na=0;for(let y=y0;y<=RLY1;y++){const p=rlAvg(k,y,false),q=rlAvg(k,y,true);if(q==null)continue;if(rlIsLab(k)){b+=q;n++}else if(p!=null){a+=p;b+=q;n++;na++}}return n?[na?a/na:null,b/n,n]:null};
   const arrow=(p,q,f=v=>Math.round(v))=>p==null&&q==null?'':p!=null&&q!=null&&Math.round(p)===Math.round(q)?f(p):`${p==null?'–':f(p)} → <b>${q==null?'–':f(q)}</b>`;
   $('rlCNote').textContent=`Average season-end Elo of each conference’s members, really and with your moves (moved teams at their moved Elo). Rank is among the ${live.length} conferences of ${RLY1}. “Since ${y0}” averages every season from your earliest move.`;
   $('rlConf').innerHTML=`<thead><tr><th>Conference</th><th>Members, ${RLY1}</th><th>Avg Elo, ${RLY1}</th><th>Rank, ${RLY1}</th><th>Avg Elo since ${y0}</th><th>Change</th></tr></thead><tbody>`+
-    [...touched].sort().map(k=>{const s=span(k),n0=CFD.G[k][RLY1]?CFD.G[k][RLY1].size:null,n1=R.sets[RLY1][k]?R.sets[RLY1][k].size:null,a0=rlAvg(k,RLY1,false),a1=rlAvg(k,RLY1,true),d=s?s[1]-s[0]:0;
-      return `<tr><td>${esc(k)}</td><td>${arrow(n0,n1)}</td><td>${arrow(a0,a1)}</td><td>${arrow(r0[k],r1[k],v=>'#'+v)}</td><td>${s?arrow(s[0],s[1]):''}</td><td style="color:${d>0.5?'#2c69b0':d<-0.5?'#c4453c':'inherit'}">${s?cfSgn(d):''}</td></tr>`}).join('')+'</tbody>'}
+    [...touched].sort().map(k=>{const s=span(k),n0=(CFD.G[k]||{})[RLY1]?CFD.G[k][RLY1].size:null,n1=R.sets[RLY1][k]?R.sets[RLY1][k].size:null,a0=rlAvg(k,RLY1,false),a1=rlAvg(k,RLY1,true),d=s&&s[0]!=null?s[1]-s[0]:0;
+      return `<tr><td>${rlIsLab(k)?'◆ ':''}${esc(k)}</td><td>${arrow(n0,n1)}</td><td>${arrow(a0,a1)}</td><td>${arrow(r0[k],r1[k],v=>'#'+v)}</td><td>${s?arrow(s[0],s[1]):''}</td><td style="color:${d>0.5?'#2c69b0':d<-0.5?'#c4453c':'inherit'}">${s&&s[0]!=null?cfSgn(d):rlIsLab(k)?'new':''}</td></tr>`}).join('')+'</tbody>'}
 function renderRLTeam(){const R=rlRun(),T=cfSt.rf,m=R.mv.find(q=>q.id===T),o=m&&R.tm[T];if(!m||!o){$('rlOut').hidden=true;return}$('rlOut').hidden=false;
   const ys=Object.keys(o).map(Number).sort((p,q)=>p-q),nm=bName(T),S=ys.map(y=>[y,rlSched(T,y)]).filter(q=>q[1]);
   $('rlTH').textContent=`${nm} in the ${m.to} from ${m.y}`;
@@ -2789,7 +2799,7 @@ function renderRLTeam(){const R=rlRun(),T=cfSt.rf,m=R.mv.find(q=>q.id===T),o=m&&
   $('rlGY').innerHTML=ys.slice().reverse().map(y=>`<option${y===gy?' selected':''}>${y}</option>`).join('');
   const x=rlSched(T,gy);
   $('rlGH').textContent=`${nm}’s dummy schedule, ${gy}`;
-  $('rlGNote').textContent=x?(x.moved?`${x.games.length} regular-season games, like its real ${x.real.w+x.real.l+x.real.t}: ${x.games.filter(g=>g.kept).length} real non-conference games kept and ${x.cn} ${m.to} games in rotation. Win chances use ${nm}’s moved Elo of ${Math.round(x.st.c)}, opponents’ real season-end Elo and ${(M&&M.hfaElo)||55} points for home field. Expected record ${rlX(x.ew)}–${rlX(x.el)}; one simulated season (the same every time) went ${x.sw}–${x.sl}. Bowls are left out.`:`The ${m.to} had no members in ${gy}, so ${nm} plays its real schedule.`):'';
+  $('rlGNote').textContent=x?(x.moved?`${x.games.length} regular-season games, like its real ${x.real.w+x.real.l+x.real.t}: ${x.games.filter(g=>g.kept).length} real games kept as non-conference games and ${x.cn} ${m.to} games in rotation${x.cn?'':' (it has no conference-mates that season yet)'}. Win chances use ${nm}’s moved Elo of ${Math.round(x.st.c)}, opponents’ real season-end Elo and ${(M&&M.hfaElo)||55} points for home field. Expected record ${rlX(x.ew)}–${rlX(x.el)}; one simulated season (the same every time) went ${x.sw}–${x.sl}. Bowls are left out.`:`The ${m.to} had no members in ${gy}, so ${nm} plays its real schedule.`):'';
   $('rlGames').innerHTML=x?`<thead><tr><th>#</th><th>Opponent</th><th>Site</th><th>Game</th><th>Opp. Elo</th><th>Win chance</th><th>Simulated</th><th>Really</th></tr></thead><tbody>`+
     x.games.map((g,i)=>`<tr><td>${i+1}</td><td>${aLogoAt(g.opp)}${esc(bName(g.opp))}</td><td>${g.site==='h'?'Home':g.site==='a'?'Away':'Neutral'}</td><td>${g.conf?`<b>${x.moved?esc(m.to):'Conference'}</b>`:'Non-conference'}</td><td>${Math.round(g.oe)}</td><td>${Math.round(g.p*100)}%</td><td><b>${g.win?'W':'L'}</b></td><td>${g.kept&&g.us!=null?`${g.us>g.them?'W':g.us<g.them?'L':'T'} ${g.us}–${g.them}`:'<span class="note" style="margin:0">new game</span>'}</td></tr>`).join('')+'</tbody>':''}
 function drawRL(){const svg=$('rlSvg'),fig=$('rlFig'),tp=$('rlTip'),W=svg.clientWidth,R=rlRun(),T=cfSt.rf,m=R.mv.find(q=>q.id===T);if(!W||!m)return;
@@ -3001,14 +3011,22 @@ function drawConfMap(){
   const end=(e,drop)=>{const d=rlDrag;rlDrag=null;if(!d)return;if(d.g)d.g.remove();d.el.style.opacity='';over(null);
     if(d.on){rlNoClick=true;setTimeout(()=>rlNoClick=false,0);if(drop){const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.rlc');if(c)rlMove(d.id,c.dataset.conf)}}};
   B.addEventListener('pointerup',e=>end(e,true));B.addEventListener('pointercancel',e=>end(e,false));
-  B.addEventListener('click',e=>{if(rlNoClick)return;const h=e.target.closest('.rlh');if(h){rlMove(rlSelId,h.dataset.to);return}
+  B.addEventListener('click',e=>{if(rlNoClick)return;const x=e.target.closest('.rlx');if(x){const k=x.dataset.del;cfSt.lc=rlLab().filter(q=>q!==k);cfSt.mv=(cfSt.mv||[]).filter(m=>m.to!==k);$('rlMsg').textContent=`◆ ${k} is off the board, and its teams are back where they really were.`;cfSave();renderRL(350);return}
+    const h=e.target.closest('.rlh');if(h){rlMove(rlSelId,h.dataset.to);return}
     const m=e.target.closest('.mb');if(!m)return;const id=m.dataset.id;rlSelId=rlSelId===id?null:id;
     if((cfSt.mv||[]).some(q=>q.id===id))cfSt.rf=id;$('rlMsg').textContent=rlSelId?`${bName(id)} picked: drag it, or tap “Move ${bName(id)} here” on a conference.`:'';renderRL()});
+  $('rlSrc').addEventListener('change',()=>{const v=$('rlSrc').value;$('rlNewN').value=v[0]==='h'?(cfSt.hyp[+v.slice(1)]||{}).n||'':v[0]==='i'?CFIDEAS[+v.slice(1)][0]:''});
+  $('rlAdd').addEventListener('click',()=>{const v=$('rlSrc').value,y=rlBY(),src=v[0]==='h'?cfSt.hyp[+v.slice(1)]:v[0]==='i'?{n:CFIDEAS[+v.slice(1)][0],ids:CFIDEAS[+v.slice(1)][1].map(findId).filter(Boolean)}:{n:'',ids:[]};
+    let n=($('rlNewN').value.trim()||src.n||'My conference').slice(0,40);const taken=k=>k==='Independent'||CFD.G[k]||rlIsLab(k);if(taken(n)){let i=2;while(taken(`${n} ${i}`))i++;n=`${n} ${i}`}
+    cfSt.lc=[...rlLab(),n];const ids=(src.ids||[]).filter(id=>rlE(id,y)!=null),skip=(src.ids||[]).length-ids.length;
+    cfSt.mv=[...(cfSt.mv||[]).filter(m=>!ids.includes(m.id)),...ids.map(id=>({id,to:n,y}))];if(ids.length){cfSt.rf=ids[0];cfSt.rgy=null}
+    $('rlMsg').textContent=ids.length?`◆ ${n} starts in ${y} with ${ids.length} team${ids.length>1?'s':''}${skip?` (${skip} weren’t top-division teams in ${y})`:''}. Each one plays a dummy schedule against the others from then on.`:`◆ ${n} is on the board, empty: drag teams into it (they join in ${y}).`;
+    $('rlNewN').value='';cfSave();renderRL(350)});
   $('rlBY').addEventListener('input',()=>{rlStop();cfSt.ry=+$('rlBY').value;cfSave();renderRLBoard(0)});
   $('rlPlay').addEventListener('click',()=>{if(rlPlayT){rlStop();return}if(rlBY()>=RLY1)cfSt.ry=1887;rlSelId=null;$('rlPlay').textContent='❚❚ Pause';renderRLBoard(0);
     rlPlayT=setInterval(()=>{if(rlBY()>=RLY1||$('vConf').hidden){rlStop();return}cfSt.ry=rlBY()+1;renderRLBoard(450)},600)});
   $('rlPull').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;cfSt.pull=+x.dataset.v;cfSave();renderRL()});
-  $('rlReset').addEventListener('click',()=>{cfSt.mv=[];cfSt.rf=null;rlSelId=null;$('rlMsg').textContent='Every team is back in its real conference.';cfSave();renderRL()});
+  $('rlReset').addEventListener('click',()=>{cfSt.mv=[];cfSt.lc=[];cfSt.rf=null;rlSelId=null;$('rlMsg').textContent='Every team is back in its real conference.';cfSave();renderRL()});
   $('rlMoves').addEventListener('change',e=>{const s=e.target.closest('select[data-y]');if(!s)return;const m=(cfSt.mv||[]).find(q=>q.id===s.dataset.y);if(m){m.y=+s.value;cfSt.rf=m.id;cfSt.rgy=null;cfSave();renderRL()}});
   $('rlMoves').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.x){cfSt.mv=(cfSt.mv||[]).filter(q=>q.id!==x.dataset.x);cfSave();renderRL();return}
     if(x.dataset.show){cfSt.rf=x.dataset.show;cfSt.rgy=null;cfSave();renderRL();$('rlTH').scrollIntoView({behavior:'smooth',block:'start'})}});
