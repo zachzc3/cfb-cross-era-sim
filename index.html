@@ -240,12 +240,14 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </div>
 <div class="presets" id="ePresets"><button data-r="1869-2026">All-time</button><button data-r="1950-2026">Since 1950</button><button data-r="2000-2026">Since 2000</button><button data-r="2017-2026">Last 10 seasons</button></div>
 <div class="chips" id="chips"></div>
+<label class="pchk" style="margin-top:6px"><input type="checkbox" id="eCoach" checked> Mark each new head coach on the chart</label>
 <p id="estatus" class="note">Loading game-by-game Elo…</p>
 <div class="card" style="margin-top:12px">
   <div class="fig efig" id="efig"><svg id="esvg" role="img" aria-label="Elo rating over time"></svg><div id="etip" hidden></div></div>
   <p class="note"><svg class="ico" width="16" height="16" viewBox="-10 -10 20 20"><use href="#i-star" fill="var(--acc)"/></svg>highest Elo &nbsp; <svg class="ico" width="16" height="16" viewBox="-10 -10 20 20"><use href="#i-frown" fill="var(--acc)"/></svg>lowest Elo, within the seasons shown. Dashed lines are offseasons, where every rating drifts a third of the way back toward 1500. Hover or tap the chart for each game.</p>
 </div>
 <div class="card" style="margin-top:20px"><div class="scroll"><table class="leg stack" id="eleg"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Elo by head coach</h2><p class="note" style="margin:0 0 8px">Every coach of these teams within the seasons shown, with the team’s average and best Elo on their watch. Head coaches come from each season’s Wikipedia article.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg stack" id="ecoach"></table></div></div>
 <p class="note">Every team starts at 1500 when it first appears, so its first few seasons are still settling. An average top-division team is about 1500; 1800+ is a national contender.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vTeam" hidden><div class="wrap">
@@ -499,7 +501,7 @@ function route(){
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
-  eLoad=fetch('elo.json').then(r=>r.json()).then(d=>{
+  eLoad=Promise.all([fetch('elo.json').then(r=>r.json()),coachesP]).then(([d,c])=>{HC=c;
     E=d;
     const ids=d.fbs.slice().sort((a,b)=>tName(a).localeCompare(tName(b)));
     $('eTeam').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(tName(id))}</option>`).join('');
@@ -538,7 +540,7 @@ function renderElo(){
   if(!E)return;
   eColors();
   $('chips').innerHTML=eTeams.length?eTeams.map(id=>`<span class="chip" style="border-color:${eCols[id]}"><img class="lg" src="logos/${esc(id)}.png" alt="" width="24" height="24">${esc(tName(id))}<button data-id="${esc(id)}" aria-label="Remove ${esc(tName(id))}">×</button></span>`).join(''):'<span class="note">Add a team to start.</span>';
-  drawElo();renderLeg();
+  drawElo();renderLeg();renderECoach();
 }
 const es=$('esvg'),tip=$('etip');
 function drawElo(){
@@ -569,6 +571,18 @@ function drawElo(){
   for(const e of ends){const ly=Math.min(pt+ih-R,e.ly??e.y),lx=Math.min(W-R-2,e.x+R+4);
     s+=`<line x1="${e.x}" y1="${e.y}" x2="${lx}" y2="${ly}" stroke="${eCols[e.id]}" stroke-width="1.5"/>`;
     s+=`<circle cx="${lx}" cy="${ly}" r="${R}" fill="#fff" stroke="${eCols[e.id]}" stroke-width="2.5"/><image href="logos/${esc(e.id)}.png" x="${lx-R*.72}" y="${ly-R*.72}" width="${R*1.44}" height="${R*1.44}"><title>${esc(tName(e.id))}</title></image>`}
+  if($('eCoach').checked)for(const {id,p} of S){
+    const c=eCols[id],mk=[];let prev=null;
+    for(let i=0;i<p.length;i++){const q=p[i];if(i&&q.s===p[i-1].s)continue;const co=(HC[q.s]&&HC[q.s][id])||'';
+      if(co&&co!==prev){if(mk.length)mk[mk.length-1].end=q.s;mk.push({co,q,px:X(q.x),py:Y(q.y),start:q.s,end:null})}
+      if(co)prev=co}
+    if(mk.length)mk[mk.length-1].end=p[p.length-1].s+1;
+    const gap=narrow?46:62,placed=[],labels=S.length*(x1-x0)<=(narrow?120:260);
+    if(labels)for(const m of mk.slice().sort((a,b)=>(b.end-b.start)-(a.end-a.start)))if(placed.every(x=>Math.abs(x-m.px)>gap)){m.lab=1;placed.push(m.px)}
+    for(const m of mk){s+=`<g class="ecm"><circle cx="${m.px}" cy="${m.py}" r="4.5" fill="${bgc}" stroke="${c}" stroke-width="2"/>`;
+      if(m.lab){const up=m.py-pt>26;s+=`<text x="${m.px+3}" y="${up?m.py-9:m.py+18}" font-size="11.5" font-weight="600" fill="${c}" stroke="${bgc}" stroke-width="3" paint-order="stroke">${esc(m.co.split(' ').slice(-1)[0])}</text>`}
+      s+='</g>'}
+  }
   for(const {id,p} of S){
     const g=p.filter(q=>q.e.length>2);if(!g.length)continue;
     const mx=g.reduce((a,b)=>b.y>a.y?b:a),mn=g.reduce((a,b)=>b.y<a.y?b:a);
@@ -585,7 +599,7 @@ function eHover(ev){
   if(!best)return;
   const h=$('ehot');h.setAttribute('cx',best.px);h.setAttribute('cy',best.py);h.setAttribute('stroke',eCols[best.id]);h.setAttribute('visibility','visible');
   const e=best.q.e,dt=dayDate(e[0]),ch=best.prev&&best.prev.s===best.q.s?e[1]-best.prev.y:null;
-  tip.innerHTML=`<b>${esc(tName(best.id))}</b> · ${e.length>2?esc(fmtD(dt)):'Preseason '+best.q.s}<br>Elo <b>${e[1]}</b>${ch!==null?` (${ch>=0?'+':'−'}${Math.abs(ch)})`:''}${e.length>2?'<br>'+esc(resultTxt(e)):''}`;
+  const eco=HC[best.q.s]&&HC[best.q.s][best.id];tip.innerHTML=`<b>${esc(tName(best.id))}</b> · ${e.length>2?esc(fmtD(dt)):'Preseason '+best.q.s}${eco?'<br>Coach '+esc(eco):''}<br>Elo <b>${e[1]}</b>${ch!==null?` (${ch>=0?'+':'−'}${Math.abs(ch)})`:''}${e.length>2?'<br>'+esc(resultTxt(e)):''}`;
   tip.hidden=false;
   const tw=tip.offsetWidth,th=tip.offsetHeight;
   tip.style.left=Math.max(4,Math.min(r.width-tw-4,best.px+12))+'px';
@@ -602,6 +616,15 @@ function renderLeg(){
       const mx=g.reduce((a,b)=>b.y>a.y?b:a),mn=g.reduce((a,b)=>b.y<a.y?b:a),lt=g[g.length-1],avg=Math.round(g.reduce((a,b)=>a+b.y,0)/g.length);
       return `<tr><td><img class="lg" src="logos/${esc(id)}.png" alt="" width="28" height="28"><b>${esc(tName(id))}</b></td><td><b>${lt.y}</b><small>${esc(fmtD(dayDate(lt.e[0])))}</small></td>${cell(mx,'star',eCols[id])}${cell(mn,'frown',eCols[id])}<td>${avg}</td></tr>`}).join('')+'</tbody>';
 }
+function renderECoach(){
+  const rows=[];
+  for(const id of eTeams){const p=series(id).filter(q=>q.e.length>2);let cur=null;
+    for(const q of p){const co=(HC[q.s]&&HC[q.s][id])||'';if(!cur||cur.co!==co){cur={id,co,a:q.s,b:q.s,n:0,sum:0,mx:q,mn:q,w:0,l:0,t:0,first:q.y,last:q.y};rows.push(cur)}
+      cur.b=q.s;cur.n++;cur.sum+=q.y;cur.last=q.y;if(q.y>cur.mx.y)cur.mx=q;if(q.y<cur.mn.y)cur.mn=q;const e=q.e;if(e[3]>e[4])cur.w++;else if(e[3]<e[4])cur.l++;else cur.t++}}
+  $('ecoach').innerHTML=rows.length?`<thead><tr><th>Team</th><th>Coach</th><th>Seasons</th><th>Record</th><th>Average Elo</th><th>Best Elo</th><th>Elo change</th></tr></thead><tbody>`+
+    rows.map(r=>{const ch=r.last-r.first;return `<tr><td><img class="lg" src="logos/${esc(r.id)}.png" alt="" width="22" height="22">${esc(tName(r.id))}</td><td><b style="color:${eCols[r.id]}">${r.co?esc(r.co):'Not listed'}</b></td><td>${r.a===r.b?r.a:r.a+'–'+r.b}</td><td>${r.w}–${r.l}${r.t?'–'+r.t:''}</td><td>${Math.round(r.sum/r.n)}</td><td><b>${r.mx.y}</b><small>${esc(fmtD(dayDate(r.mx.e[0])))}</small></td><td class="${ch>0?'up':ch<0?'down':''}">${ch>0?'+':ch<0?'−':''}${Math.abs(ch)}</td></tr>`}).join('')+'</tbody>':'';
+}
+$('eCoach').onchange=()=>{drawElo()};
 $('eAdd').onclick=()=>{const id=$('eTeam').value;
   if(eTeams.includes(id))return;
   if(eTeams.length>=3){$('estatus').textContent='Up to three teams at once. Remove one to add another.';return}

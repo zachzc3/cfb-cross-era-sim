@@ -2,7 +2,7 @@
 
 Pick any two top-division team-seasons from 1869 to 2026 (say, 2019 Alabama vs 2026 Alabama) and simulate the game 10,000 times.
 
-The **Elo by team** tab (`#elo`) charts up to three programs game by game since 1869, with a star at each team's highest Elo and a frown at its lowest. Team logos (`logos/`, 96px PNGs from ESPN's public logo CDN) mark each line's latest point.
+The **Elo by team** tab (`#elo`) charts up to three programs game by game since 1869, with a star at each team's highest Elo and a frown at its lowest. Team logos (`logos/`, 96px PNGs from ESPN's public logo CDN) mark each line's latest point. A ring marks each new head coach (labelled when there's room), the tooltip names the coach, and an Elo-by-coach table gives each coach's record, average and best Elo.
 
 The **Team history** tab (`#team`) covers every game involving a top-division team since 1869: records by any span of seasons (slider), season-by-season wins and losses, maps of opponents and stadiums, every opponent's series record, and game-by-game series detail.
 
