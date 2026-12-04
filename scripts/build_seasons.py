@@ -9,7 +9,9 @@ top division and, in early seasons, its games against small colleges. This reads
 season in each program's Wikipedia seasons list ({{CFB Yearly Record Entry}} or a plain table). A source is used only if it agrees
 with our records in at least 85% of the seasons since 1950 that we both have (all shared seasons if none).
 Added, for seasons up to the program's last top-division season (so the Ivy League stops after 1981):
-  - seasons we lack: the whole record;
+  - seasons we lack: the whole record, but only before 1978. From 1978 Division I split in two (I-A, today's FBS,
+    and I-AA, today's FCS), and a program counts only in seasons it was in the top division, which are the seasons
+    we have; so years a program spent in I-AA/FCS before moving up (Marshall 1982-96, say) are left out;
   - seasons where the source's record holds ours plus more games: the difference.
 Winsipedia gives the NCAA's official records (vacated wins taken off, forfeits flipped), so it is compared with
 ours after vacated.json is applied, and what it adds is measured the same way.
@@ -100,6 +102,7 @@ for line in open(src, encoding='utf8'):
 if winp:                                        # Winsipedia, where it has the program, comes first
     for tid, rec in json.load(open(winp, encoding='utf8')).items():
         sources.setdefault(tid, []).insert(0, ('Winsipedia', {int(y): tuple(r) for y, r in rec.items()}))
+SPLIT = 1978
 out, report = {}, []
 def agrees(wiki, mine):
     both = [y for y in wiki if y in mine]; recent = [y for y in both if y >= 1950] or both
@@ -120,7 +123,8 @@ for tid, cands in sources.items():
     last, add = max(mine), {}
     for y, r in wiki.items():
         if y > last or y > 2025 or r[0] > 17 or r[1] > 17 or r[2] > 10 or not sum(r): continue
-        if y not in mine: add[y] = list(r)
+        if y not in mine:
+            if y < SPLIT: add[y] = list(r)
         elif r != mine[y] and all(a >= b for a, b in zip(r, mine[y])): add[y] = [a - b for a, b in zip(r, mine[y])]
     if add: out[tid] = {str(y): r for y, r in sorted(add.items())}
     report.append((title, tid, len(wiki), nr, ok, f'+{sum(r[0] for r in add.values())} wins in {len(add)} seasons'))
