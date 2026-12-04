@@ -1828,18 +1828,18 @@ function bEraScore(m,span){/* {year:{id:score}} */
   for(const id in v){const vi=v[id];let acc=0;for(let y=Math.min(...Object.keys(vi).map(Number));y<=BY1;y++){acc=span==='bb'?acc*d+(vi[y]||0):acc+(vi[y]||0)-(vi[y-10]||0);(out[y]??={})[id]=acc}}
   return out}
 function bEras(){const m=bSt.em,span=bSt.es,key=span+m+(m==='poll'||m==='mix'?bSt.p:'');if(bEraC[key])return bEraC[key];
-  let sc;
-  if(m==='mix'){const parts=['tt','poll','w','elo'].map(k=>bEraScore(k,span));sc={};
+  let sc,parts=null;
+  if(m==='mix'){parts=['tt','poll','w','elo'].map(k=>bEraScore(k,span));sc={};
     for(let y=1869;y<=BY1;y++){const t={},n={};for(const P of parts){const r=P[y];if(!r)continue;const L=Math.max(0,...Object.values(r));if(L<=0)continue;for(const id in r){t[id]=(t[id]||0)+Math.max(0,r[id])/L;n[id]=1}}
       let k=0;for(const P of parts){const r=P[y];if(r&&Math.max(0,...Object.values(r))>0)k++}sc[y]={};for(const id in t)sc[y][id]=t[id]/k}}
   else sc=bEraScore(m,span);
   const yrs={},top={};
   for(let y=1869;y<=BY1;y++){const r=sc[y];if(!r)continue;const S=Object.entries(r).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);if(!S.length)continue;const L=S[0][1];
-    top[y]=S.slice(0,8);for(const [id,x] of S.slice(0,8))if(x>=.4*L)(yrs[id]??=[]).push(y)}
+    top[y]={L,c8:S.length>=8?S[7][1]:0,m:new Map(S.map(([id,x],i)=>[id,[i+1,x]]))};for(const [id,x] of S.slice(0,8))if(x>=.4*L)(yrs[id]??=[]).push(y)}
   const eras={},by={};
   for(const [id,ys] of Object.entries(yrs)){const out=[];for(const y of ys){if(out.length&&y-out[out.length-1][1]<=4)out[out.length-1][1]=y;else out.push([y,y])}
     const e=out.filter(r=>r[1]-r[0]>=2);if(e.length){eras[id]=e;for(const [a,b] of e)for(let y=a;y<=b;y++)(by[y]??=new Set()).add(id)}}
-  return bEraC[key]={eras,by,top}}
+  return bEraC[key]={eras,by,top,parts}}
 const bTName=id=>PW.teams[id]?bName(id):(byTeam[id]?byTeam[id].n:id),bTCol=id=>PW.teams[id]?bCol(id):(()=>{const s=byTeam[id]&&byTeam[id].s;const r=s&&s[Object.keys(s).pop()];return r&&r.c?'#'+r.c:'#888'})();
 const bIcon=(id,cls='')=>BLOGO.has(String(id))?`<img class="${cls}" src="logos/${esc(id)}.png" alt="" title="${esc(bTName(id))}">`:`<span class="dot ${cls}" style="background:${bTCol(id)}" title="${esc(bTName(id))}"></span>`;
 function renderBNow(V){const E=bEras(),y=V[1],now=[...(E.by[y]||[])];
@@ -1866,12 +1866,24 @@ function drawEras(V){
     o+=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/></g>`});
   o+=`<line x1="${X(V[1]+.5)}" x2="${X(V[1]+.5)}" y1="${pt-4}" y2="${H}" stroke="var(--acc)" stroke-width="2" opacity=".8"/><text x="${X(V[1]+.5)}" y="${H-2}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--acc)"></text>`;
   svg.innerHTML=o;
-  svg.onpointermove=svg.onpointerdown=ev=>{const g=ev.target.closest('g.era');if(!g){tp.hidden=true;return}const id=g.dataset.id,e=E.eras[id],b=fig.getBoundingClientRect(),last=e[e.length-1];
-    tipAt(fig,tp,ev.clientX-b.left,ev.clientY-b.top,`<b>${esc(bTName(id))}</b><br>${BW.h.split(' ')[0]==='Blue'?'Blue blood':'Dominant'} ${e.map(([a,b])=>b>=BY1?a+' to now':a+'–'+b).join(', ')}${last[1]<BY1?`<br>${BW.h.split(' ')[0]==='Blue'?'Lost its status':'Fell off'} after ${last[1]}`:'<br>'+BW.still}${e.length>1?`<br><small>${e.length} separate eras</small>`:''}`)};
-  svg.onpointerleave=()=>tp.hidden=true;
+  svg.insertAdjacentHTML('beforeend',`<line id="bEraHov" y1="${pt-4}" y2="${H}" stroke="currentColor" stroke-dasharray="3 3" opacity="0" pointer-events="none"/>`);
+  const hov=$('bEraHov'),pw=W-lw-pr,inX=x=>Math.floor(Y0+(x-lw)/pw*(BY1+1-Y0)),f=x=>(100*x).toFixed(0);
+  /* where a program stood in one season: its rank and score as a share of the leader, and the line it had to clear */
+  const standing=(id,y)=>{const T=E.top[y];if(!T)return `<br><small>No scores in ${y}</small>`;const r=T.m.get(id),inn=(E.by[y]||new Set()).has(id),need=Math.max(T.c8,.4*T.L);
+    let o=`<br><b>${y}:</b> ${r?`#${r[0]} · score ${f(r[1]/T.L)}`:'no score yet'} · ${inn?`<span style="color:var(--acc)">in</span>`:'out'}<br><small>The leader is 100; 8th place was ${f(T.c8/T.L)}${.4*T.L>T.c8?' (the 40% line, 40, was higher)':''}. To be in, a program needed about ${f(need/T.L)}.</small>`;
+    if(E.parts&&r){const nm=['Titles & top 10','Polls','Wins','Elo'];o+='<br><small>'+E.parts.map((P,i)=>{const q=P[y];if(!q)return null;const L=Math.max(0,...Object.values(q));if(L<=0)return null;return `${nm[i]} ${f(Math.max(0,q[id]||0)/L)}`}).filter(Boolean).join(' · ')+' (each as a share of that season’s leader, then averaged)</small>'}
+    if(r&&!inn&&r[0]<=8&&r[1]<.4*T.L)o+='<br><small>Top 8, but under 40% of the leader.</small>';
+    if(r&&inn&&r[0]>8)o+='<br><small>Outside the top 8 this season, but dips of 3 seasons or fewer are bridged.</small>';
+    if(r&&!inn&&r[0]<=8&&r[1]>=.4*T.L)o+='<br><small>In the top 8 but for fewer than 3 seasons in a row, so it doesn’t count yet.</small>';
+    return o};
+  svg.onpointermove=svg.onpointerdown=ev=>{const g=ev.target.closest('g.era');if(!g){tp.hidden=true;hov.setAttribute('opacity',0);return}const id=g.dataset.id,e=E.eras[id],b=fig.getBoundingClientRect(),last=e[e.length-1];
+    const sb=svg.getBoundingClientRect(),px=(ev.clientX-sb.left)*W/sb.width,hy=px>=lw&&px<=W-pr?Math.max(Y0,Math.min(BY1,inX(px))):V[1];
+    hov.setAttribute('x1',X(hy+.5));hov.setAttribute('x2',X(hy+.5));hov.setAttribute('opacity',px>=lw&&px<=W-pr?.5:0);
+    tipAt(fig,tp,ev.clientX-b.left,ev.clientY-b.top,`<b>${esc(bTName(id))}</b>${standing(id,hy)}<br>${BW.h.split(' ')[0]==='Blue'?'Blue blood':'Dominant'} ${e.map(([a,b])=>b>=BY1?a+' to now':a+'–'+b).join(', ')}${last[1]<BY1?`<br>${BW.h.split(' ')[0]==='Blue'?'Lost its status':'Fell off'} after ${last[1]}`:'<br>'+BW.still}${e.length>1?`<br><small>${e.length} separate eras</small>`:''}`)};
+  svg.onpointerleave=()=>{tp.hidden=true;hov.setAttribute('opacity',0)};
   svg.onclick=ev=>{const g=ev.target.closest('g.era');if(g&&byTeam[g.dataset.id])bGoTeam(g.dataset.id)};
   const pk=bSt.p==='both'?'AP and Coaches Poll':bSt.p==='ap'?'AP poll':'Coaches Poll',ms={mix:`national titles and top-10 finishes in the site’s rating, ${pk} points, wins and Elo, each as a share of that season’s leader and averaged`,tt:'10 points for each national title the NCAA recognizes plus 10 for finishing #1 in the site’s rating, down to 1 for #10',poll:`${pk} points (25 for each week at #1, down to 1 for #25; the polls start in 1936)`,w:'wins (ties count half)',elo:'season-end Elo above or below the average of 1500'}[bSt.em];
-  $('bEraAbout').textContent=(bSt.es==='bb'?`Blue blood status is about lasting weight, not a hot streak: every season counts, but a season counts half as much ${BHALF} seasons later, so a program has to stay good for decades to get in and has to fade for decades to drop out. `:`Dominance looks only at the last 10 seasons, so programs rise and fall fast. `)+`A program is in when it’s among the 8 best and has at least 40% of the leader’s score, measured by ${ms}. Short dips of up to 3 seasons are bridged. Grey bars are programs that are no longer in; the orange line is the last season on the chart above (${V[1]}). Tap a program to open its Team history.`;
+  $('bEraAbout').textContent=(bSt.es==='bb'?`Blue blood status is about lasting weight, not a hot streak: every season counts, but a season counts half as much ${BHALF} seasons later, so a program has to stay good for decades to get in and has to fade for decades to drop out. `:`Dominance looks only at the last 10 seasons, so programs rise and fall fast. `)+`A program is in when it’s among the 8 best and has at least 40% of the leader’s score, measured by ${ms}. Short dips of up to 3 seasons are bridged. Grey bars are programs that are no longer in; the orange line is the last season on the chart above (${V[1]}). Hover over any season in a program’s row to see its rank and score that year. Tap a program to open its Team history.`;
 }
 /* per program, per season: [weeks ranked, weeks in top 10, top 5, at #1, poll points] */
 function bStats(){const m=bSt.p;if(bCache[m])return bCache[m];
