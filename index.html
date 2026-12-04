@@ -134,6 +134,7 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .bm .pt .pnm{flex:1}
 .bm.bye{border-style:dashed;display:flex;align-items:center;gap:6px}.bm.bye .pt{flex:1}.byl{color:var(--mute);font-size:12px}
 .bkch{display:flex;align-items:center;gap:10px;font-size:18px;padding:12px;border:2px solid var(--acc)}
+.bm .bpw{font-variant-numeric:tabular-nums;flex:none;min-width:30px;text-align:end;font-size:12px}.bm .bpw.ups{color:var(--acc);font-weight:700}
 .bkch small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 #rsSched tr.newg td{background:color-mix(in srgb,var(--acc) 7%,transparent)}#rsSched tr.byer td{padding-top:4px;padding-bottom:4px}
 #rsSimOut td,#rsSimOut th,#rsSched td,#rsSched th{vertical-align:top;text-align:start}#rsSimOut .n,#rsSched .n{text-align:end;font-variant-numeric:tabular-nums}#rsSched small{display:block;color:var(--mute);font-size:12px}
@@ -3255,7 +3256,7 @@ function rsPost(O,f){const {order,champ,score}=O,E=rsM.E,hfa=(M&&M.hfaElo)||55;
   let cur=bracketOrder(S).map(s=>s<=n?field[s-1]:null),rd=0;const rounds=[],host=n>=12;
   while(cur.length>1){const nx=[],gs=[],pos=[],len=cur.length;
     for(let j=0;j<len;j+=2){const a=cur[j],b=cur[j+1];if(a==null||b==null){nx.push(a??b);pos.push({bye:a??b});continue}
-      const home=host&&rd===0?(field.indexOf(a)<field.indexOf(b)?1:-1):0,[as,bs,ot]=rsGame(E(a)-E(b)+home*hfa,false),w=as>bs?a:b,g={a,b,as,bs,ot,w,home};gs.push(g);pos.push({g});nx.push(w)}
+      const home=host&&rd===0?(field.indexOf(a)<field.indexOf(b)?1:-1):0,dd=E(a)-E(b)+home*hfa,[as,bs,ot]=rsGame(dd,false),w=as>bs?a:b,g={a,b,as,bs,ot,w,home,p:Phi(dd*((M&&M.eloPts)||.05)/((M&&M.sd)||14))};gs.push(g);pos.push({g});nx.push(w)}
     rounds.push({name:rdName(len,rd),games:gs,pos});cur=nx;rd++}
   return {type:'bracket',champ:cur[0],field,auto,rounds,n}}
 const rsName=k=>!k?'Independent':CFD.G[k]?rlNameAt(k,rsM.y):'◆ '+k;
@@ -3287,10 +3288,10 @@ function renderRSPost(){
   $('rsRank').innerHTML=`<p class="note" style="margin:0 0 8px">Elo minus 100 for each loss${P.type==='bracket'?'; the playoff field is picked from this order: '+(RSC[f].aq?esc(RSF[f].replace(/^[^:]*:\s*/,'')):`the top ${RSC[f].n} get in`)+(RSC[f].aq==='p4g1'?` (the Power 4 here: ${rsM.confs.slice(0,4).map(k=>esc(rsName(k))).join(', ')}, the best by average Elo)`:''):''}.</p><div class="pg">`+O.order.slice(0,25).map((t,i)=>rsLine(t,{seed:i+1,sub:O.champ[rsM.NC[t]]===t?rsName(rsM.NC[t])+' champion':rsName(rsM.NC[t]),cls:P.type==='bracket'&&!P.field.includes(t)?'lose':''})).join('')+'</div>'}
 function rsBracket(P){
   const O=rsOne,n0=P.rounds[0].pos.length,H=n0*(n0>8?66:80),sd=t=>P.field.indexOf(t)+1,c=P.champ;
-  const ln=(t,sc,lose,ot,bye)=>`<div class="pt${lose?' lose':''}"><span class="sd">${sd(t)}</span>${hLogo(t,18)}<span class="pnm" title="${esc(bName(t))}${P.auto.has(t)?' · '+esc(rsName(rsM.NC[t]))+' champion':''}"><b>${esc(bName(t))}</b>${bye?'':` <small>${rsR(O.W[t],O.L[t],O.T[t])}</small>`}</span><span class="pp">${sc}${ot?' <small>OT</small>':''}</span></div>`;
+  const ln=(t,sc,lose,ot,bye,pw)=>`<div class="pt${lose?' lose':''}"><span class="sd">${sd(t)}</span>${hLogo(t,18)}<span class="pnm" title="${esc(bName(t))} ${rsR(O.W[t],O.L[t],O.T[t])}${P.auto.has(t)?' · '+esc(rsName(rsM.NC[t]))+' champion':''}${pw!=null?` · ${rsPc(pw)} to win this game before kickoff`:''}"><b>${esc(bName(t))}</b></span>${pw!=null?`<small class="bpw${!lose&&pw<.5?' ups':''}">${rsPc(pw)}</small>`:''}<span class="pp">${sc}${ot?' <small>OT</small>':''}</span></div>`;
   const cols=P.rounds.map((rd,r)=>`<div class="bkc"><div class="pgh">${rd.name}</div><div class="bkb" style="height:${H}px">`+
-    rd.pos.map(x=>`<div class="bkx">${x.g?`<div class="bm">${ln(x.g.a,x.g.as,x.g.w!==x.g.a)}${ln(x.g.b,x.g.bs,x.g.w!==x.g.b,x.g.ot)}</div>`:`<div class="bm bye" title="${esc(bName(x.bye))} ${rsR(O.W[x.bye],O.L[x.bye],O.T[x.bye])}, first-round bye">${ln(x.bye,'',false,false,true)}<span class="byl">bye</span></div>`}</div>`).join('')+'</div></div>').join('');
-  return `<div class="bk"><div class="bkw"><svg class="bkl" aria-hidden="true"></svg>${cols}<div class="bkc"><div class="pgh">Champion</div><div class="bkb" style="height:${H}px"><div class="bkx"><div class="bm bkch">${hLogo(c,32)}<div><b>${esc(bName(c))}</b><small>${rsR(O.W[c],O.L[c],O.T[c])} · ${sd(c)} seed</small></div></div></div></div></div></div></div>${P.n>=12?'<p class="pbye">First-round games are at the higher seed; later rounds are on neutral fields.</p>':''}`}
+    rd.pos.map(x=>`<div class="bkx">${x.g?`<div class="bm">${ln(x.g.a,x.g.as,x.g.w!==x.g.a,false,false,x.g.p)}${ln(x.g.b,x.g.bs,x.g.w!==x.g.b,x.g.ot,false,1-x.g.p)}</div>`:`<div class="bm bye" title="${esc(bName(x.bye))} ${rsR(O.W[x.bye],O.L[x.bye],O.T[x.bye])}, first-round bye">${ln(x.bye,'',false,false,true)}<span class="byl">bye</span></div>`}</div>`).join('')+'</div></div>').join('');
+  return `<div class="bk"><div class="bkw"><svg class="bkl" aria-hidden="true"></svg>${cols}<div class="bkc"><div class="pgh">Champion</div><div class="bkb" style="height:${H}px"><div class="bkx"><div class="bm bkch">${hLogo(c,32)}<div><b>${esc(bName(c))}</b><small>${rsR(O.W[c],O.L[c],O.T[c])} · ${sd(c)} seed</small></div></div></div></div></div></div></div><p class="pbye">The percentage by each team is its chance to win that game before kickoff, from the Elo gap${P.n>=12?' (with home field in the first round, which is at the higher seed; later rounds are on neutral fields)':''}. A winner’s chance in orange means an upset.</p>`}
 /* the bracket's lines: from each game (or bye) to the game its winner plays next */
 function rsLines(){const w=document.querySelector('#rsPost .bkw');if(!w)return;const svg=w.querySelector('.bkl'),B=w.getBoundingClientRect();if(!B.width)return;
   svg.setAttribute('width',w.scrollWidth);svg.setAttribute('height',w.scrollHeight);let d='';const cols=[...w.querySelectorAll('.bkc')];
