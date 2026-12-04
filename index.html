@@ -1042,7 +1042,7 @@ const SIMNOTE='Each replay plays every game again from the teams’ ratings, wit
 function loadSeason(){
   if(!sLoad){
     $('sstatus').textContent='Loading every game since 1869…';
-    sLoad=Promise.all([getHist('sstatus'),fetch('seasonref.json').then(r=>r.json()),ratingsP,fetch('confs.json').then(r=>r.json())]).then(([h,ref,_,cf])=>{
+    sLoad=Promise.all([getHist('sstatus'),fetch('seasonref.json').then(r=>r.json()),ratingsP,fetch('confs.json').then(r=>r.json()),loadPW().catch(()=>null)]).then(([h,ref,_,cf])=>{
       SR=ref;CF=cf;const yrs=[];for(let y=Y1;y>=Y0;y--)yrs.push(`<option>${y}</option>`);$('sYear').innerHTML=yrs.join('');
       let s=null;try{s=JSON.parse(localStorage.getItem('cfbseason'))}catch(e){}
       sY=s&&s.y?s.y:Y1;$('sYear').value=sY;
@@ -1106,15 +1106,15 @@ let sRec=null;
 const recS=r=>`${r[0]}–${r[1]}${r[2]?'–'+r[2]:''}`;
 function renderSeason(){
   if(!sMod)return;const {ids}=sMod,ref=SR[sY]||{},ix=new Map(ids.map((t,i)=>[t,i]));
-  const hasAP=!!ref.ap,hasCFP=!!ref.cfp,hasFPI=!!ref.fpi;
+  const hasAP=!!ref.ap,hasCFP=!!ref.cfp,hasFPI=!!ref.fpi,CS=PW&&PW.polls.coaches[sY],hasCP=!!CS,cpL=CS?CS.w[CS.w.length-1]:'',cpR=id=>{const v=CS&&CS.t[id];return v?v[v.length-1]||'':''};
   const ed=sEdits.size,nOT=sNoOT&&otAvail(sY)?sMod.rows.filter(r=>isOT(r.i)&&!sEdits.has(r.i)).length:0;
   $('sEdits').innerHTML=(nOT?`<b>No overtime:</b> ${nOT} overtime game${nOT>1?'s are':' is'} a tie here. `:'')+(ed?`<b>${ed} result${ed>1?'s':''} changed</b> `+[...sEdits].map(([i,v])=>{const g=HI.games[i];return `<button class="chip ed" data-i="${i}" title="Undo this change">${esc(hName(g[3]))} ${v[1]} at ${esc(hName(g[2]))} ${v[0]} <span aria-hidden="true">×</span></button>`}).join('')+` <button id="sReset">Reset all</button>`:'No results changed yet. Edit a score in the schedule to see the rankings move.');
   const list=(sAll?sCur.order:sCur.order.slice(0,25));
-  $('sRank').innerHTML=`<thead><tr><th>#</th><th></th><th>Team</th><th>Record</th><th>Net</th><th>Off</th><th>Def</th>${hasAP?`<th title="AP poll, ${esc(ref.apLabel||'final')}">AP</th>`:''}${hasCFP?'<th title="College Football Playoff committee, final ranking">CFP</th>':''}${hasFPI?'<th title="ESPN FPI rank">FPI</th>':''}<th title="Average home attendance">Home crowd</th></tr></thead><tbody>`+
+  $('sRank').innerHTML=`<thead><tr><th>#</th><th></th><th>Team</th><th>Record</th><th>Net</th><th>Off</th><th>Def</th>${hasAP?`<th title="AP poll, ${esc(ref.apLabel||'final')}">AP</th>`:''}${hasCP?`<th title="Coaches Poll, ${esc(cpL==='Final'?'final':cpL)}">Coaches</th>`:''}${hasCFP?'<th title="College Football Playoff committee, final ranking">CFP</th>':''}${hasFPI?'<th title="ESPN FPI rank">FPI</th>':''}<th title="Average home attendance">Home crowd</th></tr></thead><tbody>`+
     list.map(t=>{const id=ids[t],d=sBase.rank[t]-sCur.rank[t],r=sRec[t];
-      return `<tr data-t="${esc(id)}"${id===sTeam?' class="sel"':''}><td>${sCur.rank[t]}</td><td class="${d>0?'up':d<0?'down':''}">${d>0?'▲'+d:d<0?'▼'+(-d):''}</td><td>${hLogo(id,22)}${esc(hName(id))}${trophy(id,sY)}${coSm(id)}</td><td>${recS(r)}</td><td><b>${fmt(sCur.net[t])}</b></td><td>${fmt(sCur.O[t])}</td><td>${fmt(sCur.D[t])}</td>${hasAP?`<td>${ref.ap[id]||''}</td>`:''}${hasCFP?`<td>${ref.cfp[id]||''}</td>`:''}${hasFPI?`<td>${ref.fpi[id]?ref.fpi[id][1]??'':''}</td>`:''}<td>${sAtt(id)?kfmt(sAtt(id)):''}</td></tr>`}).join('')+'</tbody>';
+      return `<tr data-t="${esc(id)}"${id===sTeam?' class="sel"':''}><td>${sCur.rank[t]}</td><td class="${d>0?'up':d<0?'down':''}">${d>0?'▲'+d:d<0?'▼'+(-d):''}</td><td>${hLogo(id,22)}${esc(hName(id))}${trophy(id,sY)}${coSm(id)}</td><td>${recS(r)}</td><td><b>${fmt(sCur.net[t])}</b></td><td>${fmt(sCur.O[t])}</td><td>${fmt(sCur.D[t])}</td>${hasAP?`<td>${ref.ap[id]||''}</td>`:''}${hasCP?`<td>${cpR(id)}</td>`:''}${hasCFP?`<td>${ref.cfp[id]||''}</td>`:''}${hasFPI?`<td>${ref.fpi[id]?ref.fpi[id][1]??'':''}</td>`:''}<td>${sAtt(id)?kfmt(sAtt(id)):''}</td></tr>`}).join('')+'</tbody>';
   $('sMore').textContent=sAll?'Show top 25':`Show all ${ids.length}`;
-  $('sRefNote').textContent=[hasAP?`AP is the ${ref.apLabel==='final'?'final':'latest ('+ref.apLabel+')'} AP poll.`:'No AP poll this season (it started in 1936).',hasCFP?'CFP is the playoff committee’s last ranking.':'',hasFPI?'FPI is ESPN’s rank.':''].filter(Boolean).join(' ');
+  $('sRefNote').textContent=[hasAP?`AP is the ${ref.apLabel==='final'?'final':'latest ('+ref.apLabel+')'} AP poll.`:'No AP poll this season (it started in 1936).',hasCP?`Coaches is the ${cpL==='Final'?'final':'latest ('+cpL+')'} Coaches Poll${sY<1974?', released before the bowl games':''}.`:(sY>=1936?'No Coaches Poll this season (it started in 1950).':''),hasCFP?'CFP is the playoff committee’s last ranking.':'',hasFPI?'FPI is ESPN’s rank.':''].filter(Boolean).join(' ');
   renderSched();
 }
 function renderSched(){
