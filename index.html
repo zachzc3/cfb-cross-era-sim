@@ -214,7 +214,9 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="grid2" id="detail" hidden>
   <div class="card">
     <h2>How the 10,000 games ended</h2>
-    <div class="fig" id="hist"><svg id="hsvg" role="img" aria-label="Histogram of final margins"></svg></div>
+    <div class="note zbar" id="histZoom"></div>
+    <div class="fig" id="hist" style="margin-top:4px"><svg id="hsvg" role="img" aria-label="Histogram of final margins"></svg><div class="tip" id="histTip" hidden></div></div>
+    <svg id="histNav" class="tnav" role="slider" aria-label="Margin timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg>
     <p class="note" id="histNote"></p>
   </div>
   <div class="card">
@@ -509,18 +511,38 @@ function render(){
   drawHist();
 }
 const hs=$('hsvg');
+let histZ=null;const HLO=-56,HHI=56;   /* margin window, in points: negative = team B wins */
 function drawHist(){
   if(!last)return;const W=hs.clientWidth,H=hs.clientHeight;if(!W)return;
-  const {ms,A,B}=last;const lo=-56,hi=56,bw=4,nb=(hi-lo)/bw,c=new Array(nb).fill(0);
-  for(const m of ms){let i=Math.floor((Math.max(lo,Math.min(hi-1,m))-lo)/bw);c[i]++}
-  const mx=Math.max(...c),pl=8,pr=8,pt=10,pb=34,iw=W-pl-pr,ih=H-pt-pb,x=v=>pl+(v-lo)/(hi-lo)*iw;
-  let s='';c.forEach((n,i)=>{const v=lo+i*bw,h=n/mx*ih,col=v>=0?last.cA:last.cB;s+=`<rect x="${x(v)+1}" y="${pt+ih-h}" width="${Math.max(1,iw/nb-2)}" height="${h}" fill="${col}" rx="2"/>`});
-  s+=`<line x1="${x(0)}" x2="${x(0)}" y1="${pt}" y2="${pt+ih}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/>`;
-  const ticks=W<520?[-42,0,42]:[-49,-35,-21,-7,0,7,21,35,49];
-  ticks.forEach(t=>{s+=`<text x="${x(t)}" y="${pt+ih+16}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t===0?'0':Math.abs(t)}</text>`});
-  s+=`<text x="${pl}" y="${H-2}" font-size="12" fill="currentColor" opacity=".8">← ${esc(B.y+' '+B.n)} wins by</text><text x="${W-pr}" y="${H-2}" text-anchor="end" font-size="12" fill="currentColor" opacity=".8">${esc(A.y+' '+A.n)} wins by →</text>`;
-  hs.innerHTML=s;
+  const {ms,A,B}=last,N=ms.length,nA=A.y+' '+A.n,nB=B.y+' '+B.n,tp=$('histTip'),fig=$('hist');
+  let V=histZ?[Math.max(HLO,histZ[0]),Math.min(HHI-1,histZ[1])]:[HLO,HHI-1];if(V[0]>V[1])V=[HLO,HHI-1];
+  const span=V[1]-V[0]+1,bw=span<=40?1:span<=72?2:4,lo=Math.floor(V[0]/bw)*bw,hi=Math.ceil((V[1]+1)/bw)*bw,nb=(hi-lo)/bw,c=new Array(nb).fill(0);
+  for(const m of ms){const v=histZ?m:Math.max(HLO,Math.min(HHI-1,m));if(v<lo||v>=hi)continue;c[Math.floor((v-lo)/bw)]++}
+  const inV=ms.reduce((t,m)=>t+(m>=V[0]&&m<=V[1]?1:0),0);
+  const side=v=>v>0?`${esc(nA)} by ${v}`:`${esc(nB)} by ${-v}`;
+  $('histZoom').innerHTML=`<span>${histZ?`${V[0]<0&&V[1]>0?`${esc(nB)} by ${-V[0]} to ${esc(nA)} by ${V[1]}`:V[0]===V[1]?side(V[0]):V[0]>0?`${esc(nA)} by ${V[0]}–${V[1]}`:`${esc(nB)} by ${-V[1]}–${-V[0]}`}: <b>${(inV/N*100).toFixed(1)}%</b> of games${bw===1?', every margin':''}. `:''}Drag the timeline’s edges to zoom ${histZ?'in or out':'in to every final margin'}, drag the window to move it, or tap a margin on it.</span>${histZ?'<button data-z="out">Zoom out</button>':''}`;
+  const mx=Math.max(1,...c),pl=8,pr=8,pt=10,pb=34,iw=W-pl-pr,ih=H-pt-pb,x=v=>pl+(v-lo)/(hi-lo)*iw,bp=iw/nb;
+  let s='';c.forEach((n,i)=>{const v=lo+i*bw,h=n/mx*ih,col=v>0||(v===0&&bw>1)?last.cA:last.cB;s+=`<rect x="${x(v)+Math.min(1,bp*.1)}" y="${pt+ih-h}" width="${Math.max(1,bp-Math.min(2,bp*.2))}" height="${h}" fill="${col}" rx="${Math.min(2,bp/4)}"/>`;
+    if(bw===1&&bp>=22&&n)s+=`<text x="${x(v)+bp/2}" y="${pt+ih-h-4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".7">${(n/N*100).toFixed(1)}</text>`});
+  if(lo<=0&&hi>=0)s+=`<line x1="${x(0)}" x2="${x(0)}" y1="${pt}" y2="${pt+ih}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/>`;
+  let ticks;if(!histZ)ticks=W<520?[-42,0,42]:[-49,-35,-21,-7,0,7,21,35,49];
+  else{const st=[1,2,3,5,7,10,14,21].find(k=>k*iw/(hi-lo)>=30)||28;ticks=[];for(let t=Math.ceil(lo/st)*st;t<hi;t+=st)ticks.push(t);if(st>=7&&lo<0&&hi>0)ticks=[...new Set([...ticks.filter(t=>t%7===0),0])]}
+  const tx=t=>bw===1?x(t)+bp/2:x(t);
+  ticks.forEach(t=>{if(t>=lo&&t<=hi)s+=`<text x="${tx(t)}" y="${pt+ih+16}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${t===0?'0':Math.abs(t)}</text>`});
+  s+=`<text x="${pl}" y="${H-2}" font-size="12" fill="currentColor" opacity=".8">${lo<0?`← ${esc(nB)} wins by`:''}</text><text x="${W-pr}" y="${H-2}" text-anchor="end" font-size="12" fill="currentColor" opacity=".8">${hi>0?`${esc(nA)} wins by →`:''}</text>`;
+  s+=`<rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  hs.innerHTML=s;hs._map=sx=>Math.max(V[0],Math.min(V[1],Math.floor(lo+(sx-pl)/iw*(hi-lo))));
+  hs.onpointermove=hs.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,i=Math.floor((sx-pl)/bp);if(i<0||i>=nb){tp.hidden=true;return}
+    const v0=lo+i*bw,v1=v0+bw-1,n=c[i],lab=bw===1?side(v0):v1<0?`${esc(nB)} by ${-v1}–${-v0}`:v0>0?`${esc(nA)} by ${v0}–${v1}`:`${esc(nA)} by 1–${v1}`;
+    tipAt(fig,tp,sx,e.clientY-b.top,`<b>${lab}</b><br>${(n/N*100).toFixed(1)}% of games <small style="display:inline">(${n.toLocaleString()} of ${N.toLocaleString()})</small>${!histZ&&(i===0||i===nb-1)?'<br><small>includes bigger margins</small>':''}`)};
+  hs.onpointerleave=()=>tp.hidden=true;
+  const cnt=new Map();for(const m of ms)cnt.set(m,(cnt.get(m)||0)+1);
+  navDraw($('histNav'),pl,pr,HLO,HHI-1,V,[[v=>cnt.get(v)||0,'currentColor',.55]],0,Math.max(1,...cnt.values()));
 }
+{let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;$('histTip').hidden=true;drawHist()})};
+  navBrush($('histNav'),()=>histZ,z=>{histZ=z},redraw);
+  hs.addEventListener('dblclick',e=>{if(!hs._map)return;const v=hs._map(e.clientX-hs.getBoundingClientRect().left);const a=Math.max(HLO,Math.min(HHI-11,v-5));histZ=[a,a+10];redraw()});
+  $('histZoom').addEventListener('click',e=>{if(!e.target.closest('button[data-z]'))return;histZ=null;redraw()})}
 const ro=new ResizeObserver(drawHist);ro.observe(hs);
 function renderBest(){
   const [e0,e1]=$('bestEra').value.split('-').map(Number);const top=D.rows.filter(r=>r.y>=e0&&r.y<=e1).sort((a,b)=>b.net-a.net).slice(0,25);
