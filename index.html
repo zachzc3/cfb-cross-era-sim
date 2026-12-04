@@ -36,6 +36,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-o
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
 .seg button{border:0;border-radius:0;min-height:40px;font-weight:500;padding:0 12px;background:transparent}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.moreP{min-height:34px;font-size:13.5px;padding:0 12px}.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.prow .seg{margin:0}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .presets button{min-height:36px;font-size:14px;font-weight:500;border-radius:20px;padding:0 14px}
 .board{background:var(--board);color:var(--bink);border-radius:10px;overflow:hidden;margin-top:22px;box-shadow:0 14px 30px -18px #000}
@@ -218,6 +219,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <div class="card">
     <h2>Tale of the tape</h2>
     <div class="scroll"><table id="tape"></table></div>
+    <div style="margin-top:8px"><button class="moreP" aria-pressed="false"></button></div>
     <p class="note">Offense and defense are points per game better than an average FBS team, adjusted for opponents. Net is the sum.</p>
   </div>
 </div>
@@ -269,7 +271,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><p class="note">Wins above the line, losses below. A gold trophy is a national title the NCAA recognizes; a bronze one is a title the school claims that the NCAA list doesn’t include. Hover a season for its coach and its bowl or playoff games.</p></div>
-<div class="card" style="margin-top:20px" id="hApCard"><h2>Polls</h2><div class="seg" id="hPoll" style="margin-bottom:8px"><button data-v="ap">AP poll</button><button data-v="coaches">Coaches Poll</button><button data-v="harris">Harris</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button></div><p class="note" id="hApSum" style="margin:0 0 6px"></p><div class="fig" id="hApFig" style="min-height:230px"><svg id="hApSvg" role="img" aria-label="AP poll rank by season"></svg><div class="tip" id="hApTip" hidden></div></div><p class="note" id="hApNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hApTbl"></table></div></details></div>
+<div class="card" style="margin-top:20px" id="hApCard"><h2>Polls</h2><div class="prow"><div class="seg" id="hPoll"><button data-v="ap">AP poll</button><button data-v="coaches">Coaches Poll</button><button data-v="harris">Harris</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button></div><button class="moreP" aria-pressed="false"></button></div><p class="note" id="hApSum" style="margin:0 0 6px"></p><div class="fig" id="hApFig" style="min-height:230px"><svg id="hApSvg" role="img" aria-label="AP poll rank by season"></svg><div class="tip" id="hApTip" hidden></div></div><p class="note" id="hApNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hApTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hPtsCard"><h2>Points by season</h2><div class="seg" id="hPtsMode" style="margin-bottom:8px"><button data-v="pa">Scored and allowed</button><button data-v="d">Point differential</button></div><p class="note" id="hPtsSum" style="margin:0 0 6px"></p><div class="fig" id="hPtsFig" style="min-height:230px"><svg id="hPtsSvg" role="img" aria-label="Points scored and allowed per game by season"></svg><div class="tip" id="hPtsTip" hidden></div></div><p class="note" id="hPtsNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hPtsTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hDrawCard"><h2>Biggest road draws</h2><p id="hDrawSum" style="margin:0 0 10px"></p><div class="two"><div><h3 class="sub">Every team as the visitor</h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawTbl"></table></div></div><div><h3 class="sub" id="hDrawGH"></h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawGames"></table></div></div></div><p class="note" id="hDrawNote"></p></div>
 <div class="card" style="margin-top:20px" id="hAttCard"><h2>Average home attendance</h2><p class="note" id="hAttSum" style="margin:0 0 6px"></p><div class="fig" id="hAttFig" style="min-height:210px"><svg id="hAttSvg" role="img" aria-label="Average home attendance by season"></svg><div class="tip" id="hAttTip" hidden></div></div><p class="note" id="hAttNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hAttTbl"></table></div></details></div>
@@ -297,7 +299,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p id="sstatus" class="note"></p>
 <div class="card editbar" id="sEdits" style="margin-top:14px"></div>
 <div class="sgrid">
-  <div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Rankings</h2><button id="sMore"></button></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Rankings</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="moreP" aria-pressed="false"></button><button id="sMore"></button></div></div>
     <p class="note" style="margin:4px 0 8px">Ranked by this site’s points rating (the same one the simulator uses), recalculated from every score this season, including your changes. ▲▼ is the move from the real ranking. Tap a team to see its schedule.</p>
     <div class="scroll"><table id="sRank" class="srank"></table></div><p class="note" id="sRefNote"></p></div>
   <div class="card" id="sSchedCard"><div class="serhead" id="sSchedHead"></div>
@@ -342,6 +344,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <div><label for="aFrom">From</label><select id="aFrom"></select></div>
   <div><label for="aTo">To</label><select id="aTo"></select></div>
   <div><label>Poll</label><div class="seg" id="aPoll"><button data-v="ap">AP</button><button data-v="coaches">Coaches</button><button data-v="harris">Harris</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button></div></div>
+  <div><button class="moreP" aria-pressed="false"></button></div>
 </div>
 <div class="presets" id="aPresets"></div>
 <p id="astatus" class="note"></p>
@@ -379,9 +382,15 @@ const pollRk=(p,t)=>{if(!t)return null;if(p==='ap'){const r=apOf(t.id,t.y);if(r)
   const S=PW&&PW.polls[p][t.y];if(!S)return null;const v=S.t[t.id];const done=S.w[S.w.length-1]==='Final';return {r:v?v[v.length-1]||0:0,live:!done}};
 const pollLatest=(p,t)=>{const S=PW&&PW.polls[p][t.y],v=S&&S.t[t.id];return v?v[v.length-1]||0:0};
 const pollCell=x=>!x?'No poll that year':x.r?`#${x.r}${x.live?' (latest)':''}`:'Unranked';
-const cpTxt=t=>[['coaches','Coaches'],['harris','Harris'],['bcs','BCS'],['cfp','CFP']].map(([p,l])=>{const x=pollRk(p,t);return x&&x.r?` · ${l} #${x.r}`:''}).join('')+([['ap'],['coaches'],['cfp']].some(([p])=>{const x=pollRk(p,t);return x&&x.r&&x.live})?' (latest polls)':'');
+const cpTxt=t=>[['coaches','Coaches'],['harris','Harris'],['bcs','BCS'],['cfp','CFP']].filter(([p])=>pShow(p)).map(([p,l])=>{const x=pollRk(p,t);return x&&x.r?` · ${l} #${x.r}`:''}).join('')+([['ap'],['coaches'],['cfp']].some(([p])=>{const x=pollRk(p,t);return x&&x.r&&x.live})?' (latest polls)':'');
 const PNAME={ap:'AP poll',coaches:'Coaches Poll',bcs:'BCS standings',cfp:'CFP rankings',harris:'Harris Poll'},PFROM={ap:1936,coaches:1950,bcs:1998,cfp:2014,harris:2005},PTO={ap:2026,coaches:2026,bcs:2013,cfp:2026,harris:2013};
 const pPts=r=>r>0&&r<=25?26-r:0;
+let MORE=(()=>{try{return localStorage.getItem('cfbmore')==='1'}catch(e){return false}})();
+const pShow=p=>p!=='harris'||MORE;   /* AP, Coaches, BCS and CFP always; the rest behind "Show other polls" */
+const pIn=(p,a,b)=>a<=PTO[p]&&b>=PFROM[p];   /* hide BCS or CFP when the years picked miss its era */
+const pSeg=(el,a,b,cur)=>{for(const x of $(el).children)x.hidden=!pShow(x.dataset.v)||!pIn(x.dataset.v,a,b);return pShow(cur)&&pIn(cur,a,b)?cur:'ap'};
+function syncMore(){for(const b of document.querySelectorAll('.moreP')){b.setAttribute('aria-pressed',MORE);b.textContent=MORE?'Hide other polls':'Show other polls (Harris)'}
+  for(const b of document.querySelectorAll('#hPoll button,#aPoll button'))b.hidden=!pShow(b.dataset.v)}
 const apTxt=t=>{const x=pollRk('ap',t);return x&&x.r?` · AP #${x.r}`:x?' · AP unranked':''};
 const coachOf=t=>t&&HC[t.y]&&HC[t.y][t.id]||'';
 const CPRE2=[['Nick Saban','Kirby Smart'],['Bear Bryant','Nick Saban'],['Knute Rockne','Lou Holtz'],['Tom Osborne','Urban Meyer'],['Woody Hayes','Bo Schembechler']];
@@ -468,7 +477,7 @@ function render(){
    row('Rank that season (site rating)',t=>`#${t.rk}`,null,t=>-t.rk)+
    (A.y>=1936||B.y>=1936?row('Final AP poll',t=>pollCell(pollRk('ap',t)),null,t=>{const x=pollRk('ap',t);return x&&x.r?-x.r:-99}):'')+
    (A.y>=1950||B.y>=1950?row('Final Coaches Poll',t=>pollCell(pollRk('coaches',t)),null,t=>{const x=pollRk('coaches',t);return x&&x.r?-x.r:-99}):'')+
-   ([A,B].some(t=>t.y>=2005&&t.y<=2013)?row('Final Harris Poll',t=>t.y<2005||t.y>2013?'Not a Harris year':pollCell(pollRk('harris',t)),null,t=>{const x=pollRk('harris',t);return x&&x.r?-x.r:-99}):'')+
+   (MORE&&[A,B].some(t=>t.y>=2005&&t.y<=2013)?row('Final Harris Poll',t=>t.y<2005||t.y>2013?'Not a Harris year':pollCell(pollRk('harris',t)),null,t=>{const x=pollRk('harris',t);return x&&x.r?-x.r:-99}):'')+
    ([A,B].some(t=>t.y>=1998&&t.y<=2013)?row('Final BCS standings',t=>t.y<1998||t.y>2013?'Not a BCS year':pollCell(pollRk('bcs',t)),null,t=>{const x=pollRk('bcs',t);return x&&x.r?-x.r:-99}):'')+
    ([A,B].some(t=>t.y>=2014)?row('Final CFP ranking',t=>t.y<2014?'Not a CFP year':pollCell(pollRk('cfp',t)),null,t=>{const x=pollRk('cfp',t);return x&&x.r?-x.r:-99}):'')+
    row('Elo, end of season',t=>t.e,null,t=>t.e)+
@@ -894,6 +903,7 @@ $('hPoll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function drawAP(c){
   for(const b of $('hPoll').children)b.setAttribute('aria-pressed',b.dataset.v===hPoll);
   if(hPoll!=='ap'&&!PW){loadPW().then(()=>{if(hTeam)drawAP(hColor(hTeam))});return}
+  syncMore();hPoll=pSeg('hPoll',hRange[0],hRange[1],hPoll);for(const b of $('hPoll').children)b.setAttribute('aria-pressed',b.dataset.v===hPoll);
   const P=hPoll,CO=P!=='ap',fig=$('hApFig'),s=$('hApSvg'),tp=$('hApTip'),A=AP[hTeam]||{},y0=Math.max(PFROM[P],hRange[0]),y1=Math.min(PTO[P],hRange[1]);
   const card=$('hApCard');if(hRange[1]<1936){card.hidden=true;return}card.hidden=false;if(y1<y0){$('hApSum').textContent=P==='harris'?'The Harris Poll ran from 2005 to 2013.':P==='bcs'?'The BCS standings ran from 1998 to 2013.':P==='cfp'?'The playoff committee started ranking teams in 2014.':'The Coaches Poll started in 1950.';s.innerHTML='';$('hApTbl').innerHTML='';$('hApNote').textContent='';return}
   const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);const R=y=>CO?pollSum(P,hTeam,y):A[y]||null,rk=yrs.filter(R),fin=rk.filter(y=>R(y)[3]>0);
@@ -1120,7 +1130,7 @@ let sRec=null;
 const recS=r=>`${r[0]}–${r[1]}${r[2]?'–'+r[2]:''}`;
 function renderSeason(){
   if(!sMod)return;const {ids}=sMod,ref=SR[sY]||{},ix=new Map(ids.map((t,i)=>[t,i]));
-  const hasAP=!!ref.ap,CF=PW&&PW.polls.cfp[sY],cfL=CF?CF.w[CF.w.length-1]:'',hasCFP=!!(CF||ref.cfp),cfR=id=>{if(!CF)return ref.cfp[id]||'';const v=CF.t[id];return v?v[v.length-1]||'':''},hasFPI=!!ref.fpi,CS=PW&&PW.polls.coaches[sY],hasCP=!!CS,cpL=CS?CS.w[CS.w.length-1]:'',cpR=id=>{const v=CS&&CS.t[id];return v?v[v.length-1]||'':''},HS=PW&&PW.polls.harris[sY],hsR=id=>{const v=HS&&HS.t[id];return v?v[v.length-1]||'':''},BS=PW&&PW.polls.bcs[sY],bsR=id=>{const v=BS&&BS.t[id];return v?v[v.length-1]||'':''};
+  const hasAP=!!ref.ap,CF=PW&&PW.polls.cfp[sY],cfL=CF?CF.w[CF.w.length-1]:'',hasCFP=!!(CF||ref.cfp),cfR=id=>{if(!CF)return ref.cfp[id]||'';const v=CF.t[id];return v?v[v.length-1]||'':''},hasFPI=!!ref.fpi,CS=PW&&PW.polls.coaches[sY],hasCP=!!CS,cpL=CS?CS.w[CS.w.length-1]:'',cpR=id=>{const v=CS&&CS.t[id];return v?v[v.length-1]||'':''},HS=MORE&&PW&&PW.polls.harris[sY],hsR=id=>{const v=HS&&HS.t[id];return v?v[v.length-1]||'':''},BS=PW&&PW.polls.bcs[sY],bsR=id=>{const v=BS&&BS.t[id];return v?v[v.length-1]||'':''};
   const ed=sEdits.size,nOT=sNoOT&&otAvail(sY)?sMod.rows.filter(r=>isOT(r.i)&&!sEdits.has(r.i)).length:0;
   $('sEdits').innerHTML=(nOT?`<b>No overtime:</b> ${nOT} overtime game${nOT>1?'s are':' is'} a tie here. `:'')+(ed?`<b>${ed} result${ed>1?'s':''} changed</b> `+[...sEdits].map(([i,v])=>{const g=HI.games[i];return `<button class="chip ed" data-i="${i}" title="Undo this change">${esc(hName(g[3]))} ${v[1]} at ${esc(hName(g[2]))} ${v[0]} <span aria-hidden="true">×</span></button>`}).join('')+` <button id="sReset">Reset all</button>`:'No results changed yet. Edit a score in the schedule to see the rankings move.');
   const list=(sAll?sCur.order:sCur.order.slice(0,25));
@@ -1481,7 +1491,7 @@ function aCounts(id){const c=Array(26).fill(0),yrs=Array.from({length:26},()=>ne
   for(let y=aSt.a;y<=aSt.b;y++){const S=AW.polls[aSt.p][y];if(!S||!S.t[id])continue;for(const r of S.t[id]){if(r<1||r>25)continue;seasons.add(y);c[r]++;tot++;pts+=pPts(r);yrs[r].set(y,(yrs[r].get(y)||0)+1)}}
   return {c,yrs,tot,seasons,pts}}
 function renderAp(){
-  if(!AW)return;const id=aSt.t,col=aCol(id);
+  if(!AW)return;syncMore();aSt.p=pSeg('aPoll',aSt.a,aSt.b,aSt.p);const id=aSt.t,col=aCol(id);
   $('aTeam').value=id;$('aFrom').value=aSt.a;$('aTo').value=aSt.b;$('aRank').value=aSt.r;
   for(const b of $('aPoll').children)b.setAttribute('aria-pressed',b.dataset.v===aSt.p);
   for(const b of $('aPresets').children){const p=APRE[+b.dataset.i];b.setAttribute('aria-pressed',p[1]===aSt.a&&p[2]===aSt.b)}
@@ -1508,14 +1518,14 @@ function drawAp(K,col){
   s.onpointerleave=()=>tp.hidden=true;
 }
 function renderApPts(){
-  const yrs=aSt.a===aSt.b?`${aSt.a}`:`${aSt.a}–${aSt.b}`,T=new Map(),P=['ap','coaches','harris','bcs','cfp'];
+  const yrs=aSt.a===aSt.b?`${aSt.a}`:`${aSt.a}–${aSt.b}`,T=new Map(),P=['ap','coaches','harris','bcs','cfp'].filter(pShow);
   for(const p of P)for(let y=aSt.a;y<=aSt.b;y++){const S=AW.polls[p][y];if(!S)continue;for(const [id,rs] of Object.entries(S.t)){let t=T.get(id);if(!t)T.set(id,t={id,ap:0,coaches:0,harris:0,bcs:0,cfp:0,n1:0});for(const r of rs){t[p]+=pPts(r);if(r===1&&p===aSt.p)t.n1++}}}
   for(const t of T.values())t.tot=t.ap+t.coaches+t.harris+t.bcs+t.cfp;
-  const k=aSt.p,rows=[...T.values()].filter(t=>t[k]>0).sort((a,b)=>b[k]-a[k]||b.tot-a.tot),me=rows.findIndex(r=>r.id===aSt.t),hasB=aSt.a<=2013&&aSt.b>=1998,hasF=aSt.b>=2014,hasH=aSt.a<=2013&&aSt.b>=2005;
+  const k=aSt.p,rows=[...T.values()].filter(t=>t[k]>0).sort((a,b)=>b[k]-a[k]||b.tot-a.tot),me=rows.findIndex(r=>r.id===aSt.t),hasB=aSt.a<=2013&&aSt.b>=1998,hasF=aSt.b>=2014,hasH=MORE&&aSt.a<=2013&&aSt.b>=2005;
   $('aPtsH').textContent=`Poll points, ${yrs}`;
   let list=rows.slice(0,30).map((r,i)=>[r,i]);if(me>=30)list.push([rows[me],me]);
   const n=v=>v?v.toLocaleString():'—',cell=(p,v)=>p===k?`<td><b>${n(v)}</b></td>`:`<td>${n(v)}</td>`;
-  $('aPts').innerHTML=`<thead><tr><th>#</th><th>Team</th><th>AP</th><th>Coaches</th>${hasH?'<th>Harris</th>':''}${hasB?'<th>BCS</th>':''}${hasF?'<th>CFP</th>':''}<th title="All polls added together">All polls</th><th title="Weeks at #1 in the ${esc(PNAME[k])}">Weeks #1</th></tr></thead><tbody>`+(list.length?list.map(([r,i])=>`<tr data-id="${esc(r.id)}" tabindex="0"${r.id===aSt.t?' class="me"':''}><td>${i+1}</td><td>${aLogo(r.id,20)}${esc(aName(r.id))}</td>${cell('ap',r.ap)}${cell('coaches',r.coaches)}${hasH?cell('harris',r.harris):''}${hasB?cell('bcs',r.bcs):''}${hasF?cell('cfp',r.cfp):''}<td>${n(r.tot)}</td><td>${r.n1||''}</td></tr>`).join(''):`<tr><td colspan="9" class="note">No ${esc(PNAME[k])} in ${yrs}.</td></tr>`)+'</tbody>';
+  $('aPts').innerHTML=`<thead><tr><th>#</th><th>Team</th><th>AP</th><th>Coaches</th>${hasH?'<th>Harris</th>':''}${hasB?'<th>BCS</th>':''}${hasF?'<th>CFP</th>':''}<th title="All the polls shown added together">All polls</th><th title="Weeks at #1 in the ${esc(PNAME[k])}">Weeks #1</th></tr></thead><tbody>`+(list.length?list.map(([r,i])=>`<tr data-id="${esc(r.id)}" tabindex="0"${r.id===aSt.t?' class="me"':''}><td>${i+1}</td><td>${aLogo(r.id,20)}${esc(aName(r.id))}</td>${cell('ap',r.ap)}${cell('coaches',r.coaches)}${hasH?cell('harris',r.harris):''}${hasB?cell('bcs',r.bcs):''}${hasF?cell('cfp',r.cfp):''}<td>${n(r.tot)}</td><td>${r.n1||''}</td></tr>`).join(''):`<tr><td colspan="9" class="note">No ${esc(PNAME[k])} in ${yrs}.</td></tr>`)+'</tbody>';
 }
 function renderApLead(){
   const k=aSt.r,yrs=aSt.a===aSt.b?`${aSt.a}`:`${aSt.a}–${aSt.b}`,T=new Map();
@@ -1536,6 +1546,9 @@ $('aLead').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]')
 $('aLead').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr)tr.click()}});
 $('aSvg').addEventListener('click',e=>{const b=$('aFig').getBoundingClientRect(),r=Math.floor((e.clientX-b.left-36)/((b.width-44)/25))+1;if(r>=1&&r<=25){aSt.r=String(r);aSave();renderApLead()}});
 new ResizeObserver(()=>{if(AW&&!$('vAp').hidden)drawAp(aCounts(aSt.t),aCol(aSt.t))}).observe($('aSvg'));
+document.addEventListener('click',e=>{if(!e.target.closest('.moreP'))return;MORE=!MORE;try{localStorage.setItem('cfbmore',MORE?'1':'0')}catch(e){}syncMore();
+  if(last)render();if(sMod)renderSeason();if(AW)renderAp();if(HI&&hTeam)drawAP(hColor(hTeam))});
+syncMore();
 addEventListener('hashchange',route);route();
 }
 </script>
