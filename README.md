@@ -12,7 +12,7 @@ The **No overtime** switch turns every game that went to overtime into a tie at 
 
 At the bottom of the Season tab, **Try another era's postseason** keeps a season's real regular season (plus any scores you changed) and crowns the champion another era's way: the old bowl system with its classic tie-ins and a poll-style final ranking, a BCS #1 vs #2 title game, or a 4, 8, 12, 16 or 24-team playoff (optionally with automatic bids for the top five conference champions). Play it once, or simulate it 5,000 times for each team's title odds. Teams are ranked to pick the field like the polls: the rating minus 5 points per loss, the weighting that best matches the real final AP polls.
 
-Open `index.html` through a local server (it loads `ratings.json`, `elo.json`, `history.json`, `seasonref.json`, `confs.json` and `states.json`):
+Open `index.html` through a local server (it loads `ratings.json`, `elo.json`, `history.json`, `seasonref.json`, `confs.json`, `coaches.json` and `states.json`):
 
 ```
 python -m http.server 8000
@@ -27,9 +27,11 @@ python scripts/fetch_cfbd.py cfbd.key cfbd_raw
 python scripts/build_cfbd.py cfbd_raw . games_by_season
 python scripts/ratings.py games_by_season ratings.json 1869
 python scripts/fetch_ref.py cfbd.key cfbd_raw/teams.json seasonref.json
+python scripts/fetch_wiki.py history.json cfbd_raw/teams.json wiki_raw
+python scripts/build_wiki.py . wiki_raw/pages.jsonl census   # 2023 Census Gazetteer place file
 ```
 
-Older games often have no recorded stadium; home and away games without one are mapped to the home team's current stadium. Records count results as played on the field (vacated wins still count). Base map: U.S. Census via [us-atlas](https://github.com/topojson/us-atlas).
+Each season's Wikipedia team article ("1990 Notre Dame Fighting Irish football team") adds what CollegeFootballData lacks: the stadium and city of older games, attendance, both teams' AP ranks going into each game, and the head coach. Scores always come from CollegeFootballData; Wikipedia games are matched to them by date and score. Games with no stadium in either source are mapped to the home team's current stadium. Wikipedia text is CC BY-SA. Records count results as played on the field (vacated wins still count). Base map: U.S. Census via [us-atlas](https://github.com/topojson/us-atlas).
 
 ## How the ratings are built
 

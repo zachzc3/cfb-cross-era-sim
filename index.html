@@ -249,10 +249,11 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p class="note" id="rNote"></p>
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
-<div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><p class="note">Wins above the line, losses below. Hover a season for its bowl or playoff games.</p></div>
+<div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><p class="note">Wins above the line, losses below. Hover a season for its coach and its bowl or playoff games.</p></div>
+<div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
 <div class="maps">
   <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Darker dots mean a better record against them. Click a dot for the series.</p></div>
-  <div class="card"><h2>Where they’ve played</h2><div class="fig mfig" id="hMapVen"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Older games without a recorded stadium sit at the home team’s current stadium.</p></div>
+  <div class="card"><h2>Where they’ve played</h2><div class="fig mfig" id="hMapVen"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium.</p></div>
 </div>
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><h2 style="margin:0">Every opponent</h2><p class="note" id="hOppCount" style="margin:0"></p></div><div style="flex:0 1 280px"><label for="hSearch">Find an opponent</label><input id="hSearch" class="search" type="search" placeholder="e.g. Auburn"></div></div>
 <div class="scroll" style="margin-top:10px;max-height:520px;overflow-y:auto"><table id="hOpps"></table></div></div>
@@ -587,7 +588,8 @@ async function fetchProgress(url,label,st='hstatus'){
   return JSON.parse(new TextDecoder().decode(all));
 }
 let histP=null;
-function getHist(st){if(!histP)histP=fetchProgress('history.json','Loading every game since 1869:',st).then(h=>{HI=h;HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}return h}).catch(e=>{histP=null;throw e});return histP}
+let HC={};
+function getHist(st){if(!histP)histP=Promise.all([fetchProgress('history.json','Loading every game since 1869:',st),fetch('coaches.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([h,c])=>{HC=c;HI=h;HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}return h}).catch(e=>{histP=null;throw e});return histP}
 function loadTeam(){
   if(!hLoad){
     $('hstatus').textContent='Loading every game since 1869…';
@@ -610,7 +612,7 @@ function hSave(){try{localStorage.setItem('cfbteam2',JSON.stringify({t:hTeam,r:h
 function teamSpan(id){const G=HI.byTeam[id];return [G[0][0],G[G.length-1][0]]}
 function teamGames(id){
   return HI.byTeam[id].filter(g=>g[0]>=hRange[0]&&g[0]<=hRange[1]).map(g=>{const home=g[2]===id;
-    return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11]}});
+    return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0}});
 }
 const wl=a=>{let w=0,l=0,t=0;for(const x of a){if(x.us>x.them)w++;else if(x.us<x.them)l++;else t++}return {w,l,t,txt:`${w}–${l}${t?'–'+t:''}`,pct:(w+t/2)/Math.max(1,w+l+t)}};
 /* range slider */
@@ -646,12 +648,22 @@ function renderTeam(){
   const pf=G.reduce((s,x)=>s+x.us,0),pa=G.reduce((s,x)=>s+x.them,0);
   const fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   $('hFacts').innerHTML=fact(all.txt,`Overall, ${yrs} (${(all.pct*100).toFixed(1)}%)`)+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
-  drawSeasons(G,c);
+  drawSeasons(G,c);renderCoaches(G);
   const byOpp={};for(const x of G)(byOpp[x.opp]??=[]).push(x);
   hRows=Object.entries(byOpp).map(([o,a])=>{const r=wl(a),lastG=a[a.length-1];const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';let k=0,kind=res(lastG);for(let i=a.length-1;i>=0;i--){if(res(a[i])!==kind)break;k++}
     return {o,a,r,g:a.length,n:hName(o),last:lastG,streak:kind+k,sv:(kind==='W'?1:kind==='L'?-1:0)*k}});
   if(!hOpp||!byOpp[hOpp])hOpp=hRows.slice().sort((x,y)=>y.g-x.g||x.n.localeCompare(y.n))[0].o;
   renderOppTable();drawMaps(G,byOpp,c);renderSeries();
+}
+function renderCoaches(G){
+  const by=new Map();
+  for(const x of G){const co=HC[x.s]&&HC[x.s][hTeam];const k=co||'';let r=by.get(k);if(!r)by.set(k,r={co,ys:new Set(),a:[]});r.ys.add(x.s);r.a.push(x)}
+  const rows=[...by.values()].sort((a,b)=>Math.min(...a.ys)-Math.min(...b.ys));
+  const span=ys=>{const v=[...ys].sort((a,b)=>a-b),out=[];let s0=v[0],p=v[0];for(const y of v.slice(1)){if(y!==p+1){out.push(s0===p?s0:s0+'–'+p);s0=y}p=y}out.push(s0===p?s0:s0+'–'+p);return out.join(', ')};
+  const rk=a=>{const r=wl(a.filter(x=>x.ork));return r.w+r.l+r.t?r.txt:'—'};
+  $('hCoaches').innerHTML='<thead><tr><th>Coach</th><th>Seasons</th><th>Record</th><th>Win %</th><th>Bowls and playoffs</th><th>vs AP-ranked</th></tr></thead><tbody>'+
+    rows.map(r=>{const k=wl(r.a),p=wl(r.a.filter(x=>x.post));return `<tr><td>${r.co?esc(r.co):'<span class="note">Not listed</span>'}</td><td>${span(r.ys)}</td><td>${k.txt}</td><td>${(k.pct*100).toFixed(0)}%</td><td>${p.w+p.l+p.t?p.txt:'—'}</td><td>${rk(r.a)}</td></tr>`}).join('')+'</tbody>';
+  $('hCoachNote').textContent=`${rows.filter(r=>r.co).length} head coach${rows.filter(r=>r.co).length===1?'':'es'} in these years, from each season’s Wikipedia article (the coach listed first, so mid-season changes count toward them). Records count top-division games in our data only.`;
 }
 function renderOppTable(){
   const q=$('hSearch').value.trim().toLowerCase();
@@ -690,7 +702,7 @@ function drawSeasons(G,c){
   s.innerHTML=o;
   s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left;const i=Math.floor((sx-pl)/bw);if(i<0||i>=yrs.length){tp.hidden=true;return}
     const y=yrs[i],a=by[y]||[],k=wl(a);
-    tipAt(fig,tp,sx,e.clientY-b.top,a.length?`<b>${y}</b>: ${k.txt}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
+    const co=HC[y]&&HC[y][hTeam];tipAt(fig,tp,sx,e.clientY-b.top,a.length?`<b>${y}</b>: ${k.txt}${co?' · '+esc(co):''}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
   s.onpointerleave=()=>tp.hidden=true;
 }
 function drawMaps(G,byOpp,c){
@@ -749,7 +761,7 @@ function renderSeries(){
     s.onpointerleave=()=>tp.hidden=true;}
   const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';
   $('hSerList').innerHTML='<thead><tr><th>Date</th><th>Result</th><th>Site</th><th>Where</th></tr></thead><tbody>'+r.a.slice().reverse().map(x=>{const v=x.v!=null?HI.venues[x.v]:null;
-    return `<tr><td>${esc(fmtD(hDate(x.d)))}</td><td class="${x.us>x.them?'up':x.us<x.them?'down':''}"><b>${res(x)}</b> ${x.us}–${x.them}</td><td>${x.loc==='h'?'Home':x.loc==='a'?'Away':'Neutral'}</td><td>${v?esc([v[0],v[1]].filter(Boolean).join(', ')):''}${x.est?'<small>exact stadium not recorded</small>':''}${x.note?'<small>'+esc(x.note)+'</small>':''}</td></tr>`}).join('')+'</tbody>';
+    return `<tr><td>${esc(fmtD(hDate(x.d)))}</td><td class="${x.us>x.them?'up':x.us<x.them?'down':''}"><b>${res(x)}</b> ${x.us}–${x.them}${x.rk||x.ork?`<small>${x.rk?'#'+x.rk:'Unranked'} vs ${x.ork?'#'+x.ork:'unranked'} (AP)</small>`:''}</td><td>${x.loc==='h'?'Home':x.loc==='a'?'Away':'Neutral'}</td><td>${v?esc([v[0],v[1]].filter(Boolean).join(', ')):''}${x.est?'<small>exact stadium not recorded</small>':''}${x.att?'<small>'+x.att.toLocaleString()+' fans</small>':''}${x.note?'<small>'+esc(x.note)+'</small>':''}</td></tr>`}).join('')+'</tbody>';
 }
 const hRo=new ResizeObserver(()=>{if(HI&&!$('vTeam').hidden)renderTeam()});hRo.observe($('hSeasonSvg'));
 /* ---------- Season view: re-rank with edited scores, replay the season ---------- */
@@ -791,7 +803,7 @@ function buildSeason(){
   $('sTeam').value=sTeam;sSim=null;$('sSimOut').innerHTML='';$('sSimNote').textContent=SIMNOTE;
   recompute();
 }
-const isOT=i=>HI.games[i].length>13;
+const isOT=i=>HI.games[i][13]>=0;
 const scoreOf=i=>sEdits.get(i)||(sNoOT&&isOT(i)?[HI.games[i][13],HI.games[i][13]]:HI.games[i].slice(4,6));
 const otAvail=y=>y>=2001;
 function otNote(){
@@ -835,10 +847,10 @@ function renderSeason(){
 function renderSched(){
   const {ids,rows}=sMod,ix=new Map(ids.map((t,i)=>[t,i])),me=sTeam,t=ix.get(me);
   const mine=rows.filter(r=>HI.games[r.i][2]===me||HI.games[r.i][3]===me);
-  $('sSchedHead').innerHTML=`${hLogo(me,40,'blogo')}<div><h2 style="margin:0">${esc(hName(me))} ${sY}</h2><div class="note" style="margin:0">${recS(sRec[t])} · #${sCur.rank[t]} of ${ids.length-0}${sBase.rank[t]!==sCur.rank[t]?` (was #${sBase.rank[t]})`:''}</div></div>`;
+  $('sSchedHead').innerHTML=`${hLogo(me,40,'blogo')}<div><h2 style="margin:0">${esc(hName(me))} ${sY}</h2><div class="note" style="margin:0">${HC[sY]&&HC[sY][me]?'Coach '+esc(HC[sY][me])+' · ':''}${recS(sRec[t])} · #${sCur.rank[t]} of ${ids.length-0}${sBase.rank[t]!==sCur.rank[t]?` (was #${sBase.rank[t]})`:''}</div></div>`;
   $('sSched').innerHTML='<thead><tr><th>Date</th><th>Opponent</th><th>Score</th><th></th></tr></thead><tbody>'+mine.map(r=>{const g=HI.games[r.i],home=g[2]===me,opp=home?g[3]:g[2],[hs,as]=scoreOf(r.i),us=home?hs:as,th=home?as:hs,res=us>th?'W':us<th?'L':'T',edited=sEdits.has(r.i),oi=ix.get(opp);
     const orig=home?`${g[4]}–${g[5]}`:`${g[5]}–${g[4]}`;
-    return `<tr class="${edited?'edited':''}" data-i="${r.i}" data-home="${home?1:0}"><td style="white-space:nowrap">${esc((d=>MON[d.getMonth()]+' '+d.getDate())(hDate(g[1])))}${g[7]?`<small>${esc(g[11]||'Bowl')}</small>`:''}</td><td>${g[6]?'vs':home?'vs':'at'} ${hLogo(opp,20)}${oi!==undefined?`<small class="rk">#${sCur.rank[oi]}</small> `:''}${esc(hName(opp))}</td><td class="sc2"><span class="res ${res==='W'?'up':res==='L'?'down':''}">${res}</span><input type="number" min="0" max="250" inputmode="numeric" class="su" value="${us}" aria-label="${esc(hName(me))} points"><span>–</span><input type="number" min="0" max="250" inputmode="numeric" class="st" value="${th}" aria-label="${esc(hName(opp))} points"></td><td><button class="flip" title="Swap the score">Flip</button>${edited?`<button class="undo" title="Back to the real score, ${orig}">Undo</button><small>real ${orig}${isOT(r.i)?' (OT)':''}</small>`:isOT(r.i)?`<small>${sNoOT?'really '+(home?(g[4]>g[5]?'W':'L'):(g[5]>g[4]?'W':'L'))+' '+orig+' in OT':'overtime'}</small>`:''}</td></tr>`}).join('')+'</tbody>';
+    return `<tr class="${edited?'edited':''}" data-i="${r.i}" data-home="${home?1:0}"><td style="white-space:nowrap">${esc((d=>MON[d.getMonth()]+' '+d.getDate())(hDate(g[1])))}${g[7]?`<small>${esc(g[11]||'Bowl')}</small>`:''}</td><td>${g[6]?'vs':home?'vs':'at'} ${hLogo(opp,20)}${oi!==undefined?`<small class="rk">#${sCur.rank[oi]}</small> `:''}${esc(hName(opp))}${(home?g[15]:g[14])?`<small>AP #${home?g[15]:g[14]} at the time</small>`:''}</td><td class="sc2"><span class="res ${res==='W'?'up':res==='L'?'down':''}">${res}</span><input type="number" min="0" max="250" inputmode="numeric" class="su" value="${us}" aria-label="${esc(hName(me))} points"><span>–</span><input type="number" min="0" max="250" inputmode="numeric" class="st" value="${th}" aria-label="${esc(hName(opp))} points"></td><td><button class="flip" title="Swap the score">Flip</button>${edited?`<button class="undo" title="Back to the real score, ${orig}">Undo</button><small>real ${orig}${isOT(r.i)?' (OT)':''}</small>`:isOT(r.i)?`<small>${sNoOT?'really '+(home?(g[4]>g[5]?'W':'L'):(g[5]>g[4]?'W':'L'))+' '+orig+' in OT':'overtime'}</small>`:''}</td></tr>`}).join('')+'</tbody>';
 }
 function setScore(i,home,us,th){const g=HI.games[i];const v=home?[us,th]:[th,us];if(v[0]===g[4]&&v[1]===g[5])sEdits.delete(i);else sEdits.set(i,v);sSim=null;$('sSimOut').innerHTML='';$('sSimNote').textContent=sEdits.size?'Results changed since the last replay. Run it again to include them.':'';sSave();recompute()}
 $('sSched').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const us=Math.max(0,Math.round(+tr.querySelector('.su').value||0)),th=Math.max(0,Math.round(+tr.querySelector('.st').value||0));setScore(+tr.dataset.i,tr.dataset.home==='1',us,th)});
