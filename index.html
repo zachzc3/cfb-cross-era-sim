@@ -135,6 +135,7 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .bm.bye{border-style:dashed;display:flex;align-items:center;gap:6px}.bm.bye .pt{flex:1}.byl{color:var(--mute);font-size:12px}
 .bkch{display:flex;align-items:center;gap:10px;font-size:18px;padding:12px;border:2px solid var(--acc)}
 .bkch small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+#rsSched tr.newg td{background:color-mix(in srgb,var(--acc) 7%,transparent)}#rsSched tr.byer td{padding-top:4px;padding-bottom:4px}
 #rsSimOut td,#rsSimOut th,#rsSched td,#rsSched th{vertical-align:top;text-align:start}#rsSimOut .n,#rsSched .n{text-align:end;font-variant-numeric:tabular-nums}#rsSched small{display:block;color:var(--mute);font-size:12px}
 .rlc{border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-height:96px;background:var(--card);transition:background .15s,border-color .15s}
 .rlc.lab{border-style:dashed;border-width:2px}
@@ -3203,12 +3204,25 @@ function rsBuild(){
   for(const t of teams){let over=(cnt[t]||0)-(tot[t]||0);if(over<=0)continue;const op=g=>g.h===t?g.a:g.h,sc=g=>(top.has(op(g))?0:2)+((cnt[op(g)]||0)>(tot[op(g)]||0)?1:0);
     for(const g of games.filter(g=>!g.cut&&!g.conf&&(g.h===t||g.a===t)).sort((p,q)=>sc(q)-sc(p)||(q.day||0)-(p.day||0))){if(over<=0)break;g.cut=true;cnt[g.h]--;cnt[g.a]--;over--}}
   const hfa=(M&&M.hfaElo)||55,eo=id=>top.has(id)?E(id):(rlE(id,y)??1250),G=games.filter(g=>!g.cut),ew={},ng={};
+  /* the calendar: weeks run Saturday to Saturday from the season's first game. Each new game goes in a week both teams have open,
+     first the weeks their dropped games left open, conference games toward the back of the season, the hardest games to fit first */
+  const days=RG.map(g=>g[1]),d0=days.length?Math.min(...days):0,sat0=d0-((hDate(d0).getDay()+1)%7),wk=d=>Math.round((d-sat0)/7);
+  const wMax=days.length?Math.max(...days.map(wk)):14,busy={},freed={},put=(t,w)=>(busy[t]??=new Set()).add(w);
+  for(const g of G)if(g.day!=null){const w=wk(g.day);g.wk=w;put(g.h,w);put(g.a,w)}
+  for(const g of [...dropped.filter(g=>g.out),...games.filter(g=>g.cut&&g.g).map(g=>g.g)])for(const t of [g[2],g[3]])(freed[t]??=new Set()).add(wk(g[1]));
+  const open=(g,lo,hi)=>{const o=[];for(let w=lo;w<=hi;w++)if(!(busy[g.h]&&busy[g.h].has(w))&&!(busy[g.a]&&busy[g.a].has(w)))o.push(w);return o};
+  let left=G.filter(g=>g.dummy);
+  while(left.length){const opt=left.map(g=>[g,open(g,0,wMax)]).sort((p,q)=>p[1].length-q[1].length),[g,o]=opt[0];left=left.filter(x=>x!==g);
+    let ws=o.length?o:open(g,-1,wMax+1);if(!ws.length){g.day=null;continue}
+    const sc=w=>((freed[g.h]&&freed[g.h].has(w))?3:0)+((freed[g.a]&&freed[g.a].has(w))?3:0)+(w>=wMax*.4?2:0)+((rlHash(g.h+g.a+w)%100)/1000);
+    const w=ws.slice().sort((p,q)=>sc(q)-sc(p))[0];g.wk=w;g.day=sat0+7*w;put(g.h,w);put(g.a,w)}
+  for(const g of G)if(g.wk==null&&g.day!=null)g.wk=wk(g.day);
   for(const g of G){g.d=eo(g.h)-eo(g.a)+(g.n?0:hfa);g.p=1/(1+Math.pow(10,-g.d/400));for(const [t,q] of [[g.h,g.p],[g.a,1-g.p]]){ew[t]=(ew[t]||0)+q;ng[t]=(ng[t]||0)+1}}
   let tt=0,tn=0;for(const g of RG){tt+=g[4]+g[5];tn++}
   const avgE=k=>{const m=memOf(k);return m.reduce((a,i)=>a+E(i),0)/m.length};
   confs.sort((p,q)=>avgE(q)-avgE(p));
   const gp=teams.map(t=>ng[t]||0).sort((p,q)=>p-q),minG=Math.max(1,gp[gp.length>>1]/2);
-  rsM={key,y,use,R,S,AC,NC,E,teams,top,confs,memOf,avgE,chg,G,games,dropped,tgt,real,ew,ng,minG,avgT:tn?tt/tn:45,ties:y<1996,mv:use?R.mv:[]};
+  rsM={key,y,use,R,S,AC,NC,E,teams,w0:0,wMax,sat0,top,confs,memOf,avgE,chg,G,games,dropped,tgt,real,ew,ng,minG,avgT:tn?tt/tn:45,ties:y<1996,mv:use?R.mv:[]};
   if(!rsSt.t||!top.has(rsSt.t))rsSt.t=(rsM.mv.find(m=>top.has(m.id)&&m.y<=y)||{}).id||teams.slice().sort((p,q)=>E(q)-E(p))[0];
   $('rsTeam').innerHTML=teams.slice().sort((p,q)=>bName(p).localeCompare(bName(q))).map(t=>`<option value="${esc(t)}">${esc(bName(t))}</option>`).join('');
   rsSave();renderRS()}
@@ -3290,11 +3304,17 @@ function renderRSSched(){
   const r=rsM.real[t]||[0,0,0],m=rsM.mv.length&&rlActive(t,y,rsM.mv),k=NC[t];
   const lost=[...dropped.filter(g=>g.out&&(g[2]===t||g[3]===t)),...games.filter(g=>g.cut&&g.g&&(g.h===t||g.a===t)).map(g=>g.g)];
   $('rsSH').innerHTML=`${hLogo(t,40,'blogo')}<div><h2 style="margin:0">${esc(bName(t))} ${y}</h2><div class="note" style="margin:0">${esc(rsName(k))}${m&&m.to!=='*'?` (moved from ${esc(rsName(AC[t]||null))})`:''} · Elo ${Math.round(E(t))} · really ${rsR(...r)} · expected ${(rsM.ew[t]||0).toFixed(1)}–${((rsM.ng[t]||0)-(rsM.ew[t]||0)).toFixed(1)}${O?` · this time <b>${rsR(O.W[t],O.L[t],O.T[t])}</b>`:''}</div></div>`;
-  $('rsSN').textContent=`${mine.length} games: ${mine.filter(([g])=>g.g&&!g.was).length} from the real schedule${mine.some(([g])=>g.dummy)?`, ${mine.filter(([g])=>g.dummy).length} new conference game${mine.filter(([g])=>g.dummy).length>1?'s':''}`:''}${mine.some(([g])=>g.was)?`, ${mine.filter(([g])=>g.was).length} against old conference-mates kept to fill the season`:''}.${lost.length?` Dropped from the real schedule: ${lost.map(g=>esc(bName(g[2]===t?g[3]:g[2]))).join(', ')}.`:''}`;
-  $('rsSched').innerHTML='<thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th class="n">Win chance</th>'+(O?'<th>Result</th>':'')+'</tr></thead><tbody>'+mine.map(([g,i])=>{const home=g.h===t,o=home?g.a:g.h,p=home?g.p:1-g.p;
+  $('rsSN').textContent=`${mine.length} games: ${mine.filter(([g])=>g.g&&!g.was).length} from the real schedule${mine.some(([g])=>g.dummy)?`, ${mine.filter(([g])=>g.dummy).length} new conference game${mine.filter(([g])=>g.dummy).length>1?'s':''}`:''}${mine.some(([g])=>g.dummy)?' (placed in weeks both teams have open, first the weeks the dropped games left)':''}${mine.some(([g])=>g.was)?`, ${mine.filter(([g])=>g.was).length} against old conference-mates kept to fill the season`:''}.${lost.length?` Dropped from the real schedule: ${lost.map(g=>esc(bName(g[2]===t?g[3]:g[2]))).join(', ')}.`:''}`;
+  const wks=mine.map(([g])=>g.wk).filter(w=>w!=null),lo=wks.length?Math.min(...wks):0,hi=wks.length?Math.max(...wks):-1,seq=[];
+  for(let w=lo;w<=hi;w++){const here=mine.filter(([g])=>g.wk===w);if(here.length)seq.push(...here);else seq.push(['bye',w])}
+  for(const x of mine)if(x[0].wk==null)seq.push(x);
+  const wl=w=>`<b>Week ${w+1}</b>`,dl=d=>esc((x=>MON[x.getMonth()]+' '+x.getDate())(hDate(d)));
+  $('rsSched').innerHTML='<thead><tr><th>Week</th><th>Opponent</th><th>Game</th><th class="n">Win chance</th>'+(O?'<th>Result</th>':'')+'</tr></thead><tbody>'+seq.map(([g,i])=>{if(g==='bye')return `<tr class="byer"><td style="white-space:nowrap">${wl(i)}<small>${dl(sat0w(i))}</small></td><td colspan="${O?4:3}" style="color:var(--mute)">Open date</td></tr>`;
+    const home=g.h===t,o=home?g.a:g.h,p=home?g.p:1-g.p;
     const typ=g.conf?(g.dummy?'Conference · new':'Conference'):g.was?'Non-conference · was a conference game':'Non-conference';
     let res='';if(O){const [hs,as,ot]=O.res[i],us=home?hs:as,th=home?as:hs;res=`<td><span class="res ${us>th?'up':us<th?'down':''}">${us>th?'W':us<th?'L':'T'}</span> ${us}–${th}${ot?' <small style="display:inline">OT</small>':''}</td>`}
-    return `<tr><td style="white-space:nowrap">${g.day!=null?esc((d=>MON[d.getMonth()]+' '+d.getDate())(hDate(g.day))):'<small style="display:inline">new</small>'}</td><td>${g.n?'vs':home?'vs':'at'} ${hLogo(o,20)} ${esc(bName(o))}<small>${top.has(o)?`${esc(rsName(NC[o]))} · Elo ${Math.round(E(o))}`:'lower division'}</small></td><td>${typ}</td><td class="n">${rsPc(p)}</td>${res}</tr>`}).join('')+'</tbody>'}
+    return `<tr${g.dummy?' class="newg"':''}><td style="white-space:nowrap">${g.wk!=null?wl(g.wk):'—'}<small>${g.day!=null?dl(g.day):'no open week'}</small></td><td>${g.n?'vs':home?'vs':'at'} ${hLogo(o,20)} ${esc(bName(o))}<small>${top.has(o)?`${esc(rsName(NC[o]))} · Elo ${Math.round(E(o))}`:'lower division'}</small></td><td>${typ}</td><td class="n">${rsPc(p)}</td>${res}</tr>`}).join('')+'</tbody>'}
+const sat0w=w=>rsM.sat0+7*w;
 function renderRSSim(){
   const Sm=rsSim,f=rsF();
   if(!Sm){$('rsSimN').textContent=rsBusy?'':'Simulate the season to see each team’s chances: its expected wins, how often it wins its conference, makes the '+(f==='poll'?'top 4':'postseason field')+' and wins it all.';$('rsSimOut').innerHTML='';return}
