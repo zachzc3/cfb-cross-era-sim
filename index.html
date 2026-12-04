@@ -62,7 +62,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-o
 .facts span{font-size:13px;color:#a9adb3}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:26px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
-.zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px;min-height:34px}.zbar button{min-height:32px;font-size:13.5px;padding:0 12px}#hApSvg{touch-action:pan-y;cursor:crosshair}
+.zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px;min-height:34px}.zbar button{min-height:32px;font-size:13.5px;padding:0 12px}#hApNav{display:block;width:100%;height:58px;margin-top:4px;touch-action:none;cursor:grab;user-select:none}#hApNav:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -272,7 +272,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><p class="note">Wins above the line, losses below. A gold trophy is a national title the NCAA recognizes; a bronze one is a title the school claims that the NCAA list doesn’t include. Hover a season for its coach and its bowl or playoff games.</p></div>
-<div class="card" style="margin-top:20px" id="hApCard"><h2>Polls</h2><div class="prow"><div class="seg" id="hPoll"><button data-v="ap">AP poll</button><button data-v="coaches">Coaches Poll</button><button data-v="harris">Harris</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button><button data-v="litk">Litkenhous</button><button data-v="williamson">Williamson</button><button data-v="fwaa">FWAA</button><button data-v="ins">INS</button><button data-v="nff">UPI/NFF</button><button data-v="fnews">Football News</button><button data-v="tsn">Sporting News</button></div><button class="moreP" aria-pressed="false"></button></div><p class="note" id="hApSum" style="margin:0 0 6px"></p><div class="note zbar" id="hApZoom"></div><div class="fig" id="hApFig" style="min-height:230px"><svg id="hApSvg" role="img" aria-label="AP poll rank by season"></svg><div class="tip" id="hApTip" hidden></div></div><p class="note" id="hApNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hApTbl"></table></div></details></div>
+<div class="card" style="margin-top:20px" id="hApCard"><h2>Polls</h2><div class="prow"><div class="seg" id="hPoll"><button data-v="ap">AP poll</button><button data-v="coaches">Coaches Poll</button><button data-v="harris">Harris</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button><button data-v="litk">Litkenhous</button><button data-v="williamson">Williamson</button><button data-v="fwaa">FWAA</button><button data-v="ins">INS</button><button data-v="nff">UPI/NFF</button><button data-v="fnews">Football News</button><button data-v="tsn">Sporting News</button></div><button class="moreP" aria-pressed="false"></button></div><p class="note" id="hApSum" style="margin:0 0 6px"></p><div class="note zbar" id="hApZoom"></div><div class="fig" id="hApFig" style="min-height:230px"><svg id="hApSvg" role="img" aria-label="AP poll rank by season"></svg><div class="tip" id="hApTip" hidden></div></div><svg id="hApNav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note" id="hApNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hApTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hPtsCard"><h2>Points by season</h2><div class="seg" id="hPtsMode" style="margin-bottom:8px"><button data-v="pa">Scored and allowed</button><button data-v="d">Point differential</button></div><p class="note" id="hPtsSum" style="margin:0 0 6px"></p><div class="fig" id="hPtsFig" style="min-height:230px"><svg id="hPtsSvg" role="img" aria-label="Points scored and allowed per game by season"></svg><div class="tip" id="hPtsTip" hidden></div></div><p class="note" id="hPtsNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hPtsTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hDrawCard"><h2>Biggest road draws</h2><p id="hDrawSum" style="margin:0 0 10px"></p><div class="two"><div><h3 class="sub">Every team as the visitor</h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawTbl"></table></div></div><div><h3 class="sub" id="hDrawGH"></h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawGames"></table></div></div></div><p class="note" id="hDrawNote"></p></div>
 <div class="card" style="margin-top:20px" id="hAttCard"><h2>Average home attendance</h2><p class="note" id="hAttSum" style="margin:0 0 6px"></p><div class="fig" id="hAttFig" style="min-height:210px"><svg id="hAttSvg" role="img" aria-label="Average home attendance by season"></svg><div class="tip" id="hAttTip" hidden></div></div><p class="note" id="hAttNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hAttTbl"></table></div></details></div>
@@ -939,16 +939,41 @@ function drawAPWeeks(c,P,Z){
     tipAt(fig,tp,sx,e.clientY-b.top,`<b>${p.y} · ${esc(p.l)}</b>: ${p.r?'#'+p.r:'not ranked'}`)};
   s.onpointerleave=()=>{tp.hidden=true;const h=document.getElementById('apHot');if(h)h.setAttribute('visibility','hidden')};
 }
-{const sv=$('hApSvg'),fx=e=>e.clientX-sv.getBoundingClientRect().left,redraw=()=>{if(HI&&hTeam)drawAP(hColor(hTeam))};
-  sv.addEventListener('pointerdown',e=>{if(sv._map&&e.button===0)hDrag={x0:fx(e),x1:fx(e)}});
-  sv.addEventListener('pointermove',e=>{if(!hDrag)return;hDrag.x1=fx(e);const r=document.getElementById('apSel');if(!r)return;const a=Math.min(hDrag.x0,hDrag.x1),w=Math.abs(hDrag.x1-hDrag.x0);
-    if(w>8){r.setAttribute('x',a);r.setAttribute('width',w);r.setAttribute('visibility','visible');$('hApTip').hidden=true}});
-  addEventListener('pointerup',()=>{if(!hDrag)return;const d=hDrag;hDrag=null;const r=document.getElementById('apSel');if(r)r.setAttribute('visibility','hidden');
-    if(Math.abs(d.x1-d.x0)>8&&sv._map){const a=sv._map(Math.min(d.x0,d.x1)),b=sv._map(Math.max(d.x0,d.x1));hZoom=[Math.min(a,b),Math.max(a,b)];redraw()}});
-  addEventListener('pointercancel',()=>{hDrag=null});
-  sv.addEventListener('dblclick',e=>{if(!sv._map)return;const y=sv._map(fx(e));hZoom=[y,y];redraw()});
-  $('hApZoom').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z;
-    if(z==='out')hZoom=null;else if(hZoom){const w=hZoom[1]-hZoom[0];hZoom=z==='prev'?[hZoom[0]-w-1,hZoom[0]-1]:[hZoom[1]+1,hZoom[1]+w+1]}redraw()})}
+const AP_WEEKS=30;   /* a window this many seasons or narrower shows every week */
+function drawNav(c,y0,y1,R,V){
+  const s=$('hApNav'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pl=34,pr0=8,iw=W-pl-pr0,n=y1-y0+1,bw=iw/n,X=y=>pl+(y-y0)*bw,top=4,bot=H-18,Y=r=>top+(r-1)/24*(bot-top-6);let o='',d='',on=false;
+  o+=`<rect x="${pl}" y="0" width="${iw}" height="${bot+2}" rx="5" fill="currentColor" opacity=".05"/>`;
+  for(let y=y0;y<=y1;y++){const r=R(y),v=r&&r[3]>0?Y(r[3]):bot-2;d+=(on?'L':'M')+(X(y)+bw/2).toFixed(1)+','+v.toFixed(1);on=true}
+  o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.3" stroke-linejoin="round" opacity=".75"/>`;
+  const st=yearStep(bw)*(bw<8?2:1);for(let y=y0;y<=y1;y++)if(y%st===0)o+=`<text x="${X(y)+bw/2}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${y}</text>`;
+  const a=X(V[0]),b=X(V[1])+bw;
+  o+=`<rect x="${pl}" y="0" width="${Math.max(0,a-pl)}" height="${bot+2}" style="fill:var(--card)" opacity=".72"/><rect x="${b}" y="0" width="${Math.max(0,pl+iw-b)}" height="${bot+2}" style="fill:var(--card)" opacity=".72"/>`;
+  o+=`<rect x="${a}" y="1" width="${b-a}" height="${bot}" rx="4" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-width="1.5"/>`;
+  for(const x of [a,b])o+=`<rect x="${x-4}" y="${bot/2-11}" width="8" height="22" rx="3" fill="${c}"/><line x1="${x-1}" x2="${x-1}" y1="${bot/2-5}" y2="${bot/2+5}" stroke="#fff" opacity=".8"/><line x1="${x+1}" x2="${x+1}" y1="${bot/2-5}" y2="${bot/2+5}" stroke="#fff" opacity=".8"/>`;
+  s.innerHTML=o;s._g={pl,bw,y0,y1,a,b};s.setAttribute('aria-valuetext',`${V[0]} to ${V[1]}`);
+}
+{const sv=$('hApSvg'),nav=$('hApNav'),fx=(el,e)=>e.clientX-el.getBoundingClientRect().left;let raf=0,nd=null;
+  const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(HI&&hTeam)drawAP(hColor(hTeam))})};
+  const setZ=(a,b)=>{const g=nav._g;a=Math.max(g.y0,Math.min(g.y1,a));b=Math.max(a,Math.min(g.y1,b));const z=a===g.y0&&b===g.y1?null:[a,b];if(String(z)!==String(hZoom)){hZoom=z;redraw()}};
+  const cur=()=>{const g=nav._g;return hZoom?[Math.max(hZoom[0],g.y0),Math.min(hZoom[1],g.y1)]:[g.y0,g.y1]};
+  const yAt=x=>{const g=nav._g;return Math.max(g.y0,Math.min(g.y1,g.y0+Math.floor((x-g.pl)/g.bw)))};
+  const modeAt=(x,t)=>{const g=nav._g,h=t==='touch'?16:10,nl=Math.abs(x-g.a)<=h,nr=Math.abs(x-g.b)<=h;return nl&&nr?'lr':nl?'l':nr?'r':x>g.a&&x<g.b?'pan':'new'};
+  nav.addEventListener('pointerdown',e=>{if(!nav._g||e.button>0)return;const x=fx(nav,e);nd={m:modeAt(x,e.pointerType),x0:x,V:cur(),y:yAt(x),moved:false};nav.setPointerCapture(e.pointerId);nav.style.cursor=nd.m==='pan'?'grabbing':nd.m==='new'?'crosshair':'ew-resize';e.preventDefault()});
+  nav.addEventListener('pointermove',e=>{const x=fx(nav,e);if(!nd){if(nav._g){const m=modeAt(x,e.pointerType);nav.style.cursor=m==='pan'?'grab':m==='new'?'pointer':'ew-resize'}return}
+    const g=nav._g,dy=Math.round((x-nd.x0)/g.bw),[a,b]=nd.V;if(Math.abs(x-nd.x0)>3)nd.moved=true;if(!nd.moved)return;if(nd.m==='lr')nd.m=x>nd.x0?'r':'l';   /* both edges under the finger: go by the drag's direction */
+    if(nd.m==='l')setZ(Math.min(a+dy,b),b);else if(nd.m==='r')setZ(a,Math.max(b+dy,a));
+    else if(nd.m==='pan'){const w=b-a,s0=Math.max(g.y0,Math.min(g.y1-w,a+dy));setZ(s0,s0+w)}
+    else{const y=yAt(x);setZ(Math.min(nd.y,y),Math.max(nd.y,y))}});
+  const end=()=>{if(!nd)return;if(!nd.moved&&nd.m!=='l'&&nd.m!=='r'&&nd.m!=='lr')setZ(nd.y,nd.y);nd=null;nav.style.cursor=''};
+  nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',()=>{nd=null});
+  nav.addEventListener('keydown',e=>{if(!nav._g)return;const [a,b]=cur(),k=e.key;
+    if(k==='ArrowLeft'||k==='ArrowRight'){const d=k==='ArrowLeft'?-1:1;if(hZoom)setZ(a+d,b+d);e.preventDefault()}
+    else if(k==='+'||k==='='){if(b>a)setZ(a+(b-a>1?1:0),b-1);e.preventDefault()}else if(k==='-'||k==='_'){setZ(a-1,b+1);e.preventDefault()}
+    else if(k==='Escape'){hZoom=null;redraw()}});
+  sv.addEventListener('dblclick',e=>{if(!sv._map)return;const y=sv._map(fx(sv,e));hZoom=[y,y];redraw()});
+  $('hApZoom').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;hZoom=null;redraw()});
+  new ResizeObserver(()=>{if(HI&&hTeam&&nav.clientWidth)redraw()}).observe(nav)}
 function drawAP(c){
   for(const b of $('hPoll').children)b.setAttribute('aria-pressed',b.dataset.v===hPoll);
   if(hPoll!=='ap'&&!PW){loadPW().then(()=>{if(hTeam)drawAP(hColor(hTeam))});return}
@@ -961,25 +986,28 @@ function drawAP(c){
   $('hApSum').innerHTML=rk.length?`${PNAME[P]}: ranked in <b>${rk.length}</b> of ${yrs.length} seasons · Finished #1 <b>${no1}</b> time${no1===1?'':'s'} · Finished in the top 10 <b>${t10}</b> times · <b>${wk}</b> weeks in the poll`:`Never in the ${PNAME[P]} in ${y0===y1?y0:y0+'–'+y1}.`;
   const W=s.clientWidth,H=s.clientHeight;
   if(hZoom&&!PW){loadPW().then(()=>{if(hTeam)drawAP(hColor(hTeam))});return}
-  const Z=hZoom&&[Math.max(hZoom[0],y0),Math.min(hZoom[1],y1)],zoomed=!!(Z&&Z[0]<=Z[1]);
-  $('hApZoom').innerHTML=zoomed?`<span>Every week of <b>${Z[0]===Z[1]?Z[0]:Z[0]+'–'+Z[1]}</b>. Drag to zoom in further.</span>${Z[0]>y0?'<button data-z="prev" aria-label="Earlier seasons">‹ Earlier</button>':''}${Z[1]<y1?'<button data-z="next" aria-label="Later seasons">Later ›</button>':''}<button data-z="out">Zoom out</button>`:'<span>Drag across the chart, or double-click a season, to zoom in and see every week.</span>';
+  let V=hZoom?[Math.max(hZoom[0],y0),Math.min(hZoom[1],y1)]:[y0,y1];if(V[0]>V[1])V=[y0,y1];
+  const Z=V,zoomed=!!hZoom&&V[1]-V[0]<AP_WEEKS,vy=[];for(let y=V[0];y<=V[1];y++)vy.push(y);
+  const lbl=V[0]===V[1]?V[0]:V[0]+'–'+V[1];
+  $('hApZoom').innerHTML=`<span>${zoomed?`Every week of <b>${lbl}</b>`:`<b>${lbl}</b>, season by season`}. Drag the timeline’s edges to zoom ${zoomed?'in or out':'in to every week'}, drag the window to move it, or tap a season on it.</span>${hZoom?'<button data-z="out">Zoom out</button>':''}`;
   if(W&&zoomed)drawAPWeeks(c,P,Z);
-  else if(W){const pl=34,pr0=8,pt=10,pb=26,iw=W-pl-pr0,ih=H-pt-pb,bw=iw/yrs.length,cx=i=>pl+i*bw+bw/2,top=25,nrY=pt+ih,Y=r=>pt+(r-1)/(top-1)*(ih-22);let o=apAxes(W,H,pl,pr0,pt,ih,Y,nrY);
-    s._map=x=>yrs[Math.max(0,Math.min(yrs.length-1,Math.floor((x-pl)/bw)))];
-    const step=yearStep(bw);yrs.forEach((y,i)=>{if(y%step===0||step===1)o+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${step===1&&bw<34?"’"+String(y).slice(2):y}</text>`});
-    yrs.forEach((y,i)=>{const r=R(y);if(r&&r[4]>0&&r[5]>0)o+=`<line x1="${cx(i)}" x2="${cx(i)}" y1="${Y(r[4])}" y2="${Y(r[5])}" stroke="${c}" stroke-width="${Math.max(1.5,Math.min(6,bw*.45))}" stroke-linecap="round" opacity=".22"/>`});
+  else if(W){const pl=34,pr0=8,pt=10,pb=26,iw=W-pl-pr0,ih=H-pt-pb,bw=iw/vy.length,cx=i=>pl+i*bw+bw/2,top=25,nrY=pt+ih,Y=r=>pt+(r-1)/(top-1)*(ih-22);let o=apAxes(W,H,pl,pr0,pt,ih,Y,nrY);
+    s._map=x=>vy[Math.max(0,Math.min(vy.length-1,Math.floor((x-pl)/bw)))];
+    const step=yearStep(bw);vy.forEach((y,i)=>{if(y%step===0||step===1)o+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${step===1&&bw<34?"’"+String(y).slice(2):y}</text>`});
+    vy.forEach((y,i)=>{const r=R(y);if(r&&r[4]>0&&r[5]>0)o+=`<line x1="${cx(i)}" x2="${cx(i)}" y1="${Y(r[4])}" y2="${Y(r[5])}" stroke="${c}" stroke-width="${Math.max(1.5,Math.min(6,bw*.45))}" stroke-linecap="round" opacity=".22"/>`});
     let path='',on=false;const fy=y=>{const r=R(y);return r&&r[3]>0?Y(r[3]):r&&r[3]<0?null:nrY-6};
-    yrs.forEach((y,i)=>{const v=fy(y);if(v===null){on=false;return}path+=(on?'L':'M')+cx(i)+','+v;on=true});
+    vy.forEach((y,i)=>{const v=fy(y);if(v===null){on=false;return}path+=(on?'L':'M')+cx(i)+','+v;on=true});
     o+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" opacity=".85"/>`;
-    yrs.forEach((y,i)=>{const r=R(y);if(r&&r[3]>0)o+=`<circle cx="${cx(i)}" cy="${Y(r[3])}" r="${r[3]===1?4.5:bw>=7?3:2.2}" fill="${c}"${r[3]===1?' stroke="#e0a812" stroke-width="2"':''}/>`;
+    vy.forEach((y,i)=>{const r=R(y);if(r&&r[3]>0)o+=`<circle cx="${cx(i)}" cy="${Y(r[3])}" r="${r[3]===1?4.5:bw>=7?3:2.2}" fill="${c}"${r[3]===1?' stroke="#e0a812" stroke-width="2"':''}/>`;
       if(r&&r[2]>0&&bw>=7)o+=`<circle cx="${cx(i)}" cy="${Y(r[2])}" r="2.6" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/>`});
     o+=`<line id="apHot" y1="${pt}" y2="${pt+ih}" stroke="currentColor" opacity=".35" visibility="hidden"/><rect id="apSel" y="${pt}" height="${ih}" fill="currentColor" opacity=".12" visibility="hidden"/><rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/>`;s.innerHTML=o;
-    s.onpointermove=s.onpointerdown=e=>{if(hDrag&&Math.abs(hDrag.x1-hDrag.x0)>8){tp.hidden=true;return}const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,i=Math.floor((sx-pl)/bw),h=document.getElementById('apHot');if(i<0||i>=yrs.length){tp.hidden=true;h.setAttribute('visibility','hidden');return}
-      const y=yrs[i],r=R(y);h.setAttribute('x1',cx(i));h.setAttribute('x2',cx(i));h.setAttribute('visibility','visible');
+    s.onpointermove=s.onpointerdown=e=>{if(hDrag&&Math.abs(hDrag.x1-hDrag.x0)>8){tp.hidden=true;return}const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,i=Math.floor((sx-pl)/bw),h=document.getElementById('apHot');if(i<0||i>=vy.length){tp.hidden=true;h.setAttribute('visibility','hidden');return}
+      const y=vy[i],r=R(y);h.setAttribute('x1',cx(i));h.setAttribute('x2',cx(i));h.setAttribute('visibility','visible');
       tipAt(fig,tp,sx,e.clientY-b.top,r?`<b>${y}</b>: final <b>${pr(r[3])}</b>${r[1]>1?`<br>Preseason ${r[2]>0?'#'+r[2]:y<1950?'no poll':'NR'} · High #${r[4]} · Low #${r[5]}`:''}<br>${r[1]>1?`Ranked in ${r[0]} of ${r[1]} polls`:'Final poll only on record'} (top ${CO?pollTop(P,y):maxR(y)})`:`<b>${y}</b>: never ranked`)};
     s.onpointerleave=()=>{tp.hidden=true;const h=document.getElementById('apHot');if(h)h.setAttribute('visibility','hidden')}}
+  if(W)drawNav(c,y0,y1,R,V);
   $('hApNote').textContent=EXTRA.includes(P)?`Dots are the ${PNAME[P]}’s final ranking: ${PABOUT[P]}. Only its top 25 is used. Data: Wikipedia’s yearly rankings articles. Hover or tap a season.`:P==='harris'?`Dots are the final Harris Interactive Poll, released before the bowl games, hollow circles its first poll, and the shaded bar runs from the season’s highest to lowest spot. The Harris Poll was a panel of former players, coaches, administrators and media picked by Harris Interactive; it ran from 2005 to 2013, starting in late September, and made up a third of the BCS standings. Data: Wikipedia’s yearly rankings articles. Hover or tap a season.`:P==='cfp'?`Dots are the College Football Playoff selection committee’s final ranking, released on selection day before the playoff, and the shaded bar runs from the season’s highest to lowest spot. The committee ranks 25 teams weekly from late October or early November. The current season shows its latest ranking until selection day. Data: CollegeFootballData. Hover or tap a season.`:P==='bcs'?`Dots are the final BCS standings, released before the bowl games; the shaded bar runs from the season’s highest to lowest spot. The BCS standings came out weekly from mid-October, combining the polls and computer rankings to pick the title-game matchup, and ranked 15 teams through 2002 (more in some 1998 weeks) and 25 from 2003. Data: Wikipedia’s yearly rankings articles. Hover or tap a season.`:CO?`Dots are the final Coaches Poll (United Press 1950–57, UPI to 1990, then USA Today), hollow circles the preseason poll, and the shaded bar runs from the season’s highest to lowest ranking. Every week is on record from 1975 (plus 1970 and 1972); earlier seasons have only the final poll. Data: CollegeFootballData (2001–) and Wikipedia’s yearly rankings articles. Hover or tap a season.`:`Dots are the final AP poll, hollow circles the preseason poll (from 1950), and the shaded bar runs from the season’s highest to lowest ranking. The poll ranked 20 teams in 1936–60 and 1968–88, 10 in 1961–67 and 25 since 1989. Data: College Poll Archive (collegepollarchive.com), with any team not covered there filled in from the final AP poll and its AP rank going into each game. Hover or tap a season.`;
-  if(zoomed)$('hApNote').textContent=`Zoomed in: each point is one ${PNAME[P]} release, a gold ring marks #1, and the dashed NR line is a week out of the poll. Weekly polls come from CollegeFootballData and Wikipedia’s yearly rankings articles; seasons with only a final ranking on record show a single point. Hover or tap a week.`;
+  if(zoomed)$('hApNote').textContent=`Zoomed in to ${AP_WEEKS} seasons or fewer: each point is one ${PNAME[P]} release, a gold ring marks #1, and the dashed NR line is a week out of the poll. Weekly polls come from CollegeFootballData and Wikipedia’s yearly rankings articles; seasons with only a final ranking on record show a single point. Hover or tap a week.`;
   $('hApTbl').innerHTML='<thead><tr><th>Season</th><th>Preseason</th><th>Final</th><th>High</th><th>Low</th><th>Weeks ranked</th></tr></thead><tbody>'+
     rk.slice().reverse().map(y=>{const r=R(y);return `<tr><td>${y}</td><td>${r[2]>0?'#'+r[2]:y<1950?'—':'NR'}</td><td><b>${pr(r[3])}</b></td><td>${r[1]>1?'#'+r[4]:'—'}</td><td>${r[1]>1?'#'+r[5]:'—'}</td><td>${r[1]>1?r[0]+' of '+r[1]:'final only'}</td></tr>`}).join('')+'</tbody>';
 }
