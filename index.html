@@ -110,6 +110,19 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .mfig{min-height:300px}.mfig svg .pt{cursor:pointer}
 /* realignment lab: conference bins of team marbles */
 .rlb{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.rsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;align-items:start}
+.rsc{border:1px solid var(--line);border-radius:10px;padding:8px 10px 6px;background:var(--card)}
+.rsc.lab{border-style:dashed;border-width:2px}
+.rsc h3{margin:0;font-size:18px}
+.rsc .rsm{font-size:13px;color:var(--mute);margin:0 0 6px}
+.rsc table{width:100%;font-size:14px;border-collapse:collapse}
+.rsc td,.rsc th{padding:3px 4px;text-align:start;white-space:nowrap}
+.rsc td.n,.rsc th.n{text-align:end;font-variant-numeric:tabular-nums}
+.rsc tr[data-t]{cursor:pointer}.rsc tr[data-t]:hover td{background:var(--line)}
+.rsc tr.ch td{font-weight:700}.rsc tr.sel td{outline:2px solid var(--acc);outline-offset:-2px}
+.rsc .tg{font-size:11px;color:var(--acc);font-weight:600;margin-left:4px}
+.rsc .ccg{font-size:13px;color:var(--mute);margin:6px 0 2px}
+#rsSimOut td,#rsSimOut th,#rsSched td,#rsSched th{vertical-align:top;text-align:start}#rsSimOut .n,#rsSched .n{text-align:end;font-variant-numeric:tabular-nums}#rsSched small{display:block;color:var(--mute);font-size:12px}
 .rlc{border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-height:96px;background:var(--card);transition:background .15s,border-color .15s}
 .rlc.lab{border-style:dashed;border-width:2px}
 .rlc h4 .rlx{min-height:0;padding:0 6px;border:0;background:none;font-size:13px;opacity:.7}
@@ -194,7 +207,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#conferences" id="navConf">Conferences</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#conferences" id="navConf">Conferences</a><a href="#realigned" id="navRS">Realigned season</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -383,7 +396,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <p class="note" style="margin:0 0 10px" id="rlAbout"></p>
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:0 0 10px">
     <div><label>Conference pull</label><div class="seg" id="rlPull"><button data-v="0">None</button><button data-v="5">Some (5%)</button><button data-v="10">Strong (10%)</button></div></div>
-    <button id="rlReset">Undo every move</button></div>
+    <button id="rlReset">Undo every move</button><button id="rlGoRS">Play this season with these conferences →</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 10px">
     <div><label for="rlSrc">Put a conference of your own on the board</label><select id="rlSrc" style="width:auto"></select></div>
     <div><label for="rlNewN">Name</label><input id="rlNewN" style="width:220px" maxlength="40" placeholder="Its name"></div>
@@ -432,6 +445,23 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <h3 style="margin:28px 0 8px">Members</h3>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="cfMem"></table></div>
   <p class="note" style="margin-top:8px">Conference membership comes from CollegeFootballData and covers top-division members only. Renamed conferences are followed as one: the Western Conference is the Big Ten; the Pacific Coast Conference, AAWU and Pac-8/10/12 are the Pac-12; the Big 6/7/8 are the Big 12; the PCAA is the Big West. Elo is each team’s at the end of the season. Records count games as played.</p></div>
+</div></main>
+<main class="band" style="padding-top:0" id="vRS" hidden><div class="wrap">
+<div class="ectl">
+  <div><label for="rsYear">Season</label><div style="display:flex;gap:6px"><button id="rsPrev" aria-label="Previous season">‹</button><select id="rsYear" style="width:110px"></select><button id="rsNext" aria-label="Next season">›</button></div></div>
+  <div><label>Conferences</label><div class="seg" id="rsSrc" aria-label="Which conferences to play"><button data-v="1">Your realignment</button><button data-v="0">As they really were</button></div></div>
+  <div><label for="rsFmt">Postseason</label><select id="rsFmt" style="width:auto"></select></div>
+</div>
+<p class="note" id="rsStatus"></p>
+<p class="note" id="rsAbout" style="margin:8px 0 0"></p>
+<div class="ectl" style="margin-top:10px"><button id="rsOnce">Play the season once</button><button id="rsRun" class="primary">Simulate it 2,000 times</button><a href="#conferences" id="rsLab" style="align-self:center">Move teams in the realignment lab</a></div>
+<div class="card" style="margin-top:16px"><h2 id="rsCH">The conferences</h2><p class="note" id="rsCN" style="margin:0 0 10px"></p><div id="rsConfs" class="rsgrid"></div></div>
+<div class="sgrid">
+  <div class="card"><h2 id="rsPH">Postseason</h2><div id="rsPost"></div></div>
+  <div class="card" id="rsSchedCard"><div class="serhead" id="rsSH"></div><div style="margin:10px 0"><label for="rsTeam">Team</label><select id="rsTeam"></select></div><p class="note" id="rsSN" style="margin:0 0 8px"></p><div class="scroll"><table id="rsSched"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2 id="rsSimH">Simulated seasons</h2><p class="note" id="rsSimN"></p><div id="rsSimOut"></div></div>
+<p class="note" id="rsHow"></p>
 </div></main>
 <main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px"><div><label for="rvA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="rvA" style="width:auto" aria-label="First season"></select><span>to</span><select id="rvB" style="width:auto" aria-label="Last season"></select></div></div></div>
@@ -768,15 +798,16 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   bb:['Blue bloods, 1936 to now','Which programs lived at the top of the polls, and when? Every logo is a program placed by its weeks in the poll. Press play to watch the blue bloods rise and fall, and see every program’s blue-blood eras back to 1869.'],
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
   conf:['Conference power, 1869 to now','Rank the conferences in any span of seasons by their members’ Elo, national titles, AP top-10 finishes and record against everyone else, and build your own conference to see where it would stand.'],
+  rs:['A season, played your way','Pick a season and play it with the conferences from your realignment lab. Every team gets a full schedule built from its real one, then the season is played out from Elo: standings, conference title games and a playoff. Play it once, or 2,000 times for everyone’s chances.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#conferences':'conf'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vConf').hidden=v!=='conf';
-  for(const [a,k] of [['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#conferences':'conf','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';
+  for(const [a,k] of [['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='conf')loadConf();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -3089,6 +3120,170 @@ const aName=id=>(AW.teams[id]||[id])[0],aCol=id=>{const c=(AW.teams[id]||[])[1];
 const APRE=[['All-time (1936–)',1936,2026],['Playoff era (2014–)',2014,2026],['BCS era (1998–2013)',1998,2013],['Since 2000',2000,2026],['1980s',1980,1989],['1960s–70s',1960,1979]];
 const aRankOk=(r,k)=>k==='t5'?r<=5:k==='t10'?r<=10:k==='t25'?true:r===+k;
 const aRankLbl=k=>k==='t5'?'in the top 5':k==='t10'?'in the top 10':k==='t25'?'ranked':'at #'+k;
+/* ---------- Realigned season: one full season, scheduled from the lab's conferences ---------- */
+let rsSt=(()=>{const d={y:null,src:1,f:'',t:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbrs'))||{})}catch(e){return d}})();
+let rsM=null,rsOne=null,rsSim=null,rsBusy=0,rsAll=false;
+const rsSave=()=>{try{localStorage.setItem('cfbrs',JSON.stringify(rsSt))}catch(e){}};
+const RSF={poll:'No playoff: the final ranking names the champion',bcs:'Title game, #1 vs #2',p4:'4-team playoff',p8:'8-team playoff',p12:'12-team playoff',p16:'16-team playoff'},RSN={bcs:2,p4:4,p8:8,p12:12,p16:16};
+const rsEraF=y=>y<1998?'poll':y<2014?'bcs':y<2024?'p4':'p12',rsF=()=>rsSt.f&&RSF[rsSt.f]?rsSt.f:rsEraF(rsM?rsM.y:RLY1);
+const rsUse=()=>rsSt.src!==0&&rlMoves().length>0;
+const rsR=(w,l,t)=>`${w||0}–${l||0}${t?'–'+t:''}`,rsPc=x=>x>=.995?'>99%':x<.005&&x>0?'<1%':(x*100).toFixed(0)+'%';
+function loadRS(){
+  if(!CFD)$('rsStatus').textContent='Loading every game since 1869…';
+  return loadConf().then(()=>{if(!CFD){$('rsStatus').textContent='The game data could not load. Reload the page to try again.';return}$('rsStatus').textContent='';
+    if(!$('rsYear').options.length){const o=[];for(let y=RLY1;y>=1887;y--)o.push(`<option>${y}</option>`);$('rsYear').innerHTML=o.join('')}
+    rsBuild();rsHow()})}
+/* the season's schedule: real games where they still fit, new conference games where a conference changed */
+function rsBuild(){
+  const y=rsSt.y=Math.max(1887,Math.min(RLY1,+rsSt.y||RLY1)),use=rsUse(),R=use?rlRun():null,key=y+'|'+(use?R.key:'real');
+  $('rsYear').value=y;for(const x of $('rsSrc').children)x.setAttribute('aria-pressed',(x.dataset.v==='1')===use);$('rsSrc').classList.toggle('off',!rlMoves().length);
+  $('rsFmt').innerHTML=`<option value="">As in ${y}: ${esc(RSF[rsEraF(y)].replace(/:.*/,''))}</option>`+Object.entries(RSF).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('rsFmt').value=rsSt.f&&RSF[rsSt.f]?rsSt.f:'';
+  if(rsM&&rsM.key===key){renderRS();return}
+  rsOne=null;rsSim=null;
+  const S=use&&R.sets[y]?R.sets[y]:(()=>{const o={};for(const [k,G] of Object.entries(CFD.G))if(G[y])o[k]=G[y];return o})();
+  const AC=rlACOf(y),E=id=>use?R.CE(id,y):rlE(id,y),teams=Object.keys(byTeam).filter(id=>byTeam[id].s[y]),top=new Set(teams);
+  /* a conference needs two top-division members to play; a lone member is independent here */
+  const NC={};for(const [k,st] of Object.entries(S)){const m=[...st].filter(id=>top.has(id));if(m.length>=2)for(const id of m)NC[id]=k}
+  const memOf=k=>[...(S[k]||[])].filter(i=>NC[i]===k).sort();
+  const confs=Object.keys(S).filter(k=>memOf(k).length);
+  /* the real regular season: no bowls, no conference title games (labeled, or a late rematch of conference-mates) */
+  const seen=new Set(),all=[],real={};
+  for(const id of teams)for(const g of ((CFD.TS[id]||{})[y]||[]))if(!seen.has(g)){seen.add(g);all.push(g)}
+  all.sort((p,q)=>p[1]-q[1]);
+  const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a,met=new Set(),RG=[],tot={},rc={};
+  for(const g of all){const a=g[2],b=g[3];for(const [t,u,v] of [[a,g[4],g[5]],[b,g[5],g[4]]])if(top.has(t)){const r=real[t]??=[0,0,0];r[u>v?0:u<v?1:2]++}
+    if(g[7]||/championship/i.test(g[11]||''))continue;const k=pk(a,b),cm=AC[a]&&AC[a]===AC[b];if(met.has(k)&&cm)continue;met.add(k);RG.push(g);
+    for(const t of [a,b]){tot[t]=(tot[t]||0)+1;if(cm)rc[t]=(rc[t]||0)+1}}
+  const same=k=>{const A=CFD.G[k]&&CFD.G[k][y];if(!A)return false;const a=[...A].filter(i=>top.has(i)).sort(),b=memOf(k);return a.length===b.length&&a.every((v,i)=>v===b[i])};
+  const chg=new Set(confs.filter(k=>!same(k)));
+  const games=[],cnt={},cc={},hm={},pairs=new Set(),dropped=[];
+  const add=(h,a,o)=>{const g={h,a,...o};games.push(g);for(const t of [h,a]){cnt[t]=(cnt[t]||0)+1;if(g.conf)cc[t]=(cc[t]||0)+1}if(!g.n)hm[h]=(hm[h]||0)+1;pairs.add(pk(h,a));return g};
+  for(const g of RG){const a=g[2],b=g[3],now=NC[a]&&NC[a]===NC[b]?NC[a]:null,was=AC[a]&&AC[a]===AC[b];
+    if(now)add(a,b,{n:!!g[6],conf:now,g,day:g[1]});else if(was)dropped.push(g);else add(a,b,{n:!!g[6],conf:null,g,day:g[1]})}
+  /* a changed conference: new games against members not yet played, up to its usual number of conference games */
+  const med=a=>{a=a.filter(x=>x>0).sort((p,q)=>p-q);return a.length?a[a.length>>1]:0},tgt={};
+  for(const k of confs){const mem=memOf(k);if(!chg.has(k)){tgt[k]=med(mem.map(i=>cc[i]||0));continue}if(mem.length<2){tgt[k]=0;continue}
+    let c=med(mem.map(i=>AC[i]?rc[i]||0:0));if(!c)c=Math.round(.6*med(mem.map(i=>tot[i]||0)))||8;c=Math.min(c,mem.length-1);tgt[k]=c;
+    /* pair the members still short, trying several orders and keeping the one that leaves the fewest games unplayed */
+    let best=null;
+    for(let tr=0;tr<60;tr++){const rnd=rlRand(rlHash(k+'|'+y+'|'+tr)),key=new Map(mem.map(i=>[i,rnd()])),have=new Map(mem.map(i=>[i,cc[i]||0])),pr=new Set(),out=[],skip=new Set();
+      for(;;){const need=mem.filter(i=>have.get(i)<c&&!skip.has(i)).sort((p,q)=>have.get(p)-have.get(q)||key.get(p)-key.get(q));if(!need.length)break;
+        const t=need[0],free=u=>u!==t&&!pairs.has(pk(t,u))&&!pr.has(pk(t,u)),cand=need.filter(free);
+        if(!cand.length){skip.add(t);continue}
+        const opts=u=>need.filter(v=>v!==u&&!pairs.has(pk(u,v))&&!pr.has(pk(u,v))).length,o=cand.sort((p,q)=>opts(p)-opts(q)||key.get(p)-key.get(q))[0];
+        pr.add(pk(t,o));out.push([t,o]);have.set(t,have.get(t)+1);have.set(o,have.get(o)+1)}
+      const left=mem.reduce((a,i)=>a+Math.max(0,c-have.get(i)),0);if(!best||left<best.left)best={left,out};if(!left)break}
+    for(const [t,o] of best.out){const h=(hm[t]||0)<=(hm[o]||0)?t:o;add(h,h===t?o:t,{n:false,conf:k,day:null,dummy:true})}}
+  /* short of a full season: real games against old conference-mates come back as non-conference games */
+  for(const g of dropped){const a=g[2],b=g[3];if((cnt[a]||0)<(tot[a]||0)&&(cnt[b]||0)<(tot[b]||0))add(a,b,{n:!!g[6],conf:null,g,day:g[1],was:true});else g.out=true}
+  /* more games than it really played: drop non-conference games, lower-division opponents first */
+  for(const t of teams){let over=(cnt[t]||0)-(tot[t]||0);if(over<=0)continue;const op=g=>g.h===t?g.a:g.h,sc=g=>(top.has(op(g))?0:2)+((cnt[op(g)]||0)>(tot[op(g)]||0)?1:0);
+    for(const g of games.filter(g=>!g.cut&&!g.conf&&(g.h===t||g.a===t)).sort((p,q)=>sc(q)-sc(p)||(q.day||0)-(p.day||0))){if(over<=0)break;g.cut=true;cnt[g.h]--;cnt[g.a]--;over--}}
+  const hfa=(M&&M.hfaElo)||55,eo=id=>top.has(id)?E(id):(rlE(id,y)??1250),G=games.filter(g=>!g.cut),ew={},ng={};
+  for(const g of G){g.d=eo(g.h)-eo(g.a)+(g.n?0:hfa);g.p=1/(1+Math.pow(10,-g.d/400));for(const [t,q] of [[g.h,g.p],[g.a,1-g.p]]){ew[t]=(ew[t]||0)+q;ng[t]=(ng[t]||0)+1}}
+  let tt=0,tn=0;for(const g of RG){tt+=g[4]+g[5];tn++}
+  const avgE=k=>{const m=memOf(k);return m.reduce((a,i)=>a+E(i),0)/m.length};
+  confs.sort((p,q)=>avgE(q)-avgE(p));
+  const gp=teams.map(t=>ng[t]||0).sort((p,q)=>p-q),minG=Math.max(1,gp[gp.length>>1]/2);
+  rsM={key,y,use,R,S,AC,NC,E,teams,top,confs,memOf,avgE,chg,G,games,dropped,tgt,real,ew,ng,minG,avgT:tn?tt/tn:45,ties:y<1996,mv:use?R.mv:[]};
+  if(!rsSt.t||!top.has(rsSt.t))rsSt.t=(rsM.mv.find(m=>top.has(m.id)&&m.y<=y)||{}).id||teams.slice().sort((p,q)=>E(q)-E(p))[0];
+  $('rsTeam').innerHTML=teams.slice().sort((p,q)=>bName(p).localeCompare(bName(q))).map(t=>`<option value="${esc(t)}">${esc(bName(t))}</option>`).join('');
+  rsSave();renderRS()}
+const rsCCG=k=>{const n=rsM.memOf(k).length;return !CFD.G[k]?rsM.y>=1992&&n>=12:hasCCG(k,rsM.y)||(rsM.chg.has(k)&&rsM.y>=1992&&n>=12&&CCGY[k]!=null&&rsM.y>=CCGY[k][0][0])};
+function rsGame(d,ties){const sd=(M&&M.sd)||14,pm=d*((M&&M.eloPts)||.05);let m=Math.round(pm+sd*normal()),ot=false;
+  if(m===0&&!ties){ot=true;m=(Math.random()<Phi(pm/sd)?1:-1)*(Math.random()<.6?7:3)}
+  const tot=Math.max(Math.abs(m)+3,Math.round(rsM.avgT+11*normal()));let a=Math.round((tot+m)/2),b=a-m;if(b<0){a-=b;b=0}return [a,b,ot]}
+/* one season: every game, the standings, title games, the ranking and the postseason */
+function rsPlay(){
+  const {G,ties,teams,confs,top,E,memOf,minG}=rsM,W={},L={},T={},cw={},cl={},ct={},res=new Array(G.length);
+  const inc=(o,t)=>{if(top.has(t))o[t]=(o[t]||0)+1};
+  G.forEach((g,i)=>{const r=rsGame(g.d,ties);res[i]=r;const [hs,as]=r;
+    if(hs>as){inc(W,g.h);inc(L,g.a);if(g.conf){inc(cw,g.h);inc(cl,g.a)}}else if(hs<as){inc(W,g.a);inc(L,g.h);if(g.conf){inc(cw,g.a);inc(cl,g.h)}}else{inc(T,g.h);inc(T,g.a);if(g.conf){inc(ct,g.h);inc(ct,g.a)}}});
+  const pct=t=>{const n=(cw[t]||0)+(cl[t]||0)+(ct[t]||0);return n?((cw[t]||0)+.5*(ct[t]||0))/n:-1};
+  const champ={},ccg={},stand={};
+  for(const k of confs){const ord=memOf(k).sort((a,b)=>pct(b)-pct(a)||(W[b]||0)-(W[a]||0)||E(b)-E(a));stand[k]=ord;if(!ord.length||pct(ord[0])<0)continue;
+    if(rsCCG(k)&&ord.length>=4){const a=ord[0],b=ord[1],[as,bs,ot]=rsGame(E(a)-E(b),false),w=as>bs?a:b;ccg[k]={a,b,as,bs,ot,w};inc(W,w);inc(L,w===a?b:a);champ[k]=w}else champ[k]=ord[0]}
+  const score={};for(const t of teams)score[t]=E(t)-100*((L[t]||0)+.5*(T[t]||0));
+  const order=teams.filter(t=>(rsM.ng[t]||0)>=minG).sort((a,b)=>score[b]-score[a]);
+  const O={W,L,T,cw,cl,ct,res,champ,ccg,stand,score,order};O.post=rsPost(O,rsF());return O}
+function rsPost(O,f){const {order,champ,score}=O,E=rsM.E,hfa=(M&&M.hfaElo)||55;
+  if(f==='poll')return {type:'poll',champ:order[0],field:order.slice(0,4)};
+  const n=Math.min(RSN[f],order.length),field=[],auto=new Set();
+  if(n>=8)for(const t of Object.values(champ).filter(t=>order.includes(t)).sort((a,b)=>score[b]-score[a]).slice(0,5)){field.push(t);auto.add(t)}
+  for(const t of order){if(field.length>=n)break;if(!field.includes(t))field.push(t)}
+  field.sort((a,b)=>score[b]-score[a]);let S=1;while(S<n)S*=2;
+  let cur=bracketOrder(S).map(s=>s<=n?field[s-1]:null),rd=0;const rounds=[],host=n>=12;
+  while(cur.length>1){const nx=[],gs=[],len=cur.length;
+    for(let j=0;j<len;j+=2){const a=cur[j],b=cur[j+1];if(a==null||b==null){nx.push(a??b);continue}
+      const home=host&&rd===0?(field.indexOf(a)<field.indexOf(b)?1:-1):0,[as,bs,ot]=rsGame(E(a)-E(b)+home*hfa,false),w=as>bs?a:b;gs.push({a,b,as,bs,ot,w,home});nx.push(w)}
+    rounds.push({name:rdName(len,rd),games:gs});cur=nx;rd++}
+  return {type:'bracket',champ:cur[0],field,auto,rounds,n}}
+const rsName=k=>!k?'Independent':CFD.G[k]?rlNameAt(k,rsM.y):'◆ '+k;
+function rsLine(t,{seed='',sub='',right='',cls=''}={}){const O=rsOne;return `<div class="pt ${cls}">${seed!==''?`<span class="sd">${seed}</span>`:''}${hLogo(t,22)}<span class="pnm"><b>${esc(bName(t))}</b> <small>${O?rsR(O.W[t],O.L[t],O.T[t]):''}${sub?' · '+esc(sub):''}</small></span><span class="pp">${right}</span></div>`}
+function renderRS(){
+  if(!rsM)return;const {y,use,confs,memOf,E,chg,tgt,NC,teams,top}=rsM,O=rsOne,Sm=rsSim,mv=rlMoves(),nt=new Set(rsM.mv.filter(m=>m.y<=y).map(m=>m.id)).size;
+  $('rsAbout').innerHTML=(use?`Conferences from your realignment lab: ${mv.length} move${mv.length>1?'s':''}${rlLab().length?` and ${rlLab().length} conference${rlLab().length>1?'s':''} of your own`:''}, ${nt?`${nt} team${nt>1?'s':''} moved by ${y}`:`none of them started by ${y}, so this season is as it really was`}. Moved teams play at their moved Elo.`:mv.length?'The conferences as they really were. Your realignment is kept in the lab.':'No moves in the realignment lab yet, so these are the real conferences. Move teams there (Conferences tab) and this season follows.')+
+    ` ${chg.size?`<b>${chg.size} conference${chg.size>1?'s':''} changed</b> (${[...chg].map(k=>esc(rsName(k))).join(', ')}), so ${chg.size>1?'they get':'it gets'} new conference games.`:'No conference changed, so every team plays its real schedule.'}`;
+  $('rsCH').textContent=`The conferences in ${y}${use&&nt?', with your realignment':''}`;
+  $('rsCN').textContent=O?`One way ${y} could go. Teams are in order of conference record${confs.some(rsCCG)?'; where a conference held a title game, its top two played it':''}. Tap a team for its schedule.`:`Each team with its Elo and expected record over the schedule below (the sum of its win chances). Tap a team for its schedule; play the season to fill in the standings.`;
+  const indep=teams.filter(t=>!NC[t]);
+  const card=(k,mem)=>{const lab=k&&!CFD.G[k],ch=O&&k?O.champ[k]:null,cg=O&&k?O.ccg[k]:null,ord=O&&k?O.stand[k]:mem.slice().sort((a,b)=>E(b)-E(a));
+    const nC=k?tgt[k]:0,avg=mem.reduce((a,i)=>a+E(i),0)/mem.length;
+    return `<div class="rsc${lab?' lab':''}"><h3>${esc(rsName(k))}${k&&chg.has(k)&&!lab?' <span class="tg">changed</span>':''}</h3><p class="rsm">${mem.length} team${mem.length>1?'s':''} · avg Elo ${Math.round(avg)}${k&&nC?` · ${nC} conference game${nC>1?'s':''}`:''}</p><table><thead><tr><th>Team</th>${O?`${k?'<th class="n">Conf</th>':''}<th class="n">Overall</th>`:'<th class="n">Elo</th><th class="n">Expected</th>'}${Sm?`<th class="n" title="${k?'Wins the conference':'Wins the national title'}">${k?'Wins conf':'Title'}</th>`:''}</tr></thead><tbody>`+
+      ord.map(t=>{const m=rsM.mv.length&&rlActive(t,y,rsM.mv),mvd=m&&m.to!=='*';
+        return `<tr data-t="${esc(t)}" class="${t===ch?'ch':''}${t===rsSt.t?' sel':''}"><td>${hLogo(t,18)} ${esc(bName(t))}${mvd&&!lab?'<span class="tg" title="Moved here in your realignment">◆ moved</span>':''}${t===ch?' <span class="tg">champion</span>':''}</td>${O?`${k?`<td class="n">${rsR(O.cw[t],O.cl[t],O.ct[t])}</td>`:''}<td class="n">${rsR(O.W[t],O.L[t],O.T[t])}</td>`:`<td class="n">${Math.round(E(t))}</td><td class="n">${(rsM.ew[t]||0).toFixed(1)}–${((rsM.ng[t]||0)-(rsM.ew[t]||0)).toFixed(1)}</td>`}${Sm?`<td class="n">${rsPc((k?Sm.ct[t]:Sm.nt[t])/Sm.N)}</td>`:''}</tr>`}).join('')+'</tbody></table>'+
+      (cg?`<p class="ccg">Title game: <b>${esc(bName(cg.w))}</b> ${Math.max(cg.as,cg.bs)}, ${esc(bName(cg.w===cg.a?cg.b:cg.a))} ${Math.min(cg.as,cg.bs)}${cg.ot?' (OT)':''}</p>`:'')+'</div>'};
+  $('rsConfs').innerHTML=confs.map(k=>card(k,memOf(k))).join('')+(indep.length?card(null,indep):'');
+  renderRSPost();renderRSSched();renderRSSim()}
+function renderRSPost(){
+  const O=rsOne,f=rsF();$('rsPH').textContent=f==='poll'?'The final ranking':RSN[f]===2?'The title game':`The ${RSN[f]}-team playoff`;
+  if(!O){$('rsPost').innerHTML='<p class="note">Play the season once to see one way it could go.</p>';return}
+  const P=O.post,c=P.champ,topN=O.order.slice(0,10),sd=t=>P.type==='bracket'?P.field.indexOf(t)+1:'';
+  let h=`<div class="pchamp">${hLogo(c,40,'blogo')}<div>${esc(bName(c))}<div class="note" style="margin:0;font-weight:400;font-size:14px">${rsM.y} national champion here · ${rsR(O.W[c],O.L[c],O.T[c])}${P.type==='poll'?' · No. 1 in the final ranking':''}</div></div></div>`;
+  if(P.type==='bracket')h+=P.rounds.slice().reverse().map(rd=>`<div class="pgh" style="margin-top:8px">${rd.name}${rd===P.rounds[0]&&P.n>=12?' · at the higher seed':''}</div>`+rd.games.map(g=>`<div class="pg">${rsLine(g.a,{seed:sd(g.a),cls:g.w===g.a?'':'lose',right:g.as,sub:P.auto.has(g.a)?rsName(rsM.NC[g.a])+' champion':''})}${rsLine(g.b,{seed:sd(g.b),cls:g.w===g.b?'':'lose',right:g.bs+(g.ot?' <small>OT</small>':''),sub:P.auto.has(g.b)?rsName(rsM.NC[g.b])+' champion':''})}</div>`).join('')).join('');
+  h+=`<div class="pgh" style="margin-top:12px">${P.type==='poll'?'Final ranking':'Ranking before the postseason'}, top 10</div><div class="pg">`+topN.map((t,i)=>rsLine(t,{seed:i+1,sub:O.champ[rsM.NC[t]]===t?rsName(rsM.NC[t])+' champion':rsName(rsM.NC[t])})).join('')+'</div>';
+  $('rsPost').innerHTML=h}
+function renderRSSched(){
+  const t=rsSt.t,{y,G,NC,AC,top,E,dropped,games}=rsM,O=rsOne;if(!t||!top.has(t))return;$('rsTeam').value=t;
+  const mine=G.map((g,i)=>[g,i]).filter(([g])=>g.h===t||g.a===t).sort((p,q)=>(p[0].day??1e9)-(q[0].day??1e9));
+  const r=rsM.real[t]||[0,0,0],m=rsM.mv.length&&rlActive(t,y,rsM.mv),k=NC[t];
+  const lost=[...dropped.filter(g=>g.out&&(g[2]===t||g[3]===t)),...games.filter(g=>g.cut&&g.g&&(g.h===t||g.a===t)).map(g=>g.g)];
+  $('rsSH').innerHTML=`${hLogo(t,40,'blogo')}<div><h2 style="margin:0">${esc(bName(t))} ${y}</h2><div class="note" style="margin:0">${esc(rsName(k))}${m&&m.to!=='*'?` (moved from ${esc(rsName(AC[t]||null))})`:''} · Elo ${Math.round(E(t))} · really ${rsR(...r)} · expected ${(rsM.ew[t]||0).toFixed(1)}–${((rsM.ng[t]||0)-(rsM.ew[t]||0)).toFixed(1)}${O?` · this time <b>${rsR(O.W[t],O.L[t],O.T[t])}</b>`:''}</div></div>`;
+  $('rsSN').textContent=`${mine.length} games: ${mine.filter(([g])=>g.g&&!g.was).length} from the real schedule${mine.some(([g])=>g.dummy)?`, ${mine.filter(([g])=>g.dummy).length} new conference game${mine.filter(([g])=>g.dummy).length>1?'s':''}`:''}${mine.some(([g])=>g.was)?`, ${mine.filter(([g])=>g.was).length} against old conference-mates kept to fill the season`:''}.${lost.length?` Dropped from the real schedule: ${lost.map(g=>esc(bName(g[2]===t?g[3]:g[2]))).join(', ')}.`:''}`;
+  $('rsSched').innerHTML='<thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th class="n">Win chance</th>'+(O?'<th>Result</th>':'')+'</tr></thead><tbody>'+mine.map(([g,i])=>{const home=g.h===t,o=home?g.a:g.h,p=home?g.p:1-g.p;
+    const typ=g.conf?(g.dummy?'Conference · new':'Conference'):g.was?'Non-conference · was a conference game':'Non-conference';
+    let res='';if(O){const [hs,as,ot]=O.res[i],us=home?hs:as,th=home?as:hs;res=`<td><span class="res ${us>th?'up':us<th?'down':''}">${us>th?'W':us<th?'L':'T'}</span> ${us}–${th}${ot?' <small style="display:inline">OT</small>':''}</td>`}
+    return `<tr><td style="white-space:nowrap">${g.day!=null?esc((d=>MON[d.getMonth()]+' '+d.getDate())(hDate(g.day))):'<small style="display:inline">new</small>'}</td><td>${g.n?'vs':home?'vs':'at'} ${hLogo(o,20)} ${esc(bName(o))}<small>${top.has(o)?`${esc(rsName(NC[o]))} · Elo ${Math.round(E(o))}`:'lower division'}</small></td><td>${typ}</td><td class="n">${rsPc(p)}</td>${res}</tr>`}).join('')+'</tbody>'}
+function renderRSSim(){
+  const Sm=rsSim,f=rsF();
+  if(!Sm){$('rsSimN').textContent=rsBusy?'':'Simulate the season to see each team’s chances: its expected wins, how often it wins its conference, makes the '+(f==='poll'?'top 4':'postseason field')+' and wins it all.';$('rsSimOut').innerHTML='';return}
+  const {N}=Sm,{teams,NC,top}=rsM,rows=teams.filter(t=>Sm.w[t]!=null).sort((a,b)=>Sm.nt[b]-Sm.nt[a]||Sm.pf[b]-Sm.pf[a]||Sm.w[b]-Sm.w[a]),show=rsAll?rows:rows.slice(0,25);
+  $('rsSimN').textContent=`${N.toLocaleString()} seasons of ${rsM.y}${rsM.use?' with your realignment':''}, each with ${f==='poll'?'no playoff: the final ranking names the champion':RSF[f].toLowerCase()}.`;
+  const cs={};for(const t of teams){const k=NC[t]||'';const o=cs[k]??={nt:0,pf:0,n:0};o.nt+=Sm.nt[t]||0;o.pf+=Sm.pf[t]||0;o.n++}
+  const ck=Object.keys(cs).sort((a,b)=>cs[b].nt-cs[a].nt||cs[b].pf-cs[a].pf);
+  $('rsSimOut').innerHTML=`<div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conference</th><th class="n">Real record</th><th class="n">Wins (avg)</th><th class="n">Unbeaten</th><th class="n">Wins conf</th><th class="n">${f==='poll'?'Top 4':'Makes field'}</th><th class="n">National title</th></tr></thead><tbody>`+
+    show.map((t,i)=>`<tr><td>${i+1}</td><td>${hLogo(t,20)} ${esc(bName(t))}</td><td>${esc(rsName(NC[t]))}</td><td class="n">${rsR(...(rsM.real[t]||[]))}</td><td class="n">${(Sm.w[t]/N).toFixed(1)}</td><td class="n">${rsPc(Sm.un[t]/N)}</td><td class="n">${NC[t]?rsPc(Sm.ct[t]/N):'—'}</td><td class="n">${rsPc(Sm.pf[t]/N)}</td><td class="n"><b>${rsPc(Sm.nt[t]/N)}</b></td></tr>`).join('')+
+    `</tbody></table></div><button id="rsMore" style="margin-top:10px">${rsAll?'Show top 25':'Show all '+rows.length}</button>`+
+    `<h3 style="margin:18px 0 6px">By conference</h3><div class="scroll"><table><thead><tr><th>Conference</th><th class="n">Teams</th><th class="n">National titles</th><th class="n">${f==='poll'?'Teams in the top 4':'Teams in the field'}, per season</th></tr></thead><tbody>`+
+    ck.filter(k=>cs[k].nt||cs[k].pf).map(k=>`<tr><td>${esc(rsName(k||null))}</td><td class="n">${cs[k].n}</td><td class="n"><b>${rsPc(cs[k].nt/N)}</b></td><td class="n">${(cs[k].pf/N).toFixed(2)}</td></tr>`).join('')+'</tbody></table></div>'}
+function rsHow(){$('rsHow').textContent=`How it works: every team keeps its real regular season where it can. Games between teams that are conference-mates here count as conference games. Real conference games between teams your moves split up are dropped. In a conference that changed, each member gets new conference games against members it didn’t play, up to the conference’s usual number (the middle of its members’ real counts), with home games balanced. A team short of its real number of games gets back the games against its old conference-mates as non-conference games, and a team over it loses non-conference games (lower-division opponents first). Every game is played from the teams’ season-end Elo (moved teams at their moved Elo), with home field, the head-to-head simulator’s spread of results and this season’s typical scoring${rsM&&rsM.ties?'; before 1996 games can end in ties':''}. Conference champions are the best conference record (then overall record, then Elo); a conference plays a title game between its top two in the seasons it really did, and a changed or new conference of 12 or more from 1992 on. Teams are ranked by Elo minus 100 for each loss (about the 5 points a loss costs in the Season tab’s poll-style ranking). In playoffs of 8 or more, the top 5 conference champions get in, and 12- and 16-team playoffs open at the higher seed.`}
+$('rsYear').onchange=()=>{rsSt.y=+$('rsYear').value;rsBuild();rsHow()};
+$('rsPrev').onclick=()=>{if(rsM&&rsM.y>1887){rsSt.y=rsM.y-1;rsBuild();rsHow()}};
+$('rsNext').onclick=()=>{if(rsM&&rsM.y<RLY1){rsSt.y=rsM.y+1;rsBuild();rsHow()}};
+$('rsSrc').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x||!rsM)return;rsSt.src=+x.dataset.v;rsBuild()});
+$('rsFmt').onchange=()=>{rsSt.f=$('rsFmt').value;rsSave();if(rsOne)rsOne.post=rsPost(rsOne,rsF());rsSim=null;renderRS()};
+$('rsTeam').onchange=()=>{rsSt.t=$('rsTeam').value;rsSave();renderRS()};
+$('rsConfs').addEventListener('click',e=>{const tr=e.target.closest('tr[data-t]');if(!tr)return;rsSt.t=tr.dataset.t;rsSave();renderRS();if(innerWidth<900)$('rsSchedCard').scrollIntoView({behavior:'smooth'})});
+$('rsOnce').onclick=()=>{if(!rsM)return;rsOne=rsPlay();renderRS()};
+$('rsSimOut').addEventListener('click',e=>{if(e.target.closest('#rsMore')){rsAll=!rsAll;renderRSSim()}});
+$('rsRun').onclick=()=>{if(!rsM||rsBusy)return;const N=2000,{teams}=rsM,Z=()=>Object.fromEntries(teams.map(t=>[t,0])),A={N,w:Z(),un:Z(),ct:Z(),pf:Z(),nt:Z()},key=rsM.key;let done=0;rsBusy=1;rsSim=null;
+  const step=()=>{if(!rsM||rsM.key!==key){rsBusy=0;return}const end=Math.min(N,done+50);
+    for(;done<end;done++){const O=rsPlay();for(const t of teams){A.w[t]+=O.W[t]||0;if(!O.L[t]&&!O.T[t]&&(rsM.ng[t]||0)>=rsM.minG)A.un[t]++}
+      for(const t of Object.values(O.champ))A.ct[t]++;for(const t of O.post.field)A.pf[t]++;if(O.post.champ!=null)A.nt[O.post.champ]++}
+    $('rsSimN').textContent=`Simulating ${rsM.y}… ${done.toLocaleString()} of ${N.toLocaleString()}`;
+    if(done<N)setTimeout(step,0);else{rsBusy=0;rsSim=A;renderRS()}};
+  step()};
+$('rlGoRS').onclick=()=>{rsSt.y=rlBY();rsSt.src=1;rsSave();rsM=null;location.hash='#realigned'};
 function loadAp(){
   if(aLoad)return aLoad.then(renderAp);
   $('astatus').textContent='Loading every poll…';
