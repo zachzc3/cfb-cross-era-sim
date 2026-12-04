@@ -122,6 +122,19 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .rsc tr.ch td{font-weight:700}.rsc tr.sel td{outline:2px solid var(--acc);outline-offset:-2px}
 .rsc .tg{font-size:11px;color:var(--acc);font-weight:600;margin-left:4px}
 .rsc .ccg{font-size:13px;color:var(--mute);margin:6px 0 2px}
+/* the playoff bracket: rounds left to right, lines drawn from each game to the next */
+.bk{overflow-x:auto;padding:4px 0 8px}
+.bkw{position:relative;display:flex;gap:26px;width:max-content}
+.bkl{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.bkc{display:flex;flex-direction:column;width:202px;position:relative;z-index:1}.bkc:last-child{width:178px}
+.bkb{display:flex;flex-direction:column}.bkc .pgh{white-space:nowrap}
+.bkx{flex:1;display:flex;align-items:center}
+.bm{width:100%;border:1px solid var(--line);border-radius:8px;padding:1px 8px;background:var(--card)}
+.bm .pt{min-height:30px;font-size:14px;gap:6px}
+.bm .pt .pnm{flex:1}
+.bm.bye{border-style:dashed;display:flex;align-items:center;gap:6px}.bm.bye .pt{flex:1}.byl{color:var(--mute);font-size:12px}
+.bkch{display:flex;align-items:center;gap:10px;font-size:18px;padding:12px;border:2px solid var(--acc)}
+.bkch small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 #rsSimOut td,#rsSimOut th,#rsSched td,#rsSched th{vertical-align:top;text-align:start}#rsSimOut .n,#rsSched .n{text-align:end;font-variant-numeric:tabular-nums}#rsSched small{display:block;color:var(--mute);font-size:12px}
 .rlc{border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-height:96px;background:var(--card);transition:background .15s,border-color .15s}
 .rlc.lab{border-style:dashed;border-width:2px}
@@ -456,8 +469,9 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p class="note" id="rsAbout" style="margin:8px 0 0"></p>
 <div class="ectl" style="margin-top:10px"><button id="rsOnce">Play the season once</button><button id="rsRun" class="primary">Simulate it 2,000 times</button><a href="#conferences" id="rsLab" style="align-self:center">Move teams in the realignment lab</a></div>
 <div class="card" style="margin-top:16px"><h2 id="rsCH">The conferences</h2><p class="note" id="rsCN" style="margin:0 0 10px"></p><div id="rsConfs" class="rsgrid"></div></div>
+<div class="card" style="margin-top:20px"><h2 id="rsPH">Postseason</h2><div id="rsPost"></div></div>
 <div class="sgrid">
-  <div class="card"><h2 id="rsPH">Postseason</h2><div id="rsPost"></div></div>
+  <div class="card"><h2 id="rsRH">The ranking</h2><div id="rsRank"></div></div>
   <div class="card" id="rsSchedCard"><div class="serhead" id="rsSH"></div><div style="margin:10px 0"><label for="rsTeam">Team</label><select id="rsTeam"></select></div><p class="note" id="rsSN" style="margin:0 0 8px"></p><div class="scroll"><table id="rsSched"></table></div></div>
 </div>
 <div class="card" style="margin-top:20px"><h2 id="rsSimH">Simulated seasons</h2><p class="note" id="rsSimN"></p><div id="rsSimOut"></div></div>
@@ -3213,10 +3227,10 @@ function rsPost(O,f){const {order,champ,score}=O,E=rsM.E,hfa=(M&&M.hfaElo)||55;
   for(const t of order){if(field.length>=n)break;if(!field.includes(t))field.push(t)}
   field.sort((a,b)=>score[b]-score[a]);let S=1;while(S<n)S*=2;
   let cur=bracketOrder(S).map(s=>s<=n?field[s-1]:null),rd=0;const rounds=[],host=n>=12;
-  while(cur.length>1){const nx=[],gs=[],len=cur.length;
-    for(let j=0;j<len;j+=2){const a=cur[j],b=cur[j+1];if(a==null||b==null){nx.push(a??b);continue}
-      const home=host&&rd===0?(field.indexOf(a)<field.indexOf(b)?1:-1):0,[as,bs,ot]=rsGame(E(a)-E(b)+home*hfa,false),w=as>bs?a:b;gs.push({a,b,as,bs,ot,w,home});nx.push(w)}
-    rounds.push({name:rdName(len,rd),games:gs});cur=nx;rd++}
+  while(cur.length>1){const nx=[],gs=[],pos=[],len=cur.length;
+    for(let j=0;j<len;j+=2){const a=cur[j],b=cur[j+1];if(a==null||b==null){nx.push(a??b);pos.push({bye:a??b});continue}
+      const home=host&&rd===0?(field.indexOf(a)<field.indexOf(b)?1:-1):0,[as,bs,ot]=rsGame(E(a)-E(b)+home*hfa,false),w=as>bs?a:b,g={a,b,as,bs,ot,w,home};gs.push(g);pos.push({g});nx.push(w)}
+    rounds.push({name:rdName(len,rd),games:gs,pos});cur=nx;rd++}
   return {type:'bracket',champ:cur[0],field,auto,rounds,n}}
 const rsName=k=>!k?'Independent':CFD.G[k]?rlNameAt(k,rsM.y):'◆ '+k;
 function rsLine(t,{seed='',sub='',right='',cls=''}={}){const O=rsOne;return `<div class="pt ${cls}">${seed!==''?`<span class="sd">${seed}</span>`:''}${hLogo(t,22)}<span class="pnm"><b>${esc(bName(t))}</b> <small>${O?rsR(O.W[t],O.L[t],O.T[t]):''}${sub?' · '+esc(sub):''}</small></span><span class="pp">${right}</span></div>`}
@@ -3237,12 +3251,27 @@ function renderRS(){
   renderRSPost();renderRSSched();renderRSSim()}
 function renderRSPost(){
   const O=rsOne,f=rsF();$('rsPH').textContent=f==='poll'?'The final ranking':RSN[f]===2?'The title game':`The ${RSN[f]}-team playoff`;
-  if(!O){$('rsPost').innerHTML='<p class="note">Play the season once to see one way it could go.</p>';return}
-  const P=O.post,c=P.champ,topN=O.order.slice(0,10),sd=t=>P.type==='bracket'?P.field.indexOf(t)+1:'';
-  let h=`<div class="pchamp">${hLogo(c,40,'blogo')}<div>${esc(bName(c))}<div class="note" style="margin:0;font-weight:400;font-size:14px">${rsM.y} national champion here · ${rsR(O.W[c],O.L[c],O.T[c])}${P.type==='poll'?' · No. 1 in the final ranking':''}</div></div></div>`;
-  if(P.type==='bracket')h+=P.rounds.slice().reverse().map(rd=>`<div class="pgh" style="margin-top:8px">${rd.name}${rd===P.rounds[0]&&P.n>=12?' · at the higher seed':''}</div>`+rd.games.map(g=>`<div class="pg">${rsLine(g.a,{seed:sd(g.a),cls:g.w===g.a?'':'lose',right:g.as,sub:P.auto.has(g.a)?rsName(rsM.NC[g.a])+' champion':''})}${rsLine(g.b,{seed:sd(g.b),cls:g.w===g.b?'':'lose',right:g.bs+(g.ot?' <small>OT</small>':''),sub:P.auto.has(g.b)?rsName(rsM.NC[g.b])+' champion':''})}</div>`).join('')).join('');
-  h+=`<div class="pgh" style="margin-top:12px">${P.type==='poll'?'Final ranking':'Ranking before the postseason'}, top 10</div><div class="pg">`+topN.map((t,i)=>rsLine(t,{seed:i+1,sub:O.champ[rsM.NC[t]]===t?rsName(rsM.NC[t])+' champion':rsName(rsM.NC[t])})).join('')+'</div>';
-  $('rsPost').innerHTML=h}
+  $('rsRH').textContent=f==='poll'?'The final ranking':'The ranking before the postseason';
+  if(!O){$('rsPost').innerHTML='<p class="note">Play the season once to see one way it could go.</p>';$('rsRank').innerHTML='<p class="note">Play the season to see the ranking.</p>';return}
+  const P=O.post,c=P.champ;
+  let h=`<div class="pchamp">${hLogo(c,40,'blogo')}<div>${esc(bName(c))}<div class="note" style="margin:0;font-weight:400;font-size:14px">${rsM.y} national champion here · ${rsR(O.W[c],O.L[c],O.T[c])}${P.type==='poll'?' · No. 1 in the final ranking':P.type==='bracket'?` · ${P.field.indexOf(c)+1} seed`:''}</div></div></div>`;
+  if(P.type==='bracket')h+=rsBracket(P);
+  else h+='<p class="note">No playoff: the team at the top of the final ranking is the champion.</p>';
+  $('rsPost').innerHTML=h;requestAnimationFrame(rsLines);
+  $('rsRank').innerHTML=`<p class="note" style="margin:0 0 8px">Elo minus 100 for each loss${P.type==='bracket'?'; the playoff field is picked from this order'+(P.n>=8?', with the top 5 conference champions in':''):''}.</p><div class="pg">`+O.order.slice(0,25).map((t,i)=>rsLine(t,{seed:i+1,sub:O.champ[rsM.NC[t]]===t?rsName(rsM.NC[t])+' champion':rsName(rsM.NC[t]),cls:P.type==='bracket'&&!P.field.includes(t)?'lose':''})).join('')+'</div>'}
+function rsBracket(P){
+  const O=rsOne,n0=P.rounds[0].pos.length,H=n0*80,sd=t=>P.field.indexOf(t)+1,c=P.champ;
+  const ln=(t,sc,lose,ot,bye)=>`<div class="pt${lose?' lose':''}"><span class="sd">${sd(t)}</span>${hLogo(t,18)}<span class="pnm" title="${esc(bName(t))}${P.auto.has(t)?' · '+esc(rsName(rsM.NC[t]))+' champion':''}"><b>${esc(bName(t))}</b>${bye?'':` <small>${rsR(O.W[t],O.L[t],O.T[t])}</small>`}</span><span class="pp">${sc}${ot?' <small>OT</small>':''}</span></div>`;
+  const cols=P.rounds.map((rd,r)=>`<div class="bkc"><div class="pgh">${rd.name}</div><div class="bkb" style="height:${H}px">`+
+    rd.pos.map(x=>`<div class="bkx">${x.g?`<div class="bm">${ln(x.g.a,x.g.as,x.g.w!==x.g.a)}${ln(x.g.b,x.g.bs,x.g.w!==x.g.b,x.g.ot)}</div>`:`<div class="bm bye" title="${esc(bName(x.bye))} ${rsR(O.W[x.bye],O.L[x.bye],O.T[x.bye])}, first-round bye">${ln(x.bye,'',false,false,true)}<span class="byl">bye</span></div>`}</div>`).join('')+'</div></div>').join('');
+  return `<div class="bk"><div class="bkw"><svg class="bkl" aria-hidden="true"></svg>${cols}<div class="bkc"><div class="pgh">Champion</div><div class="bkb" style="height:${H}px"><div class="bkx"><div class="bm bkch">${hLogo(c,32)}<div><b>${esc(bName(c))}</b><small>${rsR(O.W[c],O.L[c],O.T[c])} · ${sd(c)} seed</small></div></div></div></div></div></div></div>${P.n>=12?'<p class="pbye">First-round games are at the higher seed; later rounds are on neutral fields.</p>':''}`}
+/* the bracket's lines: from each game (or bye) to the game its winner plays next */
+function rsLines(){const w=document.querySelector('#rsPost .bkw');if(!w)return;const svg=w.querySelector('.bkl'),B=w.getBoundingClientRect();if(!B.width)return;
+  svg.setAttribute('width',w.scrollWidth);svg.setAttribute('height',w.scrollHeight);let d='';const cols=[...w.querySelectorAll('.bkc')];
+  for(let r=0;r<cols.length-1;r++){const a=[...cols[r].querySelectorAll('.bm')],n=[...cols[r+1].querySelectorAll('.bm')];
+    a.forEach((m,j)=>{const t=n[j>>1];if(!t)return;const p=m.getBoundingClientRect(),q=t.getBoundingClientRect(),x1=p.right-B.left,y1=p.top+p.height/2-B.top,x2=q.left-B.left,y2=q.top+q.height/2-B.top,xm=x1+(x2-x1)/2;
+      d+=`M${x1.toFixed(1)},${y1.toFixed(1)}H${xm.toFixed(1)}V${y2.toFixed(1)}H${x2.toFixed(1)}`})}
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="var(--mute)" stroke-opacity=".55" stroke-width="1.5"/>`}
 function renderRSSched(){
   const t=rsSt.t,{y,G,NC,AC,top,E,dropped,games}=rsM,O=rsOne;if(!t||!top.has(t))return;$('rsTeam').value=t;
   const mine=G.map((g,i)=>[g,i]).filter(([g])=>g.h===t||g.a===t).sort((p,q)=>(p[0].day??1e9)-(q[0].day??1e9));
