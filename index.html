@@ -102,6 +102,7 @@ td.win{font-weight:700}
 .tip{position:absolute;pointer-events:none;background:var(--board);color:var(--bink);font-size:14px;line-height:1.35;padding:8px 10px;border-radius:6px;max-width:260px;box-shadow:0 6px 18px -8px #000;z-index:2}
 .tip .lg{width:20px;height:20px;padding:1px;margin-right:6px}
 .maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.mapctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:20px}.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.mleg span{display:inline-flex;align-items:center;gap:6px}.mleg i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .mfig{min-height:300px}.mfig svg .pt{cursor:pointer}
 #hOpps th{padding:0}#hOpps th button{border:0;background:none;min-height:40px;width:100%;text-align:inherit;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px}
 #hOpps tbody tr{cursor:pointer}#hOpps tbody tr:hover{background:color-mix(in srgb,var(--tc,#888) 9%,transparent)}
@@ -265,8 +266,9 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><p class="note">Wins above the line, losses below. Hover a season for its coach and its bowl or playoff games.</p></div>
 <div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
-<div class="maps">
-  <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Darker dots mean a better record against them. Click a dot for the series.</p></div>
+<div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div class="mleg" id="hMapLeg"></div></div>
+<div class="maps" style="margin-top:12px">
+  <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series.</p></div>
   <div class="card"><h2>Where they’ve played</h2><div class="fig mfig" id="hMapVen"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium.</p></div>
 </div>
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><h2 style="margin:0">Every opponent</h2><p class="note" id="hOppCount" style="margin:0"></p></div><div style="flex:0 1 280px"><label for="hSearch">Find an opponent</label><input id="hSearch" class="search" type="search" placeholder="e.g. Auburn"></div></div>
@@ -801,8 +803,21 @@ function drawSeasons(G,c){
     const co=HC[y]&&HC[y][hTeam];tipAt(fig,tp,sx,e.clientY-b.top,a.length?`<b>${y}</b>: ${k.txt}${co?' · '+esc(co):''}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
   s.onpointerleave=()=>tp.hidden=true;
 }
+let hMapBy=(()=>{try{return localStorage.getItem('cfbmapby')||'rec'}catch(e){return 'rec'}})();
+const MAPPAL=['#2f6fdb','#e0662b','#2a9d6f','#c2408f','#8a63d2','#c9a227','#1f9bb5','#d1495b'];
+const hCoachOf=x=>(HC[x.s]&&HC[x.s][hTeam])||'';
+const lastN=n=>n.split(' ').slice(-1)[0];
+function byCoachTxt(a,max=4){const m=new Map();for(const x of a){const k=hCoachOf(x)||'Coach not listed';(m.get(k)||m.set(k,[]).get(k)).push(x)}
+  const rows=[...m].sort((p,q)=>q[1].length-p[1].length);if(rows.length<2&&!(rows.length===1&&hMapBy==='coach'))return '';
+  return '<br><small>'+rows.slice(0,max).map(([k,v])=>`${esc(k==='Coach not listed'?k:lastN(k))} ${wl(v).txt}`).join(' · ')+(rows.length>max?` · +${rows.length-max} more`:'')+'</small>'}
+$('hMapBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hMapBy=b.dataset.v;try{localStorage.setItem('cfbmapby',hMapBy)}catch(e){}if(HI&&hTeam)renderTeam()});
 function drawMaps(G,byOpp,c){
   const id=hTeam,t=HI.teams[id];
+  for(const b of $('hMapBy').children)b.setAttribute('aria-pressed',b.dataset.v===hMapBy);
+  const cnt=new Map();for(const x of G){const k=hCoachOf(x);if(k)cnt.set(k,(cnt.get(k)||0)+1)}
+  const order=[...cnt].sort((a,b)=>b[1]-a[1]),cCol=new Map(order.slice(0,MAPPAL.length).map(([k],i)=>[k,MAPPAL[i]]));
+  const grey='color-mix(in srgb,currentColor 35%,transparent)',coachCol=a=>{const m=new Map();for(const x of a){const k=hCoachOf(x);m.set(k,(m.get(k)||0)+1)}const top=[...m].sort((p,q)=>q[1]-p[1])[0];return top&&cCol.get(top[0])||grey};
+  $('hMapLeg').innerHTML=hMapBy==='coach'?order.slice(0,MAPPAL.length).map(([k,n])=>`<span><i style="background:${cCol.get(k)}"></i>${esc(k)} <small class="note" style="margin:0">${n} games</small></span>`).join('')+(order.length>MAPPAL.length?`<span><i style="background:${grey}"></i>Other coaches</span>`:'')+'<span class="note" style="margin:0">Each dot takes the coach with the most games there.</span>':'';
   for(const kind of ['opp','ven']){
     const fig=$(kind==='opp'?'hMapOpp':'hMapVen'),s=fig.querySelector('svg'),tp=fig.querySelector('.tip');
     const W=s.clientWidth,H=s.clientHeight;if(!W)continue;
@@ -814,17 +829,17 @@ function drawMaps(G,byOpp,c){
     if(kind==='opp'){
       for(const [oid,a] of Object.entries(byOpp)){const ov=HI.teams[oid]?.[3],v=ov!=null?HI.venues[ov]:null;const r=wl(a);
         const xy=P(v);if(!xy){abroad.push(hName(oid));continue}
-        pts.push({xy,n:a.length,pct:r.pct,key:oid,html:`${hLogo(oid,20)}<b>${esc(hName(oid))}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt} in ${a.length} game${a.length>1?'s':''}`})}
+        pts.push({xy,n:a.length,pct:r.pct,key:oid,col:coachCol(a),html:`${hLogo(oid,20)}<b>${esc(hName(oid))}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt} in ${a.length} game${a.length>1?'s':''}${byCoachTxt(a)}`})}
       if(hp)for(const p of pts)o+=`<line x1="${hp[0]}" y1="${hp[1]}" x2="${p.xy[0]}" y2="${p.xy[1]}" stroke="${c}" stroke-opacity="${pts.length>120?.06:.13}"/>`;
     }else{
       const byV={};for(const x of G){if(x.v==null){unknown++;continue}(byV[x.v]??=[]).push(x)}
       for(const [vi,a] of Object.entries(byV)){const v=HI.venues[vi];const r=wl(a),est=a.filter(x=>x.est).length;const xy=P(v);
         if(!xy){abroad.push(`${v[0]||v[1]} (${[v[1],v[5]].filter(Boolean).join(', ')}): ${r.txt}`);continue}
-        pts.push({xy,n:a.length,pct:r.pct,html:`<b>${esc(v[0]||'Stadium')}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt}${+vi===t[3]?' · home stadium':''}${est?`<br><small>${est} older game${est>1?'s':''} placed at the home team’s stadium</small>`:''}`})}
+        pts.push({xy,n:a.length,pct:r.pct,col:coachCol(a),html:`<b>${esc(v[0]||'Stadium')}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt}${+vi===t[3]?' · home stadium':''}${byCoachTxt(a)}${est?`<br><small>${est} older game${est>1?'s':''} placed at the home team’s stadium</small>`:''}`})}
     }
     const mix=d3.interpolateRgb(getComputedStyle(document.body).color,c),big=Math.max(1,...pts.map(p=>p.n)),rad=n=>3+13*Math.sqrt(n/big);
     pts.sort((x,y)=>y.n-x.n);
-    for(const [i,p] of pts.entries())o+=`<circle class="pt" data-i="${i}" cx="${p.xy[0]}" cy="${p.xy[1]}" r="${rad(p.n)}" fill="${mix(.15+.85*p.pct)}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.2"/>`;
+    for(const [i,p] of pts.entries())o+=`<circle class="pt" data-i="${i}" cx="${p.xy[0]}" cy="${p.xy[1]}" r="${rad(p.n)}" fill="${hMapBy==='coach'?p.col:mix(.15+.85*p.pct)}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.2"/>`;
     if(hp)o+=`<g transform="translate(${hp[0]},${hp[1]}) scale(1.5)"><use href="#i-star" fill="${c}" stroke="var(--card)" stroke-width="1.2"/></g>`;
     s.innerHTML=o;
     const notes=[];if(abroad.length)notes.push((kind==='opp'?'No location on file: ':'Outside the U.S. map: ')+abroad.join('; '));if(unknown)notes.push(`${unknown} neutral-site game${unknown>1?'s':''} with no stadium recorded.`);
