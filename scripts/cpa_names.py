@@ -5,7 +5,12 @@ def team_ids(H):
         if v[4] or v[0] not in ID: ID[v[0]] = k
     return ID
 
-ALIAS = {'Miami (FL)': 'Miami', 'Miami (OH)': 'Miami (OH)', 'Southern California': 'USC', 'Mississippi': 'Ole Miss',
+ALIAS = {'2nd Air Force': 'Second Air Force', 'Arkansas-Monticello': 'Arkansas Monticello', 'Bainbridge Naval': 'Bainbridge NTS',
+         'Fort Pierce Naval': 'Fort Pierce', 'Great Lakes Naval': 'Great Lakes Navy', 'Hardin-Simmons': 'Hardin Simmons',
+         'March Field/4th AF': 'March Field', 'Memphis Naval': 'Memphis Navy', 'New York': 'New York University',
+         'Norman Pre-Flight': 'Norman Naval Air Station', 'San Diego Naval': 'San Diego Navy', 'Southwestern': 'Southwestern U',
+         "St. Mary's": "Saint Mary's (CA)", "St. Mary's Pre-Flight": "Saint Mary's (CA) Pre-Flight", 'Washington & Lee': 'Washington and Lee',
+         'Miami (FL)': 'Miami', 'Miami (OH)': 'Miami (OH)', 'Southern California': 'USC', 'Mississippi': 'Ole Miss',
          'Louisiana State': 'LSU', 'Brigham Young': 'BYU', 'Texas Christian': 'TCU', 'Southern Methodist': 'SMU',
          'Central Florida': 'UCF', 'Pittsburgh': 'Pittsburgh', 'Hawaii': "Hawai'i", 'San Jose State': 'San José State',
          'Penn': 'Pennsylvania', 'Detroit': 'Detroit Mercy', 'Mississippi State': 'Mississippi State',
