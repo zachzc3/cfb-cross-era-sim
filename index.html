@@ -1808,6 +1808,11 @@ $('cX').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 new ResizeObserver(()=>{if(CI&&!$('vCoach').hidden)drawCoach(cSel.map(coachData))}).observe($('cSvg'));
 /* ---------- Blue bloods view ---------- */
 let BY0=1936;const BY1=2026,BLOGO=new Set('2,3,5,6,7,8,9,12,16,21,23,24,25,26,30,33,36,38,41,43,46,48,50,52,55,57,58,59,61,62,65,66,68,70,77,79,80,84,87,89,96,97,98,99,103,107,108,109,112,113,120,121,127,130,135,142,143,145,147,149,150,151,152,153,154,158,159,163,164,166,167,171,172,183,189,193,194,195,197,201,202,204,213,218,219,221,222,225,228,231,235,236,238,239,242,245,248,249,251,252,254,255,256,257,258,259,262,264,265,266,268,275,276,277,278,282,290,295,297,309,322,324,326,328,333,338,340,344,348,349,356,455,2005,2006,2016,2026,2032,2050,2083,2084,2086,2102,2116,2117,2121,2132,2141,2142,2144,2146,2155,2166,2168,2175,2181,2184,2199,2226,2229,2230,2234,2247,2287,2294,2296,2305,2306,2309,2320,2335,2348,2373,2377,2382,2383,2390,2393,2398,2401,2426,2429,2433,2439,2440,2444,2449,2458,2459,2483,2509,2519,2534,2553,2557,2564,2567,2572,2579,2582,2588,2623,2628,2633,2634,2636,2638,2640,2641,2643,2649,2653,2655,2678,2686,2687,2688,2704,2711,2714,2717,2729,2731,2751,2755,2810,2977'.split(','));
+/* games CollegeFootballData lacks (seasons outside the top division, early games against small colleges),
+   from each program's Wikipedia seasons list: {id:{season:[w,l,t] to add}} */
+let BX={};
+const bWLT=(id,y)=>{const r=byTeam[id]&&byTeam[id].s[y],x=BX[id]&&BX[id][y];return r||x?[(r?r.w:0)+(x?x[0]:0),(r?r.l:0)+(x?x[1]:0),(r?r.t:0)+(x?x[2]:0)]:null};
+const bYears=id=>[...new Set([...Object.keys(byTeam[id]?byTeam[id].s:{}),...Object.keys(BX[id]||{})])];
 let bLoad=null,bCache={},bPlayT=0,bPD=null,bAll=false,bSort={k:'idx',d:-1},bRows=[];
 let bSt=(()=>{const d={p:'ap',y:'t5',z:null,w:10,pre:true,es:'bb',em:'mix',ix:'uni',ia:1869,ib:2026,iw:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbbb'))||{})}catch(e){return d}})();
 const bSave=()=>{try{localStorage.setItem('cfbbb',JSON.stringify(bSt))}catch(e){}};
@@ -1826,7 +1831,7 @@ const BYL={t10:'Weeks in the top 10',t5:'Weeks in the top 5',n1:'Weeks at #1'};
 const bName=id=>PW.teams[id]?PW.teams[id][0]:byTeam[id]?byTeam[id].n:id,bCol=id=>{const c=(PW.teams[id]||[])[1];if(c)return '#'+c;const S=byTeam[id]&&byTeam[id].s,r=S&&S[Object.keys(S).pop()];return r&&r.c?'#'+r.c:'#888'};
 function loadBB(){
   if(!bLoad){$('bstatus').textContent='Loading every poll…';
-    bLoad=Promise.all([loadPW(),ratingsP,window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')]).then(()=>{
+    bLoad=Promise.all([loadPW(),ratingsP,fetch('seasonsx.json').then(r=>r.json()).then(d=>{BX=d}).catch(()=>{}),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')]).then(()=>{
       $('bstatus').textContent=''})
     .catch(()=>{bLoad=null;$('bstatus').textContent='The poll data could not load. Reload the page to try again.'})}
   return bLoad.then(()=>{if(PW)renderBB()});
@@ -1844,6 +1849,7 @@ const bWord=()=>bSt.es==='bb'?{h:'Blue blood eras',now:'Blue bloods',a:'a blue b
 function bEraScore(m,span){/* {year:{id:score}} */
   const v={};
   if(m==='poll'){const st=bStats(bPollKey());for(const id in st)for(const y in st[id])if(st[id][y][4])(v[id]??={})[y]=st[id][y][4]}
+  else if(m==='w'){for(const id in byTeam)for(const y of bYears(id)){const q=bWLT(id,y),x=q[0]+q[2]/2;if(x)(v[id]??={})[y]=x}}
   else for(const id in byTeam){const S=byTeam[id].s;for(const y in S){const r=S[y],x=m==='tt'?(ttl(id,y)==='n'?10:0)+(r.rk<=10?11-r.rk:0):m==='w'?r.w+r.t/2:r.e-1500;if(x)(v[id]??={})[y]=x}}
   const out={},d=Math.pow(.5,1/BHALF);
   for(const id in v){const vi=v[id];let acc=0;for(let y=Math.min(...Object.keys(vi).map(Number));y<=BY1;y++){acc=span==='bb'?acc*d+(vi[y]||0):acc+(vi[y]||0)-(vi[y-10]||0);(out[y]??={})[id]=acc}}
@@ -1912,7 +1918,8 @@ function bStats(m=bSt.p){if(bCache[m])return bCache[m];
     for(const [y,L] of Object.entries(yr)){
       if(m==='elo'){L.sort((a,b)=>b[1].e-a[1].e);L.forEach(([id,r],i)=>{const k=i+1;if(k<=25)(st[id]??={})[y]=[1,k<=10?1:0,k<=5?1:0,k===1?1:0,26-k]})}
       /* wins: [wins, seasons with 1 loss or fewer, unbeaten seasons, wins with ties as half, games]; a season needs 4 games to count as 1-loss or unbeaten */
-      else for(const [id,r] of L){const g=r.w+r.l+r.t;if(g)(st[id]??={})[y]=[r.w,g>=4&&r.l<=1?1:0,g>=4&&!r.l?1:0,r.w+r.t/2,g]}}
+}
+    if(m==='wins')for(const id in byTeam)for(const y of bYears(id)){const [w,l,t]=bWLT(id,y),g=w+l+t;if(g)(st[id]??={})[y]=[w,g>=4&&l<=1?1:0,g>=4&&!l?1:0,w+t/2,g]}
     return bCache[m]=st}
   const P=m==='both'?['ap','coaches']:[m],st={};
   for(const p of P)for(const [y,S] of Object.entries(PW.polls[p]||{}))for(const [id,rs] of Object.entries(S.t)){const a=((st[id]??={})[y]??=[0,0,0,0,0]);
@@ -1922,7 +1929,7 @@ const bV=()=>{const z=bSt.z;let V=z?[Math.max(BY0,z[0]),Math.min(BY1,z[1])]:[BY0
 function bAgg(a,b,full){const st=bStats(),out=[];
   for(const id in st){const s=st[id],v=[0,0,0,0,0];for(let y=a;y<=b;y++){const x=s[y];if(x)for(let k=0;k<5;k++)v[k]+=x[k]}
     if(!v[0])continue;const o=bSt.p==='wins'?{id,wk:v[0],t10:v[4]?v[3]/v[4]:0,t5:v[1],n1:v[2],pts:2*v[3]-v[4]}:{id,wk:v[0],t10:v[1],t5:v[2],n1:v[3],pts:v[4]};
-    if(full){let tt=0,w=0,l=0,t=0;const ts=byTeam[id]&&byTeam[id].s,a0=bSt.pre&&a===BY0?1869:a;for(let y=a0;y<=b;y++){if(ttl(id,y)==='n')tt++;const r=ts&&ts[y];if(r){w+=r.w;l+=r.l;t+=r.t}}
+    if(full){let tt=0,w=0,l=0,t=0;const ts=byTeam[id]&&byTeam[id].s,a0=bSt.pre&&a===BY0?1869:a;for(let y=a0;y<=b;y++){if(ttl(id,y)==='n')tt++;const q=bWLT(id,y);if(q){w+=q[0];l+=q[1];t+=q[2]}}
       Object.assign(o,{tt,w,l,t,pct:w+l+t?(w+t/2)/(w+l+t):0})}
     out.push(o)}
   if(full){/* the index: each part as a share of the leader in these seasons, weighted */
@@ -1980,7 +1987,7 @@ function drawBB(V){
   navDraw($('bNav'),pl,pr,BY0,BY1,V,top.map(o=>[y=>st[o.id][y]?st[o.id][y][nk]:0,bCol(o.id),.85]),0,bSt.p==='elo'?25:wins?14:bSt.p==='both'?36:18);
   const lead=bRows[0];
   $('bNote').innerHTML=bSt.p==='elo'?`Each logo is a program, placed by where its Elo ranked at the end of each season from ${lbl}: seasons in the Elo top 25 across, ${MD.y[yk][0].toLowerCase()+MD.y[yk].slice(1)} up. Elo runs through every game since 1869, so this reaches back before the polls; in the early years only a handful of schools played, so making the top 25 was easy. Bigger logos score higher on this chart’s own index.${lead?` Leader: <b>${esc(bName(lead.id))}</b>.`:''} The lines on the timeline are the top three programs’ Elo points each season (25 for #1 down to 1 for #25).`
-    :wins?`Each logo is a program, placed by its record from ${lbl}: wins across, ${MD.y[yk][0].toLowerCase()+MD.y[yk].slice(1)} up${pct?' (ties count half)':''}. A season needs at least 4 games to count as unbeaten or 1-loss. Programs with few wins in these seasons are left off the chart but stay in the index. Bigger logos score higher on this chart’s own index.${lead?` Leader: <b>${esc(bName(lead.id))}</b>.`:''} The lines on the timeline are the top three programs’ wins each season.`
+    :wins?`Each logo is a program, placed by its record from ${lbl}: wins across, ${MD.y[yk][0].toLowerCase()+MD.y[yk].slice(1)} up${pct?' (ties count half)':''}. A season needs at least 4 games to count as unbeaten or 1-loss. Wins include games our game data lacks (seasons outside the top division, early games against small colleges), from each program’s Wikipedia seasons list, up to its last top-division season. Programs with few wins in these seasons are left off the chart but stay in the index. Bigger logos score higher on this chart’s own index.${lead?` Leader: <b>${esc(bName(lead.id))}</b>.`:''} The lines on the timeline are the top three programs’ wins each season.`
     :`Each logo is a program, placed by its weeks in the ${pn} from ${lbl}: weeks ranked across, ${MD.y[yk][0].toLowerCase()+MD.y[yk].slice(1)} up. Bigger logos score higher on this chart’s own index.${lead?` Leader: <b>${esc(bName(lead.id))}</b>.`:''} The AP poll began in 1936 and the Coaches Poll in 1950; “Both” adds their weeks together. Pick Elo or Wins to go back to 1869. The lines on the timeline are the top three programs’ weeks in the top 5 each season.`;
 }
 const aLogoAt=id=>!BLOGO.has(String(id))?`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${bCol(id)};vertical-align:-2px;margin-right:8px"></span>`:`<img src="logos/${esc(id)}.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:5px" onerror="this.remove()">`;
@@ -2001,7 +2008,7 @@ function bEffW(cov){const W=bWts(),e={...W},lost=(W.wk+W.pts)*(1-cov);e.wk*=cov;
 function bUni(a,b){const key=a+'-'+b+bPollKey()+JSON.stringify(bWts());if(bUniC[key])return bUniC[key];
   const E=bStats('elo'),P=bStats(bPollKey()),cov=Math.max(0,b-Math.max(a,1936)+1)/(b-a+1),out=[];
   for(const id in byTeam){const S=byTeam[id].s;let tt=0,w=0,l=0,t=0,e25=0,e5=0,e1=0,ept=0,wk=0,pts=0;
-    for(let y=a;y<=b;y++){const r=S[y];if(r){w+=r.w;l+=r.l;t+=r.t}if(ttl(id,y)==='n')tt++;const e=E[id]&&E[id][y];if(e){e25++;e5+=e[2];e1+=e[3];ept+=e[4]}const q=P[id]&&P[id][y];if(q){wk+=q[0];pts+=q[4]}}
+    for(let y=a;y<=b;y++){const rq=bWLT(id,y);if(rq){w+=rq[0];l+=rq[1];t+=rq[2]}if(ttl(id,y)==='n')tt++;const e=E[id]&&E[id][y];if(e){e25++;e5+=e[2];e1+=e[3];ept+=e[4]}const q=P[id]&&P[id][y];if(q){wk+=q[0];pts+=q[4]}}
     if(w+l+t)out.push({id,tt,w,l,t,pct:(w+t/2)/(w+l+t),e25,e5,e1,ept,wk,pts})}
   const mx=k=>Math.max(1e-9,...out.map(o=>o[k])),M={tt:mx('tt'),w:mx('w'),e25:mx('e25'),e5:mx('e5'),ept:mx('ept'),wk:mx('wk'),pts:mx('pts')},
     /* win %: measured above .500 against the best record among programs with at least a quarter as many games as the busiest,
@@ -2031,7 +2038,7 @@ function renderUniTable(){
   const used=BWK.filter(([k])=>ew[k]>0).map(([k])=>`${nm[k]} (${pc(ew[k])}%)`);
   $('bIdxAbout').textContent=!wsum?'Every weight is at zero. Move a slider or pick a preset to score the programs.':
     !used.length?`Only the polls have weight, and there were no polls in ${lbl} (they began in 1936). Pick later seasons or give another part some weight.`:
-    `One score out of 100 for each program, counting everything from ${lbl}. Each part is measured against the leader in that part: ${used.join(', ')}.${(W.wk+W.pts)&&cov<1?(cov?` The polls began in 1936, so they count for ${pc(ew.wk+ew.pts)}% instead of ${pc((W.wk+W.pts)/wsum)}%; the rest moves to the other parts.`:' There were no polls before 1936, so their weight moves to the other parts.'):''}${ew.ept?' Elo points give 25 for finishing a season #1 in Elo, down to 1 for #25.':''}${ew.pts?' Poll points give 25 for each week at #1, down to 1 for #25.':''}${ew.pct?' Win percentage is measured above .500 against the best record among programs that played at least a quarter as many games as the busiest; programs with fewer games count for less.':''} Tap a column to sort, or a team to open its Team history.`;
+    `One score out of 100 for each program, counting everything from ${lbl}. Each part is measured against the leader in that part: ${used.join(', ')}.${(W.wk+W.pts)&&cov<1?(cov?` The polls began in 1936, so they count for ${pc(ew.wk+ew.pts)}% instead of ${pc((W.wk+W.pts)/wsum)}%; the rest moves to the other parts.`:' There were no polls before 1936, so their weight moves to the other parts.'):''}${ew.ept?' Elo points give 25 for finishing a season #1 in Elo, down to 1 for #25.':''}${ew.pts?' Poll points give 25 for each week at #1, down to 1 for #25.':''} Wins and records also count games our game data lacks (seasons a program spent outside the top division, early games against small colleges), from each program’s Wikipedia seasons list, up to its last top-division season.${ew.pct?' Win percentage is measured above .500 against the best record among programs that played at least a quarter as many games as the busiest; programs with fewer games count for less.':''} Tap a column to sort, or a team to open its Team history.`;
   const KS={idx:o=>o.idx,n:o=>bName(o.id),tt:o=>o.tt,w:o=>o.w,pct:o=>o.pct,e25:o=>o.e25,e5:o=>o.e5,e1:o=>o.e1,ept:o=>o.ept,wk:o=>o.wk,pts:o=>o.pts},ok=!!KS[bSort.k]&&(cov||!['wk','pts'].includes(bSort.k)),key=ok?KS[bSort.k]:KS.idx,sd=ok?bSort.d:-1;
   const rows=R0.slice().sort((x,y)=>{const p=key(x),q=key(y);return (p<q?-1:p>q?1:0)*sd||y.idx-x.idx});
   const th=(k,l)=>`<th data-k="${k}" aria-sort="${bSort.k===k?(bSort.d>0?'ascending':'descending'):'none'}"><button>${l}${bSort.k===k?(bSort.d>0?' ↑':' ↓'):''}</button></th>`;
