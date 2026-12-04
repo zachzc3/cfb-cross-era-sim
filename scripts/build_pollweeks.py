@@ -4,10 +4,10 @@ Usage: python build_pollweeks.py <site_dir> <rank_dir> <wiki_rankings_pages.json
                    and the College Football Playoff committee rankings from 2014
   wiki pages.json  {year: [title, wikitext]} of Wikipedia's "<year> ... football rankings" articles: Coaches Polls 1950-2000
                    (every week where the article has the weekly table, otherwise only the final poll)
-  bcs_dir          <year>.json from fetch_bcs.py: the weekly BCS standings, 1998-2013
+  bcs_dir          <year>.json from fetch_bcs.py: the weekly BCS standings, 1998-2013, and the Harris Interactive Poll, 2005-2013
   pages.jsonl      the team-season articles from fetch_wiki.py, used to turn "1985 Iowa Hawkeyes football team" links into team ids
 Writes <site_dir>/pollweeks.json: {"teams": {id: [name, color]},
-  "polls": {"ap"|"coaches"|"bcs"|"cfp": {season: {"w": [week labels], "t": {id: [rank each week, 0 = unranked]}}}}}
+  "polls": {"ap"|"coaches"|"bcs"|"cfp"|"harris": {season: {"w": [week labels], "t": {id: [rank each week, 0 = unranked]}}}}}
 """
 import json, os, re, sys, html
 
@@ -42,7 +42,7 @@ def team(name, y, links):
     if not t: miss[n] = miss.get(n, 0) + 1
     return t
 
-polls = {'ap': {}, 'coaches': {}, 'bcs': {}, 'cfp': {}}
+polls = {'ap': {}, 'coaches': {}, 'bcs': {}, 'cfp': {}, 'harris': {}}
 CFP_POST = {2020}   # the selection-day ranking is filed as postseason only in 2020; other postseason lists repeat or garble the last one
 LIVE = 2026         # season still going: its last committee ranking is not the final one yet
 # ---- CollegeFootballData: AP every week; Coaches Poll from 2001
@@ -121,10 +121,12 @@ if bdir:
     for y in range(1998, 2014):
         p = os.path.join(bdir, f'{y}.json')
         if not os.path.exists(p): continue
-        sec = section(json.load(open(p, encoding='utf8'))[1], r'^\s*BCS')
-        T, lab = parse(sec, y) if sec else (None, None)
-        if T: polls['bcs'][str(y)] = {'w': lab, 't': T}
-        else: print('no BCS standings found for', y, file=sys.stderr)
+        text = json.load(open(p, encoding='utf8'))[1]
+        for key, pat in (('bcs', r'^\s*BCS'), ('harris', r'Harris')):
+            sec = section(text, pat)
+            T, lab = parse(sec, y) if sec else (None, None)
+            if T: polls[key][str(y)] = {'w': lab, 't': T}
+            elif key == 'bcs' or y >= 2005: print('no', key, 'found for', y, file=sys.stderr)
 
 ids = {t for P in polls.values() for S in P.values() for t in S['t']}
 teams = {t: [H['teams'][t][0], H['teams'][t][1]] for t in ids if t in H['teams']}
