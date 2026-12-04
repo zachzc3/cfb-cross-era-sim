@@ -7,7 +7,7 @@ Usage: python build_pollweeks.py <site_dir> <rank_dir> <wiki_rankings_pages.json
   bcs_dir          <year>.json from fetch_bcs.py: the weekly BCS standings, 1998-2013, and the Harris Interactive Poll, 2005-2013
   pages.jsonl      the team-season articles from fetch_wiki.py, used to turn "1985 Iowa Hawkeyes football team" links into team ids
 Writes <site_dir>/pollweeks.json: {"teams": {id: [name, color]},
-  "polls": {"ap"|"coaches"|"bcs"|"cfp"|"harris": {season: {"w": [week labels], "t": {id: [rank each week, 0 = unranked]}}}}}
+  "polls": {"ap"|"coaches"|"bcs"|"cfp"|"harris"|an EXTRA key: {season: {"w": [week labels], "t": {id: [rank each week, 0 = unranked]}}}}}
 """
 import json, os, re, sys, html
 
@@ -25,7 +25,10 @@ ALIAS = {'Miami (FL)': 'Miami', 'Miami (Fla.)': 'Miami', 'Southern California': 
          'Holy Cross': 'Holy Cross', 'Detroit': 'Detroit Mercy', 'College of the Pacific': 'Pacific', 'Pacific': 'Pacific',
          'Texas Western': 'UTEP', 'Arizona State': 'Arizona State', 'Mississippi Southern': 'Southern Miss', 'VPI': 'Virginia Tech',
          'Virginia Tech': 'Virginia Tech', 'Wake Forest': 'Wake Forest', 'Florida St.': 'Florida State', 'Ohio St.': 'Ohio State',
-         'Northern Illinois': 'Northern Illinois', 'Louisiana Tech': 'Louisiana Tech', 'Fresno State': 'Fresno State'}
+         'Northern Illinois': 'Northern Illinois', 'Louisiana Tech': 'Louisiana Tech', 'Fresno State': 'Fresno State',
+         'Memphis State': 'Memphis', 'Oklahoma A&M': 'Oklahoma State', 'Wichita': 'Wichita State', 'Colorado A&M': 'Colorado State',
+         'Citadel': 'The Citadel', 'Murray': 'Murray State', 'Washington & Lee': 'Washington and Lee', 'Loyola-Los Angeles': 'Loyola Marymount',
+         'Sul Ross': 'Sul Ross State'}
 TITLE = {}                                   # "1985 Iowa Hawkeyes football team" -> team id
 for ln in open(tpages, encoding='utf8'):
     m = re.match(r'\{"title": "((?:[^"\\]|\\.)*)", "y": (\d+), "id": "(\d+)"', ln)
@@ -36,6 +39,7 @@ def team(name, y, links):
     n = re.sub(r"\(\d+\W+\d+(?:\W+\d+)?\)", '', n)                  # the (7-0) record after a name
     n = n if n.strip() in ALIAS else re.sub(r"\(.*?\)", '', n)
     n = re.sub(r"''|\[\[|\]\]|<.*?>|\{\{.*?\}\}|\(\s*\d+\s*\)", '', n)
+    n = re.sub(r"(?:,?\s+-?\s*\d+\s*points?|\s+-\s+[\d.]+|\s+\d[\d,.]*)+\s*$", '', n.strip())   # trailing votes, points or rating
     n = re.sub(r"[^A-Za-z0-9À-ÿ&.'() -]", '', n).strip().strip('*').strip()
     if not n: return None
     t = links.get(n) or NAME.get(ALIAS.get(n, n))
@@ -105,6 +109,10 @@ def parse(sec, y):
     rows = re.findall(r'(?m)^(?:\|\s*)?(?:T-?)?(\d{1,2})\.?\s*(?:\n\|\s*)?(?:\{\{[^}]*\}\}\s*)?\[\[(\d{4} [^\]|]+? football team)', sec)
     for rk, t in rows:
         if t in TITLE and TITLE[t] not in T: T[TITLE[t]] = [int(rk)]
+    if True:                                 # a plain "1. Oklahoma<br />" list, often only partly linked: fill in the rest
+        for rk, v in re.findall(r'(?m)^(?:T-?)?(\d{1,3})\.[ \t]*(\S[^\n]*?)\s*(?:<br\s*/?>)?\s*$', sec):
+            t = cell_team(v, y, links)
+            if t and t not in T: T[t] = [int(rk)]
     return T, ['Final']
 
 # ---- Wikipedia: Coaches Poll 1950-2000
@@ -116,6 +124,18 @@ for ys, (title, text) in sorted(pages.items()):
     if not sec: continue
     T, lab = parse(sec, y)
     if T: polls['coaches'][str(y)] = {'w': lab, 't': T}
+# ---- Wikipedia: other polls and ratings, final rankings only (top 25 kept)
+EXTRA = [('litk', r'Litkenhous'), ('williamson', r'Williamson'), ('fwaa', r'FWAA|Football Writers'), ('ins', r'^\s*INS'),
+         ('nff', r'NFF'), ('fnews', r'Football News'), ('tsn', r'Sporting News')]
+for k, _ in EXTRA: polls[k] = {}
+for ys, (title, text) in sorted(pages.items()):
+    for key, pat in EXTRA:
+        sec = section(text, pat)
+        if not sec: continue
+        T, lab = parse(sec, int(ys))
+        T = {t: [r if r <= 25 else 0 for r in v] for t, v in (T or {}).items() if any(0 < r <= 25 for r in v)}
+        if T: polls[key][ys] = {'w': lab, 't': T}
+        else: print('no', key, 'ranks found for', ys, file=sys.stderr)
 # ---- Wikipedia: BCS standings 1998-2013
 if bdir:
     for y in range(1998, 2014):
