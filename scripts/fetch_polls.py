@@ -19,7 +19,7 @@ def get(path):
             print('retry', attempt, path, e, file=sys.stderr, flush=True); time.sleep(30 * (attempt + 1))
     raise SystemExit('kept failing: ' + path)
 
-idx = get('/football/ap/teams/index.cfm')
+idx = get('/football/ap/teams/index.cfm?filter=All')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(idx)
 ids = sorted(set(re.findall(r'summary\.cfm\?teamid=(\d+)', idx)), key=int)
 print(len(ids), 'teams', file=sys.stderr, flush=True)
