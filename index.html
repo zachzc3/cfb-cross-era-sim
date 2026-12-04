@@ -354,8 +354,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px" id="aLeadCard" hidden><h2 id="aLeadH">Most weeks at a spot</h2><div class="ectl" style="margin-top:0;margin-bottom:10px"><div><label for="aRank">Spot in the poll</label><select id="aRank"></select></div></div><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="aLead"></table></div><p class="note">Tap a team to see its chart.</p></div>
 <div class="card" style="margin-top:20px" id="aPtsCard" hidden><h2 id="aPtsH">Poll points</h2><p class="note" style="margin:0 0 8px">Every week a team is ranked it earns points: 25 for #1, 24 for #2, down to 1 for #25. Totals add up every poll in the years picked above, sorted by the poll you picked.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="aPts"></table></div></div>
 <div class="card" style="margin-top:20px" id="aCmpCard" hidden><h2 id="aCmpH">Cumulative poll points</h2>
-<p class="note" style="margin:0 0 8px">Poll points piled up season by season (25 for each week at #1, down to 1 for #25), so the steepest line is the team that lived highest in the poll. Add up to six teams.</p>
-<div class="ectl" style="margin-top:0"><div class="grow"><label for="aCmpAdd">Add a team</label><select id="aCmpAdd"></select></div><div><label>Points from</label><div class="seg" id="aCmpMode"><button data-v="poll">This poll</button><button data-v="all">Every poll shown</button></div></div></div>
+<p class="note" style="margin:0 0 8px">Poll points piling up week by week or season by season (25 for each week at #1, down to 1 for #25), so the steepest line is the team that lived highest in the poll. Add up to six teams.</p>
+<div class="ectl" style="margin-top:0"><div class="grow"><label for="aCmpAdd">Add a team</label><select id="aCmpAdd"></select></div><div><label>Points from</label><div class="seg" id="aCmpMode"><button data-v="poll">This poll</button><button data-v="all">Every poll shown</button></div></div><div><label>Add up</label><div class="seg" id="aCmpStep"><button data-v="week">Week by week</button><button data-v="season">Season by season</button></div></div></div>
 <div class="chips" id="aCmpChips"></div>
 <div class="fig" id="aCmpFig" style="min-height:320px;margin-top:10px"><svg id="aCmpSvg" role="img" aria-label="Cumulative poll points by season"></svg><div class="tip" id="aCmpTip" hidden></div></div>
 <div class="scroll"><table class="leg" id="aCmpTbl"></table></div><p class="note" id="aCmpNote"></p></div>
@@ -1633,22 +1633,31 @@ function cmpColors(ids){const used=[];return ids.map(id=>{let c=aCol(id);if(!/^#
 function renderCmp(){
   if(!AW)return;const ids=cmpIds(),cols=cmpColors(ids),P=cPolls(),yrs=[];for(let y=aSt.a;y<=aSt.b;y++)yrs.push(y);
   for(const b of $('aCmpMode').children)b.setAttribute('aria-pressed',b.dataset.v===(aSt.cm||'poll'));
-  const ser=ids.map((id,k)=>{let c=0,wk=0,n1=0;const v=yrs.map(y=>{let g=0;for(const p of P){const S=AW.polls[p][y],rs=S&&S.t[id];if(rs)for(const r of rs){g+=pPts(r);if(r>0&&r<=25)wk++;if(r===1)n1++}}c+=g;return [c,g]});return {id,col:cols[k],v,tot:c,wk,n1}});
+  const WK=(aSt.cs||'week')==='week';for(const b of $('aCmpStep').children)b.setAttribute('aria-pressed',b.dataset.v===(WK?'week':'season'));
+  /* steps: every poll release, polls lined up on their final week (BCS and CFP start late in the season), or one per season */
+  const slots=[];for(const y of yrs){const Ss=P.map(p=>AW.polls[p][y]).filter(Boolean);if(!Ss.length){slots.push({y,lab:null,n:0});continue}
+    const m=Math.max(...Ss.map(S=>S.w.length)),L=Ss.reduce((a,S)=>S.w.length>a.w.length?S:a,Ss[0]).w;
+    if(WK)for(let i=0;i<m;i++)slots.push({y,lab:L[i],i,m});else slots.push({y,lab:null,m})}
+  const ser=ids.map((id,k)=>{let c=0,wk=0,n1=0;const yg={};
+    const v=slots.map(sl=>{let g=0;for(const p of P){const S=AW.polls[p][sl.y],rs=S&&S.t[id];if(!rs)continue;const off=WK?sl.m-S.w.length:0;
+      for(let i=0;i<rs.length;i++){if(WK&&i+off!==sl.i)continue;const r=rs[i];g+=pPts(r);if(r>0&&r<=25)wk++;if(r===1)n1++}}
+      c+=g;yg[sl.y]=(yg[sl.y]||0)+g;return [c,g]});
+    return {id,col:cols[k],v,tot:c,wk,n1,yg}});
   const pl=P.length===1?PNAME[P[0]]:'every poll shown';
   $('aCmpH').textContent=`Cumulative poll points, ${aSt.a===aSt.b?aSt.a:aSt.a+'–'+aSt.b}`;
   $('aCmpChips').innerHTML=ser.map(t=>`<span class="chip" style="border-color:${t.col};box-shadow:inset 4px 0 0 ${t.col}">${aLogo(t.id,22)}${esc(aName(t.id))}<button data-x="${esc(t.id)}" aria-label="Remove ${esc(aName(t.id))}">×</button></span>`).join('')||'<span class="note">Pick a team to start.</span>';
   $('aCmpAdd').disabled=ids.length>=CMPMAX;
   const rank=[...ser].sort((a,b)=>b.tot-a.tot);
-  $('aCmpTbl').innerHTML=ser.length?'<thead><tr><th>#</th><th>Team</th><th>Points</th><th>Weeks ranked</th><th>Weeks #1</th><th>Best season</th></tr></thead><tbody>'+rank.map((t,i)=>{const b=t.v.reduce((m,x,j)=>x[1]>m[1]?[j,x[1]]:m,[-1,0]);return `<tr data-id="${esc(t.id)}" tabindex="0"><td>${i+1}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${t.col};margin-right:6px"></span>${aLogo(t.id,20)}${esc(aName(t.id))}</td><td><b>${t.tot.toLocaleString()}</b></td><td>${t.wk}</td><td>${t.n1||''}</td><td>${b[0]>=0?`${yrs[b[0]]} (${b[1]})`:'—'}</td></tr>`}).join('')+'</tbody>':'';
-  $('aCmpNote').textContent=`Points from ${P.length===1?'the ':''}${pl}${P.length>1?` (${P.map(p=>PSHORT[p]).join(', ')})`:''}. Polls that ranked fewer than 25 teams (the AP’s top 10 and top 20 years) or only have a final ranking on record give fewer points in those seasons. Hover or tap the chart for each team’s running total.`;
-  drawCmp(ser,yrs);
+  $('aCmpTbl').innerHTML=ser.length?`<thead><tr><th>#</th><th>Team</th><th>Points</th><th>${P.length>1?'Poll-weeks ranked':'Weeks ranked'}</th><th>${P.length>1?'Poll-weeks #1':'Weeks #1'}</th><th>Best season</th></tr></thead><tbody>`+rank.map((t,i)=>{const b=yrs.reduce((m,y,j)=>(t.yg[y]||0)>m[1]?[j,t.yg[y]]:m,[-1,0]);return `<tr data-id="${esc(t.id)}" tabindex="0"><td>${i+1}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${t.col};margin-right:6px"></span>${aLogo(t.id,20)}${esc(aName(t.id))}</td><td><b>${t.tot.toLocaleString()}</b></td><td>${t.wk}</td><td>${t.n1||''}</td><td>${b[0]>=0?`${yrs[b[0]]} (${b[1]})`:'—'}</td></tr>`}).join('')+'</tbody>':'';
+  $('aCmpNote').textContent=`Points from ${P.length===1?'the ':''}${pl}${P.length>1?` (${P.map(p=>PSHORT[p]).join(', ')})`:''}. Polls that ranked fewer than 25 teams (the AP’s top 10 and top 20 years) or only have a final ranking on record give fewer points in those seasons. ${WK?'Week by week, each step is one poll release; when several polls are added up they line up on their final week. ':''}Hover or tap the chart for each team’s running total.`;
+  drawCmp(ser,slots);
 }
-function drawCmp(ser,yrs){
+function drawCmp(ser,slots){
   const s=$('aCmpSvg'),fig=$('aCmpFig'),tp=$('aCmpTip'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const lab=W>=560,pl=52,pr=lab?132:12,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=yrs.length,X=i=>pl+(n>1?i/(n-1)*iw:iw/2);
+  const lab=W>=560,pl=52,pr=lab?132:12,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb,n=slots.length,X=i=>pl+(n>1?i/(n-1)*iw:iw/2);
   const mx=Math.max(10,...ser.map(t=>t.tot)),st=[10,25,50,100,250,500,1000,2500,5000,10000,25000].find(v=>mx/v<=6)||50000,hi=Math.ceil(mx/st)*st,Y=v=>pt+ih-v/hi*ih;let o='';
   for(let v=0;v<=hi;v+=st)o+=`<line x1="${pl}" x2="${pl+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v?.1:.35}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v.toLocaleString()}</text>`;
-  const ys=yearStep(iw/Math.max(1,n));yrs.forEach((y,i)=>{if(y%ys===0||n===1)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${y}</text>`});
+  const ny=new Set(slots.map(x=>x.y)).size,ys=yearStep(iw/Math.max(1,ny));slots.forEach((x,i)=>{if((i===0||slots[i-1].y!==x.y)&&(x.y%ys===0||ny===1))o+=`<text x="${X(i)}" y="${H-8}" text-anchor="${ny===1?'start':'middle'}" font-size="11" fill="currentColor" opacity=".7">${x.y}</text>`});
   for(const t of ser)o+=`<path d="${t.v.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[0]).toFixed(1)).join('')}" fill="none" stroke="${t.col}" stroke-width="2.4" stroke-linejoin="round"/>`;
   if(lab){const L=[...ser].sort((a,b)=>b.tot-a.tot).map(t=>({t,y:Y(t.tot)}));for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<14)L[i].y=L[i-1].y+14;
     const over=L.length?L[L.length-1].y-(pt+ih):0;if(over>0)for(const l of L)l.y-=over;
@@ -1657,12 +1666,13 @@ function drawCmp(ser,yrs){
   s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left,h=document.getElementById('cmpHot');if(!ser.length||sx<pl-4||sx>pl+iw+4){tp.hidden=true;h.setAttribute('visibility','hidden');return}
     const i=Math.max(0,Math.min(n-1,Math.round(n>1?(sx-pl)/iw*(n-1):0)));h.setAttribute('x1',X(i));h.setAttribute('x2',X(i));h.setAttribute('visibility','visible');
     const rows=[...ser].sort((a,b)=>b.v[i][0]-a.v[i][0]).map(t=>`<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${t.col};margin-right:5px"></span>${esc(aName(t.id))}: <b>${t.v[i][0].toLocaleString()}</b>${t.v[i][1]?` <small>(+${t.v[i][1]})</small>`:''}`);
-    tipAt(fig,tp,sx,e.clientY-b.top,`<b>Through ${yrs[i]}</b><br>${rows.join('<br>')}`)};
+    tipAt(fig,tp,sx,e.clientY-b.top,`<b>Through ${slots[i].y}${slots[i].lab?' · '+esc(slots[i].lab):''}</b><br>${rows.join('<br>')}`)};
   s.onpointerleave=()=>{tp.hidden=true;const h=document.getElementById('cmpHot');if(h)h.setAttribute('visibility','hidden')};
 }
 $('aCmpAdd').addEventListener('change',()=>{const id=$('aCmpAdd').value;$('aCmpAdd').value='';if(!id)return;const c=cmpIds();if(!c.includes(id)&&c.length<CMPMAX){aSt.cmp=[...c,id];aSave();renderCmp()}});
 $('aCmpChips').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;aSt.cmp=cmpIds().filter(id=>id!==b.dataset.x);if(!aSt.cmp.length)aSt.cmp=[aSt.t];aSave();renderCmp()});
 $('aCmpMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aSt.cm=b.dataset.v;aSave();renderCmp()});
+$('aCmpStep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aSt.cs=b.dataset.v;aSave();renderCmp()});
 $('aCmpTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;aSt.t=tr.dataset.id;aSave();renderAp();$('vAp').scrollIntoView({behavior:'smooth'})});
 new ResizeObserver(()=>{if(AW&&!$('vAp').hidden)renderCmp()}).observe($('aCmpSvg'));
 $('aTeam').addEventListener('change',()=>{aSt.t=$('aTeam').value;aSave();renderAp()});
