@@ -108,7 +108,7 @@ td.win{font-weight:700}
 tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:background .3s}
 .mleg i{width:12px;height:12px;border-radius:50%;display:inline-block}.mleg button.mco{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:14px;min-height:0;background:transparent;border:1px solid transparent}.mleg button.mco:hover{border-color:var(--line)}.mleg button.mco[aria-pressed="true"]{border-color:currentColor;background:color-mix(in srgb,currentColor 7%,transparent);font-weight:600}.mleg select{font-size:14px;padding:3px 6px;min-height:0;width:auto}.mfocus{font-size:14px;margin-top:8px}.linkish{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
 .mfig{min-height:300px}.mfig svg .pt{cursor:pointer}
-#hOpps th{padding:0}#hOpps th button,#bTbl th button,#bWTbl th button,#bwTbl th button,#rvTbl th button{border:0;background:none;min-height:40px;width:100%;text-align:inherit;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px}
+#hOpps th{padding:0}#hOpps th button,#bTbl th button,#bWTbl th button,#bwTbl th button,#rvTbl th button,#cfTbl th button,#cfMem th button{border:0;background:none;min-height:40px;width:100%;text-align:inherit;font-size:13px;color:var(--mute);font-weight:600;padding:0 6px}
 #hOpps tbody tr{cursor:pointer}#hOpps tbody tr:hover{background:color-mix(in srgb,var(--tc,#888) 9%,transparent)}
 #hOpps tr.sel{background:color-mix(in srgb,var(--tc,#888) 16%,transparent)}
 td.up{color:light-dark(#1d7a3e,#6fd394)}td.down{color:light-dark(#b42318,#ff8a80)}
@@ -177,7 +177,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#conferences" id="navConf">Conferences</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -344,6 +344,31 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px"><h2>When their teams met</h2><div id="cH2H"></div></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Lined up by year of their head-coaching career.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="cSeasons" class="cseas"></table></div></div>
 <p class="note">Head coaches come from each season’s Wikipedia article. The coach listed first gets the whole season, so interim coaches and mid-season changes aren’t split out. Records count top-division games in our data, as played (vacated wins still count). AP finishes use the final poll, which began in 1936. Team rating is the site’s points rating: points better than an average top-division team on a neutral field.</p>
+</div></main>
+<main class="band" style="padding-top:0" id="vConf" hidden><div class="wrap">
+<div class="mapctl" style="margin:0 0 8px"><div><label for="cfA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="cfA" style="width:auto" aria-label="First season"></select><span>to</span><select id="cfB" style="width:auto" aria-label="Last season"></select></div></div></div>
+<div class="presets" id="cfP"></div>
+<p id="cfStatus" class="note"></p>
+<div class="card" style="margin-top:12px"><h2 id="cfH">Conference power</h2>
+  <p class="note" style="margin:0 0 8px" id="cfAbout"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="cfTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Build a conference</h2>
+  <p class="note" style="margin:0 0 8px">Pick any programs, or start from an idea below. A hypothetical conference keeps the same members every season and counts each one only in seasons it was in the top division. Its record against everyone else leaves out games between its own members, just like a real conference. Add up to 4; they show in the table and chart, marked ◆.</p>
+  <div class="presets" id="cfIdeas" style="margin:0 0 10px"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 8px"><div><label for="cfHN">Name</label><input id="cfHN" style="width:240px" maxlength="40" placeholder="My conference"></div>
+    <div><label for="cfHT">Add a program</label><input id="cfHT" list="cfTeams" style="width:220px" placeholder="Type a school"><datalist id="cfTeams"></datalist></div>
+    <button id="cfHAdd">Add</button><button id="cfHSave" class="primary">Add to the table</button><button id="cfHClear">Clear</button></div>
+  <div class="presets" id="cfHM" style="margin:0 0 6px" aria-label="Members: tap one to take it out"></div>
+  <p class="note" id="cfHMsg" style="margin:0"></p>
+  <div class="presets" id="cfHL" style="margin:10px 0 0" aria-label="Your conferences"></div></div>
+<div class="card" style="margin-top:20px"><h2 id="cfCH">Average Elo, season by season</h2>
+  <p class="note" style="margin:0 0 8px" id="cfCNote"></p>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><div class="presets" id="cfLeg" style="margin:0" aria-label="Conferences on the chart: tap one to take it off"></div><select id="cfAdd" style="width:auto" aria-label="Add a conference to the chart"></select></div>
+  <div class="fig" id="cfFig" style="min-height:0"><svg id="cfSvg" role="img" aria-label="Average Elo of each conference's members, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="cfTip" hidden></div></div></div>
+<div class="card" style="margin-top:20px"><h2 id="cfMH">Members</h2>
+  <div class="mapctl" style="margin:0 0 10px"><div><label for="cfSel">Conference</label><select id="cfSel" style="width:auto"></select></div></div>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="cfMem"></table></div>
+  <p class="note" style="margin-top:8px">Conference membership comes from CollegeFootballData and covers top-division members only. Renamed conferences are followed as one: the Western Conference is the Big Ten; the Pacific Coast Conference, AAWU and Pac-8/10/12 are the Pac-12; the Big 6/7/8 are the Big 12; the PCAA is the Big West. Elo is each team’s at the end of the season. Records count games as played.</p></div>
 </div></main>
 <main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px"><div><label for="rvA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="rvA" style="width:auto" aria-label="First season"></select><span>to</span><select id="rvB" style="width:auto" aria-label="Last season"></select></div></div></div>
@@ -679,15 +704,16 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   ap:['Every week of the AP and Coaches polls','Pick a team to see how many weeks it spent at each spot in the AP poll (since 1936) or the Coaches Poll (since 1950), or pick a spot to see which teams held it longest.'],
   bb:['Blue bloods, 1936 to now','Which programs lived at the top of the polls, and when? Every logo is a program placed by its weeks in the poll. Press play to watch the blue bloods rise and fall, and see every program’s blue-blood eras back to 1869.'],
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
+  conf:['Conference power, 1869 to now','Rank the conferences in any span of seasons by their members’ Elo, national titles, AP top-10 finishes and record against everyone else, and build your own conference to see where it would stand.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';
-  for(const [a,k] of [['navBowl','bowl'],['navRiv','riv'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#conferences':'conf'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vConf').hidden=v!=='conf';
+  for(const [a,k] of [['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason','season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='conf')loadConf();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -2464,6 +2490,154 @@ function renderRivGames(a,b,rows){
   $('rvLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-r]');if(!x)return;rvSt.pick=rvSt.pick.map(v=>v===+x.dataset.r?null:v);rvSave();drawRiv(...rvRange())});
   $('rvAdd').addEventListener('change',()=>{const v=$('rvAdd').value;if(v==='')return;const i=rvSt.pick.indexOf(null);if(i>=0)rvSt.pick[i]=+v;rvSave();drawRiv(...rvRange())});
   new ResizeObserver(()=>{if(RV&&!$('vRiv').hidden)drawRiv(...rvRange())}).observe($('rvFig'))}
+/* ---------- Conferences view ---------- */
+/* Everything comes from data other tabs already load: ratings.json (each team's season-end Elo and record), titles.json,
+   pollweeks.json (final AP poll), confs.json (each season's conference members) and history.json (every game, for records
+   against teams outside the conference). One function measures a group of teams in a season, so real and
+   hypothetical conferences are measured the same way. */
+let CFD=null,cfLoad=null,cfSC={},cfAC={},cfDraft={n:'',ids:[]},cfSt=(()=>{const d={a:1936,b:2026,k:'idx',d:-1,sel:'SEC',pick:['SEC','Big Ten','Big 12','Pac-12','ACC','Southwest',null],hyp:[]};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbconf'))||{})}catch(e){return d}})();
+const cfSave=()=>{try{localStorage.setItem('cfbconf',JSON.stringify(cfSt))}catch(e){}};
+const CFLIN={Western:'Big Ten',Pacific:'Pac-12',AAWU:'Pac-12','Pac-8':'Pac-12','Pac-10':'Pac-12','Big 6':'Big 12','Big 7':'Big 12','Big 8':'Big 12',PCAA:'Big West'};
+const CFPRE=[['All-time (1869–)',1869,2026],['Since the AP poll (1936–)',1936,2026],['1936–67',1936,1967],['1968–97',1968,1997],['BCS era (1998–2013)',1998,2013],['Playoff era (2014–)',2014,2026],['Last 10 seasons',2017,2026]];
+const CFIDEAS=[['Southwest Conference, revived',['Texas','Texas A&M','Arkansas','Baylor','TCU','SMU','Rice','Texas Tech','Houston']],
+  ['Blue blood league',['Alabama','Ohio State','Michigan','Notre Dame','Oklahoma','Texas','USC','Georgia','Nebraska','Penn State','LSU','Tennessee']],
+  ['Big East football (1991–2003)',['Miami','Virginia Tech','Syracuse','Boston College','Pittsburgh','West Virginia','Temple','Rutgers']],
+  ['Pac-12 before the breakup',['USC','UCLA','Oregon','Washington','Stanford','California','Arizona','Arizona State','Utah','Colorado','Oregon State','Washington State']],
+  ['Florida schools',['Florida','Florida State','Miami','UCF','South Florida','Florida Atlantic','Florida International']],
+  ['Service academies',['Army','Navy','Air Force']]];
+const CFC=['var(--bw1)','var(--bw2)','var(--bw3)','var(--bw4)','var(--bw5)','var(--bw6)','var(--bw7)'];
+const cfLin=c=>CFLIN[c]||c,cfIsH=k=>String(k).startsWith('h:'),cfH=k=>cfSt.hyp[+String(k).slice(2)];
+const cfLbl=k=>cfIsH(k)?(cfH(k)?'◆ '+cfH(k).n:''):k;
+function loadConf(){
+  if(!cfLoad){$('cfStatus').textContent='Loading every game since 1869…';
+    cfLoad=Promise.all([ratingsP,coachesP,loadPW(),getHist('cfStatus'),fetch('confs.json').then(r=>r.json())]).then(([,,,,cj])=>{
+      /* lineage -> season -> member set, and the names each lineage went by */
+      const G={},NM={};for(const [y,cc] of Object.entries(cj))for(const [c,ids] of Object.entries(cc)){const L=cfLin(c);(G[L]??={})[y]=new Set(ids);((NM[L]??={})[c]??=[]).push(+y)}
+      /* every team's games by season */
+      const TS={};for(const g of HI.games){if(g[4]==null||g[5]==null)continue;for(const t of [g[2],g[3]])((TS[t]??={})[g[0]]??=[]).push(g)}
+      CFD={G,NM,TS};$('cfStatus').textContent='';
+      $('cfTeams').innerHTML=[...new Set(Object.values(byTeam).map(t=>t.n))].sort().map(n=>`<option value="${esc(n)}">`).join('')})
+    .catch(()=>{cfLoad=null;$('cfStatus').textContent='The game data could not load. Reload the page to try again.'})}
+  return cfLoad.then(()=>{if(CFD)renderConf()})}
+/* one season of a group: [members, Elo sum, best Elo, national titles, AP top-10, AP top-25, W, L, T vs top-division teams outside, bowl W, L, T] */
+function cfSeason(key,y,set){const ck=key+'|'+y;if(cfSC[ck])return cfSC[ck];
+  const o=[0,0,0,0,0,0,0,0,0,0,0,0],S=PW&&PW.polls.ap[y],fin=S&&S.w[S.w.length-1]==='Final';
+  for(const id of set){const r=byTeam[id]&&byTeam[id].s[y];if(!r)continue;o[0]++;o[1]+=r.e;o[2]=Math.max(o[2],r.e);if(ttl(id,y)==='n')o[3]++;
+    if(fin){const v=S.t[id],f=v&&v[v.length-1];if(f&&f<=10)o[4]++;if(f&&f<=25)o[5]++}
+    for(const g of (CFD.TS[id]&&CFD.TS[id][y])||[]){const home=g[2]===id,opp=home?g[3]:g[2];if(set.has(opp))continue;
+      const us=home?g[4]:g[5],them=home?g[5]:g[4],k=us>them?0:us<them?1:2;
+      if(g[7])o[9+k]++;else if(g[12]&(home?2:1))o[6+k]++}}
+  return cfSC[ck]=o}
+const cfSetOf=(k,y)=>cfIsH(k)?new Set((cfH(k)||{ids:[]}).ids.filter(id=>byTeam[id]&&byTeam[id].s[y])):(CFD.G[k]&&CFD.G[k][y])||null;
+const cfKeyOf=k=>cfIsH(k)?'h'+(cfH(k)||{ids:[]}).ids.join(','):k;
+function cfRange(){let a=Math.max(1869,Math.min(2026,+cfSt.a||1869)),b=Math.max(1869,Math.min(2026,+cfSt.b||2026));if(a>b)[a,b]=[b,a];return [a,b]}
+function cfAgg(a,b){const key=a+'-'+b+JSON.stringify(cfSt.hyp);if(cfAC[key])return cfAC[key];
+  const span=b-a+1,need=Math.min(5,span),keys=[...Object.keys(CFD.G),...cfSt.hyp.map((h,i)=>'h:'+i)],rows=[];
+  for(const k of keys){const t=[0,0,0,0,0,0,0,0,0,0,0,0];let ns=0,apS=0;const names=new Set();
+    for(let y=a;y<=b;y++){const set=cfSetOf(k,y);if(!set||!set.size)continue;const o=cfSeason(cfKeyOf(k),y,set);if(!o[0])continue;ns++;
+      for(let i=0;i<12;i++)t[i]=i===2?Math.max(t[2],o[2]):t[i]+o[i];const S=PW&&PW.polls.ap[y];if(S&&S.w[S.w.length-1]==='Final')apS++;
+      if(!cfIsH(k))for(const [nm,ys] of Object.entries(CFD.NM[k]))if(ys.includes(y))names.add(nm)}
+    if(!ns||(!cfIsH(k)&&(ns<need||t[0]/ns<4)))continue;
+    const nc=t[6]+t[7]+t[8],bw=t[9]+t[10]+t[11];
+    rows.push({k,ns,apS,mem:t[0]/ns,elo:t[1]/t[0],best:t[2],tt:t[3],t10:t[4],t25:t[5],ncW:t[6],ncL:t[7],ncT:t[8],nc:nc?(t[6]+t[8]/2)/nc:null,bW:t[9],bL:t[10],bT:t[11],bp:bw?(t[9]+t[11]/2)/bw:null,names:[...names].filter(n=>n!==k)})}
+  /* the power index: each part against the leader among the conferences shown */
+  const mx=f=>Math.max(1e-9,...rows.map(f)),Me=mx(o=>o.elo-1500),Mt=mx(o=>o.tt/o.ns),M10=mx(o=>o.apS?o.t10/o.apS:0),Mn=mx(o=>(o.nc??.5)-.5),ap=rows.some(o=>o.apS);
+  for(const o of rows){const e=Math.max(0,o.elo-1500)/Me,tt=o.tt/o.ns/Mt,t10=o.apS?o.t10/o.apS/M10:0,nc=Math.max(0,(o.nc??.5)-.5)/Mn;
+    o.idx=100*(ap?.5*e+.2*tt+.15*t10+.15*nc:.6*e+.2*tt+.2*nc)}
+  rows.sort((x,y)=>y.idx-x.idx);rows.forEach((o,i)=>o.rk=i+1);
+  return cfAC[key]=rows}
+function renderConf(){
+  if(!CFD||$('vConf').hidden)return;const [a,b]=cfRange(),lbl=a===b?String(a):a+'–'+b;
+  const yo=v=>{let o='';for(let y=1869;y<=2026;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};
+  $('cfA').innerHTML=yo(a);$('cfB').innerHTML=yo(b);
+  $('cfP').innerHTML=CFPRE.map((q,i)=>`<button data-i="${i}" aria-pressed="${q[1]===a&&q[2]===b}">${q[0]}</button>`).join('');
+  const rows=cfAgg(a,b),pct=v=>v==null?'':(v*100).toFixed(1)+'%',ap=rows.some(o=>o.apS);
+  $('cfH').textContent=`Conference power, ${lbl}`;
+  $('cfAbout').textContent=`Every conference with at least 4 top-division members on average, for at least ${Math.min(5,b-a+1)} season${Math.min(5,b-a+1)>1?'s':''} of ${lbl}, plus your own. The Power index is out of 100, each part measured against the leader: the members’ average season-end Elo above 1500 (${ap?'50':'60'}%), national titles the NCAA recognizes per season (20%), ${ap?'AP top-10 finishes per season (15%), and ':''}win percentage above .500 against top-division teams outside the conference, bowls aside (${ap?'15':'20'}%). Bowls are shown on their own. Tap a column to sort, or a conference to see its members.`;
+  const KS={k:o=>cfLbl(o.k),idx:o=>o.idx,ns:o=>o.ns,mem:o=>o.mem,elo:o=>o.elo,best:o=>o.best,tt:o=>o.tt,t10:o=>o.t10,nc:o=>o.nc??-1,bp:o=>o.bp??-1};
+  const k=KS[cfSt.k]?cfSt.k:'idx',dd=cfSt.d||-1,sorted=rows.slice().sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*dd||x.rk-y.rk});
+  const th=(c,l,t)=>`<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${k===c?(dd>0?'ascending':'descending'):'none'}"><button>${l}${k===c?(dd>0?' ↑':' ↓'):''}</button></th>`;
+  $('cfTbl').innerHTML=`<thead><tr><th>#</th>${th('k','Conference')}${th('idx','Power index')}${th('ns','Seasons')}${th('mem','Members','Average per season')}${th('elo','Avg Elo','Members’ average season-end Elo')}${th('best','Best Elo')}${th('tt','Titles')}${ap?th('t10','AP top 10','Final AP top-10 finishes'):''}${th('nc','Vs. outside','Record against top-division teams outside the conference, bowls aside')}${th('bp','Bowls')}</tr></thead><tbody>`+
+    sorted.map(o=>{const h=cfIsH(o.k),sel=o.k===cfSt.sel;return `<tr data-k="${esc(o.k)}" tabindex="0" style="cursor:pointer${h?';background:color-mix(in srgb,var(--bw1) 8%,transparent)':''}"><td>${o.rk}</td><td>${sel?'<b>':''}${esc(cfLbl(o.k))}${sel?'</b>':''}${o.names.length?`<small style="display:block;opacity:.7">also ${esc(o.names.join(', '))}</small>`:''}</td><td><b>${o.idx.toFixed(1)}</b></td><td>${o.ns}</td><td>${o.mem.toFixed(1)}</td><td>${Math.round(o.elo)}</td><td>${Math.round(o.best)}</td><td>${o.tt||''}</td>${ap?`<td>${o.apS?o.t10:''}</td>`:''}<td>${o.nc==null?'':`${o.ncW}–${o.ncL}${o.ncT?'–'+o.ncT:''} <small style="display:inline">${pct(o.nc)}</small>`}</td><td>${o.bp==null?'':`${o.bW}–${o.bL}${o.bT?'–'+o.bT:''} <small style="display:inline">${pct(o.bp)}</small>`}</td></tr>`}).join('')+'</tbody>';
+  renderConfBuilder();drawConf(a,b);renderConfMembers(a,b,rows)}
+function renderConfBuilder(){
+  $('cfIdeas').innerHTML=CFIDEAS.map((q,i)=>`<button data-i="${i}">${esc(q[0])}</button>`).join('');
+  $('cfHN').value=cfDraft.n;
+  $('cfHM').innerHTML=cfDraft.ids.map(id=>`<button data-id="${esc(id)}" title="Take it out">${aLogoAt(id)}${esc(bName(id))} ✕</button>`).join('')||'<span class="note">No programs yet: add one above or pick an idea.</span>';
+  $('cfHL').innerHTML=cfSt.hyp.map((h,i)=>`<button data-i="${i}" title="Edit it">◆ ${esc(h.n)} <small style="display:inline">(${h.ids.length})</small></button><button data-x="${i}" title="Remove it" aria-label="Remove ${esc(h.n)}">✕</button>`).join('')}
+function drawConf(a,b){
+  const svg=$('cfSvg'),fig=$('cfFig'),tp=$('cfTip'),W=svg.clientWidth;if(!W)return;
+  const narrow=W<560,H=narrow?320:420,pl=narrow?40:50,pr=narrow?10:170,pt=12,pb=28,n=b-a+1;
+  svg.style.height=H+'px';svg.setAttribute('height',H);
+  const slots=(cfSt.pick||[]).slice(0,7).map(k=>k==null||(cfIsH(k)?!cfH(k):!CFD.G[k])?null:k);while(slots.length<7)slots.push(null);cfSt.pick=slots;
+  const ser=slots.map((k,i)=>k==null?null:{k,c:CFC[i],h:cfIsH(k),pts:(()=>{const p=[];for(let y=a;y<=b;y++){const set=cfSetOf(k,y);if(!set||!set.size){p.push([y,null]);continue}const o=cfSeason(cfKeyOf(k),y,set);p.push([y,o[0]?o[1]/o[0]:null])}return p})()}).filter(Boolean);
+  $('cfLeg').innerHTML=ser.map(s=>`<button data-k="${esc(s.k)}" title="Take it off the chart"><span style="display:inline-block;width:14px;height:0;border-top:3px ${s.h?'dashed':'solid'} ${s.c};vertical-align:middle;margin-right:6px"></span>${esc(cfLbl(s.k))} ✕</button>`).join('');
+  const free=slots.filter(x=>x==null).length,avail=[...Object.keys(CFD.G).filter(k=>{for(let y=a;y<=b;y++)if(CFD.G[k][y])return true;return false}).sort(),...cfSt.hyp.map((h,i)=>'h:'+i)].filter(k=>!slots.includes(k));
+  $('cfAdd').innerHTML=`<option value="">${free?'Add a conference…':'Up to 7 at once: take one off to add another'}</option>`+(free?avail.map(k=>`<option value="${esc(k)}">${esc(cfLbl(k))}</option>`).join(''):'');$('cfAdd').disabled=!free;
+  $('cfCH').textContent=`Average Elo, season by season, ${a===b?a:a+'–'+b}`;
+  $('cfCNote').textContent='The average season-end Elo of each conference’s top-division members, every season. Dashed lines are your own conferences. Up to 7 at a time; hover the chart to read any season.';
+  const vals=ser.flatMap(s=>s.pts.map(q=>q[1]).filter(v=>v!=null));
+  if(!vals.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6">${ser.length?'No members in these seasons':'Add a conference to the chart'}</text>`;svg.onpointermove=null;return}
+  const lo=Math.floor(Math.min(...vals)/50)*50,hi=Math.ceil(Math.max(...vals)/50)*50,X=y=>pl+(n>1?(y-a)/(n-1):.5)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/Math.max(1,hi-lo))*(H-pt-pb);
+  const ys=[1,2,5,10,20,25].find(t=>n/t<=(narrow?5:10))||50;
+  let o='';for(let v=lo;v<=hi;v+=50)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v===1500?.3:.1}"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
+  for(let y=Math.ceil(a/ys)*ys;y<=b;y+=ys)o+=`<text x="${X(y)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`;
+  for(const s of ser.slice().reverse()){let d='',pen=false;for(const [y,v] of s.pts){if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(y).toFixed(1)+','+Y(v).toFixed(1);pen=true}
+    o+=`<path class="cfl" data-k="${esc(s.k)}" d="${d}" fill="none" stroke="${s.c}" stroke-width="2"${s.h?' stroke-dasharray="6 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`}
+  if(!narrow){const lab=ser.map(s=>{const q=[...s.pts].reverse().find(z=>z[1]!=null);return q&&{s,y:Y(q[1])}}).filter(Boolean).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<lab.length;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+15);const ov=lab.length?lab[lab.length-1].y-(H-pb):0;if(ov>0)for(const l of lab)l.y-=ov;
+    for(const l of lab)o+=`<g class="cflab" data-k="${esc(l.s.k)}"><circle cx="${W-pr+10}" cy="${l.y}" r="4" fill="${l.s.c}"/><text x="${W-pr+18}" y="${l.y+4}" font-size="12" fill="currentColor">${esc(cfLbl(l.s.k).slice(0,24))}</text></g>`}
+  o+=`<line id="cfHov" y1="${pt}" y2="${H-pb}" stroke="currentColor" stroke-dasharray="3 3" opacity="0" pointer-events="none"/><g id="cfDots"></g><rect x="${pl}" y="${pt}" width="${Math.max(1,W-pl-pr)}" height="${H-pt-pb}" fill="transparent"/>`;
+  svg.innerHTML=o;const hov=$('cfHov'),dots=$('cfDots');
+  const reset=()=>{tp.hidden=true;hov.setAttribute('opacity',0);dots.innerHTML='';for(const e of svg.querySelectorAll('.cfl,.cflab'))e.setAttribute('opacity',1)};
+  svg.onpointermove=svg.onpointerdown=ev=>{const sb=svg.getBoundingClientRect(),px=(ev.clientX-sb.left)*W/sb.width,py=(ev.clientY-sb.top)*H/sb.height;if(px<pl||px>W-pr){reset();return}
+    const y=Math.max(a,Math.min(b,Math.round(a+(n>1?(px-pl)/(W-pl-pr)*(n-1):0)))),i=y-a,fb=fig.getBoundingClientRect();
+    const L=ser.map(s=>[s,s.pts[i][1]]).filter(q=>q[1]!=null).sort((p,q)=>q[1]-p[1]);
+    hov.setAttribute('x1',X(y));hov.setAttribute('x2',X(y));hov.setAttribute('opacity',.5);
+    const near=L.length?L.reduce((m,q)=>Math.abs(Y(q[1])-py)<Math.abs(Y(m[1])-py)?q:m,L[0])[0]:null;
+    for(const e of svg.querySelectorAll('.cfl,.cflab'))e.setAttribute('opacity',!near||e.dataset.k===near.k?1:.3);
+    dots.innerHTML=L.map(([s,v])=>`<circle cx="${X(y)}" cy="${Y(v)}" r="4" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('');
+    tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${y}</b><br>`+(L.length?L.map(([s,v])=>`<span style="color:${s.c}">●</span> ${s===near?'<u>':''}${esc(cfLbl(s.k))}${s===near?'</u>':''} <b>${Math.round(v)}</b>`).join('<br>'):'No members this season'))};
+  svg.onpointerleave=reset}
+function renderConfMembers(a,b,rows){
+  const keys=rows.map(o=>o.k);if(!keys.includes(cfSt.sel))cfSt.sel=keys[0];
+  $('cfSel').innerHTML=keys.slice().sort((x,y)=>cfIsH(y)-cfIsH(x)||cfLbl(x).localeCompare(cfLbl(y))).map(k=>`<option value="${esc(k)}"${k===cfSt.sel?' selected':''}>${esc(cfLbl(k))}</option>`).join('');
+  const k=cfSt.sel;if(k==null){$('cfMem').innerHTML='';return}
+  const m={};for(let y=a;y<=b;y++){const set=cfSetOf(k,y);if(!set)continue;for(const id of set){const r=byTeam[id]&&byTeam[id].s[y];if(!r)continue;const o=m[id]??={id,ns:0,e:0,w:0,l:0,t:0,tt:0,t10:0,a:y,b:y};
+    o.ns++;o.e+=r.e;o.w+=r.w;o.l+=r.l;o.t+=r.t;if(ttl(id,y)==='n')o.tt++;const S=PW&&PW.polls.ap[y];if(S&&S.w[S.w.length-1]==='Final'){const v=S.t[id],f=v&&v[v.length-1];if(f&&f<=10)o.t10++}o.b=y}}
+  const L=Object.values(m).sort((x,y)=>y.e/y.ns-x.e/x.ns);
+  $('cfMH').textContent=`Members of ${cfLbl(k)}, ${a===b?a:a+'–'+b}`;
+  $('cfMem').innerHTML=L.length?`<thead><tr><th>#</th><th>Team</th><th>Seasons</th><th>Avg Elo</th><th>Record</th><th>Titles</th><th>AP top 10</th></tr></thead><tbody>`+
+    L.map((o,i)=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td>${i+1}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td>${o.ns}<small style="display:block;opacity:.7">${o.a===o.b?o.a:o.a+'–'+o.b}</small></td><td><b>${Math.round(o.e/o.ns)}</b></td><td>${o.w}–${o.l}${o.t?'–'+o.t:''}</td><td>${o.tt||''}</td><td>${o.t10||''}</td></tr>`).join('')+'</tbody>'
+    :'<tbody><tr><td>No members in these seasons.</td></tr></tbody>'}
+{const re=()=>{cfSave();renderConf()},msg=t=>{$('cfHMsg').textContent=t};
+  for(const [i,k] of [['cfA','a'],['cfB','b']])$(i).addEventListener('change',()=>{cfSt[k]=+$(i).value;re()});
+  $('cfP').addEventListener('click',e=>{const x=e.target.closest('button[data-i]');if(!x)return;const q=CFPRE[+x.dataset.i];cfSt.a=q[1];cfSt.b=q[2];re()});
+  $('cfTbl').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(t){const k=t.dataset.k;cfSt.d=cfSt.k===k?-(cfSt.d||-1):k==='k'?1:-1;cfSt.k=k;re();return}const r=e.target.closest('tr[data-k]');if(r){cfSt.sel=r.dataset.k;re();$('cfMH').scrollIntoView({behavior:'smooth',block:'start'})}});
+  $('cfTbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest('tr[data-k]');if(r){cfSt.sel=r.dataset.k;re()}});
+  $('cfSel').addEventListener('change',()=>{cfSt.sel=$('cfSel').value;re()});
+  $('cfMem').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)bGoTeam(r.dataset.id)});
+  $('cfLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-k]');if(!x)return;cfSt.pick=cfSt.pick.map(v=>v===x.dataset.k?null:v);cfSave();drawConf(...cfRange())});
+  $('cfAdd').addEventListener('change',()=>{const v=$('cfAdd').value;if(!v)return;const i=cfSt.pick.indexOf(null);if(i>=0)cfSt.pick[i]=v;cfSave();drawConf(...cfRange())});
+  /* the builder */
+  const add=()=>{const nm=$('cfHT').value.trim();if(!nm)return;const id=findId(nm);if(!id){msg(`No program called “${nm}” in the data.`);return}
+    if(cfDraft.ids.includes(id)){msg(`${nm} is already in.`);return}if(cfDraft.ids.length>=40){msg('Up to 40 programs.');return}cfDraft.ids.push(id);$('cfHT').value='';msg('');renderConfBuilder()};
+  $('cfHAdd').addEventListener('click',add);$('cfHT').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+  $('cfHT').addEventListener('change',()=>{if(findId($('cfHT').value.trim()))add()});
+  $('cfHN').addEventListener('input',()=>{cfDraft.n=$('cfHN').value});
+  $('cfHM').addEventListener('click',e=>{const x=e.target.closest('button[data-id]');if(!x)return;cfDraft.ids=cfDraft.ids.filter(i=>i!==x.dataset.id);renderConfBuilder()});
+  $('cfIdeas').addEventListener('click',e=>{const x=e.target.closest('button[data-i]');if(!x)return;const q=CFIDEAS[+x.dataset.i];cfDraft={n:q[0],ids:q[1].map(findId).filter(Boolean)};msg('');renderConfBuilder()});
+  $('cfHClear').addEventListener('click',()=>{cfDraft={n:'',ids:[]};msg('');renderConfBuilder()});
+  $('cfHSave').addEventListener('click',()=>{if(cfDraft.ids.length<2){msg('Add at least 2 programs.');return}const n=(cfDraft.n||'My conference').trim();
+    const i=cfSt.hyp.findIndex(h=>h.n===n);if(i<0&&cfSt.hyp.length>=4){msg('Up to 4 of your own: remove one first.');return}
+    const h={n,ids:cfDraft.ids.slice()};let at=i;if(i>=0)cfSt.hyp[i]=h;else{cfSt.hyp.push(h);at=cfSt.hyp.length-1}
+    const k='h:'+at;if(!cfSt.pick.includes(k)){const f=cfSt.pick.indexOf(null);if(f>=0)cfSt.pick[f]=k}cfSt.sel=k;cfAC={};msg(`${n} is in the table and on the chart.`);re()});
+  $('cfHL').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;
+    if(x.dataset.x!=null){const i=+x.dataset.x;cfSt.hyp.splice(i,1);
+      /* keys after it shift down by one */
+      const fix=k=>{if(!cfIsH(k))return k;const j=+k.slice(2);return j===i?null:j>i?'h:'+(j-1):k};cfSt.pick=cfSt.pick.map(k=>k==null?null:fix(k));cfSt.sel=fix(cfSt.sel)||'SEC';cfAC={};re();return}
+    const h=cfSt.hyp[+x.dataset.i];if(h){cfDraft={n:h.n,ids:h.ids.slice()};msg('Editing: change it, then add it to the table again.');renderConfBuilder()}});
+  new ResizeObserver(()=>{if(CFD&&!$('vConf').hidden)drawConf(...cfRange())}).observe($('cfFig'))}
 /* ---------- AP poll view ---------- */
 let AW=null,aLoad=null,aSt=(()=>{try{return Object.assign({t:'333',a:1936,b:2026,r:'1',p:'ap'},JSON.parse(localStorage.getItem('cfbap'))||{})}catch(e){return {t:'333',a:1936,b:2026,r:'1',p:'ap'}}})();
 const aSave=()=>{try{localStorage.setItem('cfbap',JSON.stringify(aSt))}catch(e){}};
