@@ -61,6 +61,52 @@ def entries(text):
         out.append(e)
     return out
 
+def split_top(body):
+    """split on | outside nested {{ }} and [[ ]]"""
+    parts, buf, d2, k = [], '', 0, 0
+    while k < len(body):
+        two = body[k:k + 2]
+        if two in ('{{', '[['): d2 += 1; buf += two; k += 2; continue
+        if two in ('}}', ']]'): d2 -= 1; buf += two; k += 2; continue
+        if body[k] == '|' and d2 <= 0: parts.append(buf); buf = ''
+        else: buf += body[k]
+        k += 1
+    parts.append(buf); return parts
+
+MONTHS = r'(?:january|february|march|april|may|june|july|august|september|october|november|december)'
+def positional(text):
+    """rows of the older {{CFB schedule}} template, one game per line: |date|(time)|at/vs|opponent|...|W 26–0|...
+    returned in the same shape as entries(): w/l, score, opponent, away, neutral, date"""
+    out, low = [], text.lower()
+    for m in re.finditer(r'\{\{\s*cfb schedule\s*\n?\|', low):
+        if low[m.start():m.start() + 30].startswith('{{cfb schedule entry'): continue
+        i, depth = m.start(), 0
+        for j in range(i, len(text) - 1):
+            if text[j:j + 2] == '{{': depth += 1
+            elif text[j:j + 2] == '}}':
+                depth -= 1
+                if depth == 0: break
+        body = text[m.end() - 1:j]
+        body = re.sub(r'<ref[^>]*/>', '', body); body = re.sub(r'<ref[^>]*>.*?</ref>', '', body, flags=re.S); body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
+        timecol = bool(re.search(r'\|\s*time\s*=\s*y', body.lower()))
+        for line in re.split(r'\n\s*(?=\|)', body):
+            f = [x.strip() for x in split_top(line.strip())[1:]]
+            if len(f) < 4 or '=' in f[0] or not re.search(MONTHS, f[0].lower()): continue
+            res = next((k for k, x in enumerate(f) if re.match(r'^[WLT]\s*\d+\s*[-–—−]\s*\d+', clean(x))), None)
+            if res is None: continue
+            k = 1
+            if timecol: k += 1                                   # time = y adds a time column, often left empty
+            mk = clean(f[k]).lower() if k < len(f) else ''
+            if mk in ('', 'at', 'vs', 'vs.', 'n', '@', 'neutral', 'away', 'home'): k += 1
+            else: mk = ''
+            if k >= res: continue
+            opp = re.sub(r'(?<=\w)\(.*\)\s*$', '', re.sub(r'<[^>]*>', '', f[k]))   # "Auburn(Agricultural and ...)"
+            r0 = clean(f[res])
+            out.append({'w/l': r0[0], 'score': r0[1:], 'opponent': opp, 'date': f[0],
+                        'away': 'y' if mk in ('at', '@', 'away') else '', 'neutral': 'y' if mk in ('vs', 'vs.', 'n', 'neutral') else '',
+                        'site_cityst': f[res - 1] if res >= 2 else ''})
+    return out
+
 def day(y, s):
     m = re.search(r'(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})', s.lower())
     if not m: return None
@@ -78,6 +124,17 @@ def opp_id(name, me):
     new_teams.setdefault(nid, name); return nid
 
 ARTS = sorted((json.loads(l) for l in open(artp, encoding='utf8')), key=lambda a: (a['id'], a['y']))
+# A seasons list also links opponents' season articles, so a year's first link is sometimes another school's
+# ("1930 Appalachian State Mountaineers" on Southern Miss's list). Keep an article only if it is a season article
+# and its title, without the year, is used most by this program (ties go to the program with more of them).
+stem = lambda a: re.sub(r'^(?:18|19|20)\d\d ', '', a['title'])
+ARTS = [a for a in ARTS if a['title'].endswith(' football team')]
+_use = defaultdict(lambda: defaultdict(int))
+for a in ARTS: _use[stem(a)][a['id']] += 1
+_owner = {s: max(c, key=lambda i: (c[i], -int(i) if i.isdigit() else 0)) for s, c in _use.items()}
+_drop = [a for a in ARTS if _owner[stem(a)] != a['id']]
+ARTS = [a for a in ARTS if _owner[stem(a)] == a['id']]
+print(len(_drop), 'articles dropped as another program\'s:', sorted({(H['teams'][a['id']][0], stem(a)) for a in _drop}))
 carry, picked = {}, {}
 def springy(r, y):
     if r['d'] is None: return False
@@ -93,7 +150,7 @@ for a in ARTS:
     want = [(r0['w'] if r0 else 0) + x[0] - hw, (r0['l'] if r0 else 0) + x[1] - hl, (r0['t'] if r0 else 0) + x[2] - ht]
     if min(want) < 0 or not sum(want): want = None
     cin = carry.pop((i, y), [])
-    E = entries(a['text'])
+    E = entries(a['text']) or positional(a['text'])
     if not E and not cin: report.append([i, y, H['teams'][i][0], 'no schedule template']); continue
     rows = []
     for e in E:
@@ -103,7 +160,7 @@ for a in ARTS:
         if wlr not in ('w', 'l', 't') or not m: continue          # cancelled, forfeited without a score, or not played
         p, q = int(m.group(1)), int(m.group(2)); hi, lo = max(p, q), min(p, q)
         us, them = (hi, lo) if wlr == 'w' else (lo, hi) if wlr == 'l' else (p, q)
-        on = clean(e.get('opponent', '')); on = re.sub(r'^(?:#|No\.)\s*\d+\s*', '', on).strip(' *†‡')
+        on = clean(e.get('opponent', '')); on = re.sub(r'(?<=\w)\(.*\)\s*$', '', re.sub(r'^(?:#|No\.)\s*\d+\s*', '', on)).strip(' *†‡')
         if not on: continue
         loc = 'n' if e.get('neutral', '').lower().startswith('y') else 'a' if e.get('away', '').lower().startswith('y') else 'h'
         rows.append(dict(opp=on, us=us, them=them, loc=loc, d=day(y, clean(e.get('date', ''))), site=clean(e.get('site_cityst', '')) or clean(e.get('site_stadium', ''))))
