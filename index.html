@@ -350,7 +350,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p class="note" id="rNote"></p>
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
-<div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="note zbar" id="hSeaZoom"></div><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><svg id="hSeaNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note">Wins above the line, losses below. Early games against small colleges come from each season’s Wikipedia article where its schedule adds up to the season’s record. Lighter bars are games known only from season records (Winsipedia or Wikipedia), with no game details; they count in the overall record. A gold trophy is a national title the NCAA recognizes; a bronze one is a title the school claims that the NCAA list doesn’t include. Hover a season for its coach and its bowl or playoff games.</p></div>
+<div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="note zbar" id="hSeaZoom"></div><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><svg id="hSeaNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note">Wins above the line, losses below. Early games against small colleges come from each season’s Wikipedia article where its schedule adds up to the season’s record. Lighter bars are games known only from season records (Winsipedia or Wikipedia), with no game details; they count in the overall record. A shaded band marks seasons in a lower division, which don’t count in the overall record: seasons before a program reached the top division if it got there after 1978 (North Dakota State, James Madison), and any season after 1978 spent in I-AA or the FCS. A gold trophy is a national title the NCAA recognizes; a bronze one is a title the school claims that the NCAA list doesn’t include. Hover a season for its coach and its bowl or playoff games.</p></div>
 <div class="card" style="margin-top:20px" id="hApCard"><h2>Polls</h2><div class="prow"><div class="seg" id="hPoll"><button data-v="ap">AP poll</button><button data-v="coaches">Coaches Poll</button><button data-v="harris">Harris</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button><button data-v="litk">Litkenhous</button><button data-v="williamson">Williamson</button><button data-v="fwaa">FWAA</button><button data-v="ins">INS</button><button data-v="nff">UPI/NFF</button><button data-v="fnews">Football News</button><button data-v="tsn">Sporting News</button></div><button class="moreP" aria-pressed="false"></button></div><p class="note" id="hApSum" style="margin:0 0 6px"></p><div class="note zbar" id="hApZoom"></div><div class="fig" id="hApFig" style="min-height:230px"><svg id="hApSvg" role="img" aria-label="AP poll rank by season"></svg><div class="tip" id="hApTip" hidden></div></div><svg id="hApNav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note" id="hApNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hApTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hPtsCard"><h2>Points by season</h2><div class="seg" id="hPtsMode" style="margin-bottom:8px"><button data-v="pa">Scored and allowed</button><button data-v="d">Point differential</button></div><p class="note" id="hPtsSum" style="margin:0 0 6px"></p><div class="note zbar" id="hPtsZoom"></div><div class="fig" id="hPtsFig" style="min-height:230px"><svg id="hPtsSvg" role="img" aria-label="Points scored and allowed per game by season"></svg><div class="tip" id="hPtsTip" hidden></div></div><svg id="hPtsNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note" id="hPtsNote"></p><details class="atd"><summary>Every season in a table</summary><div class="scroll" style="max-height:400px;overflow-y:auto"><table class="leg" id="hPtsTbl"></table></div></details></div>
 <div class="card" style="margin-top:20px" id="hDrawCard"><h2>Biggest road draws</h2><p id="hDrawSum" style="margin:0 0 10px"></p><div class="two"><div><h3 class="sub">Every team as the visitor</h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawTbl"></table></div></div><div><h3 class="sub" id="hDrawGH"></h3><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="hDrawGames"></table></div></div></div><p class="note" id="hDrawNote"></p></div>
@@ -1075,13 +1075,23 @@ function loadTeam(){
   return hLoad.then(()=>{if(HI)renderTeam()});
 }
 function hSave(){try{localStorage.setItem('cfbteam2',JSON.stringify({t:hTeam,r:hRange,all:hAll}))}catch(e){}}
+/* Lower division: a program that reached the top division after 1978 (when Division I split into I-A and I-AA), such as
+   North Dakota State (2026) or James Madison (2022), played its earlier seasons in a lower division. Those seasons are
+   shown but don't count toward its top-division record. Programs that were there earlier (Kansas State, Ohio State) keep
+   every season up to 1978. From 1979 on, any season a program spent outside the top division (I-AA/FCS) is lower division
+   too, so App State's 1982–2013 seasons don't count. The debut is a program's first season in ratings.json. */
+const LOW_CUT=1978,DEBUT={};
+function debutOf(id){if(id in DEBUT)return DEBUT[id];const t=byTeam[id];if(!t)return 9999;let m=9999;for(const y in t.s)m=Math.min(m,+y);return DEBUT[id]=m}
+const lowDiv=(id,y)=>{const d=debutOf(id);if(d===9999)return false;if(d>LOW_CUT&&y<d)return true;
+  /* after the 1978 split, a season outside the top division (App State 1982–2013, Marshall 1982–96) is lower division too */
+  return y>LOW_CUT&&y>d&&!byTeam[id].s[y]};
 /* games our game data lacks (early games against small colleges, seasons outside the top division), from the season records (seasonsx.json) */
 let hWC={};
 const hX=(id,y)=>{const x=BX[id]&&BX[id][y];if(!x||!(x[0]+x[1]+x[2]))return null;const r=byTeam[id]&&byTeam[id].s[y];
   let C=hWC[id];if(!C){C=hWC[id]={};for(const g of HI.byTeam[id]||[]){const home=g[2]===id,u=home?g[4]:g[5],v=home?g[5]:g[4],q=C[g[0]]??=[0,0,0];q[u>v?0:u<v?1:2]++}}
   const q=C[y]||[0,0,0],m=[0,1,2].map(k=>Math.max(0,(r?[r.w,r.l,r.t][k]:0)+x[k]-q[k]));return m[0]+m[1]+m[2]?m:null};
 function teamSpan(id){const G=HI.byTeam[id],ys=Object.keys(BX[id]||{}).filter(y=>hX(id,y)).map(Number);return [Math.min(G[0][0],...ys),Math.max(G[G.length-1][0],...ys)]}
-function hXSum(id,a,b){let w=0,l=0,t=0,n=0;for(let y=a;y<=b;y++){const x=hX(id,y);if(x){w+=x[0];l+=x[1];t+=x[2];n++}}return {w,l,t,g:w+l+t,n}}
+function hXSum(id,a,b,low=false){let w=0,l=0,t=0,n=0;for(let y=a;y<=b;y++){if(lowDiv(id,y)!==low)continue;const x=hX(id,y);if(x){w+=x[0];l+=x[1];t+=x[2];n++}}return {w,l,t,g:w+l+t,n}}
 function teamGames(id){
   return HI.byTeam[id].filter(g=>g[0]>=hRange[0]&&g[0]<=hRange[1]).map(g=>{const home=g[2]===id;
     return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0,wk:g[16]===1}});
@@ -1135,20 +1145,23 @@ function renderTeam(){
   else{const a=Math.max(sp[0],hRange[0]),b=Math.min(sp[1],hRange[1]);hRange=a<=b?[a,b]:[sp[0],sp[1]];if(a>b)hAll=true}
   for(const btn of $('rPresets').children){const q=PRE().find(x=>x[0]===btn.dataset.r);btn.hidden=!!q&&(q[2]<sp[0]||q[1]>sp[1])}
   syncSlider();
-  const G=teamGames(id),c=hColor(id),t=HI.teams[id];
+  let G=teamGames(id);const GA=G,c=hColor(id),t=HI.teams[id];
   document.documentElement.style.setProperty('--tc',c);
   const hv=t[3]!=null?HI.venues[t[3]]:null;
   $('hHead').innerHTML=`${hLogo(id,84,'blogo')}<div><div class="nm">${esc(hName(id))}</div><div class="rec">${hv?esc([hv[0],hv[1]&&hv[2]?hv[1]+', '+hv[2]:hv[1]].filter(Boolean).join(' · ')):''}</div>${ttlLine(id)}</div>`;
   const yrs=hRange[0]===hRange[1]?`${hRange[0]}`:`${hRange[0]}–${hRange[1]}`;
+  const GL=G.filter(x=>lowDiv(id,x.s)),XL=hXSum(id,hRange[0],hRange[1],true),LW=wl(GL),lw=LW.w+XL.w,ll=LW.l+XL.l,lt=LW.t+XL.t,
+    lowNote=lw+ll+lt?` · plus ${lw}–${ll}${lt?'–'+lt:''} in a lower division, not counted`:'';
+  G=G.filter(x=>!lowDiv(id,x.s));
   const XS=hXSum(id,hRange[0],hRange[1]),fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,addX=r=>{const w=r.w+XS.w,l=r.l+XS.l,t=r.t+XS.t;return {w,l,t,txt:`${w}–${l}${t?'–'+t:''}`,pct:(w+t/2)/Math.max(1,w+l+t)}},xNote=XS.g?` · ${XS.g} from season records`:'';
-  if(!G.length&&XS.g){const all=addX(wl([]));$('hFacts').innerHTML=fact(all.txt,`Overall, ${yrs} (${(all.pct*100).toFixed(1)}%)${xNote}`)+`<div style="grid-column:span 5"><b>—</b><span>No games in our game data in ${yrs}: these seasons come from season records only, so there are no game details.</span></div>`;hRows=[];
-    $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons([],c);drawAP(c);drawPts([],c);drawAtt([],c);drawMaps([],{},c);return}
+  if(!G.length&&(XS.g||lowNote)){const all=addX(wl([]));$('hFacts').innerHTML=fact(XS.g?all.txt:'—',`Top division, ${yrs}${XS.g?` (${(all.pct*100).toFixed(1)}%)`:''}${xNote}${lowNote}`)+`<div style="grid-column:span 5"><b>—</b><span>${XS.g?`No games in our game data in ${yrs}: these seasons come from season records only, so there are no game details.`:`${esc(hName(id))} played in a lower division in ${yrs}, so these seasons don’t count toward its top-division record. The chart below shows them.`}</span></div>`;hRows=[];
+    $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons(GA,c);drawAP(c);drawPts([],c);drawAtt([],c);drawMaps([],{},c);return}
   if(!G.length){$('hFacts').innerHTML=`<div style="grid-column:1/-1"><b>No games</b><span>${esc(hName(id))} has no top-division games in ${yrs}. Widen the years above.</span></div>`;hRows=[];
     $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons([],c);drawAP(c);drawPts([],c);drawAtt([],c);drawMaps([],{},c);return}
   const all=wl(G),h=wl(G.filter(x=>x.loc==='h')),a=wl(G.filter(x=>x.loc==='a')),n=wl(G.filter(x=>x.loc==='n')),p=wl(G.filter(x=>x.post));
   const pf=G.reduce((s,x)=>s+x.us,0),pa=G.reduce((s,x)=>s+x.them,0);
-  const era=eraOf(),allX=addX(all);$('hFacts').innerHTML=fact(allX.txt,`Overall, ${era?esc(era.label)+' ('+yrs+')':yrs} (${(allX.pct*100).toFixed(1)}%)${xNote}`)+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
-  drawSeasons(G,c);drawAP(c);drawPts(G,c);drawAtt(G,c);renderDraw();renderCoaches(G);
+  const era=eraOf(),allX=addX(all);$('hFacts').innerHTML=fact(allX.txt,`Overall, ${era?esc(era.label)+' ('+yrs+')':yrs} (${(allX.pct*100).toFixed(1)}%)${xNote}${lowNote}`)+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
+  drawSeasons(GA,c);drawAP(c);drawPts(G,c);drawAtt(G,c);renderDraw();renderCoaches(G);
   const byOpp={};for(const x of G)(byOpp[x.opp]??=[]).push(x);
   hRows=Object.entries(byOpp).map(([o,a])=>{const r=wl(a),lastG=a[a.length-1];const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';let k=0,kind=res(lastG);for(let i=a.length-1;i>=0;i--){if(res(a[i])!==kind)break;k++}
     return {o,a,r,g:a.length,n:hName(o),last:lastG,streak:kind+k,sv:(kind==='W'?1:kind==='L'?-1:0)*k}});
@@ -1203,6 +1216,10 @@ function drawSeasons(G,c){
   if(showE){let lastX=-1e9;eras.forEach((e,i)=>{const a=Math.max(e.a,V[0]),b=Math.min(e.b,V[1]),x=pl+(a-V[0])*bw,w=(b-a+1)*bw;
     if(i%2===0)o+=`<rect x="${x}" y="12" width="${w}" height="${pt+ih-12}" fill="currentColor" opacity=".05"/>`;
     const nm=e.co.split(' ').slice(-1)[0];if(w>=Math.min(70,nm.length*7+6)&&x>=lastX){o+=`<text x="${x+3}" y="23" font-size="11.5" font-weight="600" fill="currentColor" opacity=".75">${esc(nm)}</text>`;lastX=x+nm.length*7+8}})}
+  /* shade each run of lower-division seasons */
+  {let i=0,lab=false;while(i<yrs.length){if(!lowDiv(hTeam,yrs[i])){i++;continue}let j=i;while(j+1<yrs.length&&lowDiv(hTeam,yrs[j+1]))j++;
+    const x=pl+i*bw,w=(j-i+1)*bw;o+=`<rect x="${x}" y="${pt}" width="${w}" height="${ih}" fill="currentColor" opacity=".07"/>`;
+    if(!lab&&w>150){o+=`<text x="${x+4}" y="${pt-3}" font-size="11" fill="currentColor" opacity=".7">Lower division, not counted</text>`;lab=true}i=j+1}}
   o+=`<line x1="${pl}" x2="${W-pr}" y1="${mid}" y2="${mid}" stroke="currentColor" opacity=".4"/>`;
   for(const v of [5,10,15])if(v<=mxW)o+=`<line x1="${pl}" x2="${W-pr}" y1="${mid-v*unit}" y2="${mid-v*unit}" stroke="currentColor" opacity=".08"/><text x="${pl-5}" y="${mid-v*unit+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
   for(const v of [5,10])if(v<=mxL)o+=`<text x="${pl-5}" y="${mid+v*unit+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`;
@@ -1226,7 +1243,7 @@ function drawSeasons(G,c){
     if(GM){const sy=e.clientY-b.top,[ws,ls]=split(y),g=(sy<mid?ws:ls)[Math.floor(Math.abs(sy-mid)/unit)];
       if(g){const r=g.us>g.them?'W':g.us<g.them?'L':'T';tipAt(fig,tp,sx,sy,`<b>${esc((d=>MON[d.getMonth()]+' '+d.getDate()+', '+y)(hDate(g.d)))}</b>${g.post?` · ${esc(g.note||'Bowl')}`:''}<br>${g.loc==='a'?'at':g.loc==='n'?'vs':'vs'} ${esc(hName(g.opp))}<br><b>${r} ${g.us}–${g.them}</b> · ${k.txt} on the season${g.wk?'<br><small>From the Wikipedia season article</small>':''}`);return}}
     const co=HC[y]&&HC[y][hTeam];const tk=ttl(hTeam,y),xx=hX(hTeam,y),kt=xx?(()=>{const w=k.w+xx[0],l=k.l+xx[1],t=k.t+xx[2];return `${w}–${l}${t?'–'+t:''}`})():k.txt,xn=xx?`<br><small>${a.length?`${a.length} game${a.length>1?'s':''} in our game data (${k.txt}); ${xx[0]+xx[1]+xx[2]} more from season records`:'from season records only, no game details'}</small>`:'';
-    tipAt(fig,tp,sx,e.clientY-b.top,a.length||xx?`<b>${y}</b>: ${kt}${co?' · '+esc(co):''}${xn}${tk?'<br>'+trophy(hTeam,y,14)+' '+ttlTip(tk,y):''}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
+    tipAt(fig,tp,sx,e.clientY-b.top,a.length||xx?`<b>${y}</b>: ${kt}${co?' · '+esc(co):''}${xn}${lowDiv(hTeam,y)?'<br><small>Lower division: not counted in the top-division record</small>':''}${tk?'<br>'+trophy(hTeam,y,14)+' '+ttlTip(tk,y):''}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
   s.onpointerleave=()=>tp.hidden=true;
 }
 const kfmt=v=>v>=1e4?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':Math.round(v).toLocaleString();
@@ -2128,8 +2145,8 @@ let BY0=1936;const BY1=2026,BLOGO=new Set('2,3,5,6,7,8,9,12,16,21,23,24,25,26,30
    from each program's Winsipedia records (or its Wikipedia seasons list): {id:{season:[w,l,t] to add}} */
 let BX={},BVAC={},BSOS={};
 /* with the switch off, records follow the NCAA's: vacated wins come off (neither a win nor a loss), forfeits flip */
-const bWLT=(id,y)=>{const r=byTeam[id]&&byTeam[id].s[y],x=BX[id]&&BX[id][y];if(!r&&!x)return null;const v=!bSt.vac&&BVAC[id]&&BVAC[id][y]||[0,0,0];return [Math.max(0,(r?r.w:0)+(x?x[0]:0)+v[0]),Math.max(0,(r?r.l:0)+(x?x[1]:0)+v[1]),Math.max(0,(r?r.t:0)+(x?x[2]:0)+v[2])]};
-const bYears=id=>[...new Set([...Object.keys(byTeam[id]?byTeam[id].s:{}),...Object.keys(BX[id]||{})])];
+const bWLT=(id,y)=>{if(lowDiv(id,+y))return null;const r=byTeam[id]&&byTeam[id].s[y],x=BX[id]&&BX[id][y];if(!r&&!x)return null;const v=!bSt.vac&&BVAC[id]&&BVAC[id][y]||[0,0,0];return [Math.max(0,(r?r.w:0)+(x?x[0]:0)+v[0]),Math.max(0,(r?r.l:0)+(x?x[1]:0)+v[1]),Math.max(0,(r?r.t:0)+(x?x[2]:0)+v[2])]};
+const bYears=id=>[...new Set([...Object.keys(byTeam[id]?byTeam[id].s:{}),...Object.keys(BX[id]||{})])].filter(y=>!lowDiv(id,+y));
 let bLoad=null,bCache={},bPlayT=0,bPD=null,bAll=false,bSort={k:'idx',d:-1},bRows=[];
 let bSt=(()=>{const d={p:'ap',y:'t5',z:null,w:10,pre:true,es:'bb',em:'mix',ix:'uni',ia:1869,ib:2026,iw:null,vac:false,wa:1869,wb:2026,wn:5,wm:'w',v:2};try{const s=JSON.parse(localStorage.getItem('cfbbb'))||{};if(!(s.v>=2))delete s.vac;return Object.assign(d,s,{v:2})}catch(e){return d}})();
 const bSave=()=>{try{localStorage.setItem('cfbbb',JSON.stringify(bSt))}catch(e){}};
