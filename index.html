@@ -543,7 +543,7 @@ const DATA_V='20261205d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px"><h2 id="tvTopH">Most-watched games</h2><p class="note" id="tvTopSum" style="margin:0 0 6px"></p><div class="scroll" style="max-height:620px;overflow-y:auto"><table class="leg" id="tvTopTbl"></table></div></div>
 <div class="grid2" style="margin-top:20px;gap:20px">
 <div class="card"><h2>Biggest surprises</h2><p class="note" style="margin:0 0 6px">Regular-season games that drew the most over what their network and window usually draw that season (games with 1M+ viewers, in slots that usually draw 250K+).</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="tvSurTbl"></table></div></div>
-<div class="card"><h2>By network</h2><p class="note" style="margin:0 0 6px" id="tvNetSum"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="tvNetTbl"></table></div></div></div>
+<div class="card"><h2>By network</h2><div class="seg" id="tvNG" style="margin:0 0 8px"><button data-v="net">Networks</button><button data-v="fam">Network families</button></div><p class="note" style="margin:0 0 6px" id="tvNetSum"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="tvNetTbl"></table></div></div></div>
 <div class="card" style="margin-top:20px"><h2>Biggest TV draws</h2><p class="note" id="tvTeamSum" style="margin:0 0 6px"></p><div class="scroll" style="max-height:620px;overflow-y:auto"><table class="leg" id="tvTeamTbl"></table></div></div>
 <p class="note" id="tvAbout" style="margin-top:16px"></p>
 </div></main>
@@ -1666,10 +1666,14 @@ function loadTvPage(){
       tvG=new Map();for(const g of HI.games)if(g[0]>=1990){const r=tvOf(g);if(r)tvG.set(r,g)}
       const [T0,T1]=TVY(),o=[];for(let y=T0;y<=T1;y++)o.push(`<option>${y}</option>`);$('tvA').innerHTML=o.join('');$('tvB').innerHTML=o.join('');
       const nc={};for(const r of TV.rows)if(r[5])nc[r[5]]=(nc[r[5]]||0)+1;
-      $('tvNet').innerHTML='<option value="">All networks</option>'+Object.entries(nc).filter(x=>x[1]>=10).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<option value="${esc(n)}">${esc(n)} (${c})</option>`).join('')})
+      $('tvNet').innerHTML='<option value="">All networks</option><optgroup label="Network families">'+TVFAM.map(f=>`<option value="f:${f[0]}">${f[1]} (${esc(f[2])})</option>`).join('')+'</optgroup><optgroup label="Networks">'+Object.entries(nc).filter(x=>x[1]>=10).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<option value="${esc(n)}">${esc(n)} (${c})</option>`).join('')+'</optgroup>'})
     .catch(()=>{tvPL=null;$('tvStatus').textContent='The TV ratings could not load. Reload the page to try again.'})}
   return tvPL.then(()=>{if(TV&&tvG)renderTvPage()})}
 function tvPRange(){const [T0,T1]=TVY();let a=Math.max(T0,Math.min(T1,+tvPS.a||T0)),b=Math.max(T0,Math.min(T1,+tvPS.b||T1));if(a>b)[a,b]=[b,a];return [a,b]}
+const TVFAM=[['espn','ESPN & ABC','ABC, ESPN, ESPN2, ESPNU'],['fox','Fox','FOX, FS1, FS2, Big Ten Network'],['cbs','CBS','CBS, CBS Sports Network'],['nbc','NBC','NBC, USA, Peacock'],['oth','Other','The CW, truTV, TNT, NFL Network and others']];
+const tvFam=n=>{n=(n||'').toUpperCase();return /^(ABC|ESPN)/.test(n)?'espn':/^(FOX|FS1|FS2|BTN)/.test(n)?'fox':/^CBS/.test(n)?'cbs':/^(NBC|USA|PEACOCK)/.test(n)?'nbc':n?'oth':''};
+const tvNetOk=(r,net)=>!net||(net.startsWith('f:')?tvFam(r[5])===net.slice(2):r[5]===net);
+const tvNetName=net=>net.startsWith('f:')?(TVFAM.find(f=>f[0]===net.slice(2))||[,'?'])[1]+' networks':net;
 const tvPPh=()=>['reg','post','all'].includes(tvPS.ph)?tvPS.ph:'all';
 $('tvA').addEventListener('change',()=>{tvPS.a=+$('tvA').value;tvPSave();renderTvPage()});$('tvB').addEventListener('change',()=>{tvPS.b=+$('tvB').value;tvPSave();renderTvPage()});
 $('tvNet').addEventListener('change',()=>{tvPS.net=$('tvNet').value;tvPSave();renderTvPage()});
@@ -1685,14 +1689,14 @@ function renderTvPage(){
   for(const btn of $('tvPPh').children)btn.setAttribute('aria-pressed',btn.dataset.v===PH);
   for(const btn of $('tvPre').children){const k=btn.dataset.r,p=k==='all'?[T0,T1]:k==='5'?[T1-4,T1]:k==='1'?[T1,T1]:[+k,T1];btn.setAttribute('aria-pressed',p[0]===a&&p[1]===b)}
   const fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-  const keep=r=>r[0]>=a&&r[0]<=b&&(PH==='all'||(PH==='post')===!!r[8]),L=TV.rows.filter(r=>keep(r)&&(!net||r[5]===net)),yrs=a===b?`${a}`:`${a}–${b}`,pw=TVPW[PH];
-  if(!L.length){$('tvFacts').innerHTML=fact('0',`${pw}games on record in ${yrs}${net?' on '+esc(net):''}`);for(const id of ['tvTopTbl','tvSurTbl','tvTeamTbl'])$(id).innerHTML='';$('tvSeaSvg').innerHTML='';return}
+  const keep=r=>r[0]>=a&&r[0]<=b&&(PH==='all'||(PH==='post')===!!r[8]),L=TV.rows.filter(r=>keep(r)&&tvNetOk(r,net)),NN=net?tvNetName(net):'',yrs=a===b?`${a}`:`${a}–${b}`,pw=TVPW[PH];
+  if(!L.length){$('tvFacts').innerHTML=fact('0',`${pw}games on record in ${yrs}${net?' on '+esc(tvNetName(net)):''}`);for(const id of ['tvTopTbl','tvSurTbl','tvTeamTbl'])$(id).innerHTML='';$('tvSeaSvg').innerHTML='';return}
   const top=L.reduce((p,r)=>!p||r[4]>p[4]?r:p,null),sorted=L.map(r=>r[4]).sort((p,q)=>p-q),big=L.filter(r=>r[4]>=1e4).length;
-  $('tvFacts').innerHTML=fact(L.length.toLocaleString(),`${pw}games on record, ${yrs}${net?' on '+esc(net):''}`)+fact(vfmt(L.reduce((t,r)=>t+r[4],0)/L.length),'Average audience')+fact(vfmt(sorted[sorted.length>>1]),'Median audience')+fact(vfmt(top[4]),`Most watched: ${esc(hName(top[3]))} ${tvG.get(top)?.[6]?'vs':'at'} ${esc(hName(top[2]))}, ${top[0]}`);
+  $('tvFacts').innerHTML=fact(L.length.toLocaleString(),`${pw}games on record, ${yrs}${net?' on '+esc(NN):''}`)+fact(vfmt(L.reduce((t,r)=>t+r[4],0)/L.length),'Average audience')+fact(vfmt(sorted[sorted.length>>1]),'Median audience')+fact(vfmt(top[4]),`Most watched: ${esc(hName(top[3]))} ${tvG.get(top)?.[6]?'vs':'at'} ${esc(hName(top[2]))}, ${top[0]}`);
   /* biggest audience each season */
   const s=$('tvSeaSvg'),fig=$('tvSeaFig'),tp=$('tvSeaTip'),W=s.clientWidth,H=220,Y=[];for(let y=a;y<=b;y++)Y.push(y);
   const bySea={};for(const r of L){const q=bySea[r[0]]??={n:0,top:null,ten:0};q.n++;if(!q.top||r[4]>q.top[4])q.top=r;if(r[4]>=1e4)q.ten++}
-  $('tvSeaSum').innerHTML=`The most-watched ${pw}game of each season${net?' on '+esc(net):''}. ${big?`<b>${big}</b> game${big===1?'':'s'} in ${yrs} drew 10 million or more.`:''} Coverage before 2012 is partial: 2009 in full, then only ABC’s games in 2010–2011 and the Big 12 title game in earlier years. Hover or tap a season.`;
+  $('tvSeaSum').innerHTML=`The most-watched ${pw}game of each season${net?' on '+esc(NN):''}. ${big?`<b>${big}</b> game${big===1?'':'s'} in ${yrs} drew 10 million or more.`:''} Coverage before 2012 is partial: 2009 in full, then only ABC’s games in 2010–2011 and the Big 12 title game in earlier years. Hover or tap a season.`;
   if(W){const pl=44,pr=8,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,bw=iw/Y.length,mx=Math.max(1,...Object.values(bySea).map(q=>q.top[4]));
     const st=[2500,5000,10000].find(v=>mx/v<=5)||2e4,hi=Math.ceil(mx/st)*st,yv=v=>pt+ih-v/hi*ih;let o='';
     for(let v=0;v<=hi;v+=st)o+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="currentColor" opacity="${v?.1:.35}"/><text x="${pl-5}" y="${yv(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v?vfmt(v):'0'}</text>`;
@@ -1706,7 +1710,7 @@ function renderTvPage(){
     s.onpointerleave=()=>{tp.hidden=true}}
   /* most-watched games */
   const T=L.slice().sort((p,q)=>q[4]-p[4]).slice(0,100);
-  $('tvTopH').textContent=`Most-watched ${pw}games`;$('tvTopSum').textContent=`The ${T.length} biggest audiences of ${L.length.toLocaleString()} ${pw}games on record in ${yrs}${net?' on '+net:''}. Tap a game to open the winner’s team history.`;
+  $('tvTopH').textContent=`Most-watched ${pw}games`;$('tvTopSum').textContent=`The ${T.length} biggest audiences of ${L.length.toLocaleString()} ${pw}games on record in ${yrs}${net?' on '+NN:''}. Tap a game to open the winner’s team history.`;
   const row=(r,i,extra)=>{const g=tvG.get(r);return `<tr data-id="${esc(g&&g[5]>g[4]?r[3]:r[2])}"><td class="num">${i+1}</td><td class="num"><b>${vfmt(r[4])}</b></td><td>${tvGameCell(r)}</td><td>${esc(fmtD(hDate(r[1])))}<small>${esc(r[5]||'')}${r[6]!=null?' · '+tvTime(r[6]):''}</small></td>${extra(r)}</tr>`};
   $('tvTopTbl').innerHTML='<thead><tr><th class="num">#</th><th class="num">Viewers</th><th>Game</th><th>Date</th><th class="num" title="Over the median that season for games on the same network in the same window">Vs. usual</th></tr></thead><tbody>'+
     T.map((r,i)=>row(r,i,r=>`<td class="num">${r[7]?(r[4]/r[7]).toFixed(1)+'×':'—'}</td>`)).join('')+'</tbody>';
@@ -1715,25 +1719,35 @@ function renderTvPage(){
   $('tvSurTbl').innerHTML='<thead><tr><th class="num">#</th><th class="num">Viewers</th><th>Game</th><th>Date</th><th class="num">Vs. usual</th></tr></thead><tbody>'+
     S.map((r,i)=>row(r,i,r=>`<td class="num"><b>${(r[4]/r[7]).toFixed(1)}×</b><small>usually ${vfmt(r[7])}</small></td>`)).join('')+'</tbody>';
   /* by network (ignores the network pick) */
-  const N={};for(const r of TV.rows){if(!keep(r)||!r[5])continue;const q=N[r[5]]??={n:0,sum:0,v:[],top:null};q.n++;q.sum+=r[4];q.v.push(r[4]);if(!q.top||r[4]>q.top[4])q.top=r}
-  $('tvNetSum').textContent=`Every network with 5+ ${pw}games on record in ${yrs}. Tap one to show only its games.`;
+  const NG=tvPS.ng==='fam'?'fam':'net';for(const btn of $('tvNG').children)btn.setAttribute('aria-pressed',btn.dataset.v===NG);
+  const N={};for(const r of TV.rows){if(!keep(r)||!r[5])continue;const key=NG==='fam'?'f:'+tvFam(r[5]):r[5],q=N[key]??={n:0,sum:0,v:[],top:null};q.n++;q.sum+=r[4];q.v.push(r[4]);if(!q.top||r[4]>q.top[4])q.top=r}
+  $('tvNetSum').textContent=NG==='fam'?`${pw?pw[0].toUpperCase()+pw.slice(1):'G'}ames on record in ${yrs}, by the company that owns the network: ${TVFAM.map(f=>f[1]+' ('+f[2]+')').join('; ')}. Tap one to show only its games.`:`Every network with 5+ ${pw}games on record in ${yrs}. Tap one to show only its games.`;
   $('tvNetTbl').innerHTML='<thead><tr><th>Network</th><th class="num">Games</th><th class="num">Average</th><th class="num">Median</th><th class="num">Biggest</th></tr></thead><tbody>'+
-    Object.entries(N).filter(x=>x[1].n>=5).sort((p,q)=>q[1].sum/q[1].n-p[1].sum/p[1].n).map(([k,q])=>{q.v.sort((x,y)=>x-y);return `<tr data-net="${esc(k)}" style="cursor:pointer${k===net?';font-weight:600;background:color-mix(in srgb,var(--acc) 12%,transparent)':''}"><td>${esc(k)}</td><td class="num">${q.n}</td><td class="num"><b>${vfmt(q.sum/q.n)}</b></td><td class="num">${vfmt(q.v[q.v.length>>1])}</td><td class="num">${vfmt(q.top[4])}<small>${esc(hName(q.top[3]))} – ${esc(hName(q.top[2]))}, ${q.top[0]}</small></td></tr>`}).join('')+'</tbody>';
+    Object.entries(N).filter(x=>x[1].n>=5).sort((p,q)=>q[1].sum/q[1].n-p[1].sum/p[1].n).map(([k,q])=>{q.v.sort((x,y)=>x-y);return `<tr data-net="${esc(k)}" style="cursor:pointer${k===net?';font-weight:600;background:color-mix(in srgb,var(--acc) 12%,transparent)':''}"><td>${esc(k.startsWith('f:')?tvNetName(k).replace(/ networks$/,''):k)}</td><td class="num">${q.n}</td><td class="num"><b>${vfmt(q.sum/q.n)}</b></td><td class="num">${vfmt(q.v[q.v.length>>1])}</td><td class="num">${vfmt(q.top[4])}<small>${esc(hName(q.top[3]))} – ${esc(hName(q.top[2]))}, ${q.top[0]}</small></td></tr>`}).join('')+'</tbody>';
   /* teams */
-  const by={};for(const r of L)for(const [id,o] of [[r[2],r[3]],[r[3],r[2]]]){const t=by[id]??={id,n:0,sum:0,rel:[],top:null,topO:null};t.n++;t.sum+=r[4];if(r[7])t.rel.push(r[4]/r[7]);if(!t.top||r[4]>t.top[4]){t.top=r;t.topO=o}}
+  const by={},nt=()=>({n:0,sum:0}),add=(c,v)=>{c.n++;c.sum+=v};
+  for(const r of L)for(const [id,o] of [[r[2],r[3]],[r[3],r[2]]]){const t=by[id]??={id,n:0,sum:0,rel:[],top:null,topO:null,c:{}};t.n++;t.sum+=r[4];if(r[7])t.rel.push(r[4]/r[7]);if(!t.top||r[4]>t.top[4]){t.top=r;t.topO=o}}
+  /* the splits: regular season and postseason follow the seasons and network picked; the network families follow the seasons and games picked */
+  for(const r of TV.rows){if(r[0]<a||r[0]>b)continue;const ph=r[8]?'post':'reg',fm='f_'+tvFam(r[5]),inPh=PH==='all'||(PH==='post')===!!r[8],inNet=tvNetOk(r,net);
+    for(const id of [r[2],r[3]]){const t=by[id];if(!t)continue;if(inNet)add(t.c[ph]??=nt(),r[4]);if(inPh&&fm!=='f_')add(t.c[fm]??=nt(),r[4])}}
   const sc={};for(const r of TV.rows)if(keep(r))sc[r[0]]=(sc[r[0]]||0)+1;const ns=Math.max(1,Object.values(sc).filter(n=>n>=(PH==='post'?15:100)).length),minG=PH==='post'?Math.max(2,Math.round(ns*.35)):Math.max(3,Math.round(ns*(net?.6:PH==='reg'?1.6:2)));
   let rows=Object.values(by).filter(t=>hDivOf(t.id)==='fbs'&&t.n>=minG);for(const t of rows){t.avg=t.sum/t.n;t.rel.sort((p,q)=>p-q);t.med=t.rel.length?t.rel[t.rel.length>>1]:0;t.nm=hName(t.id)}
-  const k=['avg','med','n','top','name'].includes(tvPS.by)?tvPS.by:'avg',dir=tvPS.asc?1:-1,val=t=>k==='avg'?t.avg:k==='med'?t.med:k==='n'?t.n:k==='top'?t.top[4]:0;
-  rows.sort((p,q)=>k==='name'?(tvPS.asc?1:-1)*p.nm.localeCompare(q.nm):dir*(val(p)-val(q))||p.nm.localeCompare(q.nm));
-  const rank=new Map(rows.slice().sort((p,q)=>q.avg-p.avg).map((t,i)=>[t.id,i+1]));
-  $('tvTeamSum').textContent=`${rows.length} FBS teams with ${minG}+ ${pw}games on record in ${yrs}${net?' on '+net:''}, ranked by average audience. Tap a header to sort, a team to open its history.`;
+  const SPL=[['reg','Regular season','Regular-season games (conference title games included)'],['post','Postseason','Bowl and playoff games'],...TVFAM.slice(0,4).map(f=>['f_'+f[0],f[1],f[2]])];
+  const k=['avg','med','n','top','name',...SPL.map(x=>x[0])].includes(tvPS.by)?tvPS.by:'avg',dir=tvPS.asc?1:-1,cv=(t,key)=>{const c=t.c[key];return c&&c.n?c.sum/c.n:null};
+  const val=t=>k==='avg'?t.avg:k==='med'?t.med:k==='n'?t.n:k==='top'?t.top[4]:t.c[k]&&t.c[k].n>=3?cv(t,k):null;
+  /* a split with under 3 games sorts last, whichever way */
+  rows.sort((p,q)=>{if(k==='name')return (tvPS.asc?1:-1)*p.nm.localeCompare(q.nm);const x=val(p),y=val(q);if(x==null||y==null)return (x==null)-(y==null)||p.nm.localeCompare(q.nm);return dir*(x-y)||p.nm.localeCompare(q.nm)});
+  const rv=t=>k==='name'?t.avg:val(t);let ri=0;const rank=new Map(rows.slice().sort((p,q)=>{const x=rv(p),y=rv(q);if(x==null||y==null)return (x==null)-(y==null);return y-x}).map(t=>[t.id,rv(t)==null?'':++ri]));
+  const kName=k==='name'||k==='avg'?'average audience':k==='med'?'vs. usual':k==='n'?'games on record':k==='top'?'biggest audience':(SPL.find(x=>x[0]===k)[1]+' average (3+ games)');
+  $('tvTeamSum').textContent=`${rows.length} FBS teams with ${minG}+ ${pw}games on record in ${yrs}${net?' on '+NN:''}, ranked by ${kName}. Regular season and postseason follow the network picked; the network columns follow the games picked. Small numbers under an average are games. Tap a header to sort, a team to open its history.`;
   const TH=(key,l,t)=>`<th data-k="${key}"${key==='name'?'':' class="num"'}><button type="button" title="${t}"${k===key?` aria-sort="${tvPS.asc?'ascending':'descending'}"`:''}>${l}${k===key?(tvPS.asc?' ▲':' ▼'):''}</button></th>`;
-  $('tvTeamTbl').innerHTML=`<thead><tr><th class="num">Rank</th>${TH('name','Team','Sort by name')}${TH('avg','Avg viewers','Average audience of the games on record')}${TH('med','Vs. usual','The median game’s audience over the usual for its network and window')}${TH('n','Games','Games on record')}${TH('top','Most watched','The team’s biggest audience')}</tr></thead><tbody>`+
-    rows.map(t=>`<tr data-id="${esc(t.id)}"><td class="num">${rank.get(t.id)}</td><td>${hLogo(t.id,18)} ${esc(t.nm)}</td><td class="num"><b>${vfmt(t.avg)}</b></td><td class="num">${t.med?t.med.toFixed(2)+'×':'—'}</td><td class="num">${t.n}</td><td class="num">${vfmt(t.top[4])}<small>${t.top[0]} vs ${esc(hName(t.topO))}</small></td></tr>`).join('')+'</tbody>';
+  $('tvTeamTbl').innerHTML=`<thead><tr><th class="num">Rank</th>${TH('name','Team','Sort by name')}${TH('avg','Avg viewers','Average audience of the games on record')}${SPL.map(x=>TH(x[0],x[1],'Average audience: '+x[2])).join('')}${TH('med','Vs. usual','The median game’s audience over the usual for its network and window')}${TH('n','Games','Games on record')}${TH('top','Most watched','The team’s biggest audience')}</tr></thead><tbody>`+
+    rows.map(t=>`<tr data-id="${esc(t.id)}"><td class="num">${rank.get(t.id)}</td><td>${hLogo(t.id,18)} ${esc(t.nm)}</td><td class="num"><b>${vfmt(t.avg)}</b></td>${SPL.map(x=>{const c=t.c[x[0]];return `<td class="num"${x[0]==='post'?' style="border-right:1px solid var(--line)"':''}>${c&&c.n?vfmt(c.sum/c.n)+`<small>${c.n}</small>`:'—'}</td>`}).join('')}<td class="num">${t.med?t.med.toFixed(2)+'×':'—'}</td><td class="num">${t.n}</td><td class="num">${vfmt(t.top[4])}<small>${t.top[0]} vs ${esc(hName(t.topO))}</small></td></tr>`).join('')+'</tbody>';
   $('tvAbout').textContent=`Viewers are Nielsen’s estimates (live plus same day, with streaming where the network reported it) as Sports Media Watch published them: its season pages for 2012–2025 (the 2021–2025 pages are chart images, read with OCR), its 2009 season list, its lists of ABC’s games in 2010 and 2011 and of every Big 12 title game, plus two 2007 games from the National Football Foundation’s season review. They cover national broadcast and cable networks, not conference networks or streaming-only games, so many games have no figure, and regional windows (one time slot showing different games in different areas) are left out. “Vs. usual” is a game’s audience over the median for that season’s games on the same network in the same window (Saturday noon, afternoon or night, weeknight, or bowls and playoffs). Conference title games count as regular season.`}
 $('tvTeamTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const key=th.dataset.k;if((tvPS.by||'avg')===key)tvPS.asc=!tvPS.asc;else{tvPS.by=key;tvPS.asc=key==='name'}tvPSave();renderTvPage();return}
   const tr=e.target.closest('tr[data-id]');if(tr)tvOpenTeam(tr.dataset.id)});
 for(const id of ['tvTopTbl','tvSurTbl'])$(id).addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)tvOpenTeam(tr.dataset.id)});
+$('tvNG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TV)return;tvPS.ng=b.dataset.v;tvPSave();renderTvPage()});
 $('tvNetTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-net]');if(!tr)return;tvPS.net=tvPS.net===tr.dataset.net?'':tr.dataset.net;tvPSave();renderTvPage();$('tvFacts').scrollIntoView({block:'center'})});
 function tvOpenTeam(id){location.hash='#team';loadTeam().then(()=>{hPick(id);setTimeout(()=>$('hTvCard').scrollIntoView({block:'start'}),300)})}
 function attTop(G){const top=G.filter(x=>x.loc==='h'&&!x.post&&x.att>0&&x.v!=null&&x.v===hostMain(x.s,hTeam)).sort((a,b)=>b.att-a.att||a.d-b.d).slice(0,10);
