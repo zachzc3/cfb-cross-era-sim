@@ -1,11 +1,14 @@
 """Add the games from Winsipedia's season schedules (fetch_winsi_games.py) to extragames.json, for the seasons whose record
 still has games with no details. Run after build_wiki_games.py, which writes extragames.json fresh.
 Usage: python build_winsi_games.py <history.json> <ratings.json> <seasonsx.json> <wikiadj.json> <extragames.json> <pages dir>
-A game Winsipedia lists is new if no game we have for that team-season is within 3 days of it or has the same score.
+A game Winsipedia lists is new if no game we have for that team-season is within 3 days of it or has the same score
+(a game on Winsipedia's stand-in date for an unknown day, Nov 15 or Nov 30, matches by score or by opponent instead of by date,
+unless that leaves more new games than the record lacks; then it matches by date too).
 Winsipedia sometimes lists a game twice under two names, so new games with the same score within 3 days are kept once
 (unless one has Winsipedia's stand-in date for an unknown day, Nov 15 or Nov 30, and the opponents differ),
 and the copy comes off the season record (wikiadj.json), which counted it twice (Rutgers 1884: a pickup eleven, 16-14).
-Games Winsipedia marks as exhibitions are left out; one that copies another game (same day and score) is a duplicate. A season's new games are added only if, result by result, they are no more than the games its record lacks; otherwise
+Winsipedia's season records count the games it marks as exhibitions, so they are kept, except one that copies another
+game listed that day with the same score, which is a duplicate; so is a game listed again, same opponent and score, on a stand-in date. A season's new games are added only if, result by result, they are no more than the games its record lacks; otherwise
 the season is left to the season records. Each game counts for the team whose page it came from, like the Wikipedia games.
 Rewrites extragames.json with the games added, wikiadj.json with any duplicates taken off, and "winsi": {id: [years filled from Winsipedia]}.
 """
@@ -50,16 +53,18 @@ def parse(page):
         neut = opp.endswith(' (N)'); opp = opp[:-4] if neut else opp
         place = re.match(r'(-|[^,]+, [A-Z]{2}\b|\S+)', rest.strip()); place = place.group(1) if place else ''
         r = 'W' if int(us) > int(them) else 'L' if int(us) < int(them) else 'T'   # by the score, as the page counts
-        out.append(dict(r=r, ex='Exhibition' in rest, ph=(mo, d) in (('Nov', '15'), ('Nov', '30')), day=(datetime.date(int(yy), MON[mo], int(d)) - D0).days, opp=opp.strip(), us=int(us), them=int(them),
+        out.append(dict(r=r, ex='exhibition' in rest.lower(), ph=(mo, d) in (('Nov', '15'), ('Nov', '30')), day=(datetime.date(int(yy), MON[mo], int(d)) - D0).days, opp=opp.strip(), us=int(us), them=int(them),
                         neut=neut, place='' if place == '-' else place, home=bool(city) and place.startswith(city + ',')))
     return city, out
 
-have = defaultdict(list)                                  # (id, season) -> [(day, us, them)]
+def tname(k): return T[k][0] if k in T else XG['teams'].get(k, k)
+have = defaultdict(list)                                  # (id, season) -> [(day, us, them, opponent)]
 for g in H['games']:
-    for a, b, u, v in ((g[2], g[3], g[4], g[5]), (g[3], g[2], g[5], g[4])): have[(str(a), g[0])].append((g[1], u, v))
+    for a, b, u, v in ((g[2], g[3], g[4], g[5]), (g[3], g[2], g[5], g[4])): have[(str(a), g[0])].append((g[1], u, v, norm(tname(str(b)))))
 for g in XG['games']:
     if g[13]: continue
-    i = str(g[12]); u, v = (g[4], g[5]) if str(g[2]) == i else (g[5], g[4]); have[(i, g[0])].append((g[1], u, v))
+    i = str(g[12]); o = str(g[3]) if str(g[2]) == i else str(g[2])
+    u, v = (g[4], g[5]) if str(g[2]) == i else (g[5], g[4]); have[(i, g[0])].append((g[1], u, v, norm(tname(o))))
 
 added, filled, skipped, part, empty, dups = [], defaultdict(list), [], 0, 0, []
 A = json.load(open(adjp, encoding='utf8'))
@@ -70,17 +75,26 @@ for i, y, s, _ in need:
     if not W: empty += 1; continue
     m = M.get((i, y))
     if not m: continue
-    H0 = have[(i, y)]; U = []; dup = defaultdict(int)
-    for w in W:
-        if w['ex']:                                       # an exhibition, but often a copy of a game listed again
-            if any(x is not w and not x['ex'] and x['day'] == w['day'] and (x['us'], x['them']) == (w['us'], w['them']) for x in W): dup[w['r']] += 1
-            continue
-        if any(abs(d - w['day']) <= 3 or (u, v) == (w['us'], w['them']) for d, u, v in H0): continue
-        if any(abs(x['day'] - w['day']) <= 3 and (x['us'], x['them']) == (w['us'], w['them'])
-               and (norm(x['opp']) == norm(w['opp']) or not (x['ph'] or w['ph'])) for x in U):
-            dup[w['r']] += 1; continue
-        U.append(w)
-    c = [sum(1 for w in U if w['r'] == k) for k in 'WLT']; dd = [dup[k] for k in 'WLT']
+    H0 = have[(i, y)]
+    def pick(strict):                                     # strict: a stand-in date matches by score or opponent, not by date
+        U = []; dup = defaultdict(int); used = set()
+        def match(w):
+            for k, (d, u, v, o) in enumerate(H0):
+                if (u, v) == (w['us'], w['them']) or (abs(d - w['day']) <= 3 if not (strict and w['ph']) else o == norm(w['opp']) and k not in used):
+                    used.add(k); return True
+            return False
+        for w in sorted(W, key=lambda w: w['ph']):        # games with real dates claim their match first
+            if w['ex'] and any(x is not w and not x['ex'] and x['day'] == w['day'] and (x['us'], x['them']) == (w['us'], w['them']) for x in W):
+                dup[w['r']] += 1; continue                # an exhibition copying another game listed that day
+            if match(w): continue
+            if any((x['us'], x['them']) == (w['us'], w['them']) and (
+                    abs(x['day'] - w['day']) <= 3 and (norm(x['opp']) == norm(w['opp']) or not (x['ph'] or w['ph']))
+                    or (x['ph'] or w['ph']) and norm(x['opp']) == norm(w['opp'])) for x in U):
+                dup[w['r']] += 1; continue
+            U.append(w)
+        return U, [sum(1 for w in U if w['r'] == k) for k in 'WLT'], [dup[k] for k in 'WLT']
+    U, c, dd = pick(True)
+    if any(c[k] > m[k] for k in range(3)): U, c, dd = pick(False)   # the strict reading doesn't fit the record: match stand-in dates by date too
     if not U: continue
     if any(c[k] > m[k] for k in range(3)): skipped.append((T[i][0], y, c, m)); continue
     dd = [min(dd[k], m[k] - c[k]) for k in range(3)]     # a copy the record has room for is one it counted
