@@ -458,6 +458,7 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px"><h2>Head to head</h2><p class="note" style="margin:0 0 8px">Every game where one coach’s team played the other’s. Favorite and underdog use the site’s Elo win chance going in; “vs. the odds” is wins minus the wins those chances expected.</p><div id="cH2H"></div></div>
 <div class="card" style="margin-top:20px"><h2>Coaches they faced most</h2><p class="note" style="margin:0 0 8px">Each coach’s record against every head coach across the field, most meetings first. Tap a name to add that coach.</p><div id="cFaced" class="cwg"></div></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Lined up by year of their head-coaching career.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="cSeasons" class="cseas"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>All-time coaching leaders</h2><p class="note" id="cAtNote" style="margin:0 0 12px"></p><div class="atg" id="cAt"></div></div>
 <div class="card" style="margin-top:20px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><h2 style="margin:0">Wins above replacement</h2><div class="seg" id="cWarM"><button data-m="tot">Career total</button><button data-m="p12">Per 12 games</button></div></div>
   <p class="note" id="cWarNote" style="margin:8px 0 10px"></p><div class="cwg"><div><h3 class="cwh">Top 10</h3><table class="leg" id="cWarTop"></table></div><div><h3 class="cwh">Bottom 10</h3><table class="leg" id="cWarBot"></table></div></div></div>
 <p class="note">Head coaches come from each season’s Wikipedia article. The coach listed first gets the whole season, so interim coaches and mid-season changes aren’t split out. Records count top-division games in our data, as played (vacated wins still count). AP finishes use the final poll, which began in 1936. Team rating is the site’s points rating: points better than an average top-division team on a neutral field.</p>
@@ -2602,7 +2603,7 @@ function renderCoach(){
   $('cTape').innerHTML=list.length?`<thead><tr><th></th>${list.map(d=>`<th style="color:${cCols[d.name]}">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>`+
     rows.map(([l,f,v])=>{const vals=v&&list.length>1?list.map(v):null,mx=vals?Math.max(...vals):null;
       return `<tr><th scope="row" style="text-align:start">${l}</th>${list.map((d,i)=>`<td${vals&&vals[i]===mx&&vals.filter(x=>x===mx).length<list.length?' class="best"':''}>${f(d)}</td>`).join('')}</tr>`}).join('')+'</tbody>':'';
-  drawCoach(list);drawCJourney(list);renderH2H(list);renderCSeasons(list);renderCWar();
+  drawCoach(list);drawCJourney(list);renderH2H(list);renderCSeasons(list);renderCWar();renderCAt();
 }
 let cZ=null,cLast=null,cGeoP=null;
 function cGeo(){if(bGeo&&bLoc&&window.d3)return Promise.resolve();if(!cGeoP)cGeoP=Promise.all([fetch('states.json').then(r=>r.json()),fetch('teamloc.json').then(r=>r.json()),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')])
@@ -2726,6 +2727,24 @@ function renderCSeasons(list){
   $('cSeasons').innerHTML=`<thead><tr><th>Year</th>${list.map(d=>`<th style="color:${cCols[d.name]}">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>`+
     [...Array(n).keys()].map(i=>`<tr><td>${i+1}</td>${list.map(d=>cell(d.seasons[i])).join('')}</tr>`).join('')+'</tbody>';
 }
+/* all-time leaders among head coaches, the top 5 in each category (coaches with 20+ wins, computed once) */
+let cAtD=null;
+function renderCAt(){
+  if(!CI)return;if(!cAtD)cAtD=[...CI.values()].filter(c=>c.w>=20).map(c=>{const d=coachData(c.name),x=cWarOf(c);return {d,war:x.n?x.war:null}});
+  const D=cAtD,g=d=>d.r.w+d.r.l+d.r.t,sel=new Set(cSel);
+  const C=[['Wins',x=>x.d.r.w,v=>v],['Winning percentage',x=>g(x.d)>=100?x.d.r.pct:null,v=>(v*100).toFixed(1)+'%','at least 100 games'],
+    ['National titles',x=>x.d.nt.length||null,v=>v,'NCAA-recognized'],['Bowl and playoff wins',x=>x.d.p.w||null,v=>v],
+    ['Wins over AP-ranked teams',x=>x.d.k.w||null,v=>v,'ranked at kickoff, since 1936'],['Finished #1 in the AP poll',x=>x.d.no1||null,v=>v,'final poll'],
+    ['AP top-10 finishes',x=>x.d.top10||null,v=>v,'final poll'],['10-win seasons',x=>x.d.ten||null,v=>v],['Unbeaten seasons',x=>x.d.unbeaten||null,v=>v,'5 or more games, no losses'],
+    ['Wins above replacement',x=>x.war,v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),'career total'],['Seasons as head coach',x=>x.d.seasons.length,v=>v],
+    ['Best team',x=>x.d.best?x.d.best.rt.net:null,v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),'site rating, one season']];
+  const ic=(id,big)=>HI.teams[id]&&HI.teams[id][5]?`<img src="logos/${esc(id)}.png" alt="">`:`<span class="dot" style="background:${hColor(id)}"></span>`;
+  $('cAt').innerHTML=C.map(([h,f,fmtv,sub])=>{const L=D.map(x=>[x,f(x)]).filter(([,v])=>v!=null).sort((a,b)=>b[1]-a[1]||b[0].d.r.w-a[0].d.r.w).slice(0,5);if(!L.length)return '';
+    const [[x0,v0]]=L,extra=x=>h==='Best team'?` <small style="opacity:.7">${x.d.best.y} ${esc(hName(x.d.best.id))}</small>`:'';
+    return `<div class="att"><h3>${h}${sub?` <small style="text-transform:none;letter-spacing:0">· ${sub}</small>`:''}</h3><div class="atl" data-cn="${esc(x0.d.name)}" title="${sel.has(x0.d.name)?'Already compared':'Add to the comparison'}">${ic(h==='Best team'?x0.d.best.id:x0.d.main,1)}<div><span class="n">${esc(x0.d.name)}</span>${extra(x0)}<b>${fmtv(v0)}</b></div></div><ol>`+
+      L.slice(1).map(([x,v],i)=>`<li data-cn="${esc(x.d.name)}"><span class="k">${i+2}</span>${ic(h==='Best team'?x.d.best.id:x.d.main)}<span>${esc(x.d.name)}${h==='Best team'?` <small style="opacity:.6">${x.d.best.y}</small>`:''}</span><span class="v">${fmtv(v)}</span></li>`).join('')+'</ol></div>'}).join('');
+  $('cAtNote').textContent='The top 5 head coaches in each category, 1869 to now, with each coach’s main school. Records count top-division games as played; the coach listed first for a season gets all of it. Tap a coach to add them to the comparison above.'}
+$('cAt').addEventListener('click',e=>{const x=e.target.closest('[data-cn]');if(!x)return;if(cSel.length>=3&&!cSel.includes(x.dataset.cn))cSel=cSel.slice(0,2);cAddName(x.dataset.cn);$('cChips').scrollIntoView({behavior:'smooth',block:'center'})});
 function cAddName(nm){nm=(nm||'').trim();const c=CI&&([...CI.keys()].find(k=>k.toLowerCase()===nm.toLowerCase()));
   if(!c){$('cstatus').textContent=nm?`No head coach called “${nm}” in our data. Pick a name from the list.`:'';return}
   if(cSel.includes(c))return;if(cSel.length>=3){$('cstatus').textContent='Up to three coaches at once. Remove one to add another.';return}
