@@ -3,13 +3,18 @@ Usage: python build_wiki_games.py <history.json> <seasonsx.json> <ratings.json> 
 A season's true record is its record in ratings.json plus seasonsx.json (which holds what the ratings lack); the games
 missing from history.json are that record minus the games history.json has.
 For each program-season, the schedule's games are matched against the games history.json already has (same date within
-3 days, or same score against the same opponent); the rest are the missing games. A season is kept only when those
-games' wins, losses and ties add up exactly to what seasonsx.json says is missing; otherwise it is left to the season
-records and listed in the report. Opponents are matched to history.json's teams by name, or added as new teams.
+3 days, or same score against the same opponent); the rest are the missing games. A season whose missing games add up
+exactly to the season records is kept as is. Otherwise every game Wikipedia lists still counts, including games against
+alumni, clubs, high schools and all-star teams that the season records often leave out: where the schedule has more
+games, its record replaces the season records through wikiadj.json (written next to the output, added on top of
+seasonsx.json by the page); where it has fewer, the season records supply the rest; where it has as many or fewer but a
+result differs, the season records stand and the differing game is marked not counted. A game Wikipedia files in
+season y but played early in y+1 is taken out of y+1's records so it isn't counted twice.
+Opponents are matched to history.json's teams by name, or added as new teams.
 Writes {"teams": {id: name}, "games": [[y, day, home, away, home pts, away pts, neutral, 0, -1, 0, 0, note, source team, not counted (1, or 3 when which game is a guess)]],
 "seasons": {id: [years covered]}} with days counted from Jan 1, 1869 like history.json.
 """
-import json, sys, re, datetime, unicodedata
+import json, sys, os, re, datetime, unicodedata
 from collections import defaultdict
 
 hist, sxp, ratp, artp, outp = sys.argv[1:6]
@@ -135,11 +140,7 @@ _owner = {s: max(c, key=lambda i: (c[i], -int(i) if i.isdigit() else 0)) for s, 
 _drop = [a for a in ARTS if _owner[stem(a)] != a['id']]
 ARTS = [a for a in ARTS if _owner[stem(a)] == a['id']]
 print(len(_drop), 'articles dropped as another program\'s:', sorted({(H['teams'][a['id']][0], stem(a)) for a in _drop}))
-carry, picked, partial = {}, {}, defaultdict(list)
-NONCOL = re.compile(r"\b(club|athletic club|athletic association|athletics|a\.c\.|ac|high school|high|academy|ymca|y\.m\.c\.a|all-[a-z]+|all|alumni|eleven|military|naval|navy yard|marines?|fort|camp|battalion|regiment|company|cadets|town|association|independents|scrubs|freshmen|faculty|reserves|seconds|olympic|picked team|all-stars?|stars|institute for the deaf|deaf and dumb|deaf|blind)\b", re.I)
-def noncol(name, oid):
-    """2: looks like a club, school or all-star team; 1: an opponent new to our data; 0: a college in our data"""
-    return 2 if NONCOL.search(name) else 1 if oid.startswith('w') else 0
+carry, picked, partial, adj = {}, {}, defaultdict(list), {}
 def springy(r, y):
     if r['d'] is None: return False
     dt = D0 + datetime.timedelta(r['d']); return dt.year > y and 3 <= dt.month <= 7
@@ -165,6 +166,8 @@ for a in ARTS:
         p, q = int(m.group(1)), int(m.group(2)); hi, lo = max(p, q), min(p, q)
         us, them = (hi, lo) if wlr == 'w' else (lo, hi) if wlr == 'l' else (p, q)
         on = clean(e.get('opponent', '')); on = re.sub(r'(?<=\w)\(.*\)\s*$', '', re.sub(r'^(?:#|No\.)\s*\d+\s*', '', on)).strip(' *†‡')
+        on = re.sub(r'^(?:at\s+|vs\.?\s*|@\s*)', '', on, flags=re.I)            # "at Dayton Athletic Club", "vs.LSU"
+        on = re.sub(r'\s*\((?:rivalry|homecoming)\)\s*$', '', on, flags=re.I)
         if not on: continue
         loc = 'n' if e.get('neutral', '').lower().startswith('y') else 'a' if e.get('away', '').lower().startswith('y') else 'h'
         rows.append(dict(opp=on, us=us, them=them, loc=loc, d=day(y, clean(e.get('date', ''))), site=clean(e.get('site_cityst', '')) or clean(e.get('site_stadium', ''))))
@@ -188,15 +191,26 @@ for a in ARTS:
         # games against clubs, high schools and all-star teams the records leave out; where it has fewer, the season
         # records still supply the rest. Counted games never exceed the records, so no total changes.
         if not want or not extra: continue
-        ex = [(r, oid, r['d'] if r['d'] is not None else (datetime.date(y, 10, 1) - D0).days + n * 7, 0) for n, (r, oid) in enumerate(extra)]
-        res = lambda r: 0 if r['us'] > r['them'] else 1 if r['us'] < r['them'] else 2
-        out = []
-        for k in range(3):
-            K = [e for e in ex if res(e[0]) == k]; sur = max(0, len(K) - want[k])
-            K.sort(key=lambda e: -noncol(e[0]['opp'], e[1]))
-            drop = K[:sur]; keep = K[sur:]
-            guess = bool(drop) and (noncol(drop[-1][0]['opp'], drop[-1][1]) == 0 or (keep and noncol(drop[-1][0]['opp'], drop[-1][1]) == noncol(keep[0][0]['opp'], keep[0][1])))
-            out += [(r, oid, d, 3 if guess else 1) for r, oid, d, _ in drop] + keep
+        # Every game Wikipedia lists counts, including games against alumni, clubs, high schools and all-star teams,
+        # which the season records often leave out. Where the schedule has more wins, losses or ties than the records,
+        # the surplus is written to the adjustments file so every total (Team history, Blue bloods, the wins race)
+        # includes it; where it has fewer, the season records still supply the rest.
+        out = [(r, oid, r['d'] if r['d'] is not None else (datetime.date(y, 10, 1) - D0).days + n * 7, 0) for n, (r, oid) in enumerate(extra)]
+        got = wlt([(r, oid) for r, oid, _, _ in out]); dif = [got[k] - want[k] for k in range(3)]
+        if min(dif) >= 0 or sum(got) > sum(want):
+            # at least as many of every result, or more games overall: Wikipedia's record stands, so the adjustment can
+            # also take away a result the records have and the schedule doesn't
+            if any(dif): adj.setdefault(i, {})[str(y)] = dif
+        elif max(dif) > 0:
+            # as many games or fewer but a result differs (Kansas State 1898: records 2-0-2, Wikipedia 1-1-2): the records
+            # stand, and the schedule's surplus result is shown but not counted, the latest such game being the guess
+            res = lambda r: 0 if r['us'] > r['them'] else 1 if r['us'] < r['them'] else 2
+            out.sort(key=lambda e: e[2])
+            for k in range(3):
+                n = dif[k]
+                for m in range(len(out) - 1, -1, -1):
+                    if n <= 0: break
+                    if res(out[m][0]) == k: out[m] = out[m][:3] + (3,); n -= 1
         partial[i].append(y); picked[(i, y)] = out
         continue
     if spr and not any(x in pick for x in spr): carry[(i, y + 1)] = spr
@@ -212,7 +226,34 @@ for (i, y), L in sorted(picked.items()):
 used = {g[2] for g in games} | {g[3] for g in games}
 json.dump({'teams': {k: v for k, v in new_teams.items() if k in used}, 'games': sorted(games), 'seasons': {k: sorted(v) for k, v in seasons.items()}, 'partial': {k: sorted(v) for k, v in partial.items()}},
           open(outp, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+# A game Wikipedia files in season y but played in January to July of y+1 (Alabama lost to Auburn on February 22,
+# 1893, in its 1892 season) is often in the season records under y+1. When season y's record now includes it and
+# y+1's records have a result of that kind our games don't cover, take it out of y+1 so it isn't counted twice.
+def rec(i, y):
+    r0 = RT.get((i, y)); x = SX.get(i, {}).get(str(y)) or [0, 0, 0]; a = adj.get(i, {}).get(str(y), [0, 0, 0])
+    return [(r0[k] if r0 else 0) + x[j] + a[j] for j, k in enumerate('wlt')]
+def counted(i, y):
+    q = [0, 0, 0]
+    for g in BY.get((i, y), []):
+        u, v = (g[4], g[5]) if g[2] == i else (g[5], g[4]); q[0 if u > v else 1 if u < v else 2] += 1
+    for r, oid, d, nc in picked.get((i, y), []):
+        if not nc: q[0 if r['us'] > r['them'] else 1 if r['us'] < r['them'] else 2] += 1
+    return q
+moved = 0
+for i in sorted(adj):
+    for ys in sorted(adj[i], key=int):
+        y = int(ys)
+        for r, oid, d, nc in picked.get((i, y), []):
+            k = 0 if r['us'] > r['them'] else 1 if r['us'] < r['them'] else 2
+            dt = D0 + datetime.timedelta(d)
+            if nc or dt.year != y + 1 or dt.month > 7 or adj[i][ys][k] <= 0: continue
+            if rec(i, y + 1)[k] - counted(i, y + 1)[k] > 0:
+                a1 = adj.setdefault(i, {}).setdefault(str(y + 1), [0, 0, 0]); a1[k] -= 1; moved += 1
+print(moved, 'games played early in the next year taken out of the records for that next season')
+adjp = os.path.join(os.path.dirname(os.path.abspath(outp)), 'wikiadj.json')
+json.dump(adj, open(adjp, 'w', encoding='utf8'), separators=(',', ':'))
+print(sum(len(v) for v in adj.values()), 'seasons where the Wikipedia record replaces the season records; net change', [sum(v[k] for d in adj.values() for v in d.values()) for k in range(3)], 'W/L/T, written to', adjp, ';', sum(1 for g in games if g[13]), 'games not counted where a result differs')
 if repp: json.dump(report, open(repp, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
-print(sum(len(v) for v in partial.values()), 'seasons kept in part (games past the season records marked not counted:', sum(1 for g in games if g[13]), ');')
+print(sum(len(v) for v in partial.values()), 'seasons where Wikipedia and the season records disagree, kept with every Wikipedia game counted')
 print(len(games), 'games in', sum(len(v) for v in seasons.values()), 'seasons kept;', len(report), 'seasons left to the season records;',
       len([k for k in new_teams if k in used]), 'new opponents')
