@@ -262,6 +262,9 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:600px){.mfig{min-height:230px}.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}#hOpps td:nth-child(6),#hOpps th:nth-child(6){display:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .krb{display:flex;align-items:flex-end;gap:6px;white-space:nowrap}.krn{font-size:12px;opacity:.75;min-width:24px;padding-bottom:0;line-height:10px}.krb .krn:first-child{text-align:right}.krm{display:flex;flex-direction:column;gap:2px}.krm i{display:block;height:10px}
+.h2hd{display:flex;align-items:center;gap:14px;justify-content:center;text-align:center;margin-bottom:10px}.h2hd>div{display:flex;flex-direction:column;align-items:center}.h2hd>div{flex-direction:row;gap:14px}.h2sc{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.h2ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}.h2k{border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 10px}.h2k small{display:block;opacity:.7;font-size:12px}.h2k b{font-size:18px;font-variant-numeric:tabular-nums}.h2k .h2s{display:block;font-size:12px;opacity:.65;font-style:normal}
+.h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
 const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
@@ -441,7 +444,8 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><h2 style="margin:0" id="cChartH">Career wins</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="cMode"><button data-m="wins">Career wins</button><button data-m="rating">Team rating</button></div><div class="seg" id="cX"><button data-x="career">By career year</button><button data-x="year">By calendar year</button></div></div></div>
   <div class="note zbar" id="cZoom" style="margin-top:8px"></div><div class="fig efig" id="cFig" style="min-height:380px;margin-top:4px"><svg id="cSvg" role="img" aria-label="Coaches compared over their careers"></svg><div class="tip" id="cTip" hidden></div></div><svg id="cNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><p class="note" id="cChartNote"></p></div>
 <div class="card" style="margin-top:20px"><h2>Coaching journey</h2><p class="note" style="margin:0 0 8px">Every head-coaching stop, in order, with the years there under each dot. Hover a dot for the record there.</p><div class="fig" id="cMapFig" style="position:relative"><svg id="cMap" style="width:100%;display:block" role="img" aria-label="Map of each coach's head-coaching stops"></svg><div class="tip" id="cMapTip" hidden></div></div><p class="note" id="cMapNote"></p></div>
-<div class="card" style="margin-top:20px"><h2>When their teams met</h2><div id="cH2H"></div></div>
+<div class="card" style="margin-top:20px"><h2>Head to head</h2><p class="note" style="margin:0 0 8px">Every game where one coach’s team played the other’s. Favorite and underdog use the site’s Elo win chance going in; “vs. the odds” is wins minus the wins those chances expected.</p><div id="cH2H"></div></div>
+<div class="card" style="margin-top:20px"><h2>Coaches they faced most</h2><p class="note" style="margin:0 0 8px">Each coach’s record against every head coach across the field, most meetings first. Tap a name to add that coach.</p><div id="cFaced" class="cwg"></div></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Lined up by year of their head-coaching career.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="cSeasons" class="cseas"></table></div></div>
 <div class="card" style="margin-top:20px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><h2 style="margin:0">Wins above replacement</h2><div class="seg" id="cWarM"><button data-m="tot">Career total</button><button data-m="p12">Per 12 games</button></div></div>
   <p class="note" id="cWarNote" style="margin:8px 0 10px"></p><div class="cwg"><div><h3 class="cwh">Top 10</h3><table class="leg" id="cWarTop"></table></div><div><h3 class="cwh">Bottom 10</h3><table class="leg" id="cWarBot"></table></div></div></div>
@@ -641,6 +645,12 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="bnow" id="bMapReg"></div>
   <div class="fig" id="bMapFig" style="min-height:0"><svg id="bMapSvg" role="img" aria-label="Map of where the blue bloods were each season" style="position:static;display:block;width:100%"></svg><div class="tip" id="bMapTip" hidden></div></div>
   <p class="note" id="bMapNote"></p></div>
+<div class="card" style="margin-top:20px"><h2 id="dyH">Greatest dynasties</h2>
+  <div class="mapctl" style="margin:0 0 10px"><div><label>Length of the run</label><div class="seg" id="dyN"><button data-v="3">3 seasons</button><button data-v="5">5 seasons</button><button data-v="10">10 seasons</button><button data-v="15">15 seasons</button></div></div>
+  <div><label>Programs</label><div class="seg" id="dyOne"><button data-v="all">Every great run</button><button data-v="one">Best run per program</button></div></div></div>
+  <p class="note" id="dyNote" style="margin:0 0 8px"></p>
+  <div class="fig" id="dyFig" style="min-height:0"><svg id="dySvg" role="img" aria-label="The greatest dynasties on a timeline" style="position:static;display:block;width:100%"></svg><div class="tip" id="dyTip" hidden></div></div>
+  <div class="scroll" style="max-height:560px;overflow-y:auto;margin-top:8px"><table class="leg" id="dyTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2>All-time rankings</h2><p class="note" id="bAtNote" style="margin:0 0 12px"></p><div class="atg" id="bAt"></div></div>
 <div class="card" style="margin-top:20px"><h2 id="bIdxH">Blue Blood Index</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label>Measured by</label><div class="seg" id="bIxM"><button data-v="uni">Everything, 1869 on</button><button data-v="chart">Same as the chart</button></div></div>
@@ -2467,7 +2477,7 @@ function loadCoach(){
 function cSave(){try{localStorage.setItem('cfbcoach',JSON.stringify({c:cSel,m:cMode,x:cX}))}catch(e){}}
 function coachData(name){
   const c=CI.get(name),seasons=c.s.map(({y,id})=>{
-    const G=HI.byTeam[id].filter(g=>g[0]===y).map(g=>{const home=g[2]===id;return {s:y,d:g[1],id,opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0}});
+    const G=HI.byTeam[id].filter(g=>g[0]===y).map(g=>{const home=g[2]===id;return {s:y,d:g[1],id,opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0,g}});
     const ref=cSR&&cSR[y],ap=ref&&ref.ap&&ref.ap[id]||0,rt=byTeam[id]&&byTeam[id].s[y];
     return {y,id,G,r:wl(G),p:wl(G.filter(x=>x.post)),k:wl(G.filter(x=>x.ork)),ap,apFinal:!ref||ref.apLabel==='final',rt};
   });
@@ -2608,17 +2618,46 @@ function cHover(ev){
 }
 $('cSvg').addEventListener('pointermove',cHover);$('cSvg').addEventListener('pointerdown',cHover);
 $('cSvg').addEventListener('pointerleave',()=>{$('cTip').hidden=true;const h=$('chot');if(h)h.setAttribute('visibility','hidden')});
+function cOdds(x){const p=x.g&&x.g.p;return p==null?null:(x.g[2]===x.id?p:100-p)/100}
 function renderH2H(list){
+  if(!cH2HWait&&list.length>1){cH2HWait=true;loadAwd().then(()=>{if(CI)renderH2H(cSel.map(coachData))})}   // once: the Elo odds (gprob.json)
+  renderFaced(list);
   if(list.length<2){$('cH2H').innerHTML='<p class="note">Add a second coach to see the games their teams played against each other.</p>';return}
+  const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T',rc=r=>r.w+r.l+r.t?`${r.w}–${r.l}${r.t?'–'+r.t:''}`:'—',last=n=>n.split(' ').slice(-1)[0];
   let html='';
   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
-    const A=list[i],B=list[j],games=A.all.filter(x=>HC[x.s]&&HC[x.s][x.opp]===B.name),r=wl(games);
-    html+=`<div class="pg" style="padding:12px 14px"><div class="pgh" style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)"><b style="color:${cCols[A.name]}">${esc(A.name)}</b> vs <b style="color:${cCols[B.name]}">${esc(B.name)}</b>: ${games.length?`<b>${r.w}–${r.l}${r.t?'–'+r.t:''}</b> for ${esc(A.name.split(' ').slice(-1)[0])}`:'never met'}</div>`+
-      (games.length?`<div class="scroll"><table class="stack h2h"><thead><tr><th>Date</th><th>Game</th><th>Result</th><th>Where</th></tr></thead><tbody>`+games.slice().reverse().map(x=>{const v=x.v!=null?HI.venues[x.v]:null;
-        return `<tr><td>${esc(fmtD(hDate(x.d)))}</td><td>${hLogo(x.id,18)}${esc(hName(x.id))} ${x.loc==='a'?'at':'vs'} ${hLogo(x.opp,18)}${esc(hName(x.opp))}${x.rk||x.ork?`<small>${x.rk?'#'+x.rk:'Unranked'} vs ${x.ork?'#'+x.ork:'unranked'} (AP)</small>`:''}</td><td class="${x.us>x.them?'up':x.us<x.them?'down':''}"><b>${x.us>x.them?'W':x.us<x.them?'L':'T'}</b> ${x.us}–${x.them}</td><td>${v?esc([v[0],v[1]].filter(Boolean).join(', ')):''}${x.note?'<small>'+esc(x.note)+'</small>':''}</td></tr>`}).join('')+'</tbody></table></div>':'')+'</div>';
+    const A=list[i],B=list[j],G=A.all.filter(x=>HC[x.s]&&HC[x.s][x.opp]===B.name).sort((p,q)=>p.d-q.d),r=wl(G),ca=cCols[A.name],cb=cCols[B.name];
+    const sa=A.schools[0]&&G.length?G[G.length-1].id:A.main,sb=G.length?G[G.length-1].opp:B.main;
+    html+=`<div class="pg" style="padding:14px 16px;margin-bottom:12px"><div class="h2hd">${hLogo(sa,40,'blogo')}<div><b style="color:${ca}">${esc(A.name)}</b><div class="h2sc">${G.length?`<span style="color:${ca}">${r.w}</span><span class="note" style="margin:0 6px">–</span><span style="color:${cb}">${r.l}</span>${r.t?`<span class="note" style="margin:0 6px">–</span><span>${r.t}</span>`:''}`:'<span class="note" style="margin:0">never met</span>'}</div><b style="color:${cb}">${esc(B.name)}</b></div>${hLogo(sb,40,'blogo')}</div>`;
+    if(!G.length){html+='</div>';continue}
+    const pf=G.reduce((s,x)=>s+x.us,0)/G.length,pa=G.reduce((s,x)=>s+x.them,0)/G.length,od=G.map(x=>[x,cOdds(x)]).filter(([,p])=>p!=null);
+    const fav=wl(od.filter(([,p])=>p>=.5).map(([x])=>x)),dog=wl(od.filter(([,p])=>p<.5).map(([x])=>x)),exp=od.reduce((s,[,p])=>s+p,0),act=od.reduce((s,[x])=>s+(x.us>x.them?1:x.us===x.them?.5:0),0);
+    const post=wl(G.filter(x=>x.post)),both=wl(G.filter(x=>x.rk&&x.ork)),close=wl(G.filter(x=>Math.abs(x.us-x.them)<=7));
+    let st=0,sv=null,best={};for(const x of G){const v=res(x);if(v===sv)st++;else{sv=v;st=1}if(v!=='T'&&(!best[v]||(best[v].len<st)))best[v]={len:st,to:x}}
+    const bw=G.filter(x=>x.us>x.them).sort((p,q)=>(q.us-q.them)-(p.us-p.them))[0],bl=G.filter(x=>x.us<x.them).sort((p,q)=>(p.us-p.them)-(q.us-q.them))[0];
+    const T=(k,v,sub='')=>`<div class="h2k"><small>${k}</small><b>${v}</b>${sub?`<em class="h2s">${sub}</em>`:''}</div>`,who=n=>`<span style="color:${n===A.name?ca:cb}">${esc(last(n))}</span>`;
+    html+=`<div class="h2ks">${T('Average score',`<span style="color:${ca}">${pf.toFixed(1)}</span> – <span style="color:${cb}">${pa.toFixed(1)}</span>`,`${esc(last(A.name))} first`)}`+
+      (od.length?T(`${esc(last(A.name))} as favorite`,rc(fav),`${fav.w+fav.l+fav.t} games`)+T(`${esc(last(A.name))} as underdog`,rc(dog),`${dog.w+dog.l+dog.t} games`)+T('Vs. the odds',`${who(act-exp>=0?A.name:B.name)} +${Math.abs(act-exp).toFixed(1)}`,`wins over Elo’s ${exp.toFixed(1)}–${(od.length-exp).toFixed(1)} forecast`):'')+
+      T('Bowls and playoffs',rc(post))+T('Both ranked (AP)',rc(both))+T('One-score games',rc(close),'decided by 7 or fewer')+
+      T('Longest streak',Object.entries(best).sort((p,q)=>q[1].len-p[1].len).slice(0,1).map(([v,b])=>`${who(v==='W'?A.name:B.name)} ${b.len}`).join('')||'—',Object.entries(best).sort((p,q)=>q[1].len-p[1].len).slice(0,1).map(([,b])=>'through '+b.to.s).join(''))+
+      `</div>`;
+    const big=(x,nm,c)=>x?`<div><small>${esc(last(nm))}’s biggest win</small> <b style="color:${c}">${nm===A.name?x.us+'–'+x.them:x.them+'–'+x.us}</b> <span class="note" style="margin:0">${x.s}, ${esc(hName(nm===A.name?x.id:x.opp))} over ${esc(hName(nm===A.name?x.opp:x.id))}</span></div>`:'';
+    html+=`<div class="h2big">${big(bw,A.name,ca)}${big(bl,B.name,cb)}</div>`;
+    const by={};for(const x of G){const k=x.id+'|'+x.opp;(by[k]??=[]).push(x)}
+    const ks=Object.keys(by);if(ks.length>1)html+=`<div class="h2sch">${ks.map(k=>{const [a,b]=k.split('|'),q=wl(by[k]);return `<span>${hLogo(a,18)}${esc(hName(a))} vs ${hLogo(b,18)}${esc(hName(b))} <b>${rc(q)}</b> <small>${yspan(by[k][0].s,by[k][by[k].length-1].s)}</small></span>`}).join('')}</div>`;
+    html+=`<details${G.length<=6?' open':''}><summary style="cursor:pointer;font-weight:600;margin:8px 0 4px">All ${G.length} game${G.length===1?'':'s'}</summary><div class="scroll"><table class="stack h2h"><thead><tr><th>Date</th><th>Game</th><th>Result</th><th>${esc(last(A.name))}’s odds</th><th>Where</th></tr></thead><tbody>`+G.slice().reverse().map(x=>{const v=x.v!=null?HI.venues[x.v]:null,p=cOdds(x);
+        return `<tr><td>${esc(fmtD(hDate(x.d)))}</td><td>${hLogo(x.id,18)}${esc(hName(x.id))} ${x.loc==='a'?'at':'vs'} ${hLogo(x.opp,18)}${esc(hName(x.opp))}${x.rk||x.ork?`<small>${x.rk?'#'+x.rk:'Unranked'} vs ${x.ork?'#'+x.ork:'unranked'} (AP)</small>`:''}</td><td class="${x.us>x.them?'up':x.us<x.them?'down':''}"><b>${res(x)}</b> ${x.us}–${x.them}</td><td>${p==null?'—':Math.round(p*100)+'%'}${p!=null&&((p<.5&&x.us>x.them)||(p>.5&&x.us<x.them))?' <small style="display:inline">upset</small>':''}</td><td>${v?esc([v[0],v[1]].filter(Boolean).join(', ')):''}${x.note?'<small>'+esc(x.note)+'</small>':''}</td></tr>`}).join('')+'</tbody></table></div></details></div>';
   }
   $('cH2H').innerHTML=html;
 }
+let cH2HWait=false;
+function renderFaced(list){
+  if(!list.length){$('cFaced').innerHTML='<p class="note">Add a coach to start.</p>';return}
+  $('cFaced').innerHTML=list.map(d=>{const m={};for(const x of d.all){const o=HC[x.s]&&HC[x.s][x.opp];if(!o||o===d.name)continue;const e=m[o]??={n:o,G:[],sch:new Set()};e.G.push(x);e.sch.add(x.opp)}
+    const R=Object.values(m).map(e=>({...e,r:wl(e.G)})).sort((p,q)=>q.G.length-p.G.length||q.r.pct-p.r.pct).slice(0,15);
+    return `<div><h3 class="cwh" style="color:${cCols[d.name]}">${esc(d.name)}</h3><table class="leg"><thead><tr><th>Coach</th><th class="n">Games</th><th class="n">Record</th><th class="n">Win %</th></tr></thead><tbody>${R.map(e=>`<tr><td style="white-space:nowrap">${[...e.sch].slice(0,3).map(id=>hLogo(id,16)).join('')} ${CI.has(e.n)&&!cSel.includes(e.n)?`<a href="#" data-cn="${esc(e.n)}">${esc(e.n)}</a>`:esc(e.n)}</td><td class="n">${e.G.length}</td><td class="n">${e.r.txt}</td><td class="n" style="color:${e.r.pct>.5?'#3aa66b':e.r.pct<.5?'#d0473f':'inherit'}">${(e.r.pct*100).toFixed(0)}%</td></tr>`).join('')}</tbody></table></div>`}).join('');
+}
+$('cFaced').addEventListener('click',e=>{const a=e.target.closest('a[data-cn]');if(!a)return;e.preventDefault();cAddName(a.dataset.cn);$('cChips').scrollIntoView({behavior:'smooth',block:'center'})});
 function renderCSeasons(list){
   if(!list.length){$('cSeasons').innerHTML='';return}
   const n=Math.max(...list.map(d=>d.seasons.length));
@@ -2967,6 +3006,45 @@ function bWinsRange(a,b){const key=a+'-'+b+(bSt.vac?'v':'o');if(bWC[key])return 
       const z=bSos(id,y);if(z&&z[0]){sg+=z[0];so+=z[1]*z[0];se+=z[2];sa+=z[3]}cum.push(w);cumA.push(sa-se)}
     if(w+l+t)rows.push({id,w,l,t,n,pct:(w+t/2)/(w+l+t),cum,cumA,sg,op:sg?so/sg:null,ex:se,ac:sa,waa:sa-se})}
   return bWC[key]=rows}
+/* dynasties: every program's best runs of N straight seasons. Each season scores its Elo edge (season-end Elo over that
+   season's top-division average, per 100 points), plus 4 for an NCAA-recognized national title and 2 for a final AP top-5
+   finish (1 for 6th-10th, from 1936); a run's score is its average. Runs of one program can't overlap. */
+let dySt=(()=>{try{return JSON.parse(localStorage.getItem('cfbdyn'))||{n:5,one:'all'}}catch(e){return {n:5,one:'all'}}})(),dyMean=null,dyRows=[];
+function dySeason(id,y){const r=byTeam[id]&&byTeam[id].s[y];if(!r||r.e==null||lowDiv(id,y))return null;
+  if(!dyMean){dyMean={};const a={};for(const t in byTeam)for(const yy in byTeam[t].s){const e=byTeam[t].s[yy].e;if(e!=null&&!lowDiv(t,+yy))(a[yy]??=[]).push(e)}for(const yy in a)dyMean[yy]=a[yy].reduce((p,q)=>p+q,0)/a[yy].length}
+  const ap=apOf(id,y),f=ap&&ap[3]>0?ap[3]:0,ti=ttl(id,y)==='n',edge=(r.e-dyMean[y])/100;
+  return {y,e:r.e,edge,ti,f,sc:edge+(ti?4:0)+(f&&f<=5?2:f&&f<=10?1:0)}}
+function dyCompute(N,one){const W=[];
+  for(const id in byTeam){const S={};for(const y in byTeam[id].s){const q=dySeason(id,+y);if(q)S[y]=q}
+    for(const y in S){const y0=+y;let t=0,ok=true;for(let k=0;k<N;k++){const q=S[y0+k];if(!q){ok=false;break}t+=q.sc}if(ok)W.push({id,a:y0,b:y0+N-1,sc:t/N,S})}}
+  W.sort((p,q)=>q.sc-p.sc);const took={},out=[];
+  for(const w of W){const L=took[w.id]??=[];if(one==='one'?L.length:L.some(a=>Math.abs(a-w.a)<N))continue;L.push(w.a);out.push(w);if(out.length>=25)break}
+  return out.map(w=>{const ss=[];for(let y=w.a;y<=w.b;y++)ss.push(w.S[y]);let W_=0,L_=0,T_=0;for(const q of ss){const r=bWLT(w.id,q.y);if(r){W_+=r[0];L_+=r[1];T_+=r[2]}}
+    return {...w,ss,w:W_,l:L_,t:T_,ti:ss.filter(q=>q.ti).map(q=>q.y),t5:ss.filter(q=>q.f&&q.f<=5).length,edge:ss.reduce((p,q)=>p+q.edge,0)/N*100,elo:ss.reduce((p,q)=>p+q.e,0)/N,peak:ss.reduce((p,q)=>q.e>p.e?q:p)}})}
+function renderDyn(){
+  if(!PW||$('vBB').hidden)return;const N=+dySt.n||5,one=dySt.one==='one'?'one':'all';
+  for(const b of $('dyN').children)b.setAttribute('aria-pressed',+b.dataset.v===N);for(const b of $('dyOne').children)b.setAttribute('aria-pressed',b.dataset.v===one);
+  const R=dyRows=dyCompute(N,one),nm=id=>bTName(id),rc=x=>`${x.w}–${x.l}${x.t?'–'+x.t:''}`;
+  $('dyH').textContent=`Greatest dynasties: the best ${N}-season runs`;
+  $('dyNote').innerHTML=`Every program’s best ${N} straight seasons since 1869, scored season by season: its <b>Elo edge</b> (season-end Elo over that season’s top-division average, per 100 points) plus <b>4</b> for an NCAA-recognized national title and <b>2</b> for a final AP top-5 finish (<b>1</b> for 6th–10th, from 1936). A run’s score is its average. ${one==='one'?'Each program’s single best run.':'A program can have more than one run, as long as they don’t overlap.'} Hover a bar for the run; tap one to open the program.`;
+  /* timeline: one row per dynasty, oldest first */
+  const svg=$('dySvg'),W=svg.clientWidth||900,narrow=W<600,pl=narrow?6:8,pr=narrow?6:10,rh=narrow?22:24,top=22,Y0=1869,Y1=BY1,H=top+R.length*rh+6;
+  svg.style.height=H+'px';svg.setAttribute('height',H);const X=y=>pl+(y-Y0)/(Y1+1-Y0)*(W-pl-pr);
+  const T=R.slice().sort((p,q)=>p.a-q.a||q.sc-p.sc);let o='';
+  for(let y=1870;y<=Y1;y+=10){const x=X(y);o+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${H}" stroke="currentColor" opacity=".08"/>`+(y%(narrow?40:20)===0?`<text x="${x}" y="${top-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${y}</text>`:'')}
+  T.forEach((d,i)=>{const y=top+i*rh,x0=X(d.a),x1=X(d.b+1),c=bTCol(d.id),rank=R.indexOf(d)+1,lab=`${nm(d.id)} ${yspan(d.a,d.b)}`,right=x1+6+lab.length*6.6+24<W;
+    o+=`<g class="dyb" data-i="${R.indexOf(d)}" style="cursor:pointer"><rect x="${pl}" y="${y}" width="${W-pl-pr}" height="${rh-2}" fill="transparent"/><rect x="${x0}" y="${y+4}" width="${Math.max(3,x1-x0)}" height="${rh-10}" rx="4" fill="${c}"/>`+
+      `<text x="${right?x1+6:x0-6}" y="${y+rh/2+3}" text-anchor="${right?'start':'end'}" font-size="12" fill="currentColor"><tspan font-weight="700">${rank}.</tspan> ${esc(nm(d.id))} <tspan opacity=".6">${yspan(d.a,d.b)}</tspan></text></g>`});
+  svg.innerHTML=o;
+  const at=ev=>{const g=ev.target.closest('g.dyb');return g?R[+g.dataset.i]:null};
+  svg.onpointermove=ev=>{const d=at(ev);if(!d){$('dyTip').hidden=true;return}const fb=$('dyFig').getBoundingClientRect();
+    tipAt($('dyFig'),$('dyTip'),ev.clientX-fb.left,ev.clientY-fb.top,`${bIcon(d.id)} <b>${esc(nm(d.id))} ${yspan(d.a,d.b)}</b><br>#${R.indexOf(d)+1} · score ${d.sc.toFixed(2)}<br>${rc(d)}${d.ti.length?` · ${d.ti.length} title${d.ti.length>1?'s':''} (${d.ti.join(', ')})`:''}<br>${d.t5} AP top-5 finish${d.t5===1?'':'es'} · avg Elo ${Math.round(d.elo)} (+${Math.round(d.edge)} over the field)<br><small>${d.ss.map(q=>`${q.y}${q.ti?'🏆':''}${q.f?' #'+q.f:''}`).join(' · ')}</small>`)};
+  svg.onpointerleave=()=>{$('dyTip').hidden=true};svg.onclick=ev=>{const d=at(ev);if(d&&byTeam[d.id])bGoTeam(d.id)};
+  $('dyTbl').innerHTML=`<thead><tr><th>#</th><th>Program</th><th>Seasons</th><th class="n">Score</th><th class="n">Record</th><th class="n">Win %</th><th>National titles</th><th class="n">AP top 5</th><th class="n">Avg Elo</th><th class="n">Edge</th><th>Peak season</th></tr></thead><tbody>`+
+    R.map((d,i)=>{const g=d.w+d.l+d.t;return `<tr data-id="${esc(d.id)}" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${bIcon(d.id)} ${esc(nm(d.id))}</td><td>${yspan(d.a,d.b)}</td><td class="n"><b>${d.sc.toFixed(2)}</b></td><td class="n">${rc(d)}</td><td class="n">${g?((d.w+d.t/2)/g*100).toFixed(1)+'%':'—'}</td><td>${d.ti.length?`<b>${d.ti.length}</b> <small style="display:inline;opacity:.7">${d.ti.join(', ')}</small>`:'—'}</td><td class="n">${d.ss[0].y>=1936||d.ss[d.ss.length-1].y>=1936?d.t5:'—'}</td><td class="n">${Math.round(d.elo)}</td><td class="n">+${Math.round(d.edge)}</td><td><small style="display:inline">${d.peak.y} · Elo ${Math.round(d.peak.e)}</small></td></tr>`}).join('')+'</tbody>'}
+$('dyN').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;dySt.n=+b.dataset.v;try{localStorage.setItem('cfbdyn',JSON.stringify(dySt))}catch(x){}renderDyn()});
+$('dyOne').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;dySt.one=b.dataset.v;try{localStorage.setItem('cfbdyn',JSON.stringify(dySt))}catch(x){}renderDyn()});
+$('dyTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr&&byTeam[tr.dataset.id])bGoTeam(tr.dataset.id)});
 /* all-time leaders, Winsipedia style: one tile per category, the leader big and the next four under it */
 function renderAllTime(){
   const W=bWinsRange(1869,BY1),ap=bStats('ap'),el=bStats('elo'),wn=bStats('wins'),sum=(st,i)=>{const o={};for(const id in st){let t=0;for(const y in st[id])t+=st[id][y][i];if(t)o[id]=t}return o};
@@ -3013,7 +3091,7 @@ function renderWins(){if(bWPT)bWStop();
   const show=bWAll?rows:rows.slice(0,25);
   $('bWTbl').innerHTML=`<thead><tr>${th('rk','#')}${th('n','Team')}${th('w','Wins')}<th>Record</th>${th('pct','Win %')}${th('op','Opp. Elo','Average Elo of the opponents going into each game')}${th('ex','Avg team','Wins an average team would expect against the same schedule')}${th('waa','Wins above avg','Actual wins minus what an average team would expect')}${th('pg','Per 12 games','Wins above average per 12 games, about one season')}${th('n2','Seasons')}</tr></thead><tbody>`+
     show.map(o=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td>${o.rk}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td>${wa?'':'<b>'}${o.w.toLocaleString()}${wa?'':'</b>'}</td><td>${o.w}–${o.l}${o.t?'–'+o.t:''}</td><td>${(o.pct*100).toFixed(1)}%</td><td>${o.op?Math.round(o.op):''}</td><td>${o.sg?o.ex.toFixed(1):''}</td><td>${o.sg?(wa?'<b>':'')+sg(o.waa)+(wa?'</b>':''):''}</td><td>${o.sg?sg(o.waa/o.sg*12):''}</td><td>${o.n}</td></tr>`).join('')+'</tbody>';
-  renderAllTime();
+  renderAllTime();renderDyn();
   $('bWMore').textContent=bWAll?'Show the top 25':`Show all ${rows.length} programs`;$('bWMore').hidden=rows.length<=25}
 function drawWins(a,b,top,wa,cut){const k=cut?Math.max(1,Math.min(b,cut)-a+1):b-a+1,cv=t=>(wa?t.cumA:t.cum).slice(0,k),fv=v=>wa?(v>=0?'+':'−')+Math.abs(v).toFixed(1):v.toLocaleString();
   const svg=$('bWSvg'),fig=$('bWFig'),tp=$('bWTip'),W=svg.clientWidth;if(!W)return;
