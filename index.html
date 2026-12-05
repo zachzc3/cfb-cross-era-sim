@@ -341,7 +341,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <p class="note">Every team starts at 1500 when it first appears, so its first few seasons are still settling. An average top-division team is about 1500; 1800+ is a national contender.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vTeam" hidden><div class="wrap">
-<div class="ectl"><div class="grow" style="flex:0 1 340px"><label for="hTeam">Team</label><select id="hTeam"></select></div>
+<div class="ectl"><div><label>Division today</label><div class="seg" id="hDiv"><button data-v="fbs" aria-pressed="true">FBS</button><button data-v="fcs" aria-pressed="false">FCS</button><button data-v="oth" aria-pressed="false" title="Division II and III schools, and programs that no longer play">Other</button></div></div><div class="grow" style="flex:0 1 340px"><label for="hTeam">Team</label><select id="hTeam"></select></div>
 <div class="grow" style="flex:1 1 360px"><div class="rhead"><label for="rFrom">Seasons</label><b id="rLabel" class="num"></b></div>
 <div class="range"><div class="rtrack"><i id="rFill"></i></div><input type="range" id="rFrom" min="1869" max="2026" step="1" aria-label="First season"><input type="range" id="rTo" min="1869" max="2026" step="1" aria-label="Last season"></div>
 <div class="rticks" id="rTicks"></div></div></div>
@@ -1065,16 +1065,23 @@ function loadTeam(){
       window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')])
     .then(([h,_r,us])=>{
       hGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
-      const ids=Object.keys(h.teams).filter(id=>h.teams[id][4]&&HI.byTeam[id]&&!neverTop(id)).sort((a,b)=>hName(a).localeCompare(hName(b)));
-      $('hTeam').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(hName(id))}</option>`).join('');
+      hIds=Object.keys(h.teams).filter(id=>h.teams[id][4]&&HI.byTeam[id]&&!neverTop(id)).sort((a,b)=>hName(a).localeCompare(hName(b)));
       let s=null;try{s=JSON.parse(localStorage.getItem('cfbteam2'))}catch(e){}
-      hTeam=s&&h.teams[s.t]&&HI.byTeam[s.t]&&!neverTop(s.t)?s.t:'333';$('hTeam').value=hTeam;
+      hTeam=s&&hIds.includes(s.t)?s.t:'333';hFill(hDivOf(hTeam));
       if(s&&s.r&&!s.all){hRange=s.r;hAll=false}
       $('hstatus').textContent='';
     }).catch(()=>{hLoad=null;$('hstatus').textContent='Team history could not load. Reload the page to try again.'});
   }
   return hLoad.then(()=>{if(HI)renderTeam()});
 }
+/* the Team list is split by what division each program plays in today: FBS (a rating this season), FCS (CollegeFootballData's
+   classification), or other (Division II and III schools, and programs that no longer play) */
+const FCS_NOW=new Set('43,46,50,70,79,107,108,147,149,159,163,171,172,219,222,225,231,236,257,282,322,2016,2083,2086,2142,2166,2168,2181,2184,2230,2287,2296,2320,2377,2382,2458,2582,2634,2640,2643,2678,2717,2729,2755'.split(','));
+let hIds=[],hDivCur='fbs';const LAST_Y=()=>Math.max(...Object.keys(byTeam['333'].s).map(Number));
+function hDivOf(id){return byTeam[id]&&byTeam[id].s[LAST_Y()]?'fbs':FCS_NOW.has(id)?'fcs':'oth'}
+function hFill(d){hDivCur=d;const ids=hIds.filter(id=>hDivOf(id)===d);$('hTeam').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(hName(id))}</option>`).join('');
+  for(const b of $('hDiv').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===d);if(ids.includes(hTeam))$('hTeam').value=hTeam;return ids}
+function hPick(id){if(hDivOf(id)!==hDivCur)hFill(hDivOf(id));$('hTeam').value=id;$('hTeam').dispatchEvent(new Event('change'))}
 function hSave(){try{localStorage.setItem('cfbteam2',JSON.stringify({t:hTeam,r:hRange,all:hAll}))}catch(e){}}
 /* Lower division: a program that reached the top division after 1978 (when Division I split into I-A and I-AA), such as
    North Dakota State (2026) or James Madison (2022), played its earlier seasons in a lower division. Those seasons are
@@ -1202,6 +1209,7 @@ function pickOpp(o){if(!o)return;hOpp=o;renderOppTable();renderSeries();$('hSeri
 $('hOpps').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;hSort=hSort.k===k?{k,d:-hSort.d}:{k,d:k==='n'?1:-1};renderOppTable();return}const tr=e.target.closest('tr[data-o]');if(tr)pickOpp(tr.dataset.o)});
 $('hOpps').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-o]');if(tr)pickOpp(tr.dataset.o)}});
 $('hSearch').addEventListener('input',()=>{if(HI)renderOppTable()});
+$('hDiv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===hDivCur||!hIds.length)return;const ids=hFill(b.dataset.v);if(ids.length)hPick(ids[0])});
 $('hTeam').addEventListener('change',()=>{hTeam=$('hTeam').value;hOpp=null;const sp=teamSpan(hTeam);if(!hAll){hRange=[Math.max(hRange[0],Y0),hRange[1]]}hSave();renderTeam()});
 function tipAt(fig,tipEl,x,y,html){tipEl.innerHTML=html;tipEl.hidden=false;const W=fig.clientWidth,tw=tipEl.offsetWidth,th=tipEl.offsetHeight;tipEl.style.left=Math.max(4,Math.min(W-tw-4,x+12))+'px';tipEl.style.top=(y-th-12<0?y+14:y-th-12)+'px'}
 function yearStep(px){for(const s of [1,2,5,10,20,25,50])if(s*px>=34)return s;return 100}
@@ -1285,7 +1293,7 @@ function renderDraw(){
   $('hDrawGames').innerHTML=mine.length?'<thead><tr><th>Game</th><th>Crowd</th><th>Boost</th></tr></thead><tbody>'+mine.slice().sort((x,y)=>y.b-x.b).slice(0,15).map(x=>{const v=HI.venues[x.g[8]];return `<tr><td>${x.g[0]} at ${hLogo(x.g[2],18)}${esc(hName(x.g[2]))}<small>${esc(fmtD(hDate(x.g[1])))}${v?' · '+esc(v[0]):''}</small></td><td>${x.g[10].toLocaleString()}<small>usually ${Math.round(x.o).toLocaleString()}</small></td><td class="${x.b>=0?'up':'down'}"><b>${pc(x.b)}</b></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="note">No road games with crowd figures in these years.</td></tr></tbody>';
   $('hDrawNote').textContent=`How it works: for each road game, the crowd is compared with the host’s average for its other home games that season. Only true home games count: games at the host’s main stadium that season, so neutral sites and “home” games moved elsewhere (Army–Navy in Philadelphia or New Jersey, Notre Dame–Wisconsin at Lambeau Field) are left out. Bowls, playoffs and the 2020 COVID season are left out too, and the host needs three or more home games with crowd figures. Teams are ranked by their typical (median) road game, so one freak crowd can’t carry them; the average is shown beside it. Teams need ${D.minG}+ counted road games in ${yrs} to be ranked. Hosts that sell out every week can’t show much of a boost, which holds down teams like Alabama. Tap a team to open its history.`;
 }
-$('hDrawTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||neverTop(tr.dataset.id)||!$('hTeam').querySelector(`option[value="${CSS.escape(tr.dataset.id)}"]`))return;$('hTeam').value=tr.dataset.id;$('hTeam').dispatchEvent(new Event('change'));$('vTeam').scrollIntoView({behavior:'smooth'})});
+$('hDrawTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr||!hIds.includes(tr.dataset.id))return;hPick(tr.dataset.id);$('vTeam').scrollIntoView({behavior:'smooth'})});
 let hPoll=(()=>{try{return localStorage.getItem('cfbpoll')||'ap'}catch(e){return 'ap'}})();
 $('hPoll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hPoll=b.dataset.v;try{localStorage.setItem('cfbpoll',hPoll)}catch(e){}if(HI&&hTeam)drawAP(hColor(hTeam))});
 let hZoom=null,hDrag=null;   /* hZoom: [first, last] season shown week by week */
@@ -2572,7 +2580,7 @@ function renderBBTable(V){
     show.map(o=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"><td>${o.rk}</td><td>${aLogoAt(o.id)}${esc(bName(o.id))}</td><td><b>${o.idx.toFixed(1)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${(o.idx/mxI*100).toFixed(1)}%;max-width:90px;background:${bCol(o.id)}"></span></td>${wins?'':`<td>${o.wk.toLocaleString()}</td><td>${o.t10}</td>`}<td>${o.t5}</td><td>${o.n1||''}</td><td>${(wins&&o.pts>0?'+':'')+o.pts.toLocaleString()}</td><td>${o.tt?o.tt+trophy(o.id,(TT[o.id]?TT[o.id].n:[]).find(y=>y>=(pre?1869:V[0])&&y<=V[1]),14):''}</td><td>${o.w.toLocaleString()}</td><td>${o.w+o.l?`${o.w}–${o.l}${o.t?'–'+o.t:''} <small style="display:inline">${(o.pct*100).toFixed(1)}%</small>`:'—'}</td></tr>`).join('')+'</tbody>';
   $('bMore').textContent=bAll?'Show the top 25':`Show all ${rows.length} programs`;$('bMore').hidden=rows.length<=25;
 }
-function bGoTeam(id){location.hash='#team';loadTeam().then(()=>{if(HI&&HI.byTeam[id]&&!neverTop(id)){$('hTeam').value=id;$('hTeam').dispatchEvent(new Event('change'));window.scrollTo({top:0})}})}
+function bGoTeam(id){location.hash='#team';loadTeam().then(()=>{if(hIds.includes(id)){hPick(id);window.scrollTo({top:0})}})}
 /* ---------- map: where the programs with status were, season by season, and their center ---------- */
 const BREG={Northeast:'CT ME MA NH RI VT NJ NY PA',Midwest:'IL IN MI OH WI IA KS MN MO NE ND SD',South:'DE FL GA MD NC SC VA DC WV AL KY MS TN AR LA OK TX',West:'AZ CO ID MT NV NM UT WY AK CA HI OR WA'},
   BREGC={Northeast:'#4e79a7',Midwest:'#59a14f',South:'#e15759',West:'#f28e2b'},bRegOf={};
