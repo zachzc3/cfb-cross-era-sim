@@ -763,5 +763,23 @@
 "net": "FS1",
 "h": null,
 "src": "smw_2018_nd"
+},
+{
+"y": 2007,
+"d": "09-15",
+"t": "USC Nebraska",
+"v": 7400,
+"net": "ABC",
+"h": 20,
+"src": "smw_2007_wk3"
+},
+{
+"y": 2007,
+"d": "09-13",
+"t": "West Virginia Maryland",
+"v": 3600,
+"net": "ESPN",
+"h": null,
+"src": "smw_2007_wk3"
 }
 ]
