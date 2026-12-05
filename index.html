@@ -261,6 +261,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}.facts.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.mfig{min-height:230px}.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}#hOpps td:nth-child(6),#hOpps th:nth-child(6){display:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.krb{display:flex;align-items:flex-end;gap:6px;white-space:nowrap}.krn{font-size:12px;opacity:.75;min-width:24px;padding-bottom:0;line-height:10px}.krb .krn:first-child{text-align:right}.krm{display:flex;flex-direction:column;gap:2px}.krm i{display:block;height:10px}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
 const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
@@ -3324,8 +3325,13 @@ function rvAgg(a,b){const m=RV.rivalries.map((q,i)=>({r:i,n:0,elo:0,wa:0,wb:0,t:
     if(tie){o.cur=0;o.curT=null}else if(o.curT===g[3])o.cur++;else{o.cur=1;o.curT=g[3]}if(o.cur>o.bst){o.bst=o.cur;o.bstT=o.curT}}
   return m.filter(o=>o.n).map(o=>({...o,elo:o.elo/o.n,both:o.rkn?o.both/o.rkn:null,t10:o.rkn?o.t10/o.rkn:null,close:o.close/o.n,up:o.ut?o.up/o.ut:0,bal:o.n?Math.min(o.wa,o.wb)/Math.max(1,o.wa+o.wb):0}))}
 /* KnowRivalry's fan survey: [A's fans' points for B, B's fans' points for A, sum (of 200)] */
+/* KnowRivalry-style split bar: the whole bar is the rivalry's points (of 200, 1px a point), split by what each fan base gives */
+const krF=v=>(+v).toFixed(1).replace(/\.0$/,'');
+function krBar(l,r,cl,cr,tip,w=200,sum=l+r){const k=w/200,lw=Math.max(2,l*k),rw=Math.max(2,r*k);
+  return `<div class="krb" title="${esc(tip)}"><span class="krn">${krF(l)}</span><span class="krm"><b style="display:block;text-align:center;width:${Math.round(lw+rw+2)}px">${krF(sum)}</b><span style="display:flex;gap:2px"><i style="width:${lw}px;background:${cl};border-radius:4px 0 0 4px"></i><i style="width:${rw}px;background:${cr};border-radius:0 4px 4px 0"></i></span></span><span class="krn">${krF(r)}</span></div>`}
+function rvTc(id){return HI&&HI.teams[id]?hColor(id):'#'+((RV.teams[id]||[])[1]||'888')}
 function rvFan(r,long=false){const k=RV.kr&&RV.kr[r];if(!k)return '<span class="note" style="margin:0">—</span>';const [,A,B]=RV.rivalries[r];
-  return `<b>${Math.round(k[2])}</b><small style="display:block;opacity:.7;white-space:nowrap" title="${esc(rvName(A))} fans give ${esc(rvName(B))} ${k[0]} of 100 rivalry points; ${esc(rvName(B))} fans give ${esc(rvName(A))} ${k[1]}">${esc(rvName(A))} ${Math.round(k[0])} · ${esc(rvName(B))} ${Math.round(k[1])}</small>`}
+  return krBar(k[0],k[1],rvTc(A),rvTc(B),`${rvName(A)} fans give ${rvName(B)} ${krF(k[0])} of 100 rivalry points; ${rvName(B)} fans give ${rvName(A)} ${krF(k[1])}`,120,k[2])}
 function rvSeries(o){const [,A,B]=RV.rivalries[o.r],lead=o.wa===o.wb?null:o.wa>o.wb?A:B,hi=Math.max(o.wa,o.wb),lo=Math.min(o.wa,o.wb);
   return lead?`${esc(rvName(lead))} leads ${hi}–${lo}${o.t?'–'+o.t:''}`:`Tied ${hi}–${lo}${o.t?'–'+o.t:''}`}
 function renderRiv(){
@@ -3398,11 +3404,10 @@ function renderRvTeam(a,b,lbl){
     for(const g of G){const h=g[2]===id,u=h?g[4]:g[5],v=h?g[5]:g[4],r=u>v?'W':u<v?'L':'T';r==='W'?w++:r==='L'?l++:t++;if(r===sv)st++;else{sv=r;st=1}}
     const L=G[G.length-1];Object.assign(x,{w,l,t,g:G.length,p:G.length?(w+t/2)/G.length:null,last:L?(h=>({s:L[0],u:h?L[4]:L[5],v:h?L[5]:L[4]}))(L[2]===id):null,streak:sv?sv+st:''})}
   const key={fan:x=>x.sum??-1,g:x=>x.g,p:x=>x.p??-1}[sk],R=[...rows.values()].sort((x,y)=>key(y)-key(x)||y.g-x.g);
-  const mx=Math.max(1,...R.map(x=>x.sum||0));
   $('rvTmH').textContent=`${me}’s rivals, ${lbl}`;
   $('rvTmNote').innerHTML=T[id]?`Every team ${esc(me)} fans named as a rival on <a href="https://knowrivalry.com/league/fbs-football/" target="_blank" rel="noopener">KnowRivalry</a>, plus the hand-picked rivalries it’s in. <b>Intensity</b> is both sides’ rivalry points added up (of 200): the points ${esc(me)} fans give each rival (of 100) and what that rival’s fans give back. The record is over the seasons picked above.`:`KnowRivalry hasn’t surveyed ${esc(me)}’s fans, so this lists only the hand-picked rivalries it’s in, with the record over the seasons picked above.`;
   const res=x=>x.u>x.v?'W':x.u<x.v?'L':'T';
-  $('rvTmTbl').innerHTML=`<thead><tr><th>Rival</th><th>Intensity</th><th class="n">${esc(me)} fans give</th><th class="n">Their fans give back</th><th class="n">Record</th><th class="n">Win %</th><th class="n">Games</th><th>Last meeting</th><th class="n">Streak</th></tr></thead><tbody>`+R.map(x=>`<tr${x.ri!=null?` data-r="${x.ri}" style="cursor:pointer" title="See every game"`:''}><td style="white-space:nowrap">${hLogo(x.o,20)} ${esc(nm(x.o))}${x.riv?`<small style="display:block;opacity:.7">${esc(x.riv)}</small>`:''}</td><td style="min-width:110px">${x.sum!=null?`<b>${Math.round(x.sum)}</b><span style="display:block;height:5px;border-radius:3px;margin-top:3px;background:var(--bw1);width:${Math.round(x.sum/mx*100)}%"></span>`:'<span class="note" style="margin:0">—</span>'}</td><td class="n">${x.mine!=null?Math.round(x.mine):'—'}</td><td class="n">${x.theirs!=null?Math.round(x.theirs):'—'}</td><td class="n">${x.g?`${x.w}–${x.l}${x.t?'–'+x.t:''}`:'—'}</td><td class="n">${x.p!=null?Math.round(x.p*100)+'%':'—'}</td><td class="n">${x.g||'—'}</td><td>${x.last?`${res(x.last)} ${x.last.u}–${x.last.v}, ${x.last.s}`:'Didn’t play'}</td><td class="n" style="color:${/^W/.test(x.streak)?'#3aa66b':/^L/.test(x.streak)?'#d0473f':'inherit'}">${x.streak||'—'}</td></tr>`).join('')+'</tbody>'}
+  $('rvTmTbl').innerHTML=`<thead><tr><th>Rival</th><th style="text-align:left">Intensity <small style="display:block;font-weight:400;opacity:.7">${esc(me)} fans give · total · their fans give back</small></th><th class="n">Record</th><th class="n">Win %</th><th class="n">Games</th><th>Last meeting</th><th class="n">Streak</th></tr></thead><tbody>`+R.map(x=>`<tr${x.ri!=null?` data-r="${x.ri}" style="cursor:pointer" title="See every game"`:''}><td style="white-space:nowrap">${hLogo(x.o,20)} ${esc(nm(x.o))}${x.riv?`<small style="display:block;opacity:.7">${esc(x.riv)}</small>`:''}</td><td style="min-width:300px">${x.sum!=null?krBar(x.mine,x.theirs,rvTc(id),rvTc(x.o),`${me} fans give ${nm(x.o)} ${krF(x.mine)} of 100 rivalry points; ${nm(x.o)} fans give ${me} ${krF(x.theirs)}`,200,x.sum):'<span class="note" style="margin:0">—</span>'}</td><td class="n">${x.g?`${x.w}–${x.l}${x.t?'–'+x.t:''}`:'—'}</td><td class="n">${x.p!=null?Math.round(x.p*100)+'%':'—'}</td><td class="n">${x.g||'—'}</td><td>${x.last?`${res(x.last)} ${x.last.u}–${x.last.v}, ${x.last.s}`:'Didn’t play'}</td><td class="n" style="color:${/^W/.test(x.streak)?'#3aa66b':/^L/.test(x.streak)?'#d0473f':'inherit'}">${x.streak||'—'}</td></tr>`).join('')+'</tbody>'}
 /* the little brother sheet: how lopsided each rivalry is */
 let rvLbK='idx',rvLbD=-1;
 function rvLbAgg(a,b){const out=[];
