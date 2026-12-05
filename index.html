@@ -174,7 +174,7 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .rlc h4 small{font-weight:400;opacity:.75;font-size:12px;white-space:nowrap}
 .rlc .rlh{min-height:28px;font-size:12px;padding:0 8px;margin:0 0 8px;width:100%}
 .rlm{display:flex;flex-wrap:wrap;gap:6px}
-.rlc .rldbs{display:flex;gap:4px;justify-content:flex-end;margin:-4px 0 6px}.rlc .rldb{min-height:24px;padding:0 8px;font-size:12px}.rlc .rldb[aria-pressed=true]{opacity:.8}
+.rlc .rldbs{display:flex;justify-content:flex-end;margin:-4px 0 6px}.rldl{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}.rldsel{min-height:26px;padding:0 6px;font-size:12px;width:auto}
 .rldn{display:block;width:100%;max-width:180px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;border:1px dashed transparent;background:none;padding:1px 3px;margin:0 0 4px -3px;min-height:0;color:inherit}.rldn:hover,.rldn:focus{border-color:var(--line);background:var(--bg)}
 .rldv+.rldv{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}.rldv>span{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin:0 0 4px}
 .mb{width:38px;height:38px;border-radius:50%;border:3px solid #888;background:#fff center/24px no-repeat;padding:0;min-height:0;cursor:grab;touch-action:none;position:relative;font-size:10px;font-weight:700;color:#fff;box-shadow:inset -4px -5px 8px rgba(0,0,0,.18),inset 3px 3px 6px rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.25)}
@@ -3096,16 +3096,32 @@ let CFDIV={},RLLOC={};
 /* your own divisions (cfSt.dv[conference] = {n: [names], a: {team: division}}), for any conference and every season:
    teams you haven't placed split East/West by where the school is */
 const rlUDv=k=>(cfSt.dv||{})[k];
-function rlUDivs(k,ids){const D=rlUDv(k),n=D.n.length,out=D.n.map(dn=>[dn,[]]),free=[];
+function rlUDivs(k,ids){if(rlUDv(k).none)return [[null,ids]];const D=rlUDv(k),n=D.n.length,out=D.n.map(dn=>[dn,[]]),free=[];
   for(const id of ids){const a=D.a[id];if(a!=null&&a<n)out[a][1].push(id);else free.push(id)}
-  free.sort((p,q)=>((RLLOC[q]||[0,-90])[1])-((RLLOC[p]||[0,-90])[1]));             // east first
-  const cap=i=>Math.floor(ids.length/n)+(i<ids.length%n?1:0);
-  for(const id of free){let b=out.findIndex((o,i)=>o[1].length<cap(i));if(b<0)b=n-1;out[b][1].push(id)}
+  /* a team without a place goes to the division whose teams are nearest on average (by where the schools are) */
+  const ctr=out.map((o,i)=>{const L=Object.entries(D.a).filter(([id,a])=>a===i&&RLLOC[id]).map(([id])=>RLLOC[id]);return L.length?[L.reduce((t,l)=>t+l[0],0)/L.length,L.reduce((t,l)=>t+l[1],0)/L.length]:null});
+  for(const id of free){const l=RLLOC[id];let b=-1,bd=1e9;if(l)ctr.forEach((c,i)=>{if(c){const d=(c[0]-l[0])**2+((c[1]-l[1])*.8)**2;if(d<bd){bd=d;b=i}}});
+    if(b<0)b=out.reduce((m,o,i)=>o[1].length<out[m][1].length?i:m,0);out[b][1].push(id)}
   for(const o of out)o[1].sort((p,q)=>bName(p).localeCompare(bName(q)));return out.map((o,i)=>[o[0],o[1],i])}
 function rlDivs(k,y,ids){if(k!=='Independent'&&rlUDv(k))return rlUDivs(k,ids);
   const D=CFDIV[y]&&CFDIV[y][k];if(!D||rlIsLab(k)||k==='Independent')return [[null,ids]];const out=[],seen=new Set();
   for(const [dn,mem] of Object.entries(D)){const m=new Set(mem),di=ids.filter(i=>m.has(String(i)));di.forEach(i=>seen.add(i));out.push([dn,di])}
   const rest=ids.filter(i=>!seen.has(i));if(rest.length)out.push(['Moved in',rest]);return out}
+/* the Divisions menu: r = the real ones, 0 = none, 2-4 = your own */
+const RLDN={2:['East','West'],3:['East','Central','West'],4:['Northeast','Southeast','Northwest','Southwest']};
+/* split teams into n divisions by where the schools are: east to west, and for 4, each half north and south */
+function rlGeoSplit(ids,n){const lo=id=>(RLLOC[id]||[37,-90])[1],la=id=>(RLLOC[id]||[37,-90])[0],cut=(L,k)=>{const o=[];let s=0;for(let i=0;i<k;i++){const m=Math.floor(L.length/k)+(i<L.length%k?1:0);o.push(L.slice(s,s+m));s+=m}return o};
+  const E=ids.slice().sort((p,q)=>lo(q)-lo(p));if(n<4)return cut(E,n);const [e,w]=cut(E,2),ns=L=>cut(L.slice().sort((p,q)=>la(q)-la(p)),2);const [ne,se]=ns(e),[nw,sw]=ns(w);return [ne,se,nw,sw]}
+function rlDivCount(k,v){const y=rlBY(),real=CFDIV[y]&&CFDIV[y][k]&&!rlIsLab(k)?CFDIV[y][k]:null,nm=rlIsLab(k)?'◆ '+k:rlNameAt(k,y);cfSt.dv=cfSt.dv||{};
+  if(v==='r'){delete cfSt.dv[k];$('rlMsg').textContent=`${nm} has its real divisions again.`}
+  else if(v==='0'){if(real)cfSt.dv[k]={none:true,n:[],a:{}};else delete cfSt.dv[k];$('rlMsg').textContent=real?`${nm} has no divisions, though it really had them in ${y}.`:`${nm} has no divisions of yours${Object.keys(CFDIV).some(yy=>CFDIV[yy][k])?'; seasons it really had divisions show them':''}.`}
+  else if(!RLDN[v])return;
+  else{const n=+v,ids=Object.entries(rlWhere(y)).filter(([,c])=>c===k).map(([id])=>id),a={};let names;
+    if(real&&Object.keys(real).length===n){Object.values(real).forEach((m,i)=>m.forEach(id=>a[id]=i));names=Object.keys(real)}
+    else{rlGeoSplit(ids,n).forEach((di,i)=>di.forEach(id=>a[id]=i));names=RLDN[n].slice()}
+    cfSt.dv[k]={n:names,a};
+    $('rlMsg').textContent=`${nm} has ${n} divisions${real&&Object.keys(real).length===n?', starting from its real ones':', split by where the schools are'}. Rename them or drag teams between them. They stay the same every season; teams that join later go to the nearest division.`}
+  cfSave();renderRLBoard(0)}
 function rlSetDiv(k,id,i){const D=rlUDv(k);if(!D||i==null)return;D.a[id]=i;$('rlMsg').textContent=`${bName(id)} is in the ${D.n[i]} division of ${rlIsLab(k)?'◆ '+k:rlNameAt(k,rlBY())}.`;cfSave();renderRLBoard(0)}
 function renderRLBoard(anim){
   const y=rlBY(),R=rlRun(),B=$('rlBoard'),where=rlWhere(y),prev=y>1887?rlWhere(y-1):{},mvd=new Map(R.mv.map(m=>[m.id,m])),sel=rlSelId;
@@ -3122,7 +3138,8 @@ function renderRLBoard(anim){
   B.innerHTML=ks.map(k=>{const ids=(by[k]||[]).slice().sort((p,q)=>bName(p).localeCompare(bName(q))),nm=rlNameAt(k,y);
     let hd='';if(rlIsLab(k))hd=`<small>${ids.length}${ids.length?' · avg '+Math.round(ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length):' · drop teams here'}${ids.length>=2?(c=>c?stBadge(c,stScore(c)):'')(SX.comp(k,y)):''}</small><button class="rlx" data-del="${esc(k)}" title="Take this conference off the board" aria-label="Remove ${esc(k)}">✕</button>`;else if(k!=='Independent'){const a0=rlAvg(k,y,false),a1=ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length,d=a0!=null?a1-a0:0;
       hd=`<small>${ids.length} · avg ${Math.round(a1)}${Math.abs(d)>=1?` <b style="color:${d>0?'#2c69b0':'#c4453c'}">${cfSgn(d)}</b>`:''}${(c=>c?stBadge(c,stScore(c)):'')(SX.comp(k,y))}</small>`}else hd=`<small>${ids.length}</small>`;
-    const dvb=k==='Independent'?'':`<button class="rldb" data-k="${esc(k)}" aria-pressed="${!!rlUDv(k)}" title="${rlUDv(k)?'Take your divisions off this conference':CFDIV[y]&&CFDIV[y][k]?'Make these divisions your own: rename them, move teams, add one':'Split this conference into divisions'}">${rlUDv(k)?'No divisions':CFDIV[y]&&CFDIV[y][k]&&!rlIsLab(k)?'Edit divisions':'+ Divisions'}</button>${rlUDv(k)&&rlUDv(k).n.length<4?`<button class="rldb" data-add="${esc(k)}" title="Add another division">+1</button>`:''}`;
+    const rdv=CFDIV[y]&&CFDIV[y][k]&&!rlIsLab(k)?Object.keys(CFDIV[y][k]).length:0,U=rlUDv(k),dvv=U?(U.none?'0':String(U.n.length)):rdv?'r':'0';
+    const dvb=k==='Independent'?'':`<label class="rldl">Divisions <select class="rldsel" data-k="${esc(k)}" aria-label="Divisions in ${esc(nm)}">${rdv?`<option value="r">Real (${rdv})</option>`:''}${['0','2','3','4'].map(v=>`<option value="${v}">${v==='0'?'None':v}</option>`).join('')}</select></label>`.replace(`value="${dvv}"`,`value="${dvv}" selected`);
     return `<div class="rlc${rlIsLab(k)?' lab':''}" data-conf="${esc(k)}"><h4><span>${rlIsLab(k)?'◆ ':''}${esc(nm)}${nm!==k&&k!=='Independent'?` <small style="font-weight:400;opacity:.7">(${esc(k)})</small>`:''}</span>${hd}</h4>${dvb?`<div class="rldbs">${dvb}</div>`:''}${sel&&where[sel]!==k?`<button class="rlh" data-to="${esc(k)}">Move ${esc(bName(sel))} here</button>`:''}`+rlDivs(k,y,ids).map(([dn,di,ui])=>(dn?`<div class="rldv"${ui!=null?` data-i="${ui}"`:''}>${ui!=null?`<input class="rldn" data-k="${esc(k)}" data-i="${ui}" value="${esc(dn)}" maxlength="24" aria-label="Name of division ${ui+1} of ${esc(nm)}">${sel&&where[sel]===k&&!di.includes(sel)?`<button class="rlh rldh" data-k="${esc(k)}" data-i="${ui}">Move ${esc(bName(sel))} to ${esc(dn)}</button>`:''}`:`<span>${esc(dn)}</span>`}`:'')+'<div class="rlm">'+
       di.map(id=>{const m=rlActive(id,y,R.mv),on=!!(m&&m.to!=='*'),col=bCol(id),lg=BLOGO.has(String(id)),tn=bName(id);
         return `<button class="mb${on?' mv':''}${sel===id?' sel':''}" data-id="${esc(id)}" title="${esc(tn)}: Elo ${Math.round(R.CE(id,y))} in ${y}${on?` (you moved it to the ${esc(m.to)} in ${m.y})`:''}" aria-label="${esc(tn)}${on?`, moved in ${m.y}`:''}" style="border-color:${col};${lg?`background-image:url(logos/${esc(id)}.png)`:`background:${col}`}">${lg?'':esc(tn.replace(/[^A-Z]/g,'').slice(0,3)||tn.slice(0,2))}${on?`<i>${String(m.y).slice(2)}</i>`:''}</button>`}).join('')+'</div>'+(dn?'</div>':'')).join('')+'</div>'}).join('');
@@ -3473,13 +3490,6 @@ function drawConfMap(){
   B.addEventListener('pointerup',e=>end(e,true));B.addEventListener('pointercancel',e=>end(e,false));
   B.addEventListener('click',e=>{if(rlNoClick)return;const x=e.target.closest('.rlx');if(x){const k=x.dataset.del;cfSt.lc=rlLab().filter(q=>q!==k);if(cfSt.dv)delete cfSt.dv[k];cfSt.pick=cfSt.pick.map(q=>q===k?null:q);if(cfSt.sel===k)cfSt.sel='SEC';cfSt.mv=(cfSt.mv||[]).filter(m=>m.to!==k);$('rlMsg').textContent=`◆ ${k} is off the board, and its teams are back where they really were.`;rlCommit(350);return}
     const dh=e.target.closest('.rldh');if(dh){const id=rlSelId;rlSelId=null;rlSetDiv(dh.dataset.k,id,+dh.dataset.i);return}
-    const db=e.target.closest('.rldb');if(db){const k=db.dataset.add||db.dataset.k,y=rlBY();cfSt.dv=cfSt.dv||{};
-      if(db.dataset.add){const D=cfSt.dv[k];D.n.push(['North','South','Central','Division 4'].find(n=>!D.n.includes(n))||'Division '+(D.n.length+1))}
-      else if(cfSt.dv[k]){delete cfSt.dv[k];$('rlMsg').textContent=`${rlNameAt(k,y)} is back to ${CFDIV[y]&&CFDIV[y][k]?'its real divisions':'no divisions'}.`}
-      else{const R0=CFDIV[y]&&CFDIV[y][k]&&!rlIsLab(k)?CFDIV[y][k]:null,a={};if(R0)Object.values(R0).forEach((m,i)=>m.forEach(id=>a[id]=i));
-        cfSt.dv[k]={n:R0?Object.keys(R0):['East','West'],a};const ids=Object.entries(rlWhere(y)).filter(([,c])=>c===k).map(([id])=>id);
-        rlUDivs(k,ids).forEach(([,di],i)=>di.forEach(id=>{if(a[id]==null)a[id]=i}));/* keep this split, so moving one team moves only that team */$('rlMsg').textContent=`${rlIsLab(k)?'◆ '+k:rlNameAt(k,y)} has divisions now${R0?', starting from its real ones':', split east and west by where the schools are'}. Rename them, drag teams between them, or add one with +1. They stay the same every season.`}
-      cfSave();renderRLBoard(0);return}
     const h=e.target.closest('.rlh');if(h){rlMove(rlSelId,h.dataset.to);return}
     const m=e.target.closest('.mb');if(!m)return;const id=m.dataset.id;rlSelId=rlSelId===id?null:id;
     if((cfSt.mv||[]).some(q=>q.id===id))cfSt.rf=id;$('rlMsg').textContent=rlSelId?`${bName(id)} picked: drag it, or tap “Move ${bName(id)} here” on a conference.`:'';renderRL()});
@@ -3494,7 +3504,7 @@ function drawConfMap(){
   $('stW').addEventListener('input',e=>{const x=e.target.closest('input[data-i]');if(!x)return;const w=stW().slice();w[+x.dataset.i]=+x.value/100;cfSt.sw=w;$('stwv'+x.dataset.i).textContent=x.value+'%';clearTimeout(stT);stT=setTimeout(()=>{cfSave();const [a,b]=cfRange();drawStab(a,b,stCtx(cfUseRL()),cfUseRL());renderStab(a,b);if(rlRun)renderRLBoard(0)},120)});
   $('stReset').addEventListener('click',()=>{delete cfSt.sw;cfSave();renderStab(...cfRange());renderRLBoard(0)});
   $('cfRL').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;cfSt.rl=x.dataset.v==='1';cfSave();cfRLS=null;renderConf(true)});
-  B.addEventListener('change',e=>{const x=e.target.closest('.rldn');if(!x)return;const D=rlUDv(x.dataset.k);if(!D)return;D.n[+x.dataset.i]=x.value.trim().slice(0,24)||D.n[+x.dataset.i];cfSave();renderRLBoard(0)});
+  B.addEventListener('change',e=>{const q=e.target.closest('.rldsel');if(q){rlDivCount(q.dataset.k,q.value);return}const x=e.target.closest('.rldn');if(!x)return;const D=rlUDv(x.dataset.k);if(!D)return;D.n[+x.dataset.i]=x.value.trim().slice(0,24)||D.n[+x.dataset.i];cfSave();renderRLBoard(0)});
   $('rlBY').addEventListener('input',()=>{rlStop();cfSt.ry=+$('rlBY').value;cfSave();renderRLBoard(0)});
   $('rlPlay').addEventListener('click',()=>{if(rlPlayT){rlStop();return}if(rlBY()>=RLY1)cfSt.ry=1887;rlSelId=null;$('rlPlay').textContent='❚❚ Pause';renderRLBoard(0);
     rlPlayT=setInterval(()=>{if(rlBY()>=RLY1||$('vConf').hidden){rlStop();return}cfSt.ry=rlBY()+1;renderRLBoard(450)},600)});
