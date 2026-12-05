@@ -172,14 +172,22 @@ for a in ARTS:
         loc = 'n' if e.get('neutral', '').lower().startswith('y') else 'a' if e.get('away', '').lower().startswith('y') else 'h'
         rows.append(dict(opp=on, us=us, them=them, loc=loc, d=day(y, clean(e.get('date', ''))), site=clean(e.get('site_cityst', '')) or clean(e.get('site_stadium', ''))))
     have = list(BY.get((i, y), []))
-    extra = []
-    for r in rows:
-        oid = opp_id(r['opp'], i); hit = None
-        for g in have:
-            home = g[2] == i; gu, gt = (g[4], g[5]) if home else (g[5], g[4]); go = g[3] if home else g[2]
-            if (r['d'] is not None and abs(g[1] - r['d']) <= 3) or (gu == r['us'] and gt == r['them'] and (go == oid or (r['d'] is not None and abs(g[1] - r['d']) <= 10))): hit = g; break
-        if hit: have.remove(hit)
-        else: extra.append((r, oid))
+    # Match the schedule to the games we have, surest first: the same opponent (same score, or within 10 days), then the
+    # same score within 10 days, then any game within 3 days. Taking the nearest date first matched Oklahoma A&M (Nov 16,
+    # 1907) to our Texas game (Nov 15) and added Texas again.
+    oids = [opp_id(r['opp'], i) for r in rows]; hit = [None] * len(rows)
+    def side(g):
+        home = g[2] == i; return ((g[4], g[5]) if home else (g[5], g[4])), (g[3] if home else g[2])
+    near = lambda r, g, n: r['d'] is not None and abs(g[1] - r['d']) <= n
+    tests = [lambda r, o, g: side(g)[1] == o and (side(g)[0] == (r['us'], r['them']) or near(r, g, 10)),
+             lambda r, o, g: side(g)[0] == (r['us'], r['them']) and near(r, g, 10),
+             lambda r, o, g: near(r, g, 3)]
+    for test in tests:
+        for n, r in enumerate(rows):
+            if hit[n] is not None: continue
+            g = next((g for g in have if test(r, oids[n], g)), None)
+            if g is not None: hit[n] = g; have.remove(g)
+    extra = [(r, oids[n]) for n, r in enumerate(rows) if hit[n] is None]
     own = [x for x in extra if not springy(x[0], y)]; spr = [x for x in extra if springy(x[0], y)]
     opts = [cin + extra, cin + own, extra, own]
     pick = next((o for o in opts if want and wlt(o) == list(want)), None)
