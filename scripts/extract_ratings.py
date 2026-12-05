@@ -8,6 +8,7 @@ Usage: python extract_ratings.py <ratings_dir> <out.json>
   smw_title_games.html sportsmediawatch.com/2011/01/national-championship-game-numbers-game/ (title games since 1985)
   smw_rose.html        sportsmediawatch.com/2011/01/rose-bowl-numbers-game/ (every Rose Bowl since 1985)
   smw_orange.html      sportsmediawatch.com/2011/01/orange-bowl-numbers-game/ (every Orange Bowl since 1985)
+  smw_fiesta.html      sportsmediawatch.com/2011/01/fiesta-bowl-numbers-game/ (every Fiesta Bowl since 1985)
 plus scripts/tv_ratings_extra.json, entered by hand: Notre Dame's 2004 network games (its Jan. 2005 release) and the
 opening-weekend overnights in SMW's chart and its 2016 Notre Dame-Texas post, games quoted by ESPN (2012), CBS (2019), the
 LA Times (1991), SBJ (2008, 2009) and the NFF's 2009 review, and the Rose, Fiesta, Orange, Sugar and Cotton Bowl ratings for
@@ -81,7 +82,7 @@ for f in sorted(os.listdir(rdir)):
                     'hh': int(r[6].replace(',', '')), 'net': r[2], 'h': 20 if r[0].startswith('Primetime') else None, 'src': 'sbj'})
 
 # SMW's bowl lists: Season | Date ("Thu., 1/1/04") | [Bowl] | Game ("USC 28, MICH 14") | Net | Rating | Viewers (000)
-for f in ('smw_title_games.html', 'smw_rose.html', 'smw_orange.html'):
+for f in ('smw_title_games.html', 'smw_rose.html', 'smw_orange.html', 'smw_fiesta.html'):
     p = os.path.join(rdir, f)
     if not os.path.exists(p): continue
     pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())

@@ -28,7 +28,7 @@ NICK = {
     'UL Monroe': ['ULM', 'LA MONROE', 'LOUISIANA MONROE'], 'Southern Miss': ['USM', 'SO MISS', 'SOUTHERN MISSISSIPPI'],
     'Texas A&M': ['TAMU', 'TEXAS AM', 'TEX AM', 'T AM', 'TA M', 'AM'], 'Massachusetts': ['UMASS'], 'Missouri': ['MIZZOU', 'MIZZ', 'MIZ'],
     'Syracuse': ['CUSE'], 'Arizona': ['ZONA'], 'Alabama': ['BAMA'], 'NC State': ['NCSU', 'NC ST', 'NCST', 'N C STATE', 'NORTH CAROLINA STATE'],
-    'Middle Tennessee': ['MTSU', 'MT', 'MIDDLE TENN', 'MID TENN'], 'Kansas State': ['K STATE', 'KSTATE', 'KSU'], 'Pittsburgh': ['PITT'],
+    'Middle Tennessee': ['MTSU', 'MT', 'MIDDLE TENN', 'MID TENN'], 'Kansas State': ['K STATE', 'KSTATE', 'KSU', 'KST'], 'Pittsburgh': ['PITT'],
     'Miami': ['MIA', 'MIAMI FL', 'THE U'], 'Miami (OH)': ['MIAMI OH', 'MIAMI OHIO', 'M OH', 'MIA OH', 'MOH'], 'Southern Methodist': ['SMU'],
     'USC': ['SOUTHERN CAL', 'SO CAL', 'SOUTHERN CALIFORNIA', 'USC'], 'California': ['CAL', 'CALIFORNIA'], 'Connecticut': ['UCONN'],
     'UConn': ['UCONN', 'CONN', 'CONNECTICUT', 'CT'], 'Hawai\'i': ['HAWAII', 'HAW', 'HI', 'UH'], 'Brigham Young': ['BYU'], 'Texas Christian': ['TCU'],
@@ -111,7 +111,7 @@ def score(g, W):
 
 byday, byseason = defaultdict(list), defaultdict(list)
 for gi, g in enumerate(G):
-    if g[0] < 1985: continue
+    if g[0] < 1975: continue
     byday[(D0 + dt.timedelta(days=g[1]))].append(gi); byseason[g[0]].append(gi)
 
 def match(R, pri):

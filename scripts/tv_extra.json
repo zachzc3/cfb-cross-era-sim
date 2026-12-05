@@ -946,24 +946,6 @@
 },
 {
 "y": 2009,
-"d": "09-12",
-"t": "USC Ohio State",
-"v": 10600,
-"net": "ESPN",
-"h": null,
-"src": "nff_2009_review"
-},
-{
-"y": 2009,
-"d": "12-03",
-"t": "Oregon State Oregon",
-"v": 6700,
-"net": "ESPN",
-"h": null,
-"src": "nff_2009_review"
-},
-{
-"y": 2009,
 "d": "11-27",
 "t": "Pittsburgh West Virginia",
 "v": 4100,
@@ -997,5 +979,68 @@
 "net": "ESPN",
 "h": null,
 "src": "nff_2009_review"
+},
+{
+"y": 2009,
+"d": "09-12",
+"t": "USC Ohio State",
+"v": 10586,
+"net": "ESPN",
+"h": 20,
+"src": "smw_2009_espn"
+},
+{
+"y": 2009,
+"d": "11-26",
+"t": "Texas Texas A&M",
+"v": 6692,
+"net": "ESPN",
+"h": 20,
+"src": "smw_2009_espn"
+},
+{
+"y": 2009,
+"d": "12-03",
+"t": "Oregon State Oregon",
+"v": 5727,
+"net": "ESPN",
+"h": 21.5,
+"src": "smw_2009_espn"
+},
+{
+"y": 2009,
+"d": "10-24",
+"t": "Florida Mississippi State",
+"v": 5668,
+"net": "ESPN",
+"h": 19,
+"src": "smw_2009_espn"
+},
+{
+"y": 2009,
+"d": "09-26",
+"t": "Florida Kentucky",
+"v": 3600,
+"net": "ESPN2",
+"h": null,
+"src": "smw_2009_espn"
+},
+{
+"y": 1978,
+"d": "11-25",
+"t": "Michigan Ohio State",
+"v": 19240,
+"net": "ABC",
+"h": null,
+"src": "smw_2023_osu_mich"
+},
+{
+"y": 2023,
+"d": "11-25",
+"t": "Ohio State Michigan",
+"v": 19070,
+"net": "FOX",
+"h": 12,
+"src": "smw_2023_osu_mich"
 }
 ]
