@@ -691,8 +691,8 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <section class="board" style="margin:0 0 16px"><div class="facts six" id="aBiasFacts"></div></section>
 <div class="scroll"><table class="leg" id="aBiasTbl"></table></div><p class="note" id="aBiasNote"></p>
 <h3 style="margin:22px 0 6px">Every team, ranked by how they played to their AP rank</h3>
-<div class="ectl" style="margin-top:0"><div><label>Show</label><div class="seg" id="aBiasSort"><button data-v="-1">Most over-ranked</button><button data-v="1">Most under-ranked</button></div></div><div><label for="aBiasMin">At least</label><select id="aBiasMin"><option value="10">10 ranked games</option><option value="25">25 ranked games</option><option value="50">50 ranked games</option><option value="100">100 ranked games</option></select></div></div>
-<div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="aBiasLead"></table></div><p class="note">Tap a team to see its numbers above.</p></div>
+<div class="ectl" style="margin-top:0"><div><label>Show</label><div class="seg" id="aBiasSort"><button data-v="-1">Most over-ranked</button><button data-v="1">Most under-ranked</button></div></div><div><label for="aBiasMin">At least</label><select id="aBiasMin"><option value="10">10 ranked games</option><option value="25">25 ranked games</option><option value="50">50 ranked games</option><option value="100">100 ranked games</option></select></div><div><label>Teams</label><div class="seg" id="aBiasDiv" aria-label="Which teams"><button data-v="fbs">FBS only</button><button data-v="all">All</button></div></div></div>
+<div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="aBiasLead"></table></div><p class="note">Tap a team to see its numbers above. FBS only keeps teams in the top division (FBS) in the latest season.</p></div>
 </div></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="i-star" d="M0-9.5 2.6-3.2 9.3-3 4.1 1.3 5.9 7.8 0 4.1-5.9 7.8-4.1 1.3-9.3-3-2.6-3.2Z"/>
@@ -4436,7 +4436,7 @@ function drawAp(K,col){
   s.onpointerleave=()=>tp.hidden=true;
 }
 /* ---------- Polls: does a team play to its AP rank? (AP rank at kickoff, from history.json) ---------- */
-let BIASB=null,BIASL=null,abSort=-1,abMin=25,abReady=null,abDone=false;
+let BIASB=null,BIASL=null,abSort=-1,abMin=25,abDiv=(()=>{try{return localStorage.getItem('cfbabdiv')||'fbs'}catch(e){return 'fbs'}})(),abReady=null,abDone=false;
 const abOk=g=>g[0]>=1936&&!(g[16]>=1)&&g.length>15&&(g[14]||g[15]);
 function biasBase(){if(BIASB)return BIASB;const at=Array.from({length:26},()=>[0,0]),vs=Array.from({length:26},()=>[0,0]);
   for(const g of HI.games){if(!abOk(g))continue;const a=g[14]>25?0:g[14]||0,b=g[15]>25?0:g[15]||0,r=g[4]>g[5]?1:g[4]<g[5]?0:.5;
@@ -4469,10 +4469,12 @@ function renderBias(){
   const body=[...Array(25).keys()].map(i=>row(i+1,'#'+(i+1))).join('')+row(0,'Unranked');
   $('aBiasTbl').innerHTML=body?`<thead><tr><th>AP spot</th><th class="n" colspan="4">When ${esc(nm)} was there: record · win % · expected · +/− wins</th><th class="n" colspan="4">Against a team there: record · win % · expected · +/− wins</th></tr></thead><tbody>${body}</tbody>`:`<tbody><tr><td>No games with an AP rank on either side in ${yrs}.</td></tr></tbody>`;
   $('aBiasNote').textContent=`“Unranked” on the left is ${nm} unranked against a ranked team; on the right, ${nm} ranked against an unranked team. Ties count half a win. Elo odds (home field counted) cover ${T.en} of the ranked games. Preseason → final compares the preseason AP poll with the final one (falling out of the poll counts as #26); ▼ means the team finished lower than it started, a sign the preseason voters rated it too high.`;
-  const L=abLead(a,b).filter(x=>x.n>=abMin).sort((p,q)=>-abSort*(p.d/p.n-q.d/q.n)||q.n-p.n).slice(0,100);
+  for(const x of $('aBiasDiv').children)x.setAttribute('aria-pressed',x.dataset.v===abDiv);
+  const L=abLead(a,b).filter(x=>x.n>=abMin&&(abDiv!=='fbs'||hDivOf(x.t)==='fbs')).sort((p,q)=>-abSort*(p.d/p.n-q.d/q.n)||q.n-p.n).slice(0,100);
   $('aBiasLead').innerHTML=`<thead><tr><th>#</th><th>Team</th><th class="n">Ranked games</th><th class="n">Wins</th><th class="n">Expected</th><th class="n">+/− per 10 games</th><th class="n">Vs. Elo odds</th><th class="n">Preseason → final</th></tr></thead><tbody>`+(L.map((x,i)=>`<tr data-id="${esc(x.t)}" style="cursor:pointer${x.t===id?';background:rgba(127,127,127,.15)':''}"><td>${i+1}</td><td>${abLg(x.t)} ${esc(abNm(x.t))}</td><td class="n">${x.n}</td><td class="n">${x.w}</td><td class="n">${x.ex.toFixed(1)}</td><td class="n"><b>${abPm(x.d/x.n*10,2)}</b></td><td class="n">${x.en?abPm(x.ed/x.en*10,2):'—'}</td><td class="n">${x.pd==null?'—':`${x.pd>0?'▼':x.pd<0?'▲':''}${Math.abs(x.pd).toFixed(1)}<span style="opacity:.6;font-size:12px"> (${x.pre})</span>`}</td></tr>`).join('')||`<tr><td colspan="8">No team has ${abMin} ranked games in ${yrs}.</td></tr>`)+'</tbody>';
 }
 $('aBiasSort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;abSort=+b.dataset.v;renderBias()});
+$('aBiasDiv').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;abDiv=b.dataset.v;try{localStorage.setItem('cfbabdiv',abDiv)}catch(x){}renderBias()});
 $('aBiasMin').addEventListener('change',()=>{abMin=+$('aBiasMin').value;renderBias()});
 $('aBiasLead').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;if(!AW.teams[tr.dataset.id])return;aSt.t=tr.dataset.id;aSave();renderAp();$('aBiasCard').scrollIntoView({behavior:'smooth'})});
 function renderApPts(){
