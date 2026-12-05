@@ -571,9 +571,10 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="presets" id="rvP"></div>
 <p id="rvStatus" class="note"></p>
 <div class="card" style="margin-top:12px"><h2 id="rvTmH">A team’s rivals</h2>
-  <div class="mapctl" style="margin:0 0 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label for="rvTm">Team</label><select id="rvTm" style="width:auto"></select></div><div><label>Sort by</label><div class="seg" id="rvTmSort"><button data-v="fan">Fan intensity</button><button data-v="g">Games</button><button data-v="p">Win %</button></div></div></div>
+  <div class="mapctl" style="margin:0 0 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label for="rvTm">Team</label><select id="rvTm" style="width:auto"></select></div><div><label>Sort by</label><div class="seg" id="rvTmSort"><button data-v="fan">Fan intensity</button><button data-v="g">Games</button><button data-v="p">Win %</button></div></div><div><label>Show as</label><div class="seg" id="rvTmView" aria-label="Show rivals as"><button data-v="list">Table</button><button data-v="bub">Bubbles</button></div></div></div>
   <p class="note" id="rvTmNote" style="margin:0 0 8px"></p>
-  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTmTbl"></table></div></div>
+  <div class="scroll" id="rvTmList" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTmTbl"></table></div>
+  <div id="rvBubWrap" hidden><p class="note" id="rvBubNote" style="margin:4px 0"></p><div class="fig" id="rvBubFig" style="min-height:0"><svg id="rvBubSvg" role="img" aria-label="The team's rivals as bubbles sized by rivalry intensity, each split by the points either fan base gives" style="position:static;display:block;width:100%"></svg><div class="tip" id="rvBubTip" hidden></div></div></div></div>
 <div class="card" style="margin-top:20px"><h2 id="rvH">The biggest rivalries</h2>
   <p class="note" style="margin:0 0 8px" id="rvAbout"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTbl"></table></div></div>
@@ -3386,7 +3387,46 @@ function drawRiv(a,b){
     tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${y-N+1}–${y}</b> <small>(${N}-season pool)</small><br>`+(L.length?L.map(([s,v])=>`<span style="color:${s.c}">●</span> ${s===near?'<u>':''}${esc(rvNm(s.r))}${s===near?'</u>':''} <b>${Math.round(v)}</b>`).join('<br>'):'No meetings these seasons'))};
   svg.onpointerleave=reset}
 /* a team's rivals: every rival its fans named on KnowRivalry (plus the hand-picked rivalries it's in), with the fan points and the record */
-let rvTmLoad=null;
+let rvJump=null,rvTmLoad=null,rvTmData=null,rvTmV=(()=>{try{return localStorage.getItem('cfbrivv')||'list'}catch(e){return 'list'}})();
+/* the picked team in the middle; each rival a bubble whose area is the rivalry's intensity (of 200) and which is split like
+   the bar: the left slice is what the picked team's fans give, in its color, the right what the rival's fans give back.
+   More intense rivalries sit closer in. */
+function renderRvBub(){
+  for(const b of $('rvTmView').children)b.setAttribute('aria-pressed',b.dataset.v===rvTmV);
+  $('rvTmList').hidden=rvTmV!=='list';$('rvBubWrap').hidden=rvTmV!=='bub';if(rvTmV!=='bub'||!rvTmData)return;
+  if(!window.d3){loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js').then(renderRvBub).catch(()=>{$('rvBubNote').textContent='The bubble chart could not load.'});return}
+  const {id,me,R,nm}=rvTmData,svg=$('rvBubSvg'),fig=$('rvBubFig'),tp=$('rvBubTip'),W=svg.clientWidth;if(!W)return;
+  const D=R.filter(x=>x.sum!=null&&x.sum>0);
+  if(!D.length){svg.innerHTML='';svg.style.height='0px';$('rvBubNote').textContent=`KnowRivalry hasn’t surveyed ${me}’s fans, so there’s no intensity to draw. Switch to the table for the records.`;return}
+  const H=Math.round(Math.min(620,Math.max(400,W*.55))),cx=W/2,cy=H/2,Rc=Math.min(46,H*.09),mxs=Math.max(...D.map(x=>x.sum));
+  svg.style.height=H+'px';svg.setAttribute('height',H);
+  const k=Math.min(H*.16,78)/Math.sqrt(mxs),room=Math.min(W,H)/2-8;
+  const N=D.map((x,i)=>{const r=Math.max(9,k*Math.sqrt(x.sum)),a=i*2.4-Math.PI/2,t=Rc+r+24+(1-x.sum/mxs)*Math.max(0,room-Rc-r-24)*.85;return {x,R:r,t,px:cx+Math.cos(a)*t,py:cy+Math.sin(a)*t}});
+  N.forEach(n=>{n.x0=n.x;n.x=n.px;n.y=n.py});
+  const C={x:cx,y:cy,fx:cx,fy:cy,R:Rc,c:1},sim=d3.forceSimulation([C,...N]).force('r',d3.forceRadial(n=>n.c?0:n.t,cx,cy).strength(.5)).force('c',d3.forceCollide(n=>n.R+(n.c||n.R>=20?16:4)).strength(1).iterations(3)).stop();
+  for(let i=0;i<300;i++)sim.tick();
+  for(const n of N){n.x=Math.max(n.R+2,Math.min(W-n.R-2,n.x));n.y=Math.max(n.R+2,Math.min(H-n.R-16,n.y))}
+  const cm=rvTc(id),pt=(x,y,r,a)=>`${(x+Math.cos(a)*r).toFixed(1)},${(y+Math.sin(a)*r).toFixed(1)}`;
+  const logo=(t,x,y,r)=>HI&&HI.teams[t]&&HI.teams[t][5]?`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".95"/><image href="logos/${esc(t)}.png" x="${x-r*.72}" y="${y-r*.72}" width="${r*1.44}" height="${r*1.44}"/>`:'';
+  let o='';
+  for(const n of N){const x=n.x0;   // spokes first, so they sit under every bubble
+    o+=`<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="var(--line,#ccc)" stroke-width="${Math.max(1,x.sum/40)}" opacity=".5"/>`}
+  for(const n of N){const x=n.x0,f=Math.max(0,Math.min(1,x.mine/x.sum)),co=rvTc(x.o),r=n.R,a0=Math.PI-f*Math.PI,a1=Math.PI+f*Math.PI;
+    o+=`<g class="rvb" data-o="${esc(x.o)}" style="cursor:${x.ri!=null?'pointer':'default'}"><circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${co}" stroke="var(--card)" stroke-width="2"/>`;
+    if(f>=.999)o+=`<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${cm}" stroke="var(--card)" stroke-width="2"/>`;
+    else if(f>.001)o+=`<path d="M${n.x},${n.y} L${pt(n.x,n.y,r,a0)} A${r},${r} 0 ${f>.5?1:0} 1 ${pt(n.x,n.y,r,a1)} Z" fill="${cm}" stroke="var(--card)" stroke-width="2"/>`;
+    if(r>=16)o+=logo(x.o,n.x,n.y,r*.42);
+    if(r>=20)o+=`<text x="${n.x}" y="${n.y+r+13}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${esc(nm(x.o))} <tspan font-weight="400" opacity=".7">${krF(x.sum)}</tspan></text>`;
+    o+='</g>'}
+  o+=`<circle cx="${cx}" cy="${cy}" r="${Rc}" fill="${cm}" stroke="var(--card)" stroke-width="3"/>${logo(id,cx,cy,Rc*.62)}<text x="${cx}" y="${cy+Rc+15}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(me)}</text>`;
+  svg.innerHTML=o;
+  const sw=c=>`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};vertical-align:-1px;margin:0 3px 0 2px"></span>`;
+  $('rvBubNote').innerHTML=`${esc(me)} in the middle; each bubble is a rival its fans named on KnowRivalry. The bigger and closer it is, the more intense the rivalry (both sides’ points, of 200). Each bubble is split like the bars: ${sw(cm)}the left slice is what ${esc(me)} fans give that rival (of 100), the rest ${sw('#999')}in the rival’s color is what its fans give back. A mostly-${esc(me)} bubble is a team ${esc(me)} cares about more than it cares back. Hover for the numbers and record${D.some(x=>x.ri!=null)?', tap a hand-picked rivalry to see its games':''}.${R.length>D.length?` ${R.length-D.length} rival${R.length-D.length===1?'':'s'} without fan points ${R.length-D.length===1?'is':'are'} only in the table.`:''}`;
+  const at=ev=>{const g=ev.target.closest('g.rvb');return g&&D.find(x=>x.o===g.dataset.o)};
+  svg.onpointermove=ev=>{const x=at(ev);if(!x){tp.hidden=true;return}const fb=fig.getBoundingClientRect();
+    tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`${hLogo(x.o,18)}<b>${esc(nm(x.o))}</b>${x.riv?` <small>${esc(x.riv)}</small>`:''}<br>Intensity <b>${krF(x.sum)}</b> of 200<br>${esc(me)} fans give ${krF(x.mine)} · ${esc(nm(x.o))} fans give back ${krF(x.theirs)}<br><small>${x.g?`${esc(me)} ${x.w}–${x.l}${x.t?'–'+x.t:''} in ${x.g} game${x.g===1?'':'s'}${x.last?`, last ${x.last.u>x.last.v?'W':x.last.u<x.last.v?'L':'T'} ${x.last.u}–${x.last.v} in ${x.last.s}`:''}`:'Didn’t play in the seasons picked'}</small>`)};
+  svg.onpointerleave=()=>{tp.hidden=true};
+  svg.onclick=ev=>{const x=at(ev);if(x&&x.ri!=null&&rvJump)rvJump(x.ri)}}
 function renderRvTeam(a,b,lbl){
   const T=RV.krt||{},pick=new Set(Object.keys(T));for(const [,A,B] of RV.rivalries){pick.add(A);pick.add(B)}
   const nm=id=>RV.teams[id]?RV.teams[id][0]:HI&&HI.teams[id]?HI.teams[id][0]:id;
@@ -3404,7 +3444,7 @@ function renderRvTeam(a,b,lbl){
     for(const g of G){const h=g[2]===id,u=h?g[4]:g[5],v=h?g[5]:g[4],r=u>v?'W':u<v?'L':'T';r==='W'?w++:r==='L'?l++:t++;if(r===sv)st++;else{sv=r;st=1}}
     const L=G[G.length-1];Object.assign(x,{w,l,t,g:G.length,p:G.length?(w+t/2)/G.length:null,last:L?(h=>({s:L[0],u:h?L[4]:L[5],v:h?L[5]:L[4]}))(L[2]===id):null,streak:sv?sv+st:''})}
   const key={fan:x=>x.sum??-1,g:x=>x.g,p:x=>x.p??-1}[sk],R=[...rows.values()].sort((x,y)=>key(y)-key(x)||y.g-x.g);
-  $('rvTmH').textContent=`${me}’s rivals, ${lbl}`;
+  $('rvTmH').textContent=`${me}’s rivals, ${lbl}`;rvTmData={id,me,R,nm};renderRvBub();
   $('rvTmNote').innerHTML=T[id]?`Every team ${esc(me)} fans named as a rival on <a href="https://knowrivalry.com/league/fbs-football/" target="_blank" rel="noopener">KnowRivalry</a>, plus the hand-picked rivalries it’s in. <b>Intensity</b> is both sides’ rivalry points added up (of 200): the points ${esc(me)} fans give each rival (of 100) and what that rival’s fans give back. The record is over the seasons picked above.`:`KnowRivalry hasn’t surveyed ${esc(me)}’s fans, so this lists only the hand-picked rivalries it’s in, with the record over the seasons picked above.`;
   const res=x=>x.u>x.v?'W':x.u<x.v?'L':'T';
   $('rvTmTbl').innerHTML=`<thead><tr><th>Rival</th><th style="text-align:left">Intensity <small style="display:block;font-weight:400;opacity:.7">${esc(me)} fans give · total · their fans give back</small></th><th class="n">Record</th><th class="n">Win %</th><th class="n">Games</th><th>Last meeting</th><th class="n">Streak</th></tr></thead><tbody>`+R.map(x=>`<tr${x.ri!=null?` data-r="${x.ri}" style="cursor:pointer" title="See every game"`:''}><td style="white-space:nowrap">${hLogo(x.o,20)} ${esc(nm(x.o))}${x.riv?`<small style="display:block;opacity:.7">${esc(x.riv)}</small>`:''}</td><td style="min-width:300px">${x.sum!=null?krBar(x.mine,x.theirs,rvTc(id),rvTc(x.o),`${me} fans give ${nm(x.o)} ${krF(x.mine)} of 100 rivalry points; ${nm(x.o)} fans give ${me} ${krF(x.theirs)}`,200,x.sum):'<span class="note" style="margin:0">—</span>'}</td><td class="n">${x.g?`${x.w}–${x.l}${x.t?'–'+x.t:''}`:'—'}</td><td class="n">${x.p!=null?Math.round(x.p*100)+'%':'—'}</td><td class="n">${x.g||'—'}</td><td>${x.last?`${res(x.last)} ${x.last.u}–${x.last.v}, ${x.last.s}`:'Didn’t play'}</td><td class="n" style="color:${/^W/.test(x.streak)?'#3aa66b':/^L/.test(x.streak)?'#d0473f':'inherit'}">${x.streak||'—'}</td></tr>`).join('')+'</tbody>'}
@@ -3467,8 +3507,10 @@ function renderRivGames(a,b,rows){
   $('rvTbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re()}});
   $('rvSel').addEventListener('change',()=>{rvSt.sel=+$('rvSel').value;re()});
   $('rvTm').addEventListener('change',()=>{rvSt.tm=$('rvTm').value;rvSave();renderRvTeam(...rvRange(),(([x,y])=>x===y?String(x):x+'–'+y)(rvRange()))});
+  $('rvTmView').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;rvTmV=b.dataset.v;try{localStorage.setItem('cfbrivv',rvTmV)}catch(x){}renderRvBub()});
   $('rvTmSort').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;rvSt.tms=b.dataset.v;rvSave();renderRvTeam(...rvRange(),(([x,y])=>x===y?String(x):x+'–'+y)(rvRange()))});
-  $('rvTmTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;rvSt.sel=+tr.dataset.r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})});
+  rvJump=r=>{rvSt.sel=r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('rvTmTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)rvJump(+tr.dataset.r)});
   $('rvLb').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(t){const k=t.dataset.k;rvLbD=rvLbK===k?-rvLbD:k==='r'?1:-1;rvLbK=k;renderLB(...rvRange(),(([a,b])=>a===b?String(a):a+'–'+b)(rvRange()));return}const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})}});
   $('rvLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-r]');if(!x)return;rvSt.pick=rvSt.pick.map(v=>v===+x.dataset.r?null:v);rvSave();drawRiv(...rvRange())});
   $('rvAdd').addEventListener('change',()=>{const v=$('rvAdd').value;if(v==='')return;const i=rvSt.pick.indexOf(null);if(i>=0)rvSt.pick[i]=+v;rvSave();drawRiv(...rvRange())});
