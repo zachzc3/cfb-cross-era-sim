@@ -60,7 +60,14 @@ python scripts/guess_wiki_seasons.py history.json cfbd_raw/teams.json wikigames/
 cat wikigames/articles.jsonl wikiguess/articles.jsonl > articles_all.jsonl
 python scripts/build_wiki_games.py history.json seasonsx.json ratings.json articles_all.jsonl extragames.json report.json
 python scripts/fetch_divisions.py cfbd.key confs.json divisions.json   # each season's conference divisions
+python scripts/fetch_winsi_games.py history.json ratings.json seasonsx.json wikiadj.json extragames.json winsigames
+python scripts/build_winsi_games.py history.json ratings.json seasonsx.json wikiadj.json extragames.json winsigames   # after build_wiki_games.py
+python scripts/build_venue_alias.py history.json scripts/venue_renames.json venuealias.json
 ```
+
+Where a season's record still has games with no details after the Wikipedia articles, `fetch_winsi_games.py` downloads Winsipedia's schedule page for that season (one page at a time, two seconds apart; lower-division seasons are left out) and `build_winsi_games.py` adds the games we don't already have, credited to that program only. A season is filled only if the new games, result by result, fit in what its record lacks; otherwise it stays with the season record. Games Winsipedia marks as exhibitions are left out, and where an exhibition repeats another game on the same day with the same score, the copy comes off the season record (Rutgers 1884, Central Michigan 1905, Temple 1914, Texas A&M 1916).
+
+The stadium maps show one dot per stadium: `venuealias.json` merges the names a stadium has had (Shields–Watkins Field and Neyland Stadium, Grant Field and Bobby Dodd Stadium, the Gator Bowl and EverBank Stadium) under its latest name, and the dot lists the older names. The renames in `scripts/venue_renames.json` were checked one by one; a different field in the same city (Waite Field in Knoxville) stays its own dot. Game lists keep the name the stadium had at the time.
 
 `seasons_raw/seasons.jsonl` holds each program's "List of … football seasons" article, whose year links name the season articles. `fetch_wiki_games.py` asks Wikipedia's API for 20 articles at a time, one request after another. For seasons the lists don't link, `guess_wiki_seasons.py` tries titles like "1925 Akron Zippers football team" built from the program's other season titles, its CFBD name and mascot, and older names (Buchtel, Southwest Texas State, Western State Normal…), checking 50 titles per request. `build_wiki_games.py` reads both schedule formats (`{{CFB schedule entry}}` and the older positional `{{CFB schedule}}` rows) and skips an article whose title belongs mainly to another program, since a seasons list also links opponents' seasons.
 
