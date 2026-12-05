@@ -5,7 +5,7 @@ against the games played that day (then a day either side, since our dates are U
 with no date against the whole season, when only one game fits): a game fits when both its teams' names can be found
 in the row's text, word by word, where a word may be shortened ("WASH ST", "Ga.", "OKLA") or be the school's initials
 ("FSU", "UCF", "UGA", "ND"), plus a few nicknames below. The game whose names cover the most of the text wins; a tie
-between games is skipped. A game listed twice (a weekly chart and a season top-25) keeps the larger figure.
+between games is skipped. A game listed twice keeps the larger figure, and a weekly chart's row over a season top-25 chart's.
 Writes tv.json: {"rows": [[season, day, home id, away id, viewers in thousands, network, hour ET or null, usual, 1 if a bowl or playoff game], ...]}, where
 usual is the median audience of that season's games on the same network in the same window (below), or null.
 """
@@ -27,7 +27,7 @@ NICK = {
     'Middle Tennessee': ['MTSU', 'MT', 'MIDDLE TENN', 'MID TENN'], 'Kansas State': ['K STATE', 'KSTATE', 'KSU'], 'Pittsburgh': ['PITT'],
     'Miami': ['MIA', 'MIAMI FL', 'THE U'], 'Miami (OH)': ['MIAMI OH', 'MIAMI OHIO', 'M OH', 'MIA OH', 'MOH'], 'Southern Methodist': ['SMU'],
     'USC': ['SOUTHERN CAL', 'SO CAL', 'SOUTHERN CALIFORNIA', 'USC'], 'California': ['CAL', 'CALIFORNIA'], 'Connecticut': ['UCONN'],
-    'UConn': ['UCONN', 'CONN', 'CONNECTICUT'], 'Hawai\'i': ['HAWAII', 'HAW', 'HI', 'UH'], 'Brigham Young': ['BYU'], 'Texas Christian': ['TCU'],
+    'UConn': ['UCONN', 'CONN', 'CONNECTICUT', 'CT'], 'Hawai\'i': ['HAWAII', 'HAW', 'HI', 'UH'], 'Brigham Young': ['BYU'], 'Texas Christian': ['TCU'],
     'Louisiana State': ['LSU'], 'LSU': ['LSU', 'LOUISIANA STATE'], 'TCU': ['TCU', 'TEXAS CHRISTIAN'], 'BYU': ['BYU', 'BRIGHAM YOUNG'], 'SMU': ['SMU', 'SOUTHERN METHODIST'],
     'UCF': ['UCF', 'CENTRAL FLORIDA', 'C FLORIDA', 'CENT FLA'], 'UTEP': ['UTEP', 'TEXAS EL PASO'], 'UTSA': ['UTSA', 'TEXAS SAN ANTONIO'],
     'UNLV': ['UNLV', 'NEVADA LAS VEGAS'], 'UAB': ['UAB', 'ALABAMA BIRMINGHAM'], 'App State': ['APP ST', 'APPALACHIAN STATE', 'APPALACHIAN ST', 'APP', 'APPST', 'ASU'],
@@ -42,7 +42,7 @@ NICK = {
     'Utah State': ['USU', 'UT ST', 'UTAH ST'], 'Kent State': ['KENT', 'KENT ST'], 'Ball State': ['BALL', 'BALL ST'], 'Notre Dame': ['ND', 'NOTRE DAME'],
     'North Carolina': ['UNC', 'N CAROLINA', 'NC'], 'South Carolina': ['SC', 'SCAR', 'S CAROLINA', 'SO CAROLINA', 'USC'], 'Georgia': ['UGA', 'GA', 'GEO'],
     'Florida': ['UF', 'FLA'], 'Kentucky': ['UK', 'KY'], 'Tennessee': ['TENN', 'UT', 'TN'], 'Texas': ['UT', 'TEX', 'TX'], 'Virginia': ['UVA', 'VA'], 'Maryland': ['UMD', 'MD'],
-    'Northwestern': ['NW', 'NU', 'NWU', 'NWSTRN'], 'Nebraska': ['NEB', 'NU'], 'Wisconsin': ['WIS', 'WISC', 'UW'], 'Washington': ['UW', 'WASH', 'UDUB'],
+    'Northwestern': ['NW', 'NU', 'NWU', 'NWSTRN'], 'Nebraska': ['NEB', 'NU'], 'Wisconsin': ['WIS', 'WISC', 'UW', 'WI'], 'Washington': ['UW', 'WASH', 'UDUB'],
     'Oklahoma': ['OU', 'OKLA', 'OK'], 'Illinois': ['ILL', 'ILLINI'], 'Indiana': ['IND', 'IU'], 'Minnesota': ['MINN', 'UMN'], 'Michigan': ['MICH', 'UM', 'UMICH'],
     'Rutgers': ['RUT', 'RUTG'], 'Purdue': ['PUR', 'PURD'], 'Iowa': ['IA'], 'Arkansas': ['ARK'], 'Auburn': ['AUB'], 'Vanderbilt': ['VANDY', 'VAN', 'VU'],
     'Clemson': ['CLEM'], 'Louisville': ['LOU', 'LVILLE', 'UL'], 'Boston College': ['BC'], 'Duke': ['DUKE'], 'Colorado': ['COLO', 'CU'], 'Oregon': ['ORE', 'UO'],
@@ -107,7 +107,7 @@ def score(g, W):
 
 byday, byseason = defaultdict(list), defaultdict(list)
 for gi, g in enumerate(G):
-    if g[0] < 2012: continue
+    if g[0] < 1990: continue
     byday[(D0 + dt.timedelta(days=g[1]))].append(gi); byseason[g[0]].append(gi)
 
 found, miss, amb = {}, [], []
@@ -133,7 +133,9 @@ for r in R:
         got = sc[0][1]; break
     if got is None: miss.append(r); continue
     if got < 0: continue
-    if got not in found or r['v'] > found[got]['v']: found[got] = r
+    # a game in both a weekly chart and a season top-25 chart: the weekly one (its network and time are on the row)
+    top = lambda x: 'top' in x['src']
+    if got not in found or (top(found[got]), -found[got]['v']) > (top(r), -r['v']): found[got] = r
 
 def netname(s):
     s = re.sub(r'\s+', ' ', s.replace('FSI', 'FS1').replace('FSl', 'FS1').replace('ESPU', 'ESPNU')).strip(' ,&')

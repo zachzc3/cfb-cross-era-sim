@@ -18,15 +18,16 @@ MONTHS = {m: i + 1 for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'ju
 NETS = re.compile(r'^(ESPN\w*|ESPNEWS|ESPU|ABC|CBS|NBC|FOX|FS[1Il2]|FSN|BTN|CW|TNT|TBS|TRUTV|TRU|SECN|ACCN|LHN|PAC-?12N?|CBSSN|NBCSN|'
                   r'MEGA(CAST)?|PEACOCK|PRIME|USA|NFLN|ROOT|ESPN2/U|ABC,?|&|ESPN,?)$', re.I)
 
-def viewers(s):
-    """'7.863M' -> 7863, '515K' -> 515, '(4.1M)' -> 4100; OCR's '498M' (a lost decimal point) -> 4980."""
+def viewers(s, dec=2):
+    """'7.863M' -> 7863, '515K' -> 515, '(4.1M)' -> 4100. OCR can lose a decimal point: '498M' -> 4.98M, and '1008M'
+    -> 1.008M on a chart whose figures have three decimals (dec=3), else 10.08M."""
     m = re.fullmatch(r'\(?\s*([0-9OoIl]{1,4}(?:[.,][0-9OoIl]{1,3})?)\s*([MK])\*?\s*\)?\*?', s.strip())
     if not m: return None
     n = m.group(1).replace('O', '0').replace('o', '0').replace('I', '1').replace('l', '1').replace(',', '.')
     try: v = float(n)
     except ValueError: return None
     if m.group(2) == 'M':
-        if '.' not in n and v >= 100: v /= 100
+        if '.' not in n and v >= 100: v /= 1000 if dec == 3 and v >= 1000 else 100
         v *= 1000
     if not 5 <= v <= 60000: return None
     return round(v)
@@ -91,6 +92,44 @@ for y in range(2012, 2021):
         if re.search(r'\bor\b', t): continue
         out.append({'y': y, 'd': d or cur, 't': t, 'v': v, 'net': net, 'h': h, 'src': f'{y}.html'})
 
+# ---- before 2012: Sports Media Watch's older posts in <html_dir>/old (viewers in thousands, "3,409"; dates "Sat., 9/3/11"):
+#   2009.html  sportsmediawatch.com/2009/12/college-football-numbers-game/ (ABC, CBS, NBC, ESPN, ESPN2, Versus)
+#   2010_abc.html  /2010/12/ratings-viewership-down-for-college/ (ABC; "% of U.S." splits regional windows)
+#   2011_abc.html  /2011/12/college-football-wrap-ratings-even-for-games-on-abc/ (ABC)
+#   big12_title.html  /2010/12/big-drop-for-big-12-title-game-on-abc/ (every Big 12 title game, 1996-2010)
+# A row shown to under 90% of the country is a regional window: its figure covers several games, so it is dropped.
+odir_old = os.path.join(hdir, 'old')
+for f in ('2009.html', '2010_abc.html', '2011_abc.html', 'big12_title.html'):
+    p = os.path.join(odir_old, f)
+    if not os.path.exists(p): continue
+    pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())
+    cur = None; rows = pr.rows
+    for k, row in enumerate(rows):
+        if len(row) < 3: continue
+        d = y = None; h = None; v = None; net = ''; txt = []; pct = None
+        for c in row:
+            m = re.fullmatch(r'[A-Za-z]{3}\.?,? (\d{1,2})/(\d{1,2})/(\d{2})', c)
+            if m:
+                yy = 2000 + int(m.group(3)) if int(m.group(3)) < 50 else 1900 + int(m.group(3)); mo = int(m.group(1))
+                cur = (yy if mo >= 7 else yy - 1, f'{mo:02d}-{int(m.group(2)):02d}'); continue
+            if re.fullmatch(r'\d{1,2}(:\d\d)? [AP]M', c): h = hour(c); continue
+            if re.fullmatch(r'\d{1,3}(,\d{3})+', c) or re.fullmatch(r'\d{3,5}', c) and not 1990 <= int(c) <= 2030:
+                v = int(c.replace(',', '')); continue
+            if re.fullmatch(r'\d{1,2}\.\d|\d{4}|\d{1,2}|�', c): continue        # rating, year, week
+            m = re.fullmatch(r'(\d{1,3})%', c)
+            if m: pct = int(m.group(1)); continue
+            if NETS.match(c) or c in ('Versus', 'VS.', 'NBC', 'CBS', 'ABC'): net = c; continue
+            txt.append(c)
+        if v is None or cur is None or not txt or (pct is not None and pct < 90): continue
+        t = ' '.join(txt)
+        if t.lower() == 'regional': continue
+        if f == 'big12_title.html' and k + 1 < len(rows) and len(rows[k + 1]) == 1: t += ' ' + rows[k + 1][0]
+        t = re.sub(r'#\d+\s*|\b\d+\b|\*', ' ', t).replace(',', ' ')
+        out.append({'y': cur[0], 'd': cur[1], 't': re.sub(r'\s+', ' ', t).strip(), 'v': v, 'net': net, 'h': h, 'src': 'old/' + f})
+# 2007: the National Football Foundation's season review (footballfoundation.org, Jan. 24, 2008) gives two games' audiences
+out += [{'y': 2007, 'd': '11-24', 't': 'Missouri Kansas', 'v': 10961, 'net': 'ABC', 'h': 20, 'src': 'nff_2007'},
+        {'y': 2007, 'd': '12-01', 't': 'Oklahoma Missouri', 'v': 10842, 'net': 'ABC', 'h': 20, 'src': 'nff_2007'}]
+
 # ---- 2021 on: OCR of the chart images
 DAY = re.compile(r'^(mon|tue|wed|thu|thur|fri|sat|sun)[a-z]*\.?,?$', re.I)
 for f in sorted(os.listdir(odir)):
@@ -101,7 +140,10 @@ for f in sorted(os.listdir(odir)):
         if len(q) == 4: W.append((int(q[0]) + int(q[2]) / 2, int(q[1]), q[3]))
     V = sorted((w for w in W if viewers(w[2]) is not None and w[2][-1] in 'MK*'), key=lambda w: w[0])
     if len(V) < 2: continue
+    ds = [len(w[2].split('.')[1].rstrip('M*')) for w in V if '.' in w[2] and w[2][-1] in 'M*']
+    dec = 3 if ds and sum(d == 3 for d in ds) > len(ds) / 2 else 2
     pitch = median(b[0] - a[0] for a, b in zip(V, V[1:]) if b[0] - a[0] > 10) if len(V) > 2 else 60
+    pend = []
     for c, x, s in V:
         row = sorted((w for w in W if abs(w[0] - c) < pitch * .5), key=lambda w: w[1])
         vs = [w for w in row if viewers(w[2]) is not None and w[2][-1] in 'MK*']
@@ -116,7 +158,26 @@ for f in sorted(os.listdir(odir)):
             txt.append(s2)
         t = ' '.join(txt)
         if re.search(r'\bor\b', t) or not t: continue
-        out.append({'y': y, 'd': d, 't': t, 'v': viewers(vs[0][2]), 'net': ' '.join(net), 'h': h, 'src': f})
+        pend.append(({'y': y, 'd': d, 't': t, 'v': None, 'net': ' '.join(net), 'h': h, 'src': f}, vs[0][2]))
+    # a figure with no decimal point ("1093M") lost it to OCR, which can also read the point as a 0 ("1.93M" -> "1093M").
+    # The charts list games by audience, biggest first, so where they do, pick the reading that fits between its neighbours
+    vals = [viewers(tok, dec) if ('.' in tok or tok.rstrip('*')[-1] == 'K' or len(re.sub(r'\D', '', tok)) < 3) else None for _, tok in pend]
+    sure = [v for v in vals if v is not None]
+    ordered = len(sure) > 4 and sum(a >= b for a, b in zip(sure, sure[1:])) >= .9 * (len(sure) - 1)
+    for i, (r, tok) in enumerate(pend):
+        v = vals[i]
+        if v is None:
+            n = re.sub(r'\D', '', tok); cand = [float(n[0] + '.' + n[2:]) * 1000] if n[1] == '0' and len(n) > 2 else []
+            cand += [float(n[0] + '.' + n[1:]) * 1000, float(n[:2] + '.' + n[2:]) * 1000]
+            if ordered:
+                hi = next((vals[j] for j in range(i - 1, -1, -1) if vals[j] is not None), 1e9)
+                lo = next((vals[j] for j in range(i + 1, len(vals)) if vals[j] is not None), 0)
+                fit = [c for c in cand if lo <= c <= hi]
+                v = round(fit[0]) if fit else None
+            else: v = viewers(tok, dec)
+            vals[i] = v
+        if v is None: continue
+        r['v'] = v; out.append(r)
 
 json.dump(out, open(outp, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 from collections import Counter
