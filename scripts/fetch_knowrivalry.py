@@ -1,5 +1,5 @@
 """Fan-rated rivalry intensity from KnowRivalry (knowrivalry.com, Tyler & Cobbs' survey of over 70,000 fans; data CC BY-SA).
-Usage: python fetch_knowrivalry.py <site_dir> <raw_dir>        fetch the pages (one at a time, a few seconds apart), then parse
+Usage: python fetch_knowrivalry.py <site_dir> <raw_dir> [--all] fetch the pages (one at a time, a few seconds apart), then parse
        python fetch_knowrivalry.py <site_dir> <raw_dir> --parse just parse what's saved
 Each team page lists that team's rivals with "rivalry points": how many of 100 points its fans give the rival, how many the
 rival's fans give back, and the sum (max 200). For each of rivalries.json's rivalries the script reads team A's page and, if
@@ -62,5 +62,27 @@ for i, (nm, a, b) in enumerate(RV['rivalries']):
     y = rivals(pb).get(pa)
     if y: R[i] = [y[2], y[0], y[1], pb]; continue
     miss.append(f'{nm} (neither team lists the other)')
-json.dump({'src': BASE, 'r': R}, open(os.path.join(site, 'knowrivalry.json'), 'w', encoding='utf8'), separators=(',', ':'))
+# with --all: every team on KR's FBS list, each with all the rivals its page lists, keyed by our team ids
+T = {}
+if '--all' in sys.argv:
+    H = json.load(open(os.path.join(site, 'history.json'), encoding='utf8'))['teams']
+    byname = {}
+    for tid, v in H.items(): byname.setdefault(v[0], []).append(tid)
+    OURS = {v: k for k, v in KRNAME.items()} | {'FIU': 'Florida International', 'Louisiana-Lafayette': 'Louisiana',
+            'Louisiana-Monroe': 'UL Monroe', 'NIU': 'Northern Illinois', 'UMass': 'Massachusetts', 'USF': 'South Florida',
+            'San Jose St': 'San José State', 'Sam Houston St': 'Sam Houston'}
+    def ours(nm):
+        o = OURS.get(nm) or (nm[:-3] + ' State' if nm.endswith(' St') else nm)
+        c = byname.get(o, [])
+        return c[0] if len(c) == 1 else None
+    path2id = {path: ours(nm) for nm, path in names.items()}
+    unk = [nm for nm, path in names.items() if not path2id[path]]
+    if unk: print('no team id for:', ', '.join(unk))
+    for nm, path in names.items():
+        me = path2id[path]
+        if not me: continue
+        rows = [[path2id.get(rp), x[0], x[2], x[1]] for rp, x in rivals(path).items()]   # rival, my fans' points, theirs back, sum
+        T[me] = [r for r in rows if r[0]]
+    print(len(T), 'teams with their rivals,', sum(len(v) for v in T.values()), 'rows')
+json.dump({'src': BASE, 'r': R, 't': T}, open(os.path.join(site, 'knowrivalry.json'), 'w', encoding='utf8'), separators=(',', ':'))
 print(len(R), 'of', len(RV['rivalries']), 'rivalries rated'); print('missing:', '; '.join(miss))

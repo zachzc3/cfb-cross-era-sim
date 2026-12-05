@@ -263,7 +263,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261205s';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261205v';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -569,7 +569,11 @@ const DATA_V='20261205s';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="mapctl" style="margin:0 0 8px"><div><label for="rvA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="rvA" style="width:auto" aria-label="First season"></select><span>to</span><select id="rvB" style="width:auto" aria-label="Last season"></select></div></div></div>
 <div class="presets" id="rvP"></div>
 <p id="rvStatus" class="note"></p>
-<div class="card" style="margin-top:12px"><h2 id="rvH">The biggest rivalries</h2>
+<div class="card" style="margin-top:12px"><h2 id="rvTmH">A team’s rivals</h2>
+  <div class="mapctl" style="margin:0 0 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label for="rvTm">Team</label><select id="rvTm" style="width:auto"></select></div><div><label>Sort by</label><div class="seg" id="rvTmSort"><button data-v="fan">Fan intensity</button><button data-v="g">Games</button><button data-v="p">Win %</button></div></div></div>
+  <p class="note" id="rvTmNote" style="margin:0 0 8px"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTmTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="rvH">The biggest rivalries</h2>
   <p class="note" style="margin:0 0 8px" id="rvAbout"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2 id="rvLbH">The little brother sheet</h2>
@@ -3307,7 +3311,7 @@ const rvName=id=>RV.teams[id]?RV.teams[id][0]:id,rvNm=r=>RV.rivalries[r][0],rvPa
 const rvLogo=(id,sz=20)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:4px" loading="lazy">`:`<span style="display:inline-block;width:${sz-6}px;height:${sz-6}px;border-radius:50%;background:#${(RV.teams[id]||[])[1]||'888'};vertical-align:-2px;margin-right:6px"></span>`;
 function loadRiv(){
   if(!rvLoad){$('rvStatus').textContent='Loading every rivalry game…';
-    rvLoad=Promise.all([fetch('rivalries.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('knowrivalry.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,k])=>{RV=d;RV.kr=k&&k.r||{};$('rvStatus').textContent=''}).catch(()=>{rvLoad=null;$('rvStatus').textContent='The rivalry data could not load. Reload the page to try again.'})}
+    rvLoad=Promise.all([fetch('rivalries.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('knowrivalry.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,k])=>{RV=d;RV.kr=k&&k.r||{};RV.krt=k&&k.t||{};$('rvStatus').textContent=''}).catch(()=>{rvLoad=null;$('rvStatus').textContent='The rivalry data could not load. Reload the page to try again.'})}
   return rvLoad.then(()=>{if(RV)renderRiv()})}
 function rvRange(){let a=Math.max(1869,Math.min(2026,+rvSt.a||1869)),b=Math.max(1869,Math.min(2026,+rvSt.b||2026));if(a>b)[a,b]=[b,a];return [a,b]}
 function rvAgg(a,b){const m=RV.rivalries.map((q,i)=>({r:i,n:0,elo:0,wa:0,wb:0,t:0,rk:0,rkn:0,both:0,t10:0,ch:0,spoil:0,close:0,up:0,ut:0,st:0,stT:null,cur:0,curT:null,bst:0,bstT:null}));
@@ -3338,7 +3342,7 @@ function renderRiv(){
   const th=(c,l,t)=>`<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${k===c?(dd>0?'ascending':'descending'):'none'}"><button>${l}${k===c?(dd>0?' ↑':' ↓'):''}</button></th>`;
   $('rvTbl').innerHTML=`<thead><tr><th>#</th>${th('r','Rivalry')}${th('n','Games')}${th('bal','Series','Sorts by how even the series is')}${th('elo','Avg Elo')}${ap?th('both','Both ranked')+th('t10','Top-10 meetings'):''}${th('ch','Title team','Meetings where the eventual AP champion played')}${th('spoil','Spoilers','Wins over a team unbeaten going in')}${th('close','Close')}${th('up','Upsets')}${th('bst','Longest streak')}${th('fan','Fan intensity','KnowRivalry rivalry points: how much each fan base sees the other as a rival, out of 100 each (200 total)')}</tr></thead><tbody>`+
     rows.map((o,i)=>{const [n,A,B]=RV.rivalries[o.r];return `<tr data-r="${o.r}" tabindex="0" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${rvLogo(A)}${rvLogo(B)}${o.r===rvSt.sel?'<b>':''}${esc(n)}${o.r===rvSt.sel?'</b>':''}<small style="display:block;opacity:.7">${esc(rvPair(o.r))}</small></td><td>${o.n}</td><td><small style="display:inline">${rvSeries(o)}</small></td><td><b>${Math.round(o.elo)}</b></td>${ap?`<td>${pct(o.both)}</td><td>${pct(o.t10)}</td>`:''}<td>${o.ch||''}</td><td>${o.spoil||''}</td><td>${pct(o.close)}</td><td>${pct(o.up)}</td><td>${o.bst} <small style="display:inline">${esc(rvName(o.bstT))}</small></td><td>${rvFan(o.r)}</td></tr>`}).join('')+'</tbody>';
-  renderLB(a,b,lbl);drawRiv(a,b);renderRivGames(a,b,rows)}
+  renderLB(a,b,lbl);renderRvTeam(a,b,lbl);drawRiv(a,b);renderRivGames(a,b,rows)}
 function drawRiv(a,b){
   const svg=$('rvSvg'),fig=$('rvFig'),tp=$('rvTip'),W=svg.clientWidth;if(!W)return;
   const narrow=W<560,H=narrow?320:420,pl=narrow?40:50,pr=narrow?10:190,pt=12,pb=28,N=10,n=b-a+1;
@@ -3375,6 +3379,30 @@ function drawRiv(a,b){
     dots.innerHTML=L.map(([s,v])=>`<circle cx="${X(y)}" cy="${Y(v)}" r="4" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`).join('');
     tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`<b>${y-N+1}–${y}</b> <small>(${N}-season pool)</small><br>`+(L.length?L.map(([s,v])=>`<span style="color:${s.c}">●</span> ${s===near?'<u>':''}${esc(rvNm(s.r))}${s===near?'</u>':''} <b>${Math.round(v)}</b>`).join('<br>'):'No meetings these seasons'))};
   svg.onpointerleave=reset}
+/* a team's rivals: every rival its fans named on KnowRivalry (plus the hand-picked rivalries it's in), with the fan points and the record */
+let rvTmLoad=null;
+function renderRvTeam(a,b,lbl){
+  const T=RV.krt||{},pick=new Set(Object.keys(T));for(const [,A,B] of RV.rivalries){pick.add(A);pick.add(B)}
+  const nm=id=>RV.teams[id]?RV.teams[id][0]:HI&&HI.teams[id]?HI.teams[id][0]:id;
+  if(!rvSt.tm||!pick.has(rvSt.tm))rvSt.tm='194';
+  const opts=[...pick].sort((x,y)=>nm(x).localeCompare(nm(y)));
+  if($('rvTm').options.length!==opts.length||HI&&!$('rvTm').dataset.h){$('rvTm').innerHTML=opts.map(id=>`<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');if(HI)$('rvTm').dataset.h=1}
+  $('rvTm').value=rvSt.tm;const sk=rvSt.tms||'fan';for(const x of $('rvTmSort').children)x.setAttribute('aria-pressed',x.dataset.v===sk);
+  if(!HI){$('rvTmNote').textContent='Loading every game since 1869 for the records…';if(!rvTmLoad)rvTmLoad=getHist('rvTmNote').then(()=>renderRvTeam(...rvRange(),(([x,y])=>x===y?String(x):x+'–'+y)(rvRange())));return}
+  const id=rvSt.tm,me=nm(id),rows=new Map();
+  for(const [o,mine,theirs,sum] of T[id]||[])rows.set(o,{o,mine,theirs,sum});
+  RV.rivalries.forEach(([n,A,B],i)=>{if(A!==id&&B!==id)return;const o=A===id?B:A,x=rows.get(o)||{o,mine:null,theirs:null,sum:null};x.riv=n;x.ri=i;
+    if(x.sum==null&&RV.kr[i]){const k=RV.kr[i];x.mine=A===id?k[0]:k[1];x.theirs=A===id?k[1]:k[0];x.sum=k[2]}rows.set(o,x)});
+  /* the record over the seasons picked */
+  for(const x of rows.values()){const G=(HI.byTeam[id]||[]).filter(g=>g[0]>=a&&g[0]<=b&&(g[2]===x.o||g[3]===x.o)).sort((p,q)=>p[1]-q[1]);let w=0,l=0,t=0,st=0,sv=null;
+    for(const g of G){const h=g[2]===id,u=h?g[4]:g[5],v=h?g[5]:g[4],r=u>v?'W':u<v?'L':'T';r==='W'?w++:r==='L'?l++:t++;if(r===sv)st++;else{sv=r;st=1}}
+    const L=G[G.length-1];Object.assign(x,{w,l,t,g:G.length,p:G.length?(w+t/2)/G.length:null,last:L?(h=>({s:L[0],u:h?L[4]:L[5],v:h?L[5]:L[4]}))(L[2]===id):null,streak:sv?sv+st:''})}
+  const key={fan:x=>x.sum??-1,g:x=>x.g,p:x=>x.p??-1}[sk],R=[...rows.values()].sort((x,y)=>key(y)-key(x)||y.g-x.g);
+  const mx=Math.max(1,...R.map(x=>x.sum||0));
+  $('rvTmH').textContent=`${me}’s rivals, ${lbl}`;
+  $('rvTmNote').innerHTML=T[id]?`Every team ${esc(me)} fans named as a rival on <a href="https://knowrivalry.com/league/fbs-football/" target="_blank" rel="noopener">KnowRivalry</a>, plus the hand-picked rivalries it’s in. <b>Intensity</b> is both sides’ rivalry points added up (of 200): the points ${esc(me)} fans give each rival (of 100) and what that rival’s fans give back. The record is over the seasons picked above.`:`KnowRivalry hasn’t surveyed ${esc(me)}’s fans, so this lists only the hand-picked rivalries it’s in, with the record over the seasons picked above.`;
+  const res=x=>x.u>x.v?'W':x.u<x.v?'L':'T';
+  $('rvTmTbl').innerHTML=`<thead><tr><th>Rival</th><th>Intensity</th><th class="n">${esc(me)} fans give</th><th class="n">Their fans give back</th><th class="n">Record</th><th class="n">Win %</th><th class="n">Games</th><th>Last meeting</th><th class="n">Streak</th></tr></thead><tbody>`+R.map(x=>`<tr${x.ri!=null?` data-r="${x.ri}" style="cursor:pointer" title="See every game"`:''}><td style="white-space:nowrap">${hLogo(x.o,20)} ${esc(nm(x.o))}${x.riv?`<small style="display:block;opacity:.7">${esc(x.riv)}</small>`:''}</td><td style="min-width:110px">${x.sum!=null?`<b>${Math.round(x.sum)}</b><span style="display:block;height:5px;border-radius:3px;margin-top:3px;background:var(--bw1);width:${Math.round(x.sum/mx*100)}%"></span>`:'<span class="note" style="margin:0">—</span>'}</td><td class="n">${x.mine!=null?Math.round(x.mine):'—'}</td><td class="n">${x.theirs!=null?Math.round(x.theirs):'—'}</td><td class="n">${x.g?`${x.w}–${x.l}${x.t?'–'+x.t:''}`:'—'}</td><td class="n">${x.p!=null?Math.round(x.p*100)+'%':'—'}</td><td class="n">${x.g||'—'}</td><td>${x.last?`${res(x.last)} ${x.last.u}–${x.last.v}, ${x.last.s}`:'Didn’t play'}</td><td class="n" style="color:${/^W/.test(x.streak)?'#3aa66b':/^L/.test(x.streak)?'#d0473f':'inherit'}">${x.streak||'—'}</td></tr>`).join('')+'</tbody>'}
 /* the little brother sheet: how lopsided each rivalry is */
 let rvLbK='idx',rvLbD=-1;
 function rvLbAgg(a,b){const out=[];
@@ -3433,6 +3461,9 @@ function renderRivGames(a,b,rows){
   $('rvTbl').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(t){const k=t.dataset.k;rvSt.d=rvSt.k===k?-(rvSt.d||-1):k==='r'?1:-1;rvSt.k=k;re();return}const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})}});
   $('rvTbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re()}});
   $('rvSel').addEventListener('change',()=>{rvSt.sel=+$('rvSel').value;re()});
+  $('rvTm').addEventListener('change',()=>{rvSt.tm=$('rvTm').value;rvSave();renderRvTeam(...rvRange(),(([x,y])=>x===y?String(x):x+'–'+y)(rvRange()))});
+  $('rvTmSort').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;rvSt.tms=b.dataset.v;rvSave();renderRvTeam(...rvRange(),(([x,y])=>x===y?String(x):x+'–'+y)(rvRange()))});
+  $('rvTmTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;rvSt.sel=+tr.dataset.r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})});
   $('rvLb').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(t){const k=t.dataset.k;rvLbD=rvLbK===k?-rvLbD:k==='r'?1:-1;rvLbK=k;renderLB(...rvRange(),(([a,b])=>a===b?String(a):a+'–'+b)(rvRange()));return}const r=e.target.closest('tr[data-r]');if(r){rvSt.sel=+r.dataset.r;re();$('rvGH').scrollIntoView({behavior:'smooth',block:'start'})}});
   $('rvLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-r]');if(!x)return;rvSt.pick=rvSt.pick.map(v=>v===+x.dataset.r?null:v);rvSave();drawRiv(...rvRange())});
   $('rvAdd').addEventListener('change',()=>{const v=$('rvAdd').value;if(v==='')return;const i=rvSt.pick.indexOf(null);if(i>=0)rvSt.pick[i]=+v;rvSave();drawRiv(...rvRange())});
