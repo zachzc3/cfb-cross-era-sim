@@ -6,7 +6,7 @@ For each program-season, the schedule's games are matched against the games hist
 3 days, or same score against the same opponent); the rest are the missing games. A season is kept only when those
 games' wins, losses and ties add up exactly to what seasonsx.json says is missing; otherwise it is left to the season
 records and listed in the report. Opponents are matched to history.json's teams by name, or added as new teams.
-Writes {"teams": {id: name}, "games": [[y, day, home, away, home pts, away pts, neutral, 0, -1, 0, 0, note, source team]],
+Writes {"teams": {id: name}, "games": [[y, day, home, away, home pts, away pts, neutral, 0, -1, 0, 0, note, source team, not counted (1, or 3 when which game is a guess)]],
 "seasons": {id: [years covered]}} with days counted from Jan 1, 1869 like history.json.
 """
 import json, sys, re, datetime, unicodedata
@@ -135,7 +135,11 @@ _owner = {s: max(c, key=lambda i: (c[i], -int(i) if i.isdigit() else 0)) for s, 
 _drop = [a for a in ARTS if _owner[stem(a)] != a['id']]
 ARTS = [a for a in ARTS if _owner[stem(a)] == a['id']]
 print(len(_drop), 'articles dropped as another program\'s:', sorted({(H['teams'][a['id']][0], stem(a)) for a in _drop}))
-carry, picked = {}, {}
+carry, picked, partial = {}, {}, defaultdict(list)
+NONCOL = re.compile(r"\b(club|athletic club|athletic association|athletics|a\.c\.|ac|high school|high|academy|ymca|y\.m\.c\.a|all-[a-z]+|all|alumni|eleven|military|naval|navy yard|marines?|fort|camp|battalion|regiment|company|cadets|town|association|independents|scrubs|freshmen|faculty|reserves|seconds|olympic|picked team|all-stars?|stars|institute for the deaf|deaf and dumb|deaf|blind)\b", re.I)
+def noncol(name, oid):
+    """2: looks like a club, school or all-star team; 1: an opponent new to our data; 0: a college in our data"""
+    return 2 if NONCOL.search(name) else 1 if oid.startswith('w') else 0
 def springy(r, y):
     if r['d'] is None: return False
     dt = D0 + datetime.timedelta(r['d']); return dt.year > y and 3 <= dt.month <= 7
@@ -178,20 +182,37 @@ for a in ARTS:
     pick = next((o for o in opts if want and wlt(o) == list(want)), None)
     if pick is None:
         w, l, t = wlt(cin + extra)
-        report.append([i, y, H['teams'][i][0], f'schedule gives {w}-{l}-{t} missing, season records say {"-".join(map(str, want or [0, 0, 0]))}']); continue
+        report.append([i, y, H['teams'][i][0], f'schedule gives {w}-{l}-{t} missing, season records say {"-".join(map(str, want or [0, 0, 0]))}'])
+        # The season records (the standard for every total) disagree with the schedule. Keep the schedule's games anyway:
+        # where it has more wins, losses or ties than the records, the surplus is marked "not counted", most likely the
+        # games against clubs, high schools and all-star teams the records leave out; where it has fewer, the season
+        # records still supply the rest. Counted games never exceed the records, so no total changes.
+        if not want or not extra: continue
+        ex = [(r, oid, r['d'] if r['d'] is not None else (datetime.date(y, 10, 1) - D0).days + n * 7, 0) for n, (r, oid) in enumerate(extra)]
+        res = lambda r: 0 if r['us'] > r['them'] else 1 if r['us'] < r['them'] else 2
+        out = []
+        for k in range(3):
+            K = [e for e in ex if res(e[0]) == k]; sur = max(0, len(K) - want[k])
+            K.sort(key=lambda e: -noncol(e[0]['opp'], e[1]))
+            drop = K[:sur]; keep = K[sur:]
+            guess = bool(drop) and (noncol(drop[-1][0]['opp'], drop[-1][1]) == 0 or (keep and noncol(drop[-1][0]['opp'], drop[-1][1]) == noncol(keep[0][0]['opp'], keep[0][1])))
+            out += [(r, oid, d, 3 if guess else 1) for r, oid, d, _ in drop] + keep
+        partial[i].append(y); picked[(i, y)] = out
+        continue
     if spr and not any(x in pick for x in spr): carry[(i, y + 1)] = spr
     seasons[i].append(y)
-    picked[(i, y)] = [(r, oid, r['d'] if r['d'] is not None else (datetime.date(y, 10, 1) - D0).days + n * 7) for n, (r, oid) in enumerate(pick)]
+    picked[(i, y)] = [(r, oid, r['d'] if r['d'] is not None else (datetime.date(y, 10, 1) - D0).days + n * 7, 0) for n, (r, oid) in enumerate(pick)]
 # Each game carries the team whose article it came from (last field), and counts only for that team and for opponents
 # new to our data. Two kept seasons' articles often list the same game with another name for the opponent ("Mississippi
 # A&M") or another score; crediting each article's games only to its own team keeps every kept season exactly right.
 for (i, y), L in sorted(picked.items()):
-    for r, oid, d in L:
+    for r, oid, d, nc in L:
         h, aw, hs, as_ = (oid, i, r['them'], r['us']) if r['loc'] == 'a' else (i, oid, r['us'], r['them'])
-        games.append([y, d, h, aw, hs, as_, 1 if r['loc'] == 'n' else 0, 0, -1, 0, 0, r['site'] if r['loc'] == 'n' else '', i])
+        games.append([y, d, h, aw, hs, as_, 1 if r['loc'] == 'n' else 0, 0, -1, 0, 0, r['site'] if r['loc'] == 'n' else '', i, nc])
 used = {g[2] for g in games} | {g[3] for g in games}
-json.dump({'teams': {k: v for k, v in new_teams.items() if k in used}, 'games': sorted(games), 'seasons': {k: sorted(v) for k, v in seasons.items()}},
+json.dump({'teams': {k: v for k, v in new_teams.items() if k in used}, 'games': sorted(games), 'seasons': {k: sorted(v) for k, v in seasons.items()}, 'partial': {k: sorted(v) for k, v in partial.items()}},
           open(outp, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 if repp: json.dump(report, open(repp, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+print(sum(len(v) for v in partial.values()), 'seasons kept in part (games past the season records marked not counted:', sum(1 for g in games if g[13]), ');')
 print(len(games), 'games in', sum(len(v) for v in seasons.values()), 'seasons kept;', len(report), 'seasons left to the season records;',
       len([k for k in new_teams if k in used]), 'new opponents')
