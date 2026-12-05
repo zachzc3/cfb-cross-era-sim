@@ -154,6 +154,8 @@ if os.path.exists(p):
 # season pages don't have (marked "supp").
 for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tv_extra.json'), encoding='utf8')):
     r['supp'] = 1; out.append(r)
+# and the cited viewer counts in Wikipedia's game infoboxes (extract_wiki.py; supp 2: only games no other source has)
+out += json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tv_viewers_wiki.json'), encoding='utf8'))
 # 2007: the National Football Foundation's season review (footballfoundation.org, Jan. 24, 2008) gives two games' audiences
 out += [{'y': 2007, 'd': '11-24', 't': 'Missouri Kansas', 'v': 10961, 'net': 'ABC', 'h': 20, 'src': 'nff_2007'},
         {'y': 2007, 'd': '12-01', 't': 'Oklahoma Missouri', 'v': 10842, 'net': 'ABC', 'h': 20, 'src': 'nff_2007'}]

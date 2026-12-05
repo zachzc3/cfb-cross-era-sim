@@ -14,8 +14,9 @@ Usage: python extract_ratings.py <ratings_dir> <out.json>
 plus scripts/tv_ratings_extra.json, entered by hand: Notre Dame's 2004 network games (its Jan. 2005 release) and the
 opening-weekend overnights in SMW's chart and its 2016 Notre Dame-Texas post, games quoted by ESPN (2012), CBS (2019), the
 LA Times (1991), SBJ (2008, 2009) and the NFF's 2009 review, and the Rose, Fiesta, Orange, Sugar and Cotton Bowl ratings for
-1985-2005 in Frechette, Roth and Unver's online appendix (Table 7; placed by stadium city, our games having no bowl names then).
-A row may carry rk, which source wins when two rate the same game (0 first; 1 by default).
+1985-2005 in Frechette, Roth and Unver's online appendix (Table 7; placed by stadium city, our games having no bowl names then);
+and scripts/tv_ratings_wiki.json, the cited ratings in Wikipedia's game infoboxes (see extract_wiki.py).
+A row may carry rk, which source wins when two rate the same game (0 first; 1 by default; Frechette 2, Wikipedia 3).
 A row is {y: season, d: 'MM-DD', t: text naming the teams, rt: rating, ov: 1 if an overnight, hh: households (thousands)
 or None, net, h: hour ET or None, src, loose: 1 if the date may be off (then the whole season is searched)}.
 Cable ratings are national ratings (the share of all TV homes), not the larger coverage-area ones; regional windows are left out.
@@ -109,8 +110,8 @@ for yr in (2009, 2010):
     if os.path.exists(p):
         out += [{'y': yr, 'd': r['d'], 't': r['t'], 'rt': r['rt'], 'ov': 0, 'hh': None, 'net': r['net'], 'h': None, 'src': f'smw_bowls_{yr}'}
                 for r in SBS.bowl_season(p, yr) if r['rt']]
-for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tv_ratings_extra.json'), encoding='utf8')):
-    out.append(r)
+for f in ('tv_ratings_extra.json', 'tv_ratings_wiki.json'):           # the second from extract_wiki.py (only games no one else rates)
+    out += json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), encoding='utf8'))
 json.dump(out, open(outp, 'w', encoding='utf8'), indent=0)
 from collections import Counter
 print(len(out), 'rating rows;', dict(sorted(Counter(r['y'] for r in out).items())))
