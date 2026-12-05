@@ -6,7 +6,7 @@ with no date against the whole season, when only one game fits): a game fits whe
 in the row's text, word by word, where a word may be shortened ("WASH ST", "Ga.", "OKLA") or be the school's initials
 ("FSU", "UCF", "UGA", "ND"), plus a few nicknames below. The game whose names cover the most of the text wins; a tie
 between games is skipped. A game listed twice (a weekly chart and a season top-25) keeps the larger figure.
-Writes tv.json: {"rows": [[season, day, home id, away id, viewers in thousands, network, hour ET or null, usual], ...]}, where
+Writes tv.json: {"rows": [[season, day, home id, away id, viewers in thousands, network, hour ET or null, usual, 1 if a bowl or playoff game], ...]}, where
 usual is the median audience of that season's games on the same network in the same window (below), or null.
 """
 import json, os, re, sys, unicodedata, datetime as dt
@@ -156,7 +156,7 @@ def slot(x):
 from statistics import median
 pool = defaultdict(list)
 for x in rows:
-    x[7] = slot(x); pool[(x[0], x[5], x[7])].append(x[4]); pool[(x[0], x[5])].append(x[4])
+    x.append(1 if G[x[7]][7] else 0); x[7] = slot(x); pool[(x[0], x[5], x[7])].append(x[4]); pool[(x[0], x[5])].append(x[4])
 for x in rows:
     p = pool[(x[0], x[5], x[7])]
     if len(p) < 5 or x[7] == 'unk': p = pool[(x[0], x[5])]
