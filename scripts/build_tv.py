@@ -1,5 +1,5 @@
 """Match Sports Media Watch's TV audiences (extract_smw.py's rows) to our games and write tv.json.
-Usage: python build_tv.py <site_dir> <smw rows.json> [--dry]
+Usage: python build_tv.py <site_dir> <smw rows.json> [--ratings <extract_ratings.py rows.json>] [--dry]
 The pages name teams loosely ("ALA / UF", "Ga. Tech Boston College", "MIA-FSU", OCR's "Texas ABM"), so a row is matched
 against the games played that day (then a day either side, since our dates are UTC and the pages' are Eastern; rows
 with no date against the whole season, when only one game fits): a game fits when both its teams' names can be found
@@ -8,6 +8,9 @@ in the row's text, word by word, where a word may be shortened ("WASH ST", "Ga."
 between games is skipped. A game listed twice keeps the larger figure, and a weekly chart's row over a season top-25 chart's.
 Writes tv.json: {"rows": [[season, day, home id, away id, viewers in thousands, network, hour ET or null, usual, 1 if a bowl or playoff game], ...]}, where
 usual is the median audience of that season's games on the same network in the same window (below), or null.
+With --ratings, also "rat": [[season, day, home id, away id, rating, network, hour ET or null, 1 if an overnight, households
+(thousands) or null, 1 if a bowl or playoff game], ...]: Nielsen ratings from before viewer counts were published, matched the same way
+(a final rating over an overnight; a row whose date may be off is tried against the whole season, when only one game fits).
 """
 import json, os, re, sys, unicodedata, datetime as dt
 from collections import defaultdict
@@ -17,6 +20,7 @@ DRY = '--dry' in sys.argv
 H = json.load(open(os.path.join(site, 'history.json'), encoding='utf8'))
 T, G = H['teams'], H['games']; D0 = dt.date.fromisoformat(H['d0'])
 R = json.load(open(rowsp, encoding='utf8'))
+RATP = sys.argv[sys.argv.index('--ratings') + 1] if '--ratings' in sys.argv else None
 
 # nicknames and short forms the word rules below can't reach, by our team name
 NICK = {
@@ -110,8 +114,9 @@ for gi, g in enumerate(G):
     if g[0] < 1990: continue
     byday[(D0 + dt.timedelta(days=g[1]))].append(gi); byseason[g[0]].append(gi)
 
-found, miss, amb = {}, [], []
-for r in R:
+def match(R, pri):
+  found, miss, amb = {}, [], []
+  for r in R:
     W = words(r['t'])
     if len(W) < 2: continue
     tries = []
@@ -120,7 +125,7 @@ for r in R:
         try: d = dt.date(yy, mo, da)
         except ValueError: d = None
         if d: tries = [byday[d], byday[d - dt.timedelta(1)] + byday[d + dt.timedelta(1)]]
-    tries.append([gi for gi in byseason[r['y']] if not r['d']] or [])
+    tries.append([gi for gi in byseason[r['y']] if not r['d'] or r.get('loose')] or [])
     got = None
     for pool in tries:
         sc = sorted(((score(G[gi], W), gi) for gi in pool), key=lambda x: -(x[0] or -99))
@@ -133,11 +138,12 @@ for r in R:
         got = sc[0][1]; break
     if got is None: miss.append(r); continue
     if got < 0: continue
-    # a game in both a weekly chart and a season top-25 chart: the weekly one (its network and time are on the row)
-    top = lambda x: 'top' in x['src']
-    # and a season page's row over a hand-entered or CFP-table one (which may count streaming differently)
-    pri = lambda x: (x.get('supp', 0), top(x), -x['v'])
     if got not in found or pri(found[got]) > pri(r): found[got] = r
+  return found, miss, amb
+# a game in both a weekly chart and a season top-25 chart: the weekly one (its network and time are on the row)
+top = lambda x: 'top' in x['src']
+# and a season page's row over a hand-entered or CFP-table one (which may count streaming differently)
+found, miss, amb = match(R, lambda x: (x.get('supp', 0), top(x), -x['v']))
 
 def netname(s):
     s = re.sub(r'\s+', ' ', s.replace('FSI', 'FS1').replace('FSl', 'FS1').replace('ESPU', 'ESPNU')).strip(' ,&')
@@ -170,5 +176,14 @@ print(len(R), 'rows;', len(found), 'games matched;', len(miss), 'no game found;'
 print('by season', dict(sorted(Counter(x[0] for x in rows).items())))
 for r in miss[:int(os.environ.get('SHOWMISS', '0'))]: print('  miss', r['y'], r['d'], r['v'], '|', r['t'], '|', r['src'])
 for r, w in amb[:int(os.environ.get('SHOWAMB', '0'))]: print('  amb', r['y'], r['d'], r['t'], w)
+out = {'rows': rows}
+if RATP:
+    RR = json.load(open(RATP, encoding='utf8'))
+    rf, rmiss, ramb = match(RR, lambda x: (x['ov'], x['hh'] is None, x['src'] != 'sbj'))
+    out['rat'] = sorted([G[gi][0], G[gi][1], G[gi][2], G[gi][3], r['rt'], netname(r['net']), round(r['h'], 2) if r['h'] is not None else None,
+                         r['ov'], r['hh'], 1 if G[gi][7] else 0] for gi, r in rf.items())
+    print(len(RR), 'rating rows;', len(rf), 'games matched;', len(rmiss), 'no game found;', len(ramb), 'ambiguous')
+    for r in rmiss: print('  rating miss', r['y'], r['d'], r['rt'], '|', r['t'], '|', r['src'])
+    for r, w in ramb: print('  rating amb', r['y'], r['d'], r['t'], w)
 if not DRY:
-    json.dump({'rows': rows}, open(os.path.join(site, 'tv.json'), 'w', encoding='utf8'), separators=(',', ':'))
+    json.dump(out, open(os.path.join(site, 'tv.json'), 'w', encoding='utf8'), separators=(',', ':'))

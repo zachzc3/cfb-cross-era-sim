@@ -1,0 +1,145 @@
+[
+{
+"y": 2004,
+"d": "11-27",
+"t": "Notre Dame USC",
+"rt": 6.3,
+"ov": 0,
+"hh": 6898,
+"net": "ABC",
+"h": null,
+"src": "nd_2004"
+},
+{
+"y": 2004,
+"d": "09-11",
+"t": "Michigan Notre Dame",
+"rt": 4.0,
+"ov": 0,
+"hh": 4384,
+"net": "NBC",
+"h": null,
+"src": "nd_2004"
+},
+{
+"y": 2004,
+"d": "11-06",
+"t": "Notre Dame Tennessee",
+"rt": 3.4,
+"ov": 0,
+"hh": 3750,
+"net": "CBS",
+"h": null,
+"src": "nd_2004"
+},
+{
+"y": 2004,
+"d": "10-02",
+"t": "Notre Dame Purdue",
+"rt": 2.5,
+"ov": 0,
+"hh": 2719,
+"net": "NBC",
+"h": null,
+"src": "nd_2004"
+},
+{
+"y": 2004,
+"d": "11-13",
+"t": "Pittsburgh Notre Dame",
+"rt": 2.4,
+"ov": 0,
+"hh": 2578,
+"net": "NBC",
+"h": null,
+"src": "nd_2004"
+},
+{
+"y": 2004,
+"d": "09-25",
+"t": "Washington Notre Dame",
+"rt": 2.3,
+"ov": 0,
+"hh": 2518,
+"net": "NBC",
+"h": null,
+"src": "nd_2004"
+},
+{
+"y": 2005,
+"d": "09-05",
+"t": "Miami Florida State",
+"rt": 7.2,
+"ov": 1,
+"hh": null,
+"net": "ABC",
+"h": 20,
+"src": "smw_opening_chart"
+},
+{
+"y": 2016,
+"d": "09-04",
+"t": "Notre Dame Texas",
+"rt": 7.0,
+"ov": 1,
+"hh": null,
+"net": "ABC",
+"h": 19.5,
+"src": "smw_opening_chart"
+},
+{
+"y": 2010,
+"d": "09-06",
+"t": "Boise State Virginia Tech",
+"rt": 6.7,
+"ov": 1,
+"hh": null,
+"net": "ESPN",
+"h": 20,
+"src": "smw_opening_chart"
+},
+{
+"y": 2015,
+"d": "09-07",
+"t": "Ohio State Virginia Tech",
+"rt": 6.6,
+"ov": 1,
+"hh": null,
+"net": "ESPN",
+"h": 20,
+"src": "smw_opening_chart"
+},
+{
+"y": 2006,
+"d": "09-04",
+"t": "Florida State Miami",
+"rt": 6.1,
+"ov": 1,
+"hh": null,
+"net": "ESPN",
+"h": 20,
+"src": "smw_opening_chart"
+},
+{
+"y": 2006,
+"d": "09-02",
+"t": "Notre Dame Georgia Tech",
+"rt": 5.8,
+"ov": 1,
+"hh": null,
+"net": "ABC",
+"h": 20,
+"src": "smw_opening_chart"
+},
+{
+"y": 2015,
+"d": "09-05",
+"t": "Notre Dame Texas",
+"rt": 2.6,
+"ov": 1,
+"hh": null,
+"net": "NBC",
+"h": 19.5,
+"src": "smw_2016_nd_texas"
+}
+]
