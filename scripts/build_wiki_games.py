@@ -254,7 +254,11 @@ print(moved, 'games played early in the next year taken out of the records for t
 # USC 1892: Winsipedia's 1892 is the Feb 22, 1892 loss to Loyola (USC's 1891 season) and the Jan 14, 1893 win over the
 # Chaw-Sir Club (USC's 1893 season); usctrojans.com has no 1892 season, and both games are already in 1891 and 1893.
 NO_SEASON = {('30', 1892)}
-for i, y in NO_SEASON:
+# seasons whose extra games in the season records are Winsipedia errors: a game listed twice under two names
+# (Monmouth, Jackson St./Jacksonville State, Abeline/Abilene Christian, Pacific (OR)/Pacific (CA), Cal Poly-Pomona/Cal Poly,
+# South Dakota/South Dakota State) or games that belong to other schools (Virginia 1976 and 1978). The game data has the season whole.
+SEASON_RECORD_ERRORS = {('2226', 2023), ('2229', 2024), ('5', 2021), ('2393', 2021), ('36', 1978), ('36', 2017), ('278', 1975), ('278', 2015), ('258', 1976), ('258', 1978), ('23', 1979), ('2649', 1962), ('328', 1963)}
+for i, y in NO_SEASON | SEASON_RECORD_ERRORS:
     x = SX.get(i, {}).get(str(y))
     if x: adj.setdefault(i, {})[str(y)] = [-v for v in x]
 adjp = os.path.join(os.path.dirname(os.path.abspath(outp)), 'wikiadj.json')
