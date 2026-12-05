@@ -250,6 +250,13 @@ for i in sorted(adj):
             if rec(i, y + 1)[k] - counted(i, y + 1)[k] > 0:
                 a1 = adj.setdefault(i, {}).setdefault(str(y + 1), [0, 0, 0]); a1[k] -= 1; moved += 1
 print(moved, 'games played early in the next year taken out of the records for that next season')
+# seasons the school's own schedule says never happened, whose games the season records took from the seasons around them.
+# USC 1892: Winsipedia's 1892 is the Feb 22, 1892 loss to Loyola (USC's 1891 season) and the Jan 14, 1893 win over the
+# Chaw-Sir Club (USC's 1893 season); usctrojans.com has no 1892 season, and both games are already in 1891 and 1893.
+NO_SEASON = {('30', 1892)}
+for i, y in NO_SEASON:
+    x = SX.get(i, {}).get(str(y))
+    if x: adj.setdefault(i, {})[str(y)] = [-v for v in x]
 adjp = os.path.join(os.path.dirname(os.path.abspath(outp)), 'wikiadj.json')
 json.dump(adj, open(adjp, 'w', encoding='utf8'), separators=(',', ':'))
 print(sum(len(v) for v in adj.values()), 'seasons where the Wikipedia record replaces the season records; net change', [sum(v[k] for d in adj.values() for v in d.values()) for k in range(3)], 'W/L/T, written to', adjp, ';', sum(1 for g in games if g[13]), 'games not counted where a result differs')
