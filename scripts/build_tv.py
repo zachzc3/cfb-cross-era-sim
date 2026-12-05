@@ -135,7 +135,9 @@ for r in R:
     if got < 0: continue
     # a game in both a weekly chart and a season top-25 chart: the weekly one (its network and time are on the row)
     top = lambda x: 'top' in x['src']
-    if got not in found or (top(found[got]), -found[got]['v']) > (top(r), -r['v']): found[got] = r
+    # and a season page's row over a hand-entered or CFP-table one (which may count streaming differently)
+    pri = lambda x: (x.get('supp', 0), top(x), -x['v'])
+    if got not in found or pri(found[got]) > pri(r): found[got] = r
 
 def netname(s):
     s = re.sub(r'\s+', ' ', s.replace('FSI', 'FS1').replace('FSl', 'FS1').replace('ESPU', 'ESPNU')).strip(' ,&')

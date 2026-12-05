@@ -97,9 +97,10 @@ for y in range(2012, 2021):
 #   2010_abc.html  /2010/12/ratings-viewership-down-for-college/ (ABC; "% of U.S." splits regional windows)
 #   2011_abc.html  /2011/12/college-football-wrap-ratings-even-for-games-on-abc/ (ABC)
 #   big12_title.html  /2010/12/big-drop-for-big-12-title-game-on-abc/ (every Big 12 title game, 1996-2010)
+#   orange_bowl.html  /2011/01/orange-bowl-numbers-game/ (every Orange Bowl since 1985 with a figure)
 # A row shown to under 90% of the country is a regional window: its figure covers several games, so it is dropped.
 odir_old = os.path.join(hdir, 'old')
-for f in ('2009.html', '2010_abc.html', '2011_abc.html', 'big12_title.html'):
+for f in ('2009.html', '2010_abc.html', '2011_abc.html', 'big12_title.html', 'orange_bowl.html'):
     p = os.path.join(odir_old, f)
     if not os.path.exists(p): continue
     pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())
@@ -126,6 +127,24 @@ for f in ('2009.html', '2010_abc.html', '2011_abc.html', 'big12_title.html'):
         if f == 'big12_title.html' and k + 1 < len(rows) and len(rows[k + 1]) == 1: t += ' ' + rows[k + 1][0]
         t = re.sub(r'#\d+\s*|\b\d+\b|\*', ' ', t).replace(',', ' ')
         out.append({'y': cur[0], 'd': cur[1], 't': re.sub(r'\s+', ' ', t).strip(), 'v': v, 'net': net, 'h': h, 'src': 'old/' + f})
+# The College Football Playoff's own viewership tables (collegefootballplayoff.com/sports/2021/9/7/tv-viewership-history),
+# saved as <html_dir>/more/cfp_viewership.html: every CFP game, through the 2025 season
+p = os.path.join(hdir, 'more', 'cfp_viewership.html')
+if os.path.exists(p):
+    pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())
+    for row in pr.rows:
+        if len(row) < 4 or not re.fullmatch(r'\d{1,3}(,\d{3})+', row[0]): continue
+        m = re.fullmatch(r'([A-Z][a-z]+) (\d{1,2}), (\d{4})', row[3])
+        if not m: continue
+        mo = MONTHS[m.group(1)[:3].lower()]; yy = int(m.group(3))
+        t = re.sub(r'No\. \d+|\(\d?OT\)|\d+|,', ' ', row[2])
+        out.append({'y': yy if mo >= 7 else yy - 1, 'd': f'{mo:02d}-{int(m.group(2)):02d}', 't': re.sub(r'\s+', ' ', t).strip(),
+                    'v': round(int(row[0].replace(',', '')) / 1000), 'net': 'ESPN', 'h': None, 'src': 'cfp_site', 'supp': 1})
+# Hand-entered rows (scripts/tv_extra.json): Sports Media Watch's BCS ratings chart (1998-2013, an image), the games NBC's
+# Dec. 3, 2026 release and an SMW 2018 Notre Dame ratings post quote. These and the CFP's tables only fill games the
+# season pages don't have (marked "supp").
+for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tv_extra.json'), encoding='utf8')):
+    r['supp'] = 1; out.append(r)
 # 2007: the National Football Foundation's season review (footballfoundation.org, Jan. 24, 2008) gives two games' audiences
 out += [{'y': 2007, 'd': '11-24', 't': 'Missouri Kansas', 'v': 10961, 'net': 'ABC', 'h': 20, 'src': 'nff_2007'},
         {'y': 2007, 'd': '12-01', 't': 'Oklahoma Missouri', 'v': 10842, 'net': 'ABC', 'h': 20, 'src': 'nff_2007'}]
