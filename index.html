@@ -107,7 +107,7 @@ td.win{font-weight:700}
 .mapctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:20px}.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.mleg span{display:inline-flex;align-items:center;gap:6px}.bnow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;margin:6px 0 2px}.bnow .grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px}.bnow img,.bnow .dot{width:24px;height:24px}.bnow .dot{display:inline-block;border-radius:50%}.bnow .gone img,.bnow .gone .dot{filter:grayscale(1);opacity:.4;width:20px;height:20px}.bnow .chg{flex-basis:100%;font-size:13.5px}.bnow .up{color:var(--up,#2b8a3e)}.bnow .down{color:var(--down,#c92a2a)}
 tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:background .3s}
 .mleg i{width:12px;height:12px;border-radius:50%;display:inline-block}.mleg button.mco{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:14px;min-height:0;background:transparent;border:1px solid transparent}.mleg button.mco:hover{border-color:var(--line)}.mleg button.mco[aria-pressed="true"]{border-color:currentColor;background:color-mix(in srgb,currentColor 7%,transparent);font-weight:600}.mleg select{font-size:14px;padding:3px 6px;min-height:0;width:auto}.mfocus{font-size:14px;margin-top:8px}.linkish{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
-.mfig{min-height:300px}.mfig svg .pt{cursor:pointer}
+.mfig{min-height:300px}.mfig svg .pt{cursor:pointer}.mfig svg{cursor:grab}.mfig svg.drag{cursor:grabbing}.mzb{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:4px;z-index:2}.mzb button{width:36px;height:36px;min-height:0;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1 inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}.mzb button[hidden]{display:none}
 /* realignment lab: conference bins of team marbles */
 .rlb{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
 .stb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap;border:1px solid currentColor}
@@ -366,8 +366,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
 <div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div id="hMapTopCW"><label>Coaches</label><div class="seg" id="hMapTopC"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div><label>Opponents</label><div class="seg" id="hMapTop"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div class="mleg" id="hMapLeg"></div></div><p class="note mfocus" id="hMapFocus" hidden></p><p class="note mfocus" id="hMapTopNote" hidden></p>
 <div class="maps" style="margin-top:12px">
-  <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series.</p></div>
-  <div class="card"><h2>Where they’ve played</h2><div class="fig mfig" id="hMapVen"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium.</p></div>
+  <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
+  <div class="card"><h2>Where they’ve played</h2><div class="fig mfig" id="hMapVen"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
 </div>
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><h2 style="margin:0">Every opponent</h2><p class="note" id="hOppCount" style="margin:0"></p></div><div style="flex:0 1 280px"><label for="hSearch">Find an opponent</label><input id="hSearch" class="search" type="search" placeholder="e.g. Auburn"></div></div>
 <div class="scroll" style="margin-top:10px;max-height:520px;overflow-y:auto"><table id="hOpps"></table></div></div>
@@ -1627,6 +1627,33 @@ $('hMapTopNote').addEventListener('click',e=>{const b=e.target.closest('button[d
 $('hMapBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hMapBy=b.dataset.v;try{localStorage.setItem('cfbmapby',hMapBy)}catch(e){}if(HI&&hTeam)renderTeam()});
 let hMapTopC=(()=>{try{return +localStorage.getItem('cfbmaptopc')||0}catch(e){return 0}})();
 let hMapCo=null,mapLast=null,hMapTop=(()=>{try{return +localStorage.getItem('cfbmaptop')||0}catch(e){return 0}})();   /* a head coach picked in the map legend: the maps show only their games */
+/* zoom and pan for the two maps: wheel, pinch, double-click, + and − buttons, drag to move. Dots shrink as you zoom so close ones separate. */
+function mzApply(fig){const s=fig.querySelector('svg'),g=s.querySelector('.zm'),z=fig._z;if(!g)return;
+  g.setAttribute('transform',`translate(${z.x},${z.y}) scale(${z.k})`);const f=Math.pow(z.k,-.8);
+  for(const c of g.querySelectorAll('circle.pt'))c.setAttribute('r',c.dataset.r*f);
+  const h=g.querySelector('.home');if(h)h.setAttribute('transform',`translate(${h.dataset.x},${h.dataset.y}) scale(${1.5*f})`);
+  s.style.touchAction=z.k>1?'none':'';fig.querySelector('[data-mz="0"]').hidden=z.k<=1;fig.querySelector('[data-mz="-1"]').disabled=z.k<=1}
+function mzTo(fig,k,sx,sy){const s=fig.querySelector('svg'),W=s.clientWidth,H=s.clientHeight,z=fig._z;k=Math.max(1,Math.min(20,k));
+  const x=sx-(sx-z.x)*k/z.k,y=sy-(sy-z.y)*k/z.k;z.k=k;z.x=Math.min(0,Math.max(W-W*k,x));z.y=Math.min(0,Math.max(H-H*k,y));mzApply(fig)}
+function mzInit(fig){if(fig._mz)return;fig._mz=1;fig._z={k:1,x:0,y:0};const s=fig.querySelector('svg'),tp=fig.querySelector('.tip');
+  fig.insertAdjacentHTML('beforeend','<div class="mzb"><button type="button" data-mz="1" aria-label="Zoom in">+</button><button type="button" data-mz="-1" aria-label="Zoom out">−</button><button type="button" data-mz="0" aria-label="Reset zoom" title="Reset zoom" hidden>⟲</button></div>');
+  fig.querySelector('.mzb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.mz,W=s.clientWidth,H=s.clientHeight;
+    if(!d){fig._z={k:1,x:0,y:0};mzApply(fig)}else mzTo(fig,fig._z.k*(d>0?2:.5),W/2,H/2)});
+  const loc=e=>{const b=s.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  s.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=loc(e);mzTo(fig,fig._z.k*Math.exp(-e.deltaY*(e.deltaMode?.05:.0025)),x,y)},{passive:false});
+  s.addEventListener('dblclick',e=>{e.preventDefault();const [x,y]=loc(e);mzTo(fig,fig._z.k*(e.shiftKey?.5:2),x,y)});
+  const P=new Map();let st=null,moved=false;
+  s.addEventListener('pointerdown',e=>{P.set(e.pointerId,loc(e));moved=false;
+    if(P.size===1){const z=fig._z;st={p:loc(e),x:z.x,y:z.y}}
+    else if(P.size===2){const [a,b]=[...P.values()];st={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:fig._z.k}}});
+  s.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!st)return;P.set(e.pointerId,loc(e));const z=fig._z;
+    if(P.size===2&&st.d){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true;tp.hidden=true;mzTo(fig,st.k*d/st.d,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+    if(P.size!==1||z.k<=1||!st.p)return;const [x,y]=loc(e),dx=x-st.p[0],dy=y-st.p[1];
+    if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;s.classList.add('drag');try{s.setPointerCapture(e.pointerId)}catch(_){}}
+    tp.hidden=true;const W=s.clientWidth,H=s.clientHeight;z.x=Math.min(0,Math.max(W-W*z.k,st.x+dx));z.y=Math.min(0,Math.max(H-H*z.k,st.y+dy));mzApply(fig)});
+  const end=e=>{P.delete(e.pointerId);s.classList.remove('drag');if(P.size===1){const z=fig._z;st={p:[...P.values()][0],x:z.x,y:z.y}}else if(!P.size)st=null};
+  s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
+  s.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
 function drawMaps(G,byOpp,c){
   mapLast=[G,byOpp,c];
   const id=hTeam,t=HI.teams[id];
@@ -1660,7 +1687,7 @@ function drawMaps(G,byOpp,c){
     const fig=$(kind==='opp'?'hMapOpp':'hMapVen'),s=fig.querySelector('svg'),tp=fig.querySelector('.tip');
     const W=s.clientWidth,H=s.clientHeight;if(!W)continue;
     const proj=d3.geoAlbersUsa().fitExtent([[6,6],[W-6,H-6]],hGeo.nation),path=d3.geoPath(proj);
-    let o=`<path d="${path(hGeo.nation)}" fill="currentColor" opacity=".06"/><path d="${path(hGeo.states)}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width=".7"/>`;
+    let o=`<path d="${path(hGeo.nation)}" fill="currentColor" opacity=".06"/><path d="${path(hGeo.states)}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width=".7" vector-effect="non-scaling-stroke"/>`;
     const pts=[],abroad=[];let unknown=0;
     const P=v=>v&&v[3]!=null?proj([v[4],v[3]]):null;
     const hv=t[3]!=null?HI.venues[t[3]]:null,hp=P(hv);
@@ -1668,7 +1695,7 @@ function drawMaps(G,byOpp,c){
       for(const [oid,a] of Object.entries(byOpp)){const ov=HI.teams[oid]?.[3],v=ov!=null?HI.venues[ov]:null;const r=wl(a);
         const xy=P(v);if(!xy){abroad.push(hName(oid));continue}
         pts.push({xy,n:a.length,pct:r.pct,key:oid,col:coachCol(a),html:`${hLogo(oid,20)}<b>${esc(hName(oid))}</b><br>${esc([v[1],v[2]].filter(Boolean).join(', '))}<br>${r.txt} in ${a.length} game${a.length>1?'s':''}${byCoachTxt(a)}`})}
-      if(hp)for(const p of pts)o+=`<line x1="${hp[0]}" y1="${hp[1]}" x2="${p.xy[0]}" y2="${p.xy[1]}" stroke="${c}" stroke-opacity="${pts.length>120?.06:.13}"/>`;
+      if(hp)for(const p of pts)o+=`<line x1="${hp[0]}" y1="${hp[1]}" x2="${p.xy[0]}" y2="${p.xy[1]}" stroke="${c}" stroke-opacity="${pts.length>120?.06:.13}" vector-effect="non-scaling-stroke"/>`;
     }else{
       let byV={};if(topV)byV=Object.fromEntries(topV);else for(const x of GV){if(x.v==null){unknown++;continue}(byV[hVA(x.v)]??=[]).push(x)}
       for(const [vi,a] of Object.entries(byV)){const v=HI.venues[vi];const r=wl(a),est=a.filter(x=>x.est).length;const xy=P(v);
@@ -1678,9 +1705,9 @@ function drawMaps(G,byOpp,c){
     }
     const mix=d3.interpolateRgb(getComputedStyle(document.body).color,coCol||c),big=Math.max(1,...pts.map(p=>p.n)),rad=n=>3+13*Math.sqrt(n/big);
     pts.sort((x,y)=>y.n-x.n);
-    for(const [i,p] of pts.entries())o+=`<circle class="pt" data-i="${i}" cx="${p.xy[0]}" cy="${p.xy[1]}" r="${rad(p.n)}" fill="${hMapBy==='coach'&&!hMapCo?p.col:mix(.15+.85*p.pct)}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.2"/>`;
-    if(hp)o+=`<g transform="translate(${hp[0]},${hp[1]}) scale(1.5)"><use href="#i-star" fill="${c}" stroke="var(--card)" stroke-width="1.2"/></g>`;
-    s.innerHTML=o;
+    for(const [i,p] of pts.entries())o+=`<circle class="pt" data-i="${i}" cx="${p.xy[0]}" cy="${p.xy[1]}" r="${rad(p.n)}" data-r="${rad(p.n)}" fill="${hMapBy==='coach'&&!hMapCo?p.col:mix(.15+.85*p.pct)}" fill-opacity=".85" stroke="var(--card)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+    if(hp)o+=`<g class="home" data-x="${hp[0]}" data-y="${hp[1]}" transform="translate(${hp[0]},${hp[1]}) scale(1.5)"><use href="#i-star" fill="${c}" stroke="var(--card)" stroke-width="1.2"/></g>`;
+    s.innerHTML=`<g class="zm">${o}</g>`;mzInit(fig);{const k=hTeam+'|'+W+'x'+H;if(fig._zk!==k){fig._zk=k;fig._z={k:1,x:0,y:0}}}mzApply(fig);
     const notes=[];if(abroad.length)notes.push((kind==='opp'?'No location on file: ':'Outside the U.S. map: ')+abroad.join('; '));if(unknown)notes.push(`${unknown} neutral-site game${unknown>1?'s':''} with no stadium recorded.`);
     fig.nextElementSibling.textContent=notes.join(' ');
     s.onpointermove=s.onpointerdown=e=>{const el=e.target.closest('.pt');if(!el){tp.hidden=true;return}const p=pts[+el.dataset.i],b=fig.getBoundingClientRect();tipAt(fig,tp,e.clientX-b.left,e.clientY-b.top,p.html)};
