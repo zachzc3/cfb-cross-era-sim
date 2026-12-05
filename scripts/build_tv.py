@@ -7,7 +7,7 @@ in the row's text, word by word, where a word may be shortened ("WASH ST", "Ga."
 ("FSU", "UCF", "UGA", "ND"), plus a few nicknames below. The game whose names cover the most of the text wins; a tie
 between games is skipped. A game listed twice keeps the larger figure, and a weekly chart's row over a season top-25 chart's.
 Writes tv.json: {"rows": [[season, day, home id, away id, viewers in thousands, network, hour ET or null, usual, 1 if a bowl or playoff game], ...]}, where
-usual is the median audience of that season's games on the same network in the same window (below), or null.
+usual is the median audience of that season's games between other teams on the same network in the same window (below), or null.
 With --ratings, also "rat": [[season, day, home id, away id, rating, network, hour ET or null, 1 if an overnight, households
 (thousands) or null, 1 if a bowl or playoff game], ...]: Nielsen ratings from before viewer counts were published, matched the same way
 (a final rating over an overnight; a row whose date may be off is tried against the whole season, when only one game fits).
@@ -153,8 +153,10 @@ def netname(s):
 
 rows = sorted([G[gi][0], G[gi][1], G[gi][2], G[gi][3], r['v'], netname(r['net']), round(r['h'], 2) if r['h'] is not None else None, gi]
               for gi, r in found.items())
-# the usual audience for the game's slot: the median of that season's games on the same network in the same window
-# (Saturday noon / afternoon / night, a weeknight, or the postseason), with 5+ games; else the network's season median
+# the usual audience for the game's slot: the median of that season's other games on the same network in the same window
+# (Saturday noon / afternoon / night, a weeknight, or the postseason), with 5+ games; else the network's season median.
+# "Other" means involving neither team: otherwise a team that fills its network's slot (Notre Dame on NBC, where every
+# regular-season game before 2023 is its own) is measured against itself, and lands near 1x whatever it draws.
 def slot(x):
     g = G[x[7]]
     if g[7]: return 'post'
@@ -166,10 +168,11 @@ def slot(x):
 from statistics import median
 pool = defaultdict(list)
 for x in rows:
-    x.append(1 if G[x[7]][7] else 0); x[7] = slot(x); pool[(x[0], x[5], x[7])].append(x[4]); pool[(x[0], x[5])].append(x[4])
+    x.append(1 if G[x[7]][7] else 0); x[7] = slot(x); e = (x[4], x[2], x[3]); pool[(x[0], x[5], x[7])].append(e); pool[(x[0], x[5])].append(e)
 for x in rows:
-    p = pool[(x[0], x[5], x[7])]
-    if len(p) < 5 or x[7] == 'unk': p = pool[(x[0], x[5])]
+    oth = lambda k: [v for v, h, a in pool[k] if not {h, a} & {x[2], x[3]}]
+    p = oth((x[0], x[5], x[7]))
+    if len(p) < 5 or x[7] == 'unk': p = oth((x[0], x[5]))
     x[7] = round(median(p)) if len(p) >= 5 else None
 from collections import Counter
 print(len(R), 'rows;', len(found), 'games matched;', len(miss), 'no game found;', len(amb), 'ambiguous (skipped)')
