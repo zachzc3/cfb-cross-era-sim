@@ -65,7 +65,13 @@ python scripts/fetch_winsi_games.py history.json ratings.json seasonsx.json wiki
 python scripts/build_winsi_games.py history.json ratings.json seasonsx.json wikiadj.json extragames.json winsigames   # after build_wiki_games.py
 python scripts/apply_wiki_records.py history.json ratings.json seasonsx.json wikiadj.json extragames.json articles_all.jsonl   # last
 python scripts/build_venue_alias.py history.json scripts/venue_renames.json venuealias.json
+python scripts/prep_smw_images.py smw/img smw/prep            # TV audiences: 2021 on are chart images
+Get-ChildItem smw/prep/*.png | % { powershell -File scripts/ocr_image.ps1 -Path $_.FullName -Out "smw/ocr/$($_.BaseName).txt" }   # Windows' built-in OCR
+python scripts/extract_smw.py smw smw/ocr smw_rows.json
+python scripts/build_tv.py . smw_rows.json
 ```
+
+TV audiences (`tv.json`) are Nielsen's estimates as [Sports Media Watch](https://www.sportsmediawatch.com/college-football-tv-ratings/) published them for 2012 through 2025: `smw/<season>.html` is its season page (2012 is its [season wrap post](https://www.sportsmediawatch.com/2012/12/college-football-wrap-tv-ratings-for-almost-every-game-this-season/)), and `smw/img` the weekly chart images on the 2021–2025 pages, downloaded one at a time. 2012–2020 are HTML tables; the charts are read with OCR after keeping only their white text, which reads about 95% of rows. `build_tv.py` matches each row to the game played that day (or a day either side) whose two teams' names both appear in the row, allowing short forms ("WASH ST", "Ga. Tech") and initials ("FSU", "UGA"); 4,863 of 5,301 rows match. Most of the rest are studio shows, FCS and Ivy games, rows covering two regional games, and OCR misreads, which are left out rather than guessed. Each game also gets the median audience for its season, network and window (Saturday noon, afternoon or night, weeknight, or postseason), so the page can show how a game did against what that slot usually draws.
 
 After changing any `.json` data file, bump `DATA_V` near the top of `index.html`: the page asks for `file.json?v=DATA_V`, so browsers load the new data instead of a cached copy.
 
