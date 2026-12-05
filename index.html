@@ -326,6 +326,17 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   </div>
 </div>
 
+<section style="margin-top:34px" class="card" id="twCard" hidden>
+  <h2 id="twH" style="margin:0 0 8px">Team twins</h2>
+  <div class="mapctl" style="margin:0 0 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+    <div><label>Find twins for</label><div class="seg" id="twSide"><button data-v="A">Team A</button><button data-v="B">Team B</button></div></div>
+    <div><label>Look in</label><div class="seg" id="twEra"><button data-v="far">Other eras (15+ years away)</button><button data-v="any">Any season</button></div></div>
+    <div><label>Chart</label><div class="seg" id="twZoom"><button data-v="close">Close up</button><button data-v="all">Every season</button></div></div><label class="pchk" style="margin:0 0 6px"><input type="checkbox" id="twOther" checked> Other programs only</label></div>
+  <p class="note" id="twNote" style="margin:0 0 8px"></p>
+  <div class="fig" id="twFig" style="min-height:0;position:relative"><canvas id="twCv" style="display:block;width:100%;height:360px" role="img" aria-label="Every team-season by offense and defense, with the picked team and its twins marked"></canvas><div class="tip" id="twTip" hidden></div></div>
+  <div class="scroll" style="margin-top:10px"><table class="leg" id="twTbl"></table></div>
+</section>
+
 <section style="margin-top:34px" class="card">
   <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Best team-seasons</h2><div><label for="bestEra">Seasons</label><select id="bestEra" style="width:auto"><option value="1869-2026">All-time</option><option value="2000-2026">2000–2026</option><option value="1970-1999">1970–1999</option><option value="1940-1969">1940–1969</option><option value="1869-1939">Before 1940</option></select></div></div>
   <p class="note" style="margin:0 0 10px">By net points rating. Tap a row to put it in a slot.</p>
@@ -798,6 +809,56 @@ function project(A,B){
   const total=ptsA+ptsB;
   return {spread,total,sP,sE};
 }
+/* team twins: the team-seasons most like the picked one. Every rating is relative to its own season, so seasons compare
+   across eras. Distance uses offense and defense ratings, season-end Elo and win %, each scaled by its spread over all
+   seasons (weights 1, 1, .8, .6); match = e^(−distance²/2). */
+let twSt=(()=>{try{return JSON.parse(localStorage.getItem('cfbtwin'))||{side:'A',era:'far',other:true}}catch(e){return {side:'A',era:'far',other:true}}})(),twZ=null,twPts=[],twKey='';
+const twWp=r=>{const g=r.w+r.l+(r.t||0);return g?(r.w+(r.t||0)/2)/g:.5};
+function twFind(T){
+  if(!twZ){const f=[r=>r.o,r=>r.d,r=>r.e,twWp],R=D.rows;twZ=f.map(fn=>{const v=R.map(fn).filter(x=>x!=null&&isFinite(x)),m=v.reduce((a,b)=>a+b,0)/v.length;return {fn,m,s:Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)||1}})}
+  const W=[1,1,.8,.6],tv=twZ.map(z=>z.fn(T));
+  return D.rows.filter(r=>!(r.id===T.id&&r.y===T.y)&&(twSt.era==='any'||Math.abs(r.y-T.y)>=15)&&(!twSt.other||r.id!==T.id)&&r.e!=null)
+    .map(r=>{let d2=0;twZ.forEach((z,i)=>{d2+=W[i]*((z.fn(r)-tv[i])/z.s)**2});return {r,d:Math.sqrt(d2)}}).sort((a,b)=>a.d-b.d).slice(0,10)}
+function twLogo(r,sz=22){return BLOGO.has(String(r.id))?`<img src="logos/${esc(r.id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:middle;margin-right:6px">`:`<span style="display:inline-block;width:${sz*.7}px;height:${sz*.7}px;border-radius:50%;background:#${r.c||'888'};vertical-align:middle;margin-right:6px"></span>`}
+function renderTwins(){
+  if(!last||!D)return;$('twCard').hidden=false;
+  for(const b of $('twSide').children)b.setAttribute('aria-pressed',b.dataset.v===twSt.side);for(const b of $('twEra').children)b.setAttribute('aria-pressed',b.dataset.v===twSt.era);for(const b of $('twZoom').children)b.setAttribute('aria-pressed',b.dataset.v===(twSt.zoom||'close'));$('twOther').checked=!!twSt.other;
+  const T=twSt.side==='B'?last.B:last.A,other=twSt.side==='B'?'A':'B',L=twFind(T),wp=r=>(twWp(r)*100).toFixed(0)+'%';
+  $('twH').textContent=`Team twins: the seasons most like ${T.y} ${T.n}`;
+  $('twNote').innerHTML=`Every rating is measured against its own season, so a 1920s team and a 2020s team can be twins. Twins are matched on offense and defense (points per game better than an average top-division team that year), season-end Elo and win %. The chart puts every team-season since 1869 by offense (across) and defense (up): <b>${esc(T.y+' '+T.n)}</b> is the big dot, its twins the numbered ones. “Play them” puts a twin in slot ${other} and simulates the game.`;
+  $('twTbl').innerHTML=`<thead><tr><th>#</th><th>Twin</th><th>Coach</th><th class="n">Record</th><th class="n">Offense</th><th class="n">Defense</th><th class="n">Net</th><th class="n">Elo</th><th>Match</th><th></th></tr></thead><tbody>`+
+    `<tr style="background:color-mix(in srgb,currentColor 6%,transparent)"><td></td><td style="white-space:nowrap">${twLogo(T)}<b>${T.y} ${esc(T.n)}</b></td><td>${esc(coachOf(T)||'')}</td><td class="n">${esc(recTxt(T))}</td><td class="n">${fmt(T.o)}</td><td class="n">${fmt(T.d)}</td><td class="n">${fmt(T.net)}</td><td class="n">${T.e}</td><td><small style="display:inline;opacity:.7">the original</small></td><td></td></tr>`+
+    L.map(({r,d},i)=>{const m=Math.exp(-d*d/2)*100;return `<tr data-i="${i}"><td>${i+1}</td><td style="white-space:nowrap">${twLogo(r)}${r.y} ${esc(r.n)}</td><td>${esc(coachOf(r)||'')}</td><td class="n">${esc(recTxt(r))}</td><td class="n">${fmt(r.o)}</td><td class="n">${fmt(r.d)}</td><td class="n">${fmt(r.net)}</td><td class="n">${r.e}</td><td style="min-width:120px"><span style="display:inline-block;width:70px;height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 12%,transparent);vertical-align:middle;margin-right:6px"><i style="display:block;height:100%;width:${m.toFixed(0)}%;border-radius:4px;background:var(--${twSt.side==='B'?'b':'a'})"></i></span><b>${m.toFixed(0)}%</b></td><td><button data-play="${i}">Play them</button></td></tr>`}).join('')+'</tbody>';
+  twDraw(T,L)}
+function twDraw(T,L){
+  const cv=$('twCv'),W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const R=D.rows,pl=44,pr=12,pt=12,pb=34,xs=R.map(r=>r.o),ys=R.map(r=>r.d);
+  const q=(a,p)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};let x0=Math.min(q(xs,.002),T.o)-1,x1=Math.max(q(xs,.998),T.o)+1,y0=Math.min(q(ys,.002),T.d)-1,y1=Math.max(q(ys,.998),T.d)+1;
+  if((twSt.zoom||'close')==='close'){const P=[T,...L.map(x=>x.r)],ox=P.map(r=>r.o),oy=P.map(r=>r.d),sp=Math.max(Math.max(...ox)-Math.min(...ox),Math.max(...oy)-Math.min(...oy),2)*.6+1.2;
+    const cx=(Math.max(...ox)+Math.min(...ox))/2,cy=(Math.max(...oy)+Math.min(...oy))/2,asp=(W-pl-pr)/(H-pt-pb);x0=cx-sp*asp;x1=cx+sp*asp;y0=cy-sp;y1=cy+sp}
+  const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb),ink=getComputedStyle(cv).color;
+  g.clearRect(0,0,W,H);g.strokeStyle=ink;g.globalAlpha=.25;g.lineWidth=1;g.beginPath();g.moveTo(X(0),pt);g.lineTo(X(0),H-pb);g.moveTo(pl,Y(0));g.lineTo(W-pr,Y(0));g.stroke();
+  g.globalAlpha=.7;g.fillStyle=ink;g.font='11px Barlow, system-ui, sans-serif';g.textAlign='center';
+  const stp=x1-x0>20?5:x1-x0>8?2:1;for(let v=Math.ceil(x0/stp)*stp;v<=x1;v+=stp)g.fillText(v>0?'+'+v:v,X(v),H-pb+14);g.fillText('Offense: points a game better than average →',(pl+W-pr)/2,H-4);
+  g.textAlign='right';const sty=y1-y0>20?5:y1-y0>8?2:1;for(let v=Math.ceil(y0/sty)*sty;v<=y1;v+=sty)g.fillText(v>0?'+'+v:v,pl-6,Y(v)+4);
+  g.save();g.translate(12,(pt+H-pb)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('Defense →',0,0);g.restore();
+  g.save();g.beginPath();g.rect(pl,pt,W-pl-pr,H-pt-pb);g.clip();const close=(twSt.zoom||'close')==='close';g.globalAlpha=close?.3:.13;for(const r of R){g.beginPath();g.arc(X(r.o),Y(r.d),close?2.6:1.6,0,7);g.fill()}g.restore();
+  g.globalAlpha=1;const ca=getComputedStyle(document.documentElement).getPropertyValue(twSt.side==='B'?'--b':'--a').trim()||'#c33';
+  twPts=[];L.forEach(({r},i)=>{const x=X(r.o),y=Y(r.d);g.beginPath();g.arc(x,y,9,0,7);g.fillStyle='#'+(r.c||'888');g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='bold 10px Barlow, system-ui, sans-serif';g.textAlign='center';g.fillText(i+1,x,y+3.5);twPts.push({x,y,r,i})});
+  const tx=X(T.o),ty=Y(T.d);g.beginPath();g.arc(tx,ty,13,0,7);g.fillStyle=ca;g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();twPts.push({x:tx,y:ty,r:T,i:-1});
+  g.font='bold 12px Barlow, system-ui, sans-serif';g.textAlign='center';const lab=`${T.y} ${T.n}`,ly=ty+30>H-pb?ty-20:ty+30;g.lineWidth=4;g.strokeStyle=getComputedStyle($('twCard')).backgroundColor||'#fff';g.strokeText(lab,tx,ly);g.fillStyle=ink;g.fillText(lab,tx,ly)}
+$('twCv').addEventListener('pointermove',ev=>{const b=$('twCv').getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;let best=null,bd=196;for(const p of twPts){const dd=(p.x-mx)**2+(p.y-my)**2;if(dd<bd){bd=dd;best=p}}
+  if(!best){$('twTip').hidden=true;return}const r=best.r;tipAt($('twFig'),$('twTip'),mx,my,`${twLogo(r,18)}<b>${r.y} ${esc(r.n)}</b>${best.i>=0?` · twin #${best.i+1}`:''}<br>${esc(recTxt(r))}${coachOf(r)?' · '+esc(coachOf(r)):''}<br>Offense ${fmt(r.o)} · Defense ${fmt(r.d)} · Elo ${r.e}`)});
+$('twCv').addEventListener('pointerleave',()=>{$('twTip').hidden=true});
+$('twCv').addEventListener('click',ev=>{const b=$('twCv').getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;const p=twPts.find(p=>p.i>=0&&(p.x-mx)**2+(p.y-my)**2<120);if(p)twPlay(p.r)});
+function twPlay(r){const o=twSt.side==='B'?'A':'B';setSide(o,r.id,String(r.y));save();simulate();$('board').scrollIntoView({behavior:'smooth',block:'start'})}
+$('twTbl').addEventListener('click',e=>{const b=e.target.closest('button[data-play]');if(!b)return;const T=twSt.side==='B'?last.B:last.A;const L=twFind(T);twPlay(L[+b.dataset.play].r)});
+const twSave=()=>{try{localStorage.setItem('cfbtwin',JSON.stringify(twSt))}catch(e){}};
+$('twSide').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;twSt.side=b.dataset.v;twSave();renderTwins()});
+$('twEra').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;twSt.era=b.dataset.v;twSave();renderTwins()});
+$('twZoom').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;twSt.zoom=b.dataset.v;twSave();renderTwins()});
+$('twOther').addEventListener('change',()=>{twSt.other=$('twOther').checked;twSave();renderTwins()});
+window.addEventListener('resize',()=>{if(last&&!$('twCard').hidden&&twPts.length)renderTwins()});
 function simulate(){
   const A=get('A'),B=get('B');const pr=project(A,B);const N=10000,sd=M.sd;
   let wA=0,blowA=0,blowB=0,ot=0;const ms=new Int16Array(N),sa=[],sb=[];
@@ -812,7 +873,7 @@ function simulate(){
   render();
 }
 function render(){
-  const {A,B,pr,wA,ms}=last;
+  const {A,B,pr,wA,ms}=last;setTimeout(renderTwins,0);
   const [cA,cB]=colorsFor(A,B);last.cA=cA;last.cB=cB;document.documentElement.style.setProperty('--a',cA);document.documentElement.style.setProperty('--b',cB);
   $('board').hidden=false;$('detail').hidden=false;$('status').hidden=true;
   $('lgA').style.visibility='';$('lgB').style.visibility='';$('lgA').src='logos/'+encodeURIComponent(A.id)+'.png';$('lgB').src='logos/'+encodeURIComponent(B.id)+'.png';$('yrA').textContent=A.y;$('nmA').innerHTML=esc(A.n)+trophy(A.id,A.y,22);$('recA').textContent=`${recTxt(A)} · #${A.rk} of ${A.of} that year${apTxt(A)}${cpTxt(A)}`;
