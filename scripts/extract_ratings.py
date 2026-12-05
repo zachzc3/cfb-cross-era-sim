@@ -9,6 +9,8 @@ Usage: python extract_ratings.py <ratings_dir> <out.json>
   smw_rose.html        sportsmediawatch.com/2011/01/rose-bowl-numbers-game/ (every Rose Bowl since 1985)
   smw_orange.html      sportsmediawatch.com/2011/01/orange-bowl-numbers-game/ (every Orange Bowl since 1985)
   smw_fiesta.html      sportsmediawatch.com/2011/01/fiesta-bowl-numbers-game/ (every Fiesta Bowl since 1985)
+  smw_sugar.html       sportsmediawatch.com/2011/01/sugar-bowl-numbers-game/ (every Sugar Bowl since 1985)
+  smw_bowls_2009.html, smw_bowls_2010.html  every bowl of those seasons (see smw_bowl_seasons.py)
 plus scripts/tv_ratings_extra.json, entered by hand: Notre Dame's 2004 network games (its Jan. 2005 release) and the
 opening-weekend overnights in SMW's chart and its 2016 Notre Dame-Texas post, games quoted by ESPN (2012), CBS (2019), the
 LA Times (1991), SBJ (2008, 2009) and the NFF's 2009 review, and the Rose, Fiesta, Orange, Sugar and Cotton Bowl ratings for
@@ -82,7 +84,7 @@ for f in sorted(os.listdir(rdir)):
                     'hh': int(r[6].replace(',', '')), 'net': r[2], 'h': 20 if r[0].startswith('Primetime') else None, 'src': 'sbj'})
 
 # SMW's bowl lists: Season | Date ("Thu., 1/1/04") | [Bowl] | Game ("USC 28, MICH 14") | Net | Rating | Viewers (000)
-for f in ('smw_title_games.html', 'smw_rose.html', 'smw_orange.html', 'smw_fiesta.html'):
+for f in ('smw_title_games.html', 'smw_rose.html', 'smw_orange.html', 'smw_fiesta.html', 'smw_sugar.html'):
     p = os.path.join(rdir, f)
     if not os.path.exists(p): continue
     pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())
@@ -98,6 +100,15 @@ for f in ('smw_title_games.html', 'smw_rose.html', 'smw_orange.html', 'smw_fiest
         if f == 'smw_orange.html' and (yy, mo) == (1993, 1) and rest[1] == '4.0': continue
         out.append({'y': yy - 1 if mo < 7 else yy, 'd': f'{mo:02d}-{da:02d}', 't': re.sub(r'\d+|[,*]', ' ', gc).strip(), 'rt': float(rest[1]),
                     'ov': 0, 'hh': None, 'net': rest[0], 'h': None, 'src': f[:-5]})
+# SMW's whole-bowl-season lists
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('smw_bowl_seasons', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'smw_bowl_seasons.py'))
+SBS = _iu.module_from_spec(_sp); _sp.loader.exec_module(SBS)
+for yr in (2009, 2010):
+    p = os.path.join(rdir, f'smw_bowls_{yr}.html')
+    if os.path.exists(p):
+        out += [{'y': yr, 'd': r['d'], 't': r['t'], 'rt': r['rt'], 'ov': 0, 'hh': None, 'net': r['net'], 'h': None, 'src': f'smw_bowls_{yr}'}
+                for r in SBS.bowl_season(p, yr) if r['rt']]
 for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tv_ratings_extra.json'), encoding='utf8')):
     out.append(r)
 json.dump(out, open(outp, 'w', encoding='utf8'), indent=0)

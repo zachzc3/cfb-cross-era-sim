@@ -129,6 +129,15 @@ for f in ('2009.html', '2010_abc.html', '2011_abc.html', 'big12_title.html', 'or
         out.append({'y': cur[0], 'd': cur[1], 't': re.sub(r'\s+', ' ', t).strip(), 'v': v, 'net': net, 'h': h, 'src': 'old/' + f})
 # The College Football Playoff's own viewership tables (collegefootballplayoff.com/sports/2021/9/7/tv-viewership-history),
 # saved as <html_dir>/more/cfp_viewership.html: every CFP game, through the 2025 season
+# SMW's whole-bowl-season lists (smw_bowl_seasons.py), saved as <html_dir>/old/bowls_2009.html and bowls_2010.html:
+# 2010 is otherwise only ABC's games
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('smw_bowl_seasons', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'smw_bowl_seasons.py'))
+SBS = _iu.module_from_spec(_sp); _sp.loader.exec_module(SBS)
+for yr in (2009, 2010):
+    p = os.path.join(hdir, 'old', f'bowls_{yr}.html')
+    if os.path.exists(p):
+        out += [dict(r, v=round(r['v']), h=None, src=f'smw_bowls_{yr}') for r in SBS.bowl_season(p, yr) if r['v']]
 p = os.path.join(hdir, 'more', 'cfp_viewership.html')
 if os.path.exists(p):
     pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())
