@@ -1065,7 +1065,7 @@ function loadTeam(){
       window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')])
     .then(([h,_r,us])=>{
       hGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
-      hIds=Object.keys(h.teams).filter(id=>h.teams[id][4]&&HI.byTeam[id]&&!neverTop(id)).sort((a,b)=>hName(a).localeCompare(hName(b)));
+      hIds=Object.keys(h.teams).filter(id=>h.teams[id][4]&&HI.byTeam[id]).sort((a,b)=>hName(a).localeCompare(hName(b)));
       let s=null;try{s=JSON.parse(localStorage.getItem('cfbteam2'))}catch(e){}
       hTeam=s&&hIds.includes(s.t)?s.t:'333';hFill(hDivOf(hTeam));
       if(s&&s.r&&!s.all){hRange=s.r;hAll=false}
@@ -1168,7 +1168,7 @@ function renderTeam(){
     lowNote=lw+ll+lt?` · plus ${lw}–${ll}${lt?'–'+lt:''} in a lower division, not counted`:'';
   G=G.filter(x=>!lowDiv(id,x.s));
   const XS=hXSum(id,hRange[0],hRange[1]),fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,addX=r=>{const w=r.w+XS.w,l=r.l+XS.l,t=r.t+XS.t;return {w,l,t,txt:`${w}–${l}${t?'–'+t:''}`,pct:(w+t/2)/Math.max(1,w+l+t)}},xNote=XS.g?` · ${XS.g} from season records`:'';
-  if(!G.length&&(XS.g||lowNote)){const all=addX(wl([]));$('hFacts').innerHTML=fact(XS.g?all.txt:'—',`Top division, ${yrs}${XS.g?` (${(all.pct*100).toFixed(1)}%)`:''}${xNote}${lowNote}`)+`<div style="grid-column:span 5"><b>—</b><span>${XS.g?`No games in our game data in ${yrs}: these seasons come from season records only, so there are no game details.`:`${esc(hName(id))} played in a lower division in ${yrs}, so these seasons don’t count toward its top-division record. The chart below shows them.`}</span></div>`;hRows=[];
+  if(!G.length&&(XS.g||lowNote)){const all=addX(wl([]));$('hFacts').innerHTML=fact(XS.g?all.txt:'—',`${neverTop(id)?'Never in the top division':'Top division'}, ${yrs}${XS.g?` (${(all.pct*100).toFixed(1)}%)`:''}${xNote}${lowNote}`)+`<div style="grid-column:span 5"><b>—</b><span>${XS.g?`No games in our game data in ${yrs}: these seasons come from season records only, so there are no game details.`:`${neverTop(id)?`${esc(hName(id))} has never played in the top division (today’s FBS): its only Division I seasons came in 1971–1981, before the I-A/I-AA split, so every season counts as lower division.`:`${esc(hName(id))} played in a lower division in ${yrs}, so these seasons don’t count toward its top-division record.`} The chart below shows them.`}</span></div>`;hRows=[];
     $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons(GA.concat(hNC(id)),c);drawAP(c);drawPts([],c);drawAtt([],c);drawMaps([],{},c);return}
   if(!G.length){$('hFacts').innerHTML=`<div style="grid-column:1/-1"><b>No games</b><span>${esc(hName(id))} has no top-division games in ${yrs}. Widen the years above.</span></div>`;hRows=[];
     $('hOpps').innerHTML='';$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawSeasons([],c);drawAP(c);drawPts([],c);drawAtt([],c);drawMaps([],{},c);return}
