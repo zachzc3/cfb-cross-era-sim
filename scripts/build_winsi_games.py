@@ -7,8 +7,9 @@ unless that leaves more new games than the record lacks; then it matches by date
 Winsipedia sometimes lists a game twice under two names, so new games with the same score within 3 days are kept once
 (unless one has Winsipedia's stand-in date for an unknown day, Nov 15 or Nov 30, and the opponents differ),
 and the copy comes off the season record (wikiadj.json), which counted it twice (Rutgers 1884: a pickup eleven, 16-14).
-Winsipedia's season records count the games it marks as exhibitions, so they are kept, except one that copies another
-game listed that day with the same score, which is a duplicate; so is a game listed again, same opponent and score, on a stand-in date. A season's new games are added only if, result by result, they are no more than the games its record lacks; otherwise
+Winsipedia's season records count the games it marks as exhibitions, so they are kept. Two games listed on the same day with
+the same score are one game listed twice under two names (Nebraska 1906: Hastings and Grand Island College, 56-0); so is
+a game listed again, same opponent and score, on a stand-in date. The copy comes off the season record, which counted both. A season's new games are added only if, result by result, they are no more than the games its record lacks; otherwise
 the season is left to the season records. Each game counts for the team whose page it came from, like the Wikipedia games.
 Rewrites extragames.json with the games added, wikiadj.json with any duplicates taken off, and "winsi": {id: [years filled from Winsipedia]}.
 """
@@ -29,6 +30,13 @@ def norm(n):
     n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower().replace('&', 'and')
     n = re.sub(r'\bst\b\.?', 'state', n); n = re.sub(r'\bsaint\b', 'state', n)
     return re.sub(r'[^a-z0-9]', '', n)
+def like(a, b):                                           # the same opponent, or one name inside the other (Jefferson (LA))
+    a, b = norm(a), norm(b)
+    return a == b or min(len(a), len(b)) >= 4 and (a in b or b in a)
+GENERIC = {'college', 'state', 'university', 'school', 'academy', 'institute', 'athletic', 'club', 'normal', 'military', 'indian',
+           'teachers', 'christian', 'southern', 'northern', 'eastern', 'western', 'central', 'north', 'south', 'east', 'west'}
+def words(n): return {x for x in re.findall(r'[a-z]+', unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()) if len(x) >= 5 and x not in GENERIC}
+TWICE = {('107', 1907)}                                   # Holy Cross did lose to Fordham 35-0 twice in 1907 (Wikipedia)
 NAMES = {}
 for k, v in XG['teams'].items(): NAMES.setdefault(norm(v), k)
 for k, v in T.items(): NAMES[norm(v[0])] = k             # our own teams win over Wikipedia's names
@@ -76,6 +84,20 @@ for i, y, s, _ in need:
     m = M.get((i, y))
     if not m: continue
     H0 = have[(i, y)]
+    # Winsipedia often lists one game twice under two names on the same day (Hastings and Grand Island College, Nebraska
+    # 1906; Ellington AFB and Ellington Field, Texas A&M 1945) and counts both: keep one, preferring a real game with a real date
+    # or lists one game twice against the same opponent on two dates (Louisiana Tech 16-0, Nov 23 and Dec 7, Arkansas 1901)
+    def same(x, w):
+        if (x['us'], x['them']) != (w['us'], w['them']): return False
+        if like(x['opp'], w['opp']): return (i, y) not in TWICE
+        if x['place'] and w['place'] and x['place'] != w['place']: return False
+        if abs(x['day'] - w['day']) <= 7 and words(x['opp']) & words(w['opp']): return True   # Tarleton State, John Tarleton College
+        return x['day'] == w['day'] and (not (x['ph'] or w['ph']) or bool(x['place']) and x['place'] == w['place'])
+    twin = defaultdict(int); keep = []
+    for w in sorted(W, key=lambda w: (w['ex'], w['ph'])):
+        if any(same(x, w) for x in keep): twin[w['r']] += 1
+        else: keep.append(w)
+    W = keep
     def pick(strict):                                     # strict: a stand-in date matches by score or opponent, not by date
         U = []; dup = defaultdict(int); used = set()
         def match(w):
@@ -84,8 +106,6 @@ for i, y, s, _ in need:
                     used.add(k); return True
             return False
         for w in sorted(W, key=lambda w: w['ph']):        # games with real dates claim their match first
-            if w['ex'] and any(x is not w and not x['ex'] and x['day'] == w['day'] and (x['us'], x['them']) == (w['us'], w['them']) for x in W):
-                dup[w['r']] += 1; continue                # an exhibition copying another game listed that day
             if match(w): continue
             if any((x['us'], x['them']) == (w['us'], w['them']) and (
                     abs(x['day'] - w['day']) <= 3 and (norm(x['opp']) == norm(w['opp']) or not (x['ph'] or w['ph']))
@@ -95,13 +115,13 @@ for i, y, s, _ in need:
         return U, [sum(1 for w in U if w['r'] == k) for k in 'WLT'], [dup[k] for k in 'WLT']
     U, c, dd = pick(True)
     if any(c[k] > m[k] for k in range(3)): U, c, dd = pick(False)   # the strict reading doesn't fit the record: match stand-in dates by date too
-    if not U: continue
     if any(c[k] > m[k] for k in range(3)): skipped.append((T[i][0], y, c, m)); continue
-    dd = [min(dd[k], m[k] - c[k]) for k in range(3)]     # a copy the record has room for is one it counted
+    dd = [min(dd[k] + twin[r], m[k] - c[k]) for k, r in enumerate('WLT')]   # a copy the record has room for is one it counted
     if sum(dd):                                           # the season records counted Winsipedia's duplicate too
         a = A.setdefault(i, {}).setdefault(str(y), [0, 0, 0])
         for k in range(3): a[k] -= dd[k]
         dups.append((T[i][0], y, dd))
+    if not U: continue
     part += [c[k] + dd[k] for k in range(3)] != m
     for w in U:
         o = opp_id(w['opp']); home = w['home'] or w['neut'] or not w['place']
