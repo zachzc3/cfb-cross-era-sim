@@ -263,7 +263,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261205n';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261205o';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1703,7 +1703,7 @@ function tvRank(a,b){const tb=$('hTvTbl');if(a==null){tb.innerHTML='';$('hTvRank
   const yrs=a===b?`${a}`:`${a}–${b}`;
   $('hTvRankSum').innerHTML=`${rows.length} FBS teams with ${minG}+ ${pw}games on record in ${yrs}, by average viewers a game.${rank.has(hTeam)?` ${esc(hName(hTeam))}: <b>#${rank.get(hTeam)}</b>.`:me?` ${esc(hName(hTeam))} has ${me.n} game${me.n===1?'':'s'} on record (under the ${minG} needed to be ranked).`:''} Tap a header to sort, a team to open it.`;
   const TH=(key,l,t)=>`<th data-k="${key}"${key==='name'?'':' class="num"'}><button type="button" title="${t}"${k===key?` aria-sort="${tvSt.asc?'ascending':'descending'}"`:''}>${l}${k===key?(tvSt.asc?' ▲':' ▼'):''}</button></th>`;
-  tb.innerHTML=`<thead><tr><th class="num">Rank</th>${TH('name','Team','Sort by name')}${TH('avg','Avg viewers','Average audience of the games on record')}${TH('med','Vs. usual','The median game’s audience over the usual for its network and window (games between other teams)')}${TH('n','Games','Games with a TV audience on record')}${TH('top',R?'Highest rated':'Most watched',R?'The team’s highest rating':'The team’s biggest audience')}</tr></thead><tbody>`+
+  tb.innerHTML=`<thead><tr><th class="num">Rank</th>${TH('name','Team','Sort by name')}${TH('avg','Avg viewers','Average audience of the games on record')}${TH('med','Vs. usual','The median game’s audience over the usual for its network and window (games between other teams)')}${TH('n','Games','Games with a TV audience on record')}${TH('top','Most watched','The team’s biggest audience')}</tr></thead><tbody>`+
     rows.map(t=>`<tr data-id="${esc(t.id)}"${t.id===hTeam?' class="me"':''}><td class="num">${rank.get(t.id)}</td><td>${hLogo(t.id,18)} ${esc(t.nm)}</td><td class="num"><b>${vfmt(t.avg)}</b></td><td class="num">${t.med?t.med.toFixed(2)+'×':'—'}</td><td class="num">${t.n}</td><td class="num">${vfmt(t.top[4])}<small>${t.top[0]} vs ${esc(hName(t.topO))}</small></td></tr>`).join('')+'</tbody>';
   const mine=tb.querySelector('tr.me');if(mine&&tb.parentElement.scrollTop===0){const p=tb.parentElement;p.scrollTop=Math.max(0,mine.offsetTop-p.clientHeight/2)}}
 $('hTvTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const key=th.dataset.k,cur=tvSt.by||'avg';if(cur===key)tvSt.asc=!tvSt.asc;else{tvSt.by=key;tvSt.asc=key==='name'}try{localStorage.setItem('cfbtv',JSON.stringify(tvSt))}catch(e){}
