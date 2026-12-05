@@ -1080,7 +1080,7 @@ function hSave(){try{localStorage.setItem('cfbteam2',JSON.stringify({t:hTeam,r:h
    shown but don't count toward its top-division record. Programs that were there earlier (Kansas State, Ohio State) keep
    every season up to 1978. From 1979 on, any season a program spent outside the top division (I-AA/FCS) is lower division
    too, so App State's 1982–2013 seasons don't count. The debut is a program's first season in ratings.json. */
-const LOW_CUT=1978,DEBUT={};
+const LOW_CUT=1978,DEBUT={'326':2012,'2534':2023};   /* Texas State and Sam Houston: a few 1920s seasons in our ratings, but small colleges until 2012 and 2023 */
 function debutOf(id){if(id in DEBUT)return DEBUT[id];const t=byTeam[id];if(!t)return 9999;let m=9999;for(const y in t.s)m=Math.min(m,+y);return DEBUT[id]=m}
 const lowDiv=(id,y)=>{const d=debutOf(id);if(d===9999)return false;if(d>LOW_CUT&&y<d)return true;
   /* after the 1978 split, a season outside the top division (App State 1982–2013, Marshall 1982–96) is lower division too */
