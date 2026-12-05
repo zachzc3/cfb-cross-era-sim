@@ -5,8 +5,14 @@ Usage: python extract_ratings.py <ratings_dir> <out.json>
   smw_2007.html        sportsmediawatch.com/2007/12/college-football-numbers-game/ (most national games of 2007)
   sbj_2005_12_02.html  sportsbusinessjournal.com/Daily/Issues/2005/12/02/Sports-Media/Final-Nielsen-Ratings-For-Weekend-Sports-Events/
   sbj_2005_12_09.html  the same table a week later (ESPN's games, with households in thousands)
+  smw_title_games.html sportsmediawatch.com/2011/01/national-championship-game-numbers-game/ (title games since 1985)
+  smw_rose.html        sportsmediawatch.com/2011/01/rose-bowl-numbers-game/ (every Rose Bowl since 1985)
+  smw_orange.html      sportsmediawatch.com/2011/01/orange-bowl-numbers-game/ (every Orange Bowl since 1985)
 plus scripts/tv_ratings_extra.json, entered by hand: Notre Dame's 2004 network games (its Jan. 2005 release) and the
-opening-weekend overnights in SMW's chart and its 2016 Notre Dame-Texas post.
+opening-weekend overnights in SMW's chart and its 2016 Notre Dame-Texas post, games quoted by ESPN (2012), CBS (2019), the
+LA Times (1991), SBJ (2008, 2009) and the NFF's 2009 review, and the Rose, Fiesta, Orange, Sugar and Cotton Bowl ratings for
+1985-2005 in Frechette, Roth and Unver's online appendix (Table 7; placed by stadium city, our games having no bowl names then).
+A row may carry rk, which source wins when two rate the same game (0 first; 1 by default).
 A row is {y: season, d: 'MM-DD', t: text naming the teams, rt: rating, ov: 1 if an overnight, hh: households (thousands)
 or None, net, h: hour ET or None, src, loose: 1 if the date may be off (then the whole season is searched)}.
 Cable ratings are national ratings (the share of all TV homes), not the larger coverage-area ones; regional windows are left out.
@@ -74,6 +80,23 @@ for f in sorted(os.listdir(rdir)):
         out.append({'y': yr, 'd': f'{int(m.group(1)):02d}-{int(m.group(2)):02d}', 't': teams(r[0]), 'rt': float(r[3]), 'ov': 0,
                     'hh': int(r[6].replace(',', '')), 'net': r[2], 'h': 20 if r[0].startswith('Primetime') else None, 'src': 'sbj'})
 
+# SMW's bowl lists: Season | Date ("Thu., 1/1/04") | [Bowl] | Game ("USC 28, MICH 14") | Net | Rating | Viewers (000)
+for f in ('smw_title_games.html', 'smw_rose.html', 'smw_orange.html'):
+    p = os.path.join(rdir, f)
+    if not os.path.exists(p): continue
+    pr = P(); pr.feed(open(p, encoding='utf8', errors='replace').read())
+    for r in pr.rows:
+        dc = next((c for c in r if re.fullmatch(r'[A-Z][a-z]{2}\.?,? (\d{1,2})/(\d{1,2})/(\d{2})', c)), None)
+        gc = next((c for c in r if re.fullmatch(r"[A-Z&'. ]+ \d+, [A-Z&'. ]+ \d+\*?", c)), None)
+        if not dc or not gc: continue
+        k = r.index(gc); rest = r[k + 1:]
+        if len(rest) < 2 or not re.fullmatch(r'\d+\.\d', rest[1]): continue
+        mo, da, yy = map(int, re.search(r'(\d{1,2})/(\d{1,2})/(\d{2})', dc).groups()); yy += 2000 if yy < 50 else 1900
+        # the 1992 season's Orange Bowl (Florida State-Nebraska) is listed at 4.0, from the same paper as the appendix below,
+        # under half any other Orange Bowl of the era: most likely a typo, so it's left out
+        if f == 'smw_orange.html' and (yy, mo) == (1993, 1) and rest[1] == '4.0': continue
+        out.append({'y': yy - 1 if mo < 7 else yy, 'd': f'{mo:02d}-{da:02d}', 't': re.sub(r'\d+|[,*]', ' ', gc).strip(), 'rt': float(rest[1]),
+                    'ov': 0, 'hh': None, 'net': rest[0], 'h': None, 'src': f[:-5]})
 for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tv_ratings_extra.json'), encoding='utf8')):
     out.append(r)
 json.dump(out, open(outp, 'w', encoding='utf8'), indent=0)

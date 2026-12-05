@@ -253,7 +253,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261205g';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261205h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -891,7 +891,7 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
   conf:['Conference power, 1869 to now','Rank the conferences in any span of seasons by their members’ Elo, national titles, AP top-10 finishes and record against everyone else, and build your own conference to see where it would stand.'],
   rs:['A season, played your way','Pick a season and play it with the conferences from your realignment lab. Every team gets a full schedule built from its real one, then the season is played out from Elo: standings, conference title games and a playoff. Play it once, or 2,000 times for everyone’s chances.'],
-  tv:['The most-watched games on TV','Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games in 2010 and 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for most national games of 2004–2007. Pick the seasons, games and network to compare.'],
+  tv:['The most-watched games on TV','Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games in 2010 and 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for the major bowls since 1985 and most national games of 2004–2007. Pick the seasons, games and network to compare.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
@@ -1604,10 +1604,12 @@ const tvLoad=()=>tvP||(tvP=fetch('tv.json').then(r=>r.ok?r.json():null).then(d=>
 let tvRM=null;
 function tvRatOf(g){if(!TV||!TV.rat)return null;if(!tvRM){tvRM=new Map();for(const r of TV.rat)tvRM.set(r[0]+'|'+r[1]+'|'+r[2]+'|'+r[3],r)}return tvRM.get(g[0]+'|'+g[1]+'|'+g[2]+'|'+g[3])||null}
 const rfmt=r=>r[4].toFixed(1)+(r[7]?'*':'');
-const TVRATNOTE='A rating is the share of the country’s TV homes watching (in 2004–2007, one point was about 1.1 million homes); it is not a count of viewers, so ratings are kept apart from the viewer figures and their averages. Cable games show their national rating. * marks an overnight: the early estimate from the largest markets, before the final rating.';
+const TVRATNOTE='A rating is the share of the country’s TV homes watching (one point was about 860,000 homes in 1985 and 1.1 million in 2006); it is not a count of viewers, so ratings are kept apart from the viewer figures and their averages. Cable games show their national rating. * marks an overnight: the early estimate from the largest markets, before the final rating.';
 function tvOf(g){if(!TV)return null;if(!tvM){tvM=new Map();for(const r of TV.rows)tvM.set(r[0]+'|'+r[1]+'|'+r[2]+'|'+r[3],r)}return tvM.get(g[0]+'|'+g[1]+'|'+g[2]+'|'+g[3])||null}
 const vfmt=v=>v>=1000?(v/1000).toFixed(v>=10000?1:2).replace(/\.?0+$/,'')+'M':Math.round(v)+'K';
 const TVY=()=>{let a=1e4,b=0;for(const r of TV.rows){if(r[0]<a)a=r[0];if(r[0]>b)b=r[0]}return [a,b]};
+/* the Ratings page's seasons: viewers and ratings together */
+const TVYA=()=>{let [a,b]=TVY();for(const r of TV.rat||[]){if(r[0]<a)a=r[0];if(r[0]>b)b=r[0]}return [a,b]};
 function tvWin(r){if(!r)return '';const d=hDate(r[1]);let wd=d.getDay();const h=r[6];
   if(wd===0&&h!=null&&h>=17)wd=6;const g=HI.byTeam[r[2]]&&HI.byTeam[r[2]].find(x=>x[0]===r[0]&&x[1]===r[1]&&x[3]===r[3]);
   if(g&&g[7])return 'bowl and playoff games';if(wd!==6)return 'weeknight games';return h==null?'Saturday games':h<14.5?'Saturday noon games':h<18.5?'Saturday afternoon games':'Saturday night games'}
@@ -1651,7 +1653,7 @@ function tvRatTeam(G){const box=$('hTvRat'),[a,b]=hRange,pw=TVPW[tvPh()],all=G.f
   if(!all.length){box.hidden=true;return}box.hidden=false;const yrs=a===b?`${a}`:`${a}–${b}`;
   const t=gs.slice().sort((p,q)=>q.rat[4]-p.rat[4]||p.d-q.d).slice(0,10);
   box.querySelector('h3').textContent=t.length?`${t.length===1?'Highest-rated '+pw+'game':t.length+' highest-rated '+pw+'games'}, ${yrs}`:'Highest-rated games';
-  box.querySelector('.note').textContent=(t.length?`${gs.length} ${pw}game${gs.length===1?'':'s'} in ${yrs} with a Nielsen rating, mostly 2004–2007. `:`No ${pw}game in ${yrs} has a rating on record (${all.length} other game${all.length===1?' does':'s do'}). `)+TVRATNOTE;
+  box.querySelector('.note').textContent=(t.length?`${gs.length} ${pw}game${gs.length===1?'':'s'} in ${yrs} with a Nielsen rating (mostly major bowls since 1985 and national games of 2004–2007). `:`No ${pw}game in ${yrs} has a rating on record (${all.length} other game${all.length===1?' does':'s do'}). `)+TVRATNOTE;
   box.querySelector('.atop').innerHTML=t.map((x,i)=>{const r=x.us>x.them?'W':x.us<x.them?'L':'T',q=x.rat;
     return `<div class="ac"><div class="rk"><span>#${i+1}</span><span>${x.s}</span></div><div class="n">${rfmt(q)}<small style="font:500 13px var(--sans,inherit);opacity:.7"> rating</small></div>
       <div class="op">${hLogo(x.opp,20)}<span>${x.loc==='a'?'at ':x.loc==='n'?'vs ':''}${x.ork?'#'+x.ork+' ':''}${esc(hName(x.opp))}</span></div>
@@ -1681,13 +1683,13 @@ function loadTvPage(){
   if(!tvPL){$('tvStatus').textContent='Loading every game and its TV audience…';
     tvPL=Promise.all([getHist('tvStatus'),tvLoad()]).then(()=>{if(!TV)throw 0;$('tvStatus').textContent='';
       /* each row's game, for scores and AP ranks */
-      tvG=new Map();for(const g of HI.games)if(g[0]>=1990){const r=tvOf(g);if(r)tvG.set(r,g);const q=tvRatOf(g);if(q)tvG.set(q,g)}
-      const [T0,T1]=TVY(),o=[];for(let y=T0;y<=T1;y++)o.push(`<option>${y}</option>`);$('tvA').innerHTML=o.join('');$('tvB').innerHTML=o.join('');
+      tvG=new Map();for(const g of HI.games)if(g[0]>=1985){const r=tvOf(g);if(r)tvG.set(r,g);const q=tvRatOf(g);if(q)tvG.set(q,g)}
+      const [T0,T1]=TVYA(),o=[];for(let y=T0;y<=T1;y++)o.push(`<option>${y}</option>`);$('tvA').innerHTML=o.join('');$('tvB').innerHTML=o.join('');
       const nc={};for(const r of TV.rows)if(r[5])nc[r[5]]=(nc[r[5]]||0)+1;
       $('tvNet').innerHTML='<option value="">All networks</option><optgroup label="Network families">'+TVFAM.map(f=>`<option value="f:${f[0]}">${f[1]} (${esc(f[2])})</option>`).join('')+'</optgroup><optgroup label="Networks">'+Object.entries(nc).filter(x=>x[1]>=10).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<option value="${esc(n)}">${esc(n)} (${c})</option>`).join('')+'</optgroup>'})
     .catch(()=>{tvPL=null;$('tvStatus').textContent='The TV ratings could not load. Reload the page to try again.'})}
   return tvPL.then(()=>{if(TV&&tvG)renderTvPage()})}
-function tvPRange(){const [T0,T1]=TVY();let a=Math.max(T0,Math.min(T1,+tvPS.a||T0)),b=Math.max(T0,Math.min(T1,+tvPS.b||T1));if(a>b)[a,b]=[b,a];return [a,b]}
+function tvPRange(){const [T0,T1]=TVYA();let a=Math.max(T0,Math.min(T1,+tvPS.a||T0)),b=Math.max(T0,Math.min(T1,+tvPS.b||T1));if(a>b)[a,b]=[b,a];return [a,b]}
 const TVFAM=[['espn','ESPN & ABC','ABC, ESPN, ESPN2, ESPNU'],['fox','Fox','FOX, FS1, FS2, Big Ten Network'],['cbs','CBS','CBS, CBS Sports Network'],['nbc','NBC','NBC, USA, Peacock'],['oth','Other','The CW, truTV, TNT, NFL Network and others']];
 const tvFam=n=>{n=(n||'').toUpperCase();return /^(ABC|ESPN)/.test(n)?'espn':/^(FOX|FS1|FS2|BTN)/.test(n)?'fox':/^CBS/.test(n)?'cbs':/^(NBC|USA|PEACOCK)/.test(n)?'nbc':n?'oth':''};
 const tvNetOk=(r,net)=>!net||(net.startsWith('f:')?tvFam(r[5])===net.slice(2):r[5]===net);
@@ -1696,14 +1698,14 @@ const tvPPh=()=>['reg','post','all'].includes(tvPS.ph)?tvPS.ph:'all';
 $('tvA').addEventListener('change',()=>{tvPS.a=+$('tvA').value;tvPSave();renderTvPage()});$('tvB').addEventListener('change',()=>{tvPS.b=+$('tvB').value;tvPSave();renderTvPage()});
 $('tvNet').addEventListener('change',()=>{tvPS.net=$('tvNet').value;tvPSave();renderTvPage()});
 $('tvPPh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TV)return;tvPS.ph=b.dataset.v;tvPSave();renderTvPage()});
-$('tvPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TV)return;const [T0,T1]=TVY(),k=b.dataset.r;
+$('tvPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TV)return;const [T0,T1]=TVYA(),k=b.dataset.r;
   [tvPS.a,tvPS.b]=k==='all'?[T0,T1]:k==='5'?[T1-4,T1]:k==='1'?[T1,T1]:[+k,T1];tvPSave();renderTvPage()});
 function tvGameCell(r){const g=tvG.get(r),h=r[2],a=r[3];
   const side=(id,sc,rk,win)=>`<span class="gm">${hLogo(id,18)}<span${win?' class="w"':''}>${rk?'#'+rk+' ':''}${esc(hName(id))}${sc!=null?' '+sc:''}</span></span>`;
   if(!g)return `${side(a)} at ${side(h)}`;
   return `<div class="gm">${side(a,g[5],g[15],g[5]>g[4])}<span>${g[6]?'vs':'at'}</span>${side(h,g[4],g[14],g[4]>g[5])}</div>${g[7]&&g[11]?'<small>'+esc(g[11])+'</small>':''}`}
 function renderTvPage(){
-  const [a,b]=tvPRange(),PH=tvPPh(),net=tvPS.net||'',[T0,T1]=TVY();$('tvA').value=a;$('tvB').value=b;$('tvNet').value=net;
+  const [a,b]=tvPRange(),PH=tvPPh(),net=tvPS.net||'',[T0,T1]=TVYA();$('tvA').value=a;$('tvB').value=b;$('tvNet').value=net;
   for(const btn of $('tvPPh').children)btn.setAttribute('aria-pressed',btn.dataset.v===PH);
   for(const btn of $('tvPre').children){const k=btn.dataset.r,p=k==='all'?[T0,T1]:k==='5'?[T1-4,T1]:k==='1'?[T1,T1]:[+k,T1];btn.setAttribute('aria-pressed',p[0]===a&&p[1]===b)}
   const fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
@@ -1713,7 +1715,7 @@ function renderTvPage(){
   const top=L.reduce((p,r)=>!p||r[4]>p[4]?r:p,null),sorted=L.map(r=>r[4]).sort((p,q)=>p-q),big=L.filter(r=>r[4]>=1e4).length;
   $('tvFacts').innerHTML=fact(L.length.toLocaleString(),`${pw}games on record, ${yrs}${net?' on '+esc(NN):''}`)+fact(vfmt(L.reduce((t,r)=>t+r[4],0)/L.length),'Average audience')+fact(vfmt(sorted[sorted.length>>1]),'Median audience')+fact(vfmt(top[4]),`Most watched: ${esc(hName(top[3]))} ${tvG.get(top)?.[6]?'vs':'at'} ${esc(hName(top[2]))}, ${top[0]}`);
   /* biggest audience each season */
-  const s=$('tvSeaSvg'),fig=$('tvSeaFig'),tp=$('tvSeaTip'),W=s.clientWidth,H=220,Y=[];for(let y=a;y<=b;y++)Y.push(y);
+  const s=$('tvSeaSvg'),fig=$('tvSeaFig'),tp=$('tvSeaTip'),W=s.clientWidth,H=220,Y=[];for(let y=Math.max(a,Math.min(...L.map(r=>r[0])));y<=b;y++)Y.push(y);
   const bySea={};for(const r of L){const q=bySea[r[0]]??={n:0,top:null,ten:0};q.n++;if(!q.top||r[4]>q.top[4])q.top=r;if(r[4]>=1e4)q.ten++}
   $('tvSeaSum').innerHTML=`The most-watched ${pw}game of each season${net?' on '+esc(NN):''}. ${big?`<b>${big}</b> game${big===1?'':'s'} in ${yrs} drew 10 million or more.`:''} Coverage before 2012 is partial: 2009 in full, then only ABC’s games in 2010–2011, and the BCS bowls, Orange Bowl and Big 12 title game in earlier years. Hover or tap a season.`;
   if(W){const pl=44,pr=8,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,bw=iw/Y.length,mx=Math.max(1,...Object.values(bySea).map(q=>q.top[4]));
@@ -1762,7 +1764,7 @@ function renderTvPage(){
   const TH=(key,l,t)=>`<th data-k="${key}"${key==='name'?'':' class="num"'}><button type="button" title="${t}"${k===key?` aria-sort="${tvPS.asc?'ascending':'descending'}"`:''}>${l}${k===key?(tvPS.asc?' ▲':' ▼'):''}</button></th>`;
   $('tvTeamTbl').innerHTML=`<thead><tr><th class="num">Rank</th>${TH('name','Team','Sort by name')}${TH('avg','Avg viewers','Average audience of the games on record')}${SPL.map(x=>TH(x[0],x[1],'Average audience: '+x[2])).join('')}${TH('med','Vs. usual','The median game’s audience over the usual for its network and window')}${TH('n','Games','Games on record')}${TH('top','Most watched','The team’s biggest audience')}</tr></thead><tbody>`+
     rows.map(t=>`<tr data-id="${esc(t.id)}"><td class="num">${rank.get(t.id)}</td><td>${hLogo(t.id,18)} ${esc(t.nm)}</td><td class="num"><b>${vfmt(t.avg)}</b></td>${SPL.map(x=>{const c=t.c[x[0]];return `<td class="num"${x[0]==='post'?' style="border-right:1px solid var(--line)"':''}>${c&&c.n?vfmt(c.sum/c.n)+`<small>${c.n}</small>`:'—'}</td>`}).join('')}<td class="num">${t.med?t.med.toFixed(2)+'×':'—'}</td><td class="num">${t.n}</td><td class="num">${vfmt(t.top[4])}<small>${t.top[0]} vs ${esc(hName(t.topO))}</small></td></tr>`).join('')+'</tbody>';
-  $('tvAbout').textContent=`Viewers are Nielsen’s estimates (live plus same day, with streaming where the network reported it) as Sports Media Watch published them: its season pages for 2012–2025 (the 2021–2025 pages are chart images, read with OCR), its 2009 season list, its lists of ABC’s games in 2010 and 2011 and of every Big 12 title game, its Orange Bowl history and every BCS bowl from 1998 to 2013 (from its BCS ratings chart), plus two 2007 games from the National Football Foundation’s season review and two from a 2007 Sports Media Watch ratings update. The College Football Playoff’s own viewership tables fill in playoff games through the 2025 season, and NBC’s and Sports Media Watch’s Notre Dame posts add a few more Notre Dame games. Where two sources give a figure for the same game, the season page’s wins. They cover national broadcast and cable networks, not conference networks or streaming-only games, so many games have no figure, and regional windows (one time slot showing different games in different areas) are left out. “Vs. usual” is a game’s audience over the median for that season’s games on the same network in the same window (Saturday noon, afternoon or night, weeknight, or bowls and playoffs). Conference title games count as regular season. Nielsen ratings (the share of TV homes watching) come from Sports Media Watch’s 2006 and 2007 season lists, the SportsBusiness Journal’s weekly tables (late 2005, with households), Notre Dame’s 2004 release and SMW’s opening-weekend overnight chart; they are shown apart from viewers and never averaged with them.`}
+  $('tvAbout').textContent=`Viewers are Nielsen’s estimates (live plus same day, with streaming where the network reported it) as Sports Media Watch published them: its season pages for 2012–2025 (the 2021–2025 pages are chart images, read with OCR), its 2009 season list, its lists of ABC’s games in 2010 and 2011 and of every Big 12 title game, its Orange Bowl history and every BCS bowl from 1998 to 2013 (from its BCS ratings chart), plus two 2007 games from the National Football Foundation’s season review and two from a 2007 Sports Media Watch ratings update. The College Football Playoff’s own viewership tables fill in playoff games through the 2025 season, NBC’s and Sports Media Watch’s Notre Dame posts add a few more Notre Dame games, and ESPN and CBS releases, SBJ’s 2009 tables and the National Football Foundation’s 2009 review a few more big games (back to 1993’s Florida State–Notre Dame). Where two sources give a figure for the same game, the season page’s wins. They cover national broadcast and cable networks, not conference networks or streaming-only games, so many games have no figure, and regional windows (one time slot showing different games in different areas) are left out. “Vs. usual” is a game’s audience over the median for that season’s games on the same network in the same window (Saturday noon, afternoon or night, weeknight, or bowls and playoffs). Conference title games count as regular season. Nielsen ratings (the share of TV homes watching) come from Sports Media Watch’s 2006 and 2007 season lists and its lists of title games, Rose Bowls and Orange Bowls since 1985; the Rose, Fiesta, Orange, Sugar and Cotton Bowl ratings for 1985–2005 in Frechette, Roth and Ünver’s study of bowl matchups; the SportsBusiness Journal’s weekly tables (2005, 2008, 2009); releases from Notre Dame, ESPN and CBS; a 1991 Los Angeles Times story; the National Football Foundation’s 2009 review; and SMW’s opening-weekend overnight chart; they are shown apart from viewers and never averaged with them.`}
 $('tvTeamTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const key=th.dataset.k;if((tvPS.by||'avg')===key)tvPS.asc=!tvPS.asc;else{tvPS.by=key;tvPS.asc=key==='name'}tvPSave();renderTvPage();return}
   const tr=e.target.closest('tr[data-id]');if(tr)tvOpenTeam(tr.dataset.id)});
 for(const id of ['tvTopTbl','tvSurTbl','tvRatTbl'])$(id).addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)tvOpenTeam(tr.dataset.id)});
@@ -1770,7 +1772,7 @@ $('tvNG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 $('tvNetTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-net]');if(!tr)return;tvPS.net=tvPS.net===tr.dataset.net?'':tr.dataset.net;tvPSave();renderTvPage();$('tvFacts').scrollIntoView({block:'center'})});
 function tvRatPage(a,b,PH,net){const RL=(TV.rat||[]).filter(r=>r[0]>=a&&r[0]<=b&&(PH==='all'||(PH==='post')===!!r[9])&&tvNetOk(r,net)),yrs=a===b?`${a}`:`${a}–${b}`,pw=TVPW[PH],NN=net?tvNetName(net):'';
   const ys=(TV.rat||[]).map(r=>r[0]);if(!ys.length){$('tvRatCard').hidden=true;return}$('tvRatCard').hidden=false;
-  if(!RL.length){$('tvRatSum').textContent=`No ${pw}game in ${yrs}${net?' on '+NN:''} has a Nielsen rating on record. Ratings are on record for 2004–2007 (most national games of 2006 and 2007) and a few opening-weekend games since: widen the seasons to see them.`;$('tvRatTbl').innerHTML='';return}
+  if(!RL.length){$('tvRatSum').textContent=`No ${pw}game in ${yrs}${net?' on '+NN:''} has a Nielsen rating on record. Ratings are on record for the major bowls of 1985–2009, most national games of 2006 and 2007, and a few games since: widen the seasons to see them.`;$('tvRatTbl').innerHTML='';return}
   const T=RL.slice().sort((p,q)=>q[4]-p[4]||p[1]-q[1]).slice(0,100);
   $('tvRatSum').textContent=`The ${T.length} highest Nielsen ratings of ${RL.length} ${pw}games with one in ${yrs}${net?' on '+NN:''}. ${TVRATNOTE} Tap a game to open the winner’s team history.`;
   $('tvRatTbl').innerHTML='<thead><tr><th class="num">#</th><th class="num">Rating</th><th>Game</th><th>Date</th><th class="num" title="Households watching, where the source gave it; viewers, where a figure is also on record">Homes / viewers</th></tr></thead><tbody>'+

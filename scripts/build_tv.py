@@ -111,7 +111,7 @@ def score(g, W):
 
 byday, byseason = defaultdict(list), defaultdict(list)
 for gi, g in enumerate(G):
-    if g[0] < 1990: continue
+    if g[0] < 1985: continue
     byday[(D0 + dt.timedelta(days=g[1]))].append(gi); byseason[g[0]].append(gi)
 
 def match(R, pri):
@@ -179,7 +179,7 @@ for r, w in amb[:int(os.environ.get('SHOWAMB', '0'))]: print('  amb', r['y'], r[
 out = {'rows': rows}
 if RATP:
     RR = json.load(open(RATP, encoding='utf8'))
-    rf, rmiss, ramb = match(RR, lambda x: (x['ov'], x['hh'] is None, x['src'] != 'sbj'))
+    rf, rmiss, ramb = match(RR, lambda x: (x['ov'], x.get('rk', 1), x['hh'] is None, x['src'] != 'sbj'))
     out['rat'] = sorted([G[gi][0], G[gi][1], G[gi][2], G[gi][3], r['rt'], netname(r['net']), round(r['h'], 2) if r['h'] is not None else None,
                          r['ov'], r['hh'], 1 if G[gi][7] else 0] for gi, r in rf.items())
     print(len(RR), 'rating rows;', len(rf), 'games matched;', len(rmiss), 'no game found;', len(ramb), 'ambiguous')
