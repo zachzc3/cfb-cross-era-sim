@@ -64,7 +64,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-o
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
 .trhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.trctl{display:flex;align-items:center;gap:12px}.trctl b{font-size:28px;font-weight:700;min-width:4ch;text-align:right}
 .trcase{display:grid;gap:0}.shelf{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
-.shelf .sl{display:flex;flex-direction:column;gap:2px}.shelf .sl b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.shelf .sl span{color:var(--mute);font-size:13px}
+.shelf .sl{display:flex;flex-direction:column;gap:2px}.shelf .sl b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.shelf .sl span{color:var(--mute);font-size:13px}.shelf .sl .trk{color:var(--ink);font-weight:600;font-size:13.5px;margin:2px 0 1px}.shelf .sl .trk.top{color:var(--acc)}.shelf .sl .trk i{font-style:normal;font-size:12px;font-weight:600}.shelf .sl .trk i.up{color:#3aa66b}.shelf .sl .trk i.dn{color:#d0473f}
 .shelf .si{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:26px}.tri{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center}.tri svg{width:22px;height:22px;overflow:visible}
 .tri.new{animation:trpop .5s ease-out}@keyframes trpop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.35)}100%{transform:scale(1);opacity:1}}
 .bchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:13px;margin:0 4px 4px 0}.bchip b{font-variant-numeric:tabular-nums}
@@ -263,7 +263,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261205o';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261205p';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -2042,7 +2042,7 @@ const hRo=new ResizeObserver(()=>{if(HI&&hTeam&&HI.byTeam[hTeam]&&!$('vTeam').hi
 /* awards.json (scripts/build_awards.py): rows [season, team, award, player, position, flag] from the NCAA's award winners book:
    AA consensus All-Americans (flag 1 unanimous), H the Heisman's top four (flag the finish), and national awards by code.
    gprob.json (scripts/build_gprob.py): each history.json game's home win chance from Elo going in, in percent (-1 unknown). */
-let AWD=null,HBW=null,awdP=null,hTrY=null,hTrTimer=0,hTrLast=-1,hVenBy='st';
+let AWD=null,HBW=null,awdP=null,hTrY=null,hTrTimer=0,hTrLast=-1,hVenBy='st',hTrIx=null,hTrPrev={};
 function loadAwd(){if(!awdP)awdP=Promise.all([fetch('awards.json').then(r=>r.json()).catch(()=>null),fetch('bowls.json').then(r=>r.json()).catch(()=>null),fetch('gprob.json').then(r=>r.json()).catch(()=>null)])
   .then(([a,b,p])=>{AWD=a;HBW=b;if(p&&HI)HI.games.forEach((g,i)=>{if(p[i]>=0)g.p=p[i]})});return awdP}
 const TRI={
@@ -2068,6 +2068,16 @@ function hTrItems(id){
     const v=g[8]>=0?HI.venues[g[8]]:null,nm=v&&/Pasadena/.test(v[1]||'')?'Rose Bowl':'Bowl game';add(g[0],'bowl',`${g[0]} ${nm}: beat ${hName(home?g[3]:g[2])} ${us}–${th}`,nm)}
   return out.sort((a,b)=>a.y-b.y)}
 const bwN=id=>HBW&&HBW.teams[id]?HBW.teams[id][0]:hName(id);
+/* every team's trophy years by category, for the national rank on each shelf */
+function hTrIndex(){if(hTrIx)return hTrIx;const X={};for(const [k] of TRK)X[k]={};const add=(k,t,y)=>(X[k][t]??=[]).push(y);
+  for(const [t,v] of Object.entries(TT||{})){for(const y of v.n||[])add('nt',t,y);for(const y of v.c||[])add('ct',t,y)}
+  if(AWD)for(const r of AWD.rows)add(r[2]==='H'?(r[5]===1?'heis':'hfin'):r[2]==='AA'?'aa':'awd',r[1],r[0]);
+  if(HBW)for(const g of HBW.games)if(g[6]>g[7])add('bowl',g[4],g[0]);
+  for(const g of HI.games){if(g[0]>=1936||!g[7]||g[4]===g[5])continue;add('bowl',g[4]>g[5]?g[2]:g[3],g[0])}
+  for(const k in X)for(const t in X[k])X[k][t].sort((p,q)=>p-q);return hTrIx=X}
+/* rank among all teams by count in [a,c]: 1 + teams with more; ties share it */
+function hTrRank(k,id,a,c){const X=hTrIndex()[k],cnt=L=>{let n=0;for(const y of L)if(y>=a&&y<=c)n++;else if(y>c)break;return n},me=cnt(X[id]||[]);if(!me)return null;
+  let above=0,tie=0,any=0;for(const t in X){const n=cnt(X[t]);if(!n)continue;any++;if(n>me)above++;else if(n===me&&t!==id)tie++}return {r:above+1,tie:tie>0,of:any}}
 function renderTrophy(id){
   const [a,b]=hRange,all=hTrItems(id).filter(x=>x.y>=a&&x.y<=b),cur=hTrY??b,shown=all.filter(x=>x.y<=cur),c=hColor(id),gold='var(--acc)';
   const yrs=a===b?`${a}`:`${a}–${b}`;
@@ -2079,13 +2089,15 @@ function renderTrophy(id){
     let extra='';if(k==='bowl'){const m={};for(const x of A)m[x.u]=(m[x.u]||0)+1;extra=`<div style="margin-top:6px">${Object.entries(m).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0])).map(([n,v])=>`<span class="bchip">${esc(n)} <b>${v}</b></span>`).join('')}</div>`}
     if(k==='awd'){const m={};for(const x of A){const nm=AWD.awards[x.u];m[nm]=(m[nm]||0)+1}extra=`<div style="margin-top:6px">${Object.entries(m).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0])).map(([n,v])=>`<span class="bchip">${esc(n)} <b>${v}</b></span>`).join('')}</div>`}
     if(k==='aa'&&A.length){const u=A.filter(x=>x.u).length;sub=`${u} unanimous`}
-    return `<div class="shelf"><div class="sl"><b>${A.length}</b><span>${l}${sub?' · '+esc(sub):''}</span></div><div><div class="si">${icons||'<span class="note" style="margin:0">—</span>'}</div>${extra}</div></div>`}).join('');
+    const R=hTrRank(k,id,a,cur),pv=hTrPrev[k],mv=R&&pv&&hTrY!=null?pv-R.r:0;if(R)hTrPrev[k]=R.r;
+    const rk=R?`<span class="trk${R.r<=3?' top':''}" title="Among ${R.of} teams with at least one, ${yrs===String(a)?a:a+'–'+cur}">${R.tie?'T-':'#'}${R.r} nationally${mv>0?` <i class="up">▲${mv}</i>`:mv<0?` <i class="dn">▼${-mv}</i>`:''}</span>`:'';
+    return `<div class="shelf"><div class="sl"><b>${A.length}</b>${rk}<span>${l}${sub?' · '+esc(sub):''}</span></div><div><div class="si">${icons||'<span class="note" style="margin:0">—</span>'}</div>${extra}</div></div>`}).join('');
   if(hTrY!=null){$('hTrList').innerHTML='';return}
   const L=(k,l)=>{const A=all.filter(x=>x.k===k);return A.length?`<details><summary>${l} (${A.length})</summary><ol>${A.slice().reverse().map(x=>`<li>${esc(x.l)}</li>`).join('')}</ol></details>`:''};
   $('hTrList').innerHTML=L('heis','Heisman winners')+L('hfin','Heisman top-four finishes')+L('aa','Consensus All-Americans')+L('awd','National award winners')+L('bowl','Bowl and playoff wins')+
     `<p class="note" style="margin:8px 0 0">Individual honors are from the NCAA’s Football Award Winners book: consensus All-Americans (a majority at their position among the major selectors, 1889 on), the Heisman voting’s top four (1935 on; the book has only the winner for 2023 and 2024) and the national awards for top-division players. Bowl wins are from the Bowls tab’s list (1936 on, by stadium city and date before the game data names bowls) and, before 1936, the bowl games in our game data. Titles are as the Team history header counts them.</p>`}
 function hTrStop(){clearInterval(hTrTimer);hTrTimer=0}
-$('hTrPlay').onclick=()=>{if(!HI)return;if(hTrTimer){hTrStop();renderTrophy(hTeam);return}
+$('hTrPlay').onclick=()=>{if(!HI)return;hTrPrev={};if(hTrTimer){hTrStop();renderTrophy(hTeam);return}
   const [a,b]=hRange;if(hTrY==null||hTrY>=b)hTrY=a-1;const ms=Math.max(60,Math.min(400,14000/Math.max(1,b-a+1)));
   hTrTimer=setInterval(()=>{hTrY++;hTrLast=hTrY;if(hTrY>=b){hTrStop();hTrY=null;hTrLast=b}renderTrophy(hTeam)},ms);renderTrophy(hTeam)};
 /* biggest upsets: wins with the smallest Elo chance going in; worst losses: losses with the biggest */
