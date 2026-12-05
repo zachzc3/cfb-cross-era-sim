@@ -32,6 +32,7 @@ OLD = {
     'Western Michigan': ['Western State Hilltoppers', 'Western Michigan Hilltoppers', 'Western State Normal Hilltoppers', 'Western State Normal'],
     'San Diego State': ['San Diego State Aztecs', 'San Diego State Teachers Aztecs', 'San Diego Normal'], 'Fordham': ['Fordham Maroon', 'Fordham Rams', 'St. John\'s (NY)'],
     'Western Carolina': ['Western Carolina Teachers Catamounts', 'Western Carolina Catamounts', 'Cullowhee Normal'], 'Dayton': ['Dayton Flyers', 'St. Mary\'s (OH)', 'Dayton'],
+    'Iowa State': ['Iowa Agricultural Cardinals', 'Iowa Agricultural', 'Iowa State Cardinals', 'Iowa State Cyclones'],
     'Missouri State': ['Southwest Missouri State Bears', 'Springfield Bears', 'Springfield Normal'],
 }
 

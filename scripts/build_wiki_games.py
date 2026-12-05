@@ -97,7 +97,7 @@ def positional(text):
         for line in re.split(r'\n\s*(?=\|)', body):
             f = [x.strip() for x in split_top(line.strip())[1:]]
             if len(f) < 4 or '=' in f[0] or not re.search(MONTHS, f[0].lower()): continue
-            res = next((k for k, x in enumerate(f) if re.match(r'^[WLT]\s*\d+\s*[-–—−]\s*\d+', clean(x))), None)
+            res = next((k for k, x in enumerate(f) if re.match(r'^[WLT]\s*\d+\s*(?:[-–—−]|\s)\s*\d+', clean(x))), None)   # "W 26–0", or "W 18 4"
             if res is None: continue
             k = 1
             if timecol: k += 1                                   # time = y adds a time column, often left empty
@@ -106,7 +106,7 @@ def positional(text):
             else: mk = ''
             if k >= res: continue
             opp = re.sub(r'(?<=\w)\(.*\)\s*$', '', re.sub(r'<[^>]*>', '', f[k]))   # "Auburn(Agricultural and ...)"
-            r0 = clean(f[res])
+            r0 = re.sub(r'^([WLT])\s*(\d+)\s*(?:[-–—−]|\s)\s*(\d+)', r'\1 \2–\3', clean(f[res]))
             out.append({'w/l': r0[0], 'score': r0[1:], 'opponent': opp, 'date': f[0],
                         'away': 'y' if mk in ('at', '@', 'away') else '', 'neutral': 'y' if mk in ('vs', 'vs.', 'n', 'neutral') else '',
                         'site_cityst': f[res - 1] if res >= 2 else ''})

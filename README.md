@@ -59,6 +59,7 @@ python scripts/fetch_wiki_games.py history.json seasonsx.json confs.json seasons
 python scripts/guess_wiki_seasons.py history.json cfbd_raw/teams.json wikigames/nolink.json wikigames/articles.jsonl wikiguess
 cat wikigames/articles.jsonl wikiguess/articles.jsonl > articles_all.jsonl
 python scripts/build_wiki_games.py history.json seasonsx.json ratings.json articles_all.jsonl extragames.json report.json
+python scripts/fetch_divisions.py cfbd.key confs.json divisions.json   # each season's conference divisions
 ```
 
 `seasons_raw/seasons.jsonl` holds each program's "List of … football seasons" article, whose year links name the season articles. `fetch_wiki_games.py` asks Wikipedia's API for 20 articles at a time, one request after another. For seasons the lists don't link, `guess_wiki_seasons.py` tries titles like "1925 Akron Zippers football team" built from the program's other season titles, its CFBD name and mascot, and older names (Buchtel, Southwest Texas State, Western State Normal…), checking 50 titles per request. `build_wiki_games.py` reads both schedule formats (`{{CFB schedule entry}}` and the older positional `{{CFB schedule}}` rows) and skips an article whose title belongs mainly to another program, since a seasons list also links opponents' seasons.

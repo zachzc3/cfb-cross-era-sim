@@ -174,6 +174,7 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 .rlc h4 small{font-weight:400;opacity:.75;font-size:12px;white-space:nowrap}
 .rlc .rlh{min-height:28px;font-size:12px;padding:0 8px;margin:0 0 8px;width:100%}
 .rlm{display:flex;flex-wrap:wrap;gap:6px}
+.rldv+.rldv{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}.rldv>span{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin:0 0 4px}
 .mb{width:38px;height:38px;border-radius:50%;border:3px solid #888;background:#fff center/24px no-repeat;padding:0;min-height:0;cursor:grab;touch-action:none;position:relative;font-size:10px;font-weight:700;color:#fff;box-shadow:inset -4px -5px 8px rgba(0,0,0,.18),inset 3px 3px 6px rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.25)}
 .mb.mv{outline:2px solid var(--acc);outline-offset:2px}
 .mb.sel{outline:3px dashed var(--acc);outline-offset:3px}
@@ -1047,12 +1048,12 @@ async function fetchProgress(url,label,st='hstatus'){
 }
 let histP=null;
 /* extragames.json: games our game data lacks, read from Wikipedia's season schedules (scripts/build_wiki_games.py), only for seasons
-   where they add up exactly to the season records; they join each team's games (marked g[16]=1), not HI.games */
+   where they add up exactly to the season records; they join each team's games (marked g[16]=1, or 2 for games from Winsipedia's schedules, g0[14]=2), not HI.games */
 function getHist(st){if(!histP)histP=Promise.all([fetchProgress('history.json','Loading every game since 1869:',st),coachesP,fetch('extragames.json').then(r=>r.json()).catch(()=>null)]).then(([h,c,xg])=>{HC=c;HI=h;HI.byTeam={};for(const g of h.games){(HI.byTeam[g[2]]??=[]).push(g);(HI.byTeam[g[3]]??=[]).push(g)}
   if(xg){for(const [k,n] of Object.entries(xg.teams))if(!h.teams[k])h.teams[k]=[n,'null','null',null,0,0];const add=new Set();
     /* a game counts for the team whose Wikipedia article it came from (g0[12]) and, once, for opponents new to our data */
     /* games past what the season records count (g0[13]: 1, or 3 when which game is a guess) are kept apart in HI.nc, for the season chart only */
-    HI.nc={};const seenW=new Set();for(const g0 of xg.games){if(g0[13]){(HI.nc[g0[12]]??=[]).push(g0);continue}const g=g0.slice();g[16]=1;g[12]=0;g[13]=0;for(const t of [g[2],g[3]]){
+    HI.nc={};const seenW=new Set();for(const g0 of xg.games){if(g0[13]){(HI.nc[g0[12]]??=[]).push(g0);continue}const g=g0.slice();g[16]=g0[14]===2?2:1;g[12]=0;g[13]=0;g[14]=0;for(const t of [g[2],g[3]]){
       if(t!==g0[12]){if(t[0]!=='w')continue;const k='|'+(g[2]===t?g[3]:g[2])+'|'+Math.min(g[4],g[5])+'-'+Math.max(g[4],g[5]);if([-1,0,1].some(o=>seenW.has(t+'@'+(g[1]+o)+k)))continue;seenW.add(t+'@'+g[1]+k)}
       (HI.byTeam[t]??=[]).push(g);add.add(t)}}
     for(const t of add)HI.byTeam[t].sort((p,q)=>p[0]-q[0]||p[1]-q[1]);HI.xg=xg}
@@ -1106,7 +1107,7 @@ function teamSpan(id){const G=HI.byTeam[id],ys=Object.keys(BX[id]||{}).filter(y=
 function hXSum(id,a,b,low=false){let w=0,l=0,t=0,n=0;for(let y=a;y<=b;y++){if(lowDiv(id,y)!==low)continue;const x=hX(id,y);if(x){w+=x[0];l+=x[1];t+=x[2];n++}}return {w,l,t,g:w+l+t,n}}
 function teamGames(id){
   return HI.byTeam[id].filter(g=>g[0]>=hRange[0]&&g[0]<=hRange[1]).map(g=>{const home=g[2]===id;
-    return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0,wk:g[16]===1}});
+    return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0,wk:g[16]>=1,ws:g[16]===2}});
 }
 function hNC(id){return (HI.nc&&HI.nc[id]||[]).filter(g=>g[0]>=hRange[0]&&g[0]<=hRange[1]).map(g=>{const home=g[2]===id;
   return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:false,v:null,est:0,att:0,note:g[11],rk:0,ork:0,wk:true,nc:true,guess:g[13]===3}})}
@@ -1256,7 +1257,7 @@ function drawSeasons(G,c){
   s.onpointermove=s.onpointerdown=e=>{const b=fig.getBoundingClientRect(),sx=e.clientX-b.left;const i=Math.floor((sx-pl)/bw);if(i<0||i>=yrs.length){tp.hidden=true;return}
     const y=yrs[i],a0=by[y]||[],a=a0.filter(x=>!x.nc),nN=a0.length-a.length,k=wl(a);
     if(GM){const sy=e.clientY-b.top,[ws,ls]=split(y),g=(sy<mid?ws:ls)[Math.floor(Math.abs(sy-mid)/unit)];
-      if(g){const r=g.us>g.them?'W':g.us<g.them?'L':'T';tipAt(fig,tp,sx,sy,`<b>${esc((d=>MON[d.getMonth()]+' '+d.getDate()+', '+y)(hDate(g.d)))}</b>${g.post?` · ${esc(g.note||'Bowl')}`:''}<br>${g.loc==='a'?'at':g.loc==='n'?'vs':'vs'} ${esc(hName(g.opp))}<br><b>${r} ${g.us}–${g.them}</b> · ${k.txt} on the season${g.wk?'<br><small>From the Wikipedia season article</small>':''}${g.nc?`<br><small><b>Not counted:</b> the season records count one fewer ${r==='W'?'win':r==='L'?'loss':'tie'} than Wikipedia lists${g.guess?', and which game they leave out is a guess':', most likely this game'}</small>`:''}`);return}}
+      if(g){const r=g.us>g.them?'W':g.us<g.them?'L':'T';tipAt(fig,tp,sx,sy,`<b>${esc((d=>MON[d.getMonth()]+' '+d.getDate()+', '+y)(hDate(g.d)))}</b>${g.post?` · ${esc(g.note||'Bowl')}`:''}<br>${g.loc==='a'?'at':g.loc==='n'?'vs':'vs'} ${esc(hName(g.opp))}<br><b>${r} ${g.us}–${g.them}</b> · ${k.txt} on the season${g.wk?`<br><small>From ${g.ws?'Winsipedia’s season schedule':'the Wikipedia season article'}</small>`:''}${g.nc?`<br><small><b>Not counted:</b> the season records count one fewer ${r==='W'?'win':r==='L'?'loss':'tie'} than Wikipedia lists${g.guess?', and which game they leave out is a guess':', most likely this game'}</small>`:''}`);return}}
     const co=HC[y]&&HC[y][hTeam];const tk=ttl(hTeam,y),xx=hX(hTeam,y),kt=xx?(()=>{const w=k.w+xx[0],l=k.l+xx[1],t=k.t+xx[2];return `${w}–${l}${t?'–'+t:''}`})():k.txt,xn=xx?`<br><small>${a.length?`${a.length} game${a.length>1?'s':''} in our game data (${k.txt}); ${xx[0]+xx[1]+xx[2]} more from season records`:'from season records only, no game details'}</small>`:'';
     tipAt(fig,tp,sx,e.clientY-b.top,a.length||xx||nN?`<b>${y}</b>: ${kt}${co?' · '+esc(co):''}${xn}${nN?`<br><small>Wikipedia lists ${nN} more game${nN>1?'s':''} the season records don’t count (dashed when zoomed in)</small>`:''}${lowDiv(hTeam,y)?'<br><small>Lower division: not counted in the top-division record</small>':''}${tk?'<br>'+trophy(hTeam,y,14)+' '+ttlTip(tk,y):''}${a.filter(x=>x.post).map(x=>'<br>'+esc((x.note||'Bowl')+': '+(x.us>x.them?'W ':x.us<x.them?'L ':'T ')+x.us+'–'+x.them+' vs '+hName(x.opp))).join('')}`:`<b>${y}</b>: no games`)};
   s.onpointerleave=()=>tp.hidden=true;
@@ -2908,7 +2909,7 @@ const cfValid=k=>k!=null&&(cfIsH(k)?!!cfH(k):!!CFD.G[k]||(cfUseRL()&&rlIsLab(k))
 const cfLbl=k=>cfIsH(k)?(cfH(k)?'◆ '+cfH(k).n:''):cfIsL(k)?'◆ '+k:k;
 function loadConf(){
   if(!cfLoad){$('cfStatus').textContent='Loading every game since 1869…';
-    cfLoad=Promise.all([ratingsP,coachesP,loadPW(),getHist('cfStatus'),fetch('confs.json').then(r=>r.json())]).then(([,,,,cj])=>{
+    cfLoad=Promise.all([ratingsP,coachesP,loadPW(),getHist('cfStatus'),fetch('confs.json').then(r=>r.json()),fetch('divisions.json').then(r=>r.json()).then(d=>{CFDIV=d}).catch(()=>{})]).then(([,,,,cj])=>{
       /* lineage -> season -> member set, and the names each lineage went by */
       const G={},NM={};for(const [y,cc] of Object.entries(cj))for(const [c,ids] of Object.entries(cc)){const L=cfLin(c);(G[L]??={})[y]=new Set(ids);((NM[L]??={})[c]??=[]).push(+y)}
       /* every team's games by season */
@@ -3088,6 +3089,11 @@ const rlNameAt=(k,y)=>{if(k==='Independent')return 'Independents';const e=Object
 const rlThe=(k,y)=>{if(k==='Independent')return 'independence';const n=rlNameAt(k,y);return /’s |'s /.test(n)?n:'the '+n};
 function rlWhere(y){const S=rlSetsAt(y),w={};for(const [k,st] of Object.entries(S))for(const id of st)if(rlE(id,y)!=null)w[id]=k;for(const [id,t] of Object.entries(byTeam))if(t.s[y]&&!w[id])w[id]='Independent';return w}
 function rlStop(){if(rlPlayT){clearInterval(rlPlayT);rlPlayT=0;$('rlPlay').textContent='▶ Play';cfSave()}}
+/* a real conference's divisions that season (divisions.json, from CollegeFootballData): teams you moved in go in a group of their own */
+let CFDIV={};
+function rlDivs(k,y,ids){const D=CFDIV[y]&&CFDIV[y][k];if(!D||rlIsLab(k)||k==='Independent')return [[null,ids]];const out=[],seen=new Set();
+  for(const [dn,mem] of Object.entries(D)){const m=new Set(mem),di=ids.filter(i=>m.has(String(i)));di.forEach(i=>seen.add(i));out.push([dn,di])}
+  const rest=ids.filter(i=>!seen.has(i));if(rest.length)out.push(['Moved in',rest]);return out}
 function renderRLBoard(anim){
   const y=rlBY(),R=rlRun(),B=$('rlBoard'),where=rlWhere(y),prev=y>1887?rlWhere(y-1):{},mvd=new Map(R.mv.map(m=>[m.id,m])),sel=rlSelId;
   if(anim&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)anim=0;
@@ -3103,9 +3109,9 @@ function renderRLBoard(anim){
   B.innerHTML=ks.map(k=>{const ids=(by[k]||[]).slice().sort((p,q)=>bName(p).localeCompare(bName(q))),nm=rlNameAt(k,y);
     let hd='';if(rlIsLab(k))hd=`<small>${ids.length}${ids.length?' · avg '+Math.round(ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length):' · drop teams here'}${ids.length>=2?(c=>c?stBadge(c,stScore(c)):'')(SX.comp(k,y)):''}</small><button class="rlx" data-del="${esc(k)}" title="Take this conference off the board" aria-label="Remove ${esc(k)}">✕</button>`;else if(k!=='Independent'){const a0=rlAvg(k,y,false),a1=ids.reduce((t,i)=>t+R.CE(i,y),0)/ids.length,d=a0!=null?a1-a0:0;
       hd=`<small>${ids.length} · avg ${Math.round(a1)}${Math.abs(d)>=1?` <b style="color:${d>0?'#2c69b0':'#c4453c'}">${cfSgn(d)}</b>`:''}${(c=>c?stBadge(c,stScore(c)):'')(SX.comp(k,y))}</small>`}else hd=`<small>${ids.length}</small>`;
-    return `<div class="rlc${rlIsLab(k)?' lab':''}" data-conf="${esc(k)}"><h4><span>${rlIsLab(k)?'◆ ':''}${esc(nm)}${nm!==k&&k!=='Independent'?` <small style="font-weight:400;opacity:.7">(${esc(k)})</small>`:''}</span>${hd}</h4>${sel&&where[sel]!==k?`<button class="rlh" data-to="${esc(k)}">Move ${esc(bName(sel))} here</button>`:''}<div class="rlm">`+
-      ids.map(id=>{const m=rlActive(id,y,R.mv),on=!!(m&&m.to!=='*'),col=bCol(id),lg=BLOGO.has(String(id)),tn=bName(id);
-        return `<button class="mb${on?' mv':''}${sel===id?' sel':''}" data-id="${esc(id)}" title="${esc(tn)}: Elo ${Math.round(R.CE(id,y))} in ${y}${on?` (you moved it to the ${esc(m.to)} in ${m.y})`:''}" aria-label="${esc(tn)}${on?`, moved in ${m.y}`:''}" style="border-color:${col};${lg?`background-image:url(logos/${esc(id)}.png)`:`background:${col}`}">${lg?'':esc(tn.replace(/[^A-Z]/g,'').slice(0,3)||tn.slice(0,2))}${on?`<i>${String(m.y).slice(2)}</i>`:''}</button>`}).join('')+'</div></div>'}).join('');
+    return `<div class="rlc${rlIsLab(k)?' lab':''}" data-conf="${esc(k)}"><h4><span>${rlIsLab(k)?'◆ ':''}${esc(nm)}${nm!==k&&k!=='Independent'?` <small style="font-weight:400;opacity:.7">(${esc(k)})</small>`:''}</span>${hd}</h4>${sel&&where[sel]!==k?`<button class="rlh" data-to="${esc(k)}">Move ${esc(bName(sel))} here</button>`:''}`+rlDivs(k,y,ids).map(([dn,di])=>(dn?`<div class="rldv"><span>${esc(dn)}</span>`:'')+'<div class="rlm">'+
+      di.map(id=>{const m=rlActive(id,y,R.mv),on=!!(m&&m.to!=='*'),col=bCol(id),lg=BLOGO.has(String(id)),tn=bName(id);
+        return `<button class="mb${on?' mv':''}${sel===id?' sel':''}" data-id="${esc(id)}" title="${esc(tn)}: Elo ${Math.round(R.CE(id,y))} in ${y}${on?` (you moved it to the ${esc(m.to)} in ${m.y})`:''}" aria-label="${esc(tn)}${on?`, moved in ${m.y}`:''}" style="border-color:${col};${lg?`background-image:url(logos/${esc(id)}.png)`:`background:${col}`}">${lg?'':esc(tn.replace(/[^A-Z]/g,'').slice(0,3)||tn.slice(0,2))}${on?`<i>${String(m.y).slice(2)}</i>`:''}</button>`}).join('')+'</div>'+(dn?'</div>':'')).join('')+'</div>'}).join('');
   if(anim)for(const m of B.querySelectorAll('.mb')){const r=old.get(m.dataset.id),n=m.getBoundingClientRect();
     if(r){const dx=r.left-n.left,dy=r.top-n.top;if(Math.abs(dx)+Math.abs(dy)>1)m.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:anim,easing:'ease-in-out'})}
     else m.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:anim})}}
