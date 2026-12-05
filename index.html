@@ -252,6 +252,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:600px){.mfig{min-height:230px}.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}#hOpps td:nth-child(6),#hOpps th:nth-child(6){display:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
+<script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
+const DATA_V='20261205a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
