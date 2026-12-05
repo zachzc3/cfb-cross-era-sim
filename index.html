@@ -263,7 +263,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261205q';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261205r';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -385,8 +385,8 @@ const DATA_V='20261205q';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Where they’ve played</h2><div class="seg" id="hVenBy" aria-label="Group the map by"><button data-v="st" aria-pressed="true">Stadiums</button><button data-v="city" aria-pressed="false">Cities</button></div></div><div class="fig mfig" id="hMapVen" style="margin-top:10px"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
 </div>
-<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><h2 style="margin:0">Every opponent</h2><p class="note" id="hOppCount" style="margin:0"></p></div><div style="flex:0 1 280px"><label for="hSearch">Find an opponent</label><input id="hSearch" class="search" type="search" placeholder="e.g. Auburn"></div></div>
-<div class="scroll" style="margin-top:10px;max-height:520px;overflow-y:auto"><table id="hOpps"></table></div></div>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><div><h2 style="margin:0">Every opponent</h2><p class="note" id="hOppCount" style="margin:0"></p></div><div class="seg" id="hOppView" aria-label="Show opponents as"><button data-v="list">List</button><button data-v="bub">Bubbles</button></div><div style="flex:0 1 280px"><label for="hSearch">Find an opponent</label><input id="hSearch" class="search" type="search" placeholder="e.g. Auburn"></div></div>
+<div class="scroll" id="hOppList" style="margin-top:10px;max-height:520px;overflow-y:auto"><table id="hOpps"></table></div><div id="hBubWrap" hidden><p class="note" id="hBubNote" style="margin:10px 0 4px"></p><div class="fig" id="hBubFig" style="min-height:0"><svg id="hBubSvg" role="img" aria-label="Every opponent as a bubble sized by games played and colored by win percentage" style="position:static;display:block;width:100%"></svg><div class="tip" id="hBubTip" hidden></div></div></div></div>
 <div class="card" id="hSeries" style="margin-top:20px;scroll-margin-top:12px"><div class="serhead" id="hSerHead"></div>
 <div class="note zbar" id="hSerZoom" style="margin-top:12px"></div><div class="fig" id="hSerFig" style="min-height:200px;margin-top:4px"><svg id="hSerSvg" role="img" aria-label="Margin of every game in the series"></svg><div class="tip" id="hSerTip" hidden></div></div><svg id="hSerNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg>
 <p class="note">Each bar is one game: above the line is a win by that many points, below is a loss. Seasons they didn’t play are left empty.</p>
@@ -1271,7 +1271,36 @@ function renderOppTable(){
     rows.map(r=>`<tr data-o="${esc(r.o)}" tabindex="0"${r.o===hOpp?' class="sel"':''}><td>${hLogo(r.o,24)}${esc(r.n)}</td><td>${r.g}</td><td>${r.r.w}</td><td>${r.r.l}${r.r.t?'<small> ('+r.r.t+'T)</small>':''}</td><td>${(r.r.pct*100).toFixed(0)}%</td><td>${res(r.last)} ${r.last.us}–${r.last.them}, ${r.last.s}</td><td class="${r.sv>0?'up':r.sv<0?'down':''}">${r.streak}</td></tr>`).join('')+
     (rows.length?'':'<tr><td colspan="7">No opponents match.</td></tr>')+'</tbody>';
   $('hOppCount').textContent=`${hRows.length} different opponents`;
+  renderBubbles(q);
 }
+/* Every opponent as bubbles: area by games played, color by win % (red losing, grey even, green winning), packed by a little force layout */
+let hOppV=(()=>{try{return localStorage.getItem('cfboppv')||'list'}catch(e){return 'list'}})(),hBubL=null;
+function bubCol(p){const A=[208,71,63],M=[150,155,162],B=[58,166,107],t=Math.max(-1,Math.min(1,(p-.5)/.35)),[x,y]=t<0?[M,A]:[M,B],k=Math.abs(t);return `rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*k)).join(',')})`}
+function renderBubbles(q=''){
+  for(const b of $('hOppView').children)b.setAttribute('aria-pressed',b.dataset.v===hOppV);
+  $('hOppList').hidden=hOppV!=='list';$('hBubWrap').hidden=hOppV!=='bub';if(hOppV!=='bub')return;
+  if(!window.d3){loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js').then(()=>renderBubbles(q)).catch(()=>{$('hBubNote').textContent='The bubble chart could not load.'});return}
+  const svg=$('hBubSvg'),fig=$('hBubFig'),tp=$('hBubTip'),W=svg.clientWidth;if(!W||!hRows.length){svg.innerHTML='';return}
+  const H=Math.round(Math.min(680,Math.max(380,W*.6))),key=hTeam+'|'+hRange+'|'+W+'|'+hRows.length;svg.style.height=H+'px';svg.setAttribute('height',H);
+  if(!hBubL||hBubL.key!==key){const tot=hRows.reduce((s,r)=>s+r.g,0),k=Math.sqrt(.52*W*H/(Math.PI*tot));
+    const N=hRows.map(r=>({r,R:Math.max(2.5,k*Math.sqrt(r.g)),x:W/2+(Math.random()-.5)*W*.6,y:H/2+(Math.random()-.5)*H*.6})).sort((a,b)=>b.R-a.R);
+    N.forEach((n,i)=>{const a=i*2.4,d=Math.sqrt(i)*k*2.2;n.x=W/2+Math.cos(a)*d*W/H;n.y=H/2+Math.sin(a)*d});
+    const sim=d3.forceSimulation(N).force('x',d3.forceX(W/2).strength(.03)).force('y',d3.forceY(H/2).strength(.06)).force('c',d3.forceCollide(n=>n.R+1.2).strength(1).iterations(3)).stop();
+    for(let i=0;i<260;i++)sim.tick();for(const n of N){n.x=Math.max(n.R,Math.min(W-n.R,n.x));n.y=Math.max(n.R,Math.min(H-n.R,n.y))}hBubL={key,N}}
+  const N=hBubL.N;let o='';
+  for(const n of N){const r=n.r,hit=!q||r.n.toLowerCase().includes(q),sel=r.o===hOpp,lg=n.R>=13&&!!(HI.teams[r.o]&&HI.teams[r.o][5]);
+    o+=`<g class="bub" data-o="${esc(r.o)}" opacity="${hit?1:.15}" style="cursor:pointer"><circle cx="${n.x}" cy="${n.y}" r="${n.R}" fill="${bubCol(r.r.pct)}" stroke="${sel?'var(--ink)':'var(--card)'}" stroke-width="${sel?3:1.5}"/>`;
+    if(lg){const sz=n.R>=34?n.R*.8:n.R*1.15,yo=n.R>=34?-n.R*.22:0;o+=`<circle cx="${n.x}" cy="${n.y+yo}" r="${sz*.5}" fill="#fff" opacity=".92"/><image href="logos/${esc(r.o)}.png" x="${n.x-sz*.36}" y="${n.y+yo-sz*.36}" width="${sz*.72}" height="${sz*.72}"/>`}
+    if(n.R>=34){const fs=Math.max(10,Math.min(15,n.R/4.2)),nm=r.n.length>14?r.n.split(' ')[0]:r.n;o+=`<text x="${n.x}" y="${n.y+n.R*.42}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#fff">${esc(nm)}</text><text x="${n.x}" y="${n.y+n.R*.42+fs+1}" text-anchor="middle" font-size="${fs-1.5}" fill="#fff" opacity=".9">${r.r.w}–${r.r.l}${r.r.t?'–'+r.r.t:''}</text>`}
+    else if(!lg&&n.R>=16){o+=`<text x="${n.x}" y="${n.y+4}" text-anchor="middle" font-size="${Math.min(12,n.R/2.6)}" font-weight="600" fill="#fff">${esc(r.n.split(' ')[0].slice(0,8))}</text>`}
+    o+='</g>'}
+  svg.innerHTML=o;
+  $('hBubNote').innerHTML=`Each bubble is an opponent: the bigger it is, the more ${esc(hName(hTeam))} played them; the color is ${esc(hName(hTeam))}’s win % against them <span style="display:inline-block;width:90px;height:9px;border-radius:5px;vertical-align:middle;margin:0 4px;background:linear-gradient(90deg,${bubCol(.15)},${bubCol(.5)},${bubCol(.85)})"></span> (losing record, even, winning). Hover for the series, tap one to open it below.${q?' Opponents that don’t match the search are faded.':''}`;
+  const at=ev=>{const g=ev.target.closest('g.bub');return g&&hRows.find(r=>r.o===g.dataset.o)};
+  svg.onpointermove=ev=>{const r=at(ev);if(!r){tp.hidden=true;return}const fb=fig.getBoundingClientRect(),res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';
+    tipAt(fig,tp,ev.clientX-fb.left,ev.clientY-fb.top,`${hLogo(r.o,18)}<b>${esc(r.n)}</b><br>${r.g} game${r.g===1?'':'s'} · ${r.r.txt} · ${(r.r.pct*100).toFixed(0)}%<br><small>Last: ${res(r.last)} ${r.last.us}–${r.last.them}, ${r.last.s} · streak ${r.streak}</small>`)};
+  svg.onpointerleave=()=>{tp.hidden=true};svg.onclick=ev=>{const r=at(ev);if(r)pickOpp(r.o)}}
+$('hOppView').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;hOppV=b.dataset.v;try{localStorage.setItem('cfboppv',hOppV)}catch(x){}renderBubbles($('hSearch').value.trim().toLowerCase())});
 function pickOpp(o){if(!o)return;hOpp=o;renderOppTable();renderSeries();$('hSeries').scrollIntoView({behavior:'smooth',block:'start'})}
 $('hOpps').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;hSort=hSort.k===k?{k,d:-hSort.d}:{k,d:k==='n'?1:-1};renderOppTable();return}const tr=e.target.closest('tr[data-o]');if(tr)pickOpp(tr.dataset.o)});
 $('hOpps').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-o]');if(tr)pickOpp(tr.dataset.o)}});
