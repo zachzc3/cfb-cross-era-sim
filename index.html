@@ -23,6 +23,11 @@ h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
 h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .lede{color:var(--mute);margin:0;max-width:68ch}
+.mybar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:4px}.mybar label{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:600;white-space:nowrap}.mybar select{min-height:36px}
+#myLink{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;min-height:36px}#myLink:hover{border-color:var(--ink)}
+tr.mine>td{background:color-mix(in srgb,var(--myc,#c8102e) 13%,transparent)}tr.mine>td:first-child{box-shadow:inset 3px 0 0 var(--myc,#c8102e)}
+.hjump{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.hjump button{min-height:36px}
+#hMine[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:end;margin-top:22px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;border-top:6px solid var(--a);background:var(--card);padding:12px;border-radius:6px}
 .side.b{border-color:var(--b)}
@@ -272,6 +277,7 @@ const DATA_V='20261206h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
+<div class="mybar"><a id="myLink" href="#team" hidden></a><label for="myT">My team <select id="myT"><option value="">None</option></select></label></div>
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
 <nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#ratings" id="navTv">TV ratings</a><a href="#conferences" id="navConf">Conferences</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
@@ -376,7 +382,7 @@ const DATA_V='20261206h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <p class="note">Every team starts at 1500 when it first appears, so its first few seasons are still settling. An average top-division team is about 1500; 1800+ is a national contender.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vTeam" hidden><div class="wrap">
-<div class="ectl"><div><label>Division today</label><div class="seg" id="hDiv"><button data-v="fbs" aria-pressed="true">FBS</button><button data-v="fcs" aria-pressed="false">FCS</button><button data-v="oth" aria-pressed="false" title="Division II and III schools, and programs that no longer play">Other</button></div></div><div class="grow" style="flex:0 1 340px"><label for="hTeam">Team</label><select id="hTeam"></select></div>
+<div class="ectl"><div><label>Division today</label><div class="seg" id="hDiv"><button data-v="fbs" aria-pressed="true">FBS</button><button data-v="fcs" aria-pressed="false">FCS</button><button data-v="oth" aria-pressed="false" title="Division II and III schools, and programs that no longer play">Other</button></div></div><div class="grow" style="flex:0 1 340px"><label for="hTeam">Team</label><select id="hTeam"></select> <button id="hMine" aria-pressed="false" title="Highlight this school across the site and open it first in every view">☆ Make my team</button></div>
 <div class="grow" style="flex:1 1 360px"><div class="rhead"><label for="rFrom">Seasons</label><b id="rLabel" class="num"></b></div>
 <div class="range"><div class="rtrack"><i id="rFill"></i></div><input type="range" id="rFrom" min="1869" max="2026" step="1" aria-label="First season"><input type="range" id="rTo" min="1869" max="2026" step="1" aria-label="Last season"></div>
 <div class="rticks" id="rTicks"></div></div></div>
@@ -385,6 +391,7 @@ const DATA_V='20261206h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <p class="note" id="rNote"></p>
 <p id="hstatus" class="note"></p>
 <section class="board" style="margin-top:16px"><div class="thead" id="hHead"></div><div class="facts six" id="hFacts"></div></section>
+<div class="hjump" id="hJump"></div>
 <div class="card" style="margin-top:20px" id="hTrCard"><div class="trhead"><h2 style="margin:0">Trophy case</h2><div class="trctl"><b id="hTrYr" class="num" aria-live="polite"></b><button id="hTrPlay" class="primary">&#9654; Play</button></div></div>
 <p class="note" id="hTrNote" style="margin:6px 0 4px"></p><div class="fig" id="hTrTlFig" style="min-height:0;margin:4px 0 6px"><svg id="hTrTl" role="slider" tabindex="0" aria-label="Trophy timeline: click or drag to pick a season; arrow keys step" style="position:static;display:block;width:100%;cursor:ew-resize;touch-action:none"></svg><div class="tip" id="hTrTlTip" hidden></div></div><div id="hTrCase" class="trcase"></div><div id="hTrList" class="trlist"></div></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="note zbar" id="hSeaZoom"></div><div class="fig" id="hSeasonFig" style="min-height:230px"><svg id="hSeasonSvg" role="img" aria-label="Wins and losses by season"></svg><div class="tip" id="hSeasonTip" hidden></div></div><svg id="hSeaNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg><div id="hSeaList" class="sealist" hidden></div><p class="note">Tap a season for its games. Wins above the line, losses below. Early games against small colleges come from each season’s Wikipedia article where its schedule adds up to the season’s record, and otherwise from Winsipedia’s season schedule. Lighter bars are games known only from season records (Winsipedia or Wikipedia), with no game details; they count in the overall record. Games against alumni, clubs, high schools and all-star teams count like any other game, even where the season records leave them out. A shaded band marks seasons in a lower division, which don’t count in the overall record: seasons before a program reached the top division if it got there after 1978 (North Dakota State, James Madison), and any season after 1978 spent in I-AA or the FCS. A gold trophy is a national title the NCAA recognizes; a bronze one is a title the school claims that the NCAA list doesn’t include. Hover a season for its coach and its bowl or playoff games.</p></div>
@@ -395,6 +402,8 @@ const DATA_V='20261206h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="grid2" style="margin-top:20px;gap:20px" id="hUpCard"><div class="card"><h2>Biggest upsets</h2><p class="note" style="margin:0 0 6px" id="hUpNote"></p><div class="scroll"><table class="leg" id="hUpTbl"></table></div></div>
 <div class="card"><h2>Worst losses as a favorite</h2><p class="note" style="margin:0 0 6px" id="hFavNote"></p><div class="scroll"><table class="leg" id="hFavTbl"></table></div></div></div>
 <div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
+<div class="card" style="margin-top:20px" id="hFanCard" hidden><h2>Fan base</h2><p class="note" id="hFanSum" style="margin:0 0 8px"></p><div><svg id="hFanSvg" role="img" aria-label="Map of the school's estimated share of each county's college football fans" style="width:100%;display:block"></svg></div><p class="note" id="hFanNote" style="margin-top:6px"></p></div>
+<div class="card" style="margin-top:20px" id="hRivCard" hidden><h2>Rivalries</h2><p class="note" style="margin:0 0 8px">Every meeting in our game data, bowl rematches included. Pick one to open it in Rivalries.</p><div class="scroll"><table class="leg" id="hRivTbl"></table></div></div>
 <div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div id="hMapTopCW"><label>Coaches</label><div class="seg" id="hMapTopC"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div><label>Opponents</label><div class="seg" id="hMapTop"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div class="mleg" id="hMapLeg"></div></div><p class="note mfocus" id="hMapFocus" hidden></p><p class="note mfocus" id="hMapTopNote" hidden></p>
 <div class="maps" style="margin-top:12px">
   <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
@@ -4839,6 +4848,74 @@ new ResizeObserver(()=>{if(AW&&!$('vAp').hidden)drawAp(aCounts(aSt.t),aCol(aSt.t
 document.addEventListener('click',e=>{if(!e.target.closest('.moreP'))return;MORE=!MORE;try{localStorage.setItem('cfbmore',MORE?'1':'0')}catch(e){}syncMore();
   if(last)render();if(sMod)renderSeason();if(AW)renderAp();if(HI&&hTeam)drawAP(hColor(hTeam))});
 syncMore();
+
+/* My team: one school picked in the header, remembered in this browser. Rows naming it are tinted on every tab, and
+   picking it also opens it in Team history, the fan map and the Elo chart. */
+let MY=(()=>{try{return localStorage.getItem('cfbmy')||''}catch(e){return ''}})(),myRaf=0;
+const myCol=id=>{const S=byTeam[id]&&byTeam[id].s,r=S&&S[Object.keys(S).pop()];const c=r&&r.c?String(r.c).toLowerCase():'c8102e';return '#'+(c==='ffffff'||c==='fff'?'666666':c)};
+function myMark(){myRaf=0;for(const el of document.querySelectorAll('tr.mine'))el.classList.remove('mine');if(!MY)return;
+  for(const tr of document.querySelectorAll(`tr[data-id="${MY}"],tr[data-t="${MY}"]`))tr.classList.add('mine');
+  for(const im of document.querySelectorAll(`img[src="logos/${MY}.png"]`)){const tr=im.closest('tr');if(tr)tr.classList.add('mine')}}
+new MutationObserver(()=>{if(!myRaf)myRaf=requestAnimationFrame(myMark)}).observe(document.body,{childList:true,subtree:true});
+function myUI(){const L=$('myLink');$('myT').value=MY;document.documentElement.style.setProperty('--myc',MY?myCol(MY):'#c8102e');
+  if(MY&&byTeam[MY]){L.hidden=false;L.innerHTML=(BLOGO.has(String(MY))?`<img src="logos/${esc(MY)}.png" alt="" width="24" height="24">`:'')+esc(byTeam[MY].n)+' →';L.title='Open '+byTeam[MY].n+'’s team page'}else L.hidden=true;
+  const b=$('hMine');if(b&&typeof hTeam!=='undefined'){const on=!!MY&&hTeam===MY;b.setAttribute('aria-pressed',on);b.textContent=on?'★ My team':'☆ Make my team'}myMark()}
+function eWith(id){if(E){if(!E.h[id])return;eTeams=[id,...eTeams.filter(x=>x!==id)].slice(0,3);eSave();return}
+  let s=null;try{s=JSON.parse(localStorage.getItem('cfbelo'))}catch(e){}const t=s&&Array.isArray(s.t)?s.t:['333','61'];   /* not loaded yet: keep the saved teams and seasons */
+  try{localStorage.setItem('cfbelo',JSON.stringify({t:[id,...t.filter(x=>x!==id)].slice(0,3),r:s&&s.r||eRange}))}catch(e){}}
+function mySet(id){MY=id||'';try{MY?localStorage.setItem('cfbmy',MY):localStorage.removeItem('cfbmy')}catch(e){}
+  if(MY){fmSt.t=MY;fmSave();if(fmD&&!$('vTv').hidden)drawFM();
+    eWith(MY);
+    if(hIds.includes(MY)){if(hTeam!==MY)hPick(MY)}else{try{const s=JSON.parse(localStorage.getItem('cfbteam2'))||{};s.t=MY;localStorage.setItem('cfbteam2',JSON.stringify(s))}catch(e){}}}
+  myUI()}
+ratingsP.then(()=>{const y=LAST_Y(),ids=Object.keys(byTeam).filter(id=>byTeam[id].s[y]).sort((a,b)=>byTeam[a].n.localeCompare(byTeam[b].n));
+  $('myT').innerHTML='<option value="">None</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(byTeam[id].n)}</option>`).join('');if(MY&&!byTeam[MY])MY='';myUI()});
+$('myT').addEventListener('change',()=>mySet($('myT').value));
+$('myLink').addEventListener('click',e=>{e.preventDefault();if(MY)bGoTeam(MY)});
+$('hMine').addEventListener('click',()=>mySet(MY===hTeam?'':hTeam));
+
+/* the school page's extra sections: its fan base (from the fan map) and its rivalries, plus links into the other views */
+const FIPS_AB={'01':'AL','02':'AK','04':'AZ','05':'AR','06':'CA','08':'CO','09':'CT','10':'DE','11':'DC','12':'FL','13':'GA','15':'HI','16':'ID','17':'IL','18':'IN','19':'IA','20':'KS','21':'KY','22':'LA','23':'ME','24':'MD','25':'MA','26':'MI','27':'MN','28':'MS','29':'MO','30':'MT','31':'NE','32':'NV','33':'NH','34':'NJ','35':'NM','36':'NY','37':'NC','38':'ND','39':'OH','40':'OK','41':'OR','42':'PA','44':'RI','45':'SC','46':'SD','47':'TN','48':'TX','49':'UT','50':'VT','51':'VA','53':'WA','54':'WV','55':'WI','56':'WY'};
+const hMix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+let hRvP=null,hExK='';
+function hExtra(){const id=hTeam;if(hExK===id)return;hExK=id;const nm=hName(id);
+  const fbs=!!(byTeam[id]&&byTeam[id].s[LAST_Y()]);
+  $('hJump').innerHTML=`<span class="note" style="margin:0">See ${esc(nm)} in</span><button data-j="elo">Elo chart</button>${fbs?'<button data-j="fan">Fan map</button>':''}<button data-j="riv">Rivalries</button><button data-j="tv">TV audience</button>`;
+  hFanCard(id);hRivCard(id)}
+$('hJump').addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;const id=hTeam,j=b.dataset.j;
+  if(j==='elo'){eWith(id);location.hash='#elo'}
+  else if(j==='fan'){fmSt.v='team';fmSt.t=id;fmSave();location.hash='#ratings';loadFM().then(()=>{drawFM();setTimeout(()=>$('fmT').closest('.card').scrollIntoView({block:'start'}),200)})}
+  else if(j==='riv'){$('hRivCard').hidden?location.hash='#rivalries':$('hRivCard').scrollIntoView({block:'start',behavior:'smooth'})}
+  else if(j==='tv'){$('hTvCard').hidden?0:$('hTvCard').scrollIntoView({block:'start',behavior:'smooth'})}});
+function hFanCard(id){const card=$('hFanCard');
+  loadFM().then(()=>{if(hTeam!==id)return;const D=fmD,T=D&&D.teams,i=T?T.findIndex(t=>t[0]===id):-1;if(i<0){card.hidden=true;return}card.hidden=false;
+    const t=T[i],rank=T.slice().sort((a,b)=>b[4]-a[4]).findIndex(x=>x[0]===id)+1,svg=$('hFanSvg'),W=svg.clientWidth||700,H=Math.round(W*.6);
+    svg.setAttribute('height',H);svg.style.height=H+'px';
+    const proj=d3.geoAlbersUsa().fitExtent([[4,4],[W-4,H-4]],fmGeo.nat),path=d3.geoPath(proj),col=fmCol(t);let mx=0,best=null;const sh=new Map();
+    for(const f of fmGeo.c){const x=D.c[f.id][1].find(q=>q[0]===i);if(x){sh.set(f.id,x[1]);if(x[1]>mx){mx=x[1];best=f}}}
+    let o='';for(const f of fmGeo.c){const v=sh.get(f.id)||0;o+=`<path d="${path(f)}" fill="${v?hMix('#eeeeee',col,Math.pow(v/Math.max(mx,1),.8)):'#f4f4f4'}"><title>${esc((f.properties&&f.properties.name)||'County')}, ${FIPS_AB[f.id.slice(0,2)]||''}: ${v?v.toFixed(1)+'%':'under 1%'}</title></path>`}
+    svg.innerHTML=o+`<path d="${path(fmGeo.st)}" fill="none" stroke="#fff" stroke-width="1"/>`;
+    const ppl=x=>x>=1e6?(x/1e6).toFixed(1)+' million':Math.round(x/1e3)+',000';
+    $('hFanSum').innerHTML=`About <b>${t[4].toFixed(2)}%</b> of the country’s college football fans, <b>#${rank}</b> of ${T.length} FBS schools. `+
+      (t[5]?`It has the most fans in ${t[5]} ${t[5]===1?'county':'counties'}, home to ${ppl(t[6])} people`:'It doesn’t have the most fans in any county')+
+      (best?`; its strongest county is ${esc(best.properties&&best.properties.name||'')}, ${FIPS_AB[best.id.slice(0,2)]||''} (${mx.toFixed(0)}% of fans there).`:'.')+
+      ` About ${t[7]}% of its fans are a national following rather than a local base.`;
+    $('hFanNote').innerHTML=`An estimate, not a survey: see how it’s built on the <a href="#ratings" id="hFanGo">fan map</a>. Darker counties are a bigger share of local fans, up to its best county.`;
+    $('hFanGo').onclick=e=>{e.preventDefault();$('hJump').querySelector('[data-j=fan]').click()}})}
+function hRivCard(id){const card=$('hRivCard');
+  (hRvP??=(RV?Promise.resolve(RV):fetch('rivalries.json').then(r=>r.json()))).then(d=>{if(hTeam!==id)return;
+    const rows=[];d.rivalries.forEach((q,r)=>{if(q[1]!==id&&q[2]!==id)return;const o=q[1]===id?q[2]:q[1],G=d.games.filter(g=>g[2]===r).sort((a,b)=>a[1].localeCompare(b[1]));if(!G.length)return;
+      let w=0,l=0,t=0;for(const g of G){if(g[5]===g[6])t++;else if(g[3]===id)w++;else l++}
+      const res=g=>g[5]===g[6]?'T':g[3]===id?'W':'L',L=G[G.length-1];let k=0;const lr=res(L);for(let j=G.length-1;j>=0&&res(G[j])===lr;j--)k++;
+      rows.push({r,o,n:q[0],w,l,t,g:G.length,L,lr,k})});
+    if(!rows.length){card.hidden=true;return}card.hidden=false;rows.sort((a,b)=>b.g-a.g);
+    const nmO=o=>d.teams[o]?d.teams[o][0]:hName(o),lg=o=>BLOGO.has(String(o))?`<img src="logos/${esc(o)}.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:6px" loading="lazy">`:'';
+    $('hRivTbl').innerHTML=`<thead><tr><th>Rivalry</th><th>Opponent</th><th class="n">Games</th><th class="n">Record</th><th class="n">Win %</th><th>Last meeting</th><th>Streak</th></tr></thead><tbody>`+
+      rows.map(x=>{const pct=(x.w+x.t/2)/x.g,s=x.L[5]+'–'+x.L[6];return `<tr data-r="${x.r}" tabindex="0" style="cursor:pointer"><td><b>${esc(x.n)}</b></td><td style="white-space:nowrap">${lg(x.o)}${esc(nmO(x.o))}</td><td class="n">${x.g}</td><td class="n">${x.w}–${x.l}${x.t?'–'+x.t:''}</td><td class="n">${(pct*100).toFixed(0)}%</td><td>${x.L[0]}: ${x.lr==='T'?'tied '+s:(x.lr==='W'?'won ':'lost ')+s}</td><td>${x.lr}${x.k}</td></tr>`}).join('')+'</tbody>'})
+  .catch(()=>{card.hidden=true})}
+const hRivGo=e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;rvSt.sel=+tr.dataset.r;rvSave();location.hash='#rivalries'};
+$('hRivTbl').addEventListener('click',hRivGo);$('hRivTbl').addEventListener('keydown',e=>{if(e.key==='Enter')hRivGo(e)});
+{const _rt=renderTeam;renderTeam=function(){_rt.apply(this,arguments);try{hExtra()}catch(e){console.error(e)}myUI()}}
 addEventListener('hashchange',route);route();
 }
 </script>
