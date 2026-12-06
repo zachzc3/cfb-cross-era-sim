@@ -580,6 +580,14 @@ const DATA_V='20261206a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" id="tvSurCard"><h2>Biggest surprises</h2><p class="note" style="margin:0 0 6px">Regular-season games that drew the most over what their network and window usually draw that season with other teams (games with 1M+ viewers, in slots that usually draw 250K+).</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="tvSurTbl"></table></div></div>
 <div class="card"><h2>By network</h2><div class="seg" id="tvNG" style="margin:0 0 8px"><button data-v="net">Networks</button><button data-v="fam">Network families</button></div><p class="note" style="margin:0 0 6px" id="tvNetSum"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="tvNetTbl"></table></div></div></div>
 <div class="card" style="margin-top:20px"><h2 id="tvTeamH">Biggest TV draws</h2><p class="note" id="tvTeamSum" style="margin:0 0 6px"></p><div class="scroll" style="max-height:620px;overflow-y:auto"><table class="leg" id="tvTeamTbl"></table></div></div>
+<div class="card" style="margin-top:20px" id="fmCard"><h2 id="fmH">Fanbases</h2>
+  <div class="mapctl" style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label>Show</label><div class="seg" id="fmV"><button data-v="lead">Who leads each county</button><button data-v="team">One team’s fans</button></div></div>
+  <div><label for="fmT">Team</label><select id="fmT" style="width:auto"></select></div>
+  <label class="pchk" style="margin:0 0 6px"><input type="checkbox" id="fmFade" checked> Fade close races</label></div>
+  <p class="note" id="fmNote" style="margin:0 0 8px">Loading the county map…</p>
+  <div class="fig" id="fmFig" style="min-height:0;position:relative"><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
+  <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table class="leg" id="fmTbl"></table></div>
+  <p class="note" id="fmAbout" style="margin-top:8px"></p></div>
 <p class="note" id="tvAbout" style="margin-top:16px"></p>
 </div></main>
 <main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
@@ -657,14 +665,6 @@ const DATA_V='20261206a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="bnow" id="bMapReg"></div>
   <div class="fig" id="bMapFig" style="min-height:0"><svg id="bMapSvg" role="img" aria-label="Map of where the blue bloods were each season" style="position:static;display:block;width:100%"></svg><div class="tip" id="bMapTip" hidden></div></div>
   <p class="note" id="bMapNote"></p></div>
-<div class="card" style="margin-top:20px" id="fmCard"><h2 id="fmH">Fan base map</h2>
-  <div class="mapctl" style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label>Show</label><div class="seg" id="fmV"><button data-v="lead">Who leads each county</button><button data-v="team">One team’s fans</button></div></div>
-  <div><label for="fmT">Team</label><select id="fmT" style="width:auto"></select></div>
-  <label class="pchk" style="margin:0 0 6px"><input type="checkbox" id="fmFade" checked> Fade close races</label></div>
-  <p class="note" id="fmNote" style="margin:0 0 8px">Loading the county map…</p>
-  <div class="fig" id="fmFig" style="min-height:0;position:relative"><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
-  <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table class="leg" id="fmTbl"></table></div>
-  <p class="note" id="fmAbout" style="margin-top:8px"></p></div>
 <div class="card" style="margin-top:20px"><h2 id="dyH">Greatest dynasties</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label>Length of the run</label><div class="seg" id="dyN"><button data-v="3">3 seasons</button><button data-v="5">5 seasons</button><button data-v="10">10 seasons</button><button data-v="15">15 seasons</button></div></div>
   <div><label>Programs</label><div class="seg" id="dyOne"><button data-v="all">Every great run</button><button data-v="one">Best run per program</button></div></div></div>
@@ -3125,7 +3125,7 @@ function drawFM(){
   o+=`<path id="fmHi" fill="none" stroke="#111" stroke-width="2" pointer-events="none"/>`;
   svg.innerHTML=o;
   const tot=fmGeo.c.reduce((a,f)=>a+D.c[f.id][0],0);
-  $('fmH').textContent=fmSt.v==='lead'?'Fan base map: who leads each county':`Fan base map: ${mt[1]} fans`;
+  $('fmH').textContent=fmSt.v==='lead'?'Fanbases: who leads each county':`Fanbases: ${mt[1]} fans`;
   $('fmNote').innerHTML=fmSt.v==='lead'?`Each county in the color of the FBS school estimated to have the most fans there${fmSt.fade?'; paler counties are close races':''}. Hover a county for its top four.`:`${esc(mt[1])}’s estimated share of each county’s college football fans, from none (gray) to its best county (${D.c&&mx.toFixed(0)}%). It leads ${mt[5].toLocaleString()} counties with ${(mt[6]/1e6).toFixed(1)} million people and has about ${mt[4].toFixed(1)}% of the country’s fans.`;
   svg.onpointermove=ev=>{const p=ev.target.closest('path[data-f]');if(!p){$('fmTip').hidden=true;$('fmHi').setAttribute('d','');return}const f=fmGeo.c.find(x=>x.id===p.dataset.f),[pop,top]=D.c[f.id],fb=$('fmFig').getBoundingClientRect();$('fmHi').setAttribute('d',p.getAttribute('d'));
     tipAt($('fmFig'),$('fmTip'),ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc((f.properties&&f.properties.name)||'County')}</b> <small>${pop.toLocaleString()} people</small>`+top.map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px">${fmLogo(T[i][0],16)}<span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join(''))};
@@ -3140,7 +3140,7 @@ $('fmV').addEventListener('click',e=>{const b=e.target.closest('button[data-v]')
 $('fmT').addEventListener('change',()=>{fmSt.t=$('fmT').value;fmSt.v='team';fmSave();drawFM()});
 $('fmFade').addEventListener('change',()=>{fmSt.fade=$('fmFade').checked;fmSave();drawFM()});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadFM()},{rootMargin:'400px'}).observe($('fmCard'));
-window.addEventListener('resize',()=>{if(fmD&&!$('vBB').hidden)drawFM()});
+window.addEventListener('resize',()=>{if(fmD&&!$('vTv').hidden)drawFM()});
 /* dynasties: every program's best runs of N straight seasons. Each season scores its Elo edge (season-end Elo over that
    season's top-division average, per 100 points), plus 4 for an NCAA-recognized national title and 2 for a final AP top-5
    finish (1 for 6th-10th, from 1936); a run's score is its average. Runs of one program can't overlap. */
