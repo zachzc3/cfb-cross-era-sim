@@ -84,6 +84,9 @@ mx = mu['att']; my = mu['wiki']
 slope = sum((lg['att'][i] - mx) * (lg['wiki'][i] - my) for i in range(len(teams))) / sum((x - mx) ** 2 for x in lg['att'])
 for i, t in enumerate(teams): t['natz'] = lg['wiki'][i] - my - slope * (lg['att'][i] - mx)
 for t in teams: t['lam'] = min(LAM1, max(LAM0, 0.30 + 0.35 * t['natz']))   # national part of its fans
+NAT_CAP = {'California': 0.30}   # its article's views include general "California football" traffic, so its national part
+for t in teams:                  # looks far bigger than a school with its crowds and record has: held to a regional level
+    if t['n'] in NAT_CAP: t['lam'] = min(t['lam'], NAT_CAP[t['n']])
 for t in teams:                                      # a Catholic university's national following is its Catholic one
     if t['n'] in CATHOLIC: t['lam'] = max(t['lam'], LAMC)
 for t in teams: t['d2'] = D2 * R2 ** ((t['lam'] - LAM0) / (LAM1 - LAM0))   # and how far it reaches
@@ -100,9 +103,10 @@ for t, sh in zip(teams, shares(G)): t['size'] = sh
 ALT = {'Ohio State': 11.26, 'Notre Dame': 8.21, 'Texas': 7.82, 'Penn State': 6.36, 'Michigan': 6.26, 'Florida': 5.89, 'Oregon': 5.45,
        'Alabama': 5.34, 'Wisconsin': 4.57, 'USC': 4.46, 'LSU': 4.02, 'Georgia': 3.99, 'Texas A&M': 3.87, 'Stanford': 3.45,
        'Auburn': 3.27, 'Tennessee': 3.27}
+ALT_SKIP = {'Stanford'}   # left out: his count follows its alumni and brand nationwide, not fans near home (Cal outdraws it)
 altT = 2 * sum(ALT.values())
 for t in teams:
-    if t['n'] in ALT: t['size'] = math.sqrt(t['size'] * ALT[t['n']] / altT)
+    if t['n'] in ALT and t['n'] not in ALT_SKIP: t['size'] = math.sqrt(t['size'] * ALT[t['n']] / altT)
 tot = sum(t['size'] for t in teams)
 for t in teams: t['size'] /= tot
 print(len(teams), 'FBS teams in', Y)
