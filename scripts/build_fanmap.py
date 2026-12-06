@@ -1,10 +1,11 @@
 """A modeled map of college football fan bases, county by county (an estimate, not a survey).
-Usage: python build_fanmap.py <site_dir> <counties-10m.json> <co-est2024-alldata.csv> <wiki_views.json> <catholic.json>
+Usage: python build_fanmap.py <site_dir> <counties-10m.json> <co-est2024-alldata.csv> <wiki_views.json> <catholic.json> <irs_dir>
 - counties-10m.json: us-atlas 3 (https://github.com/topojson/us-atlas, ISC; Census cartographic boundaries), unprojected.
 - co-est2024-alldata.csv: Census Bureau county population estimates, July 2024 (public domain).
 - wiki_views.json: fetch_wiki_views.py's monthly English Wikipedia pageviews of each program's football article.
 - catholic.json: {county FIPS: Catholic Church adherents as a share of population}, from the 2020 U.S. Religion Census
   (ASARB; 2020_USRC_Group_Detail.xlsx, sheet "2020 Group by County"). Not redistributed here; only the fan estimates are.
+- irs_dir: IRS Statistics of Income county-to-county migration inflow files (countyinflowYYZZ.csv, public domain).
 SIZE: every current FBS school (ratings.json's latest season) gets a popularity index, a weighted geometric mean of four
 signals, each against the average school: Wikipedia pageviews of its football article (2016-2025, counted double), the
 median TV audience of its games (last ten seasons, tv.json), its median home crowd (last ten seasons, history.json) and its
@@ -15,10 +16,13 @@ SPREAD: a school's fans split between a national following and a local base. The
     1 / (1 + (miles / D)^K)   (distance counted as at least FLOOR miles, so a metro area isn't decided by who is nearest)
 times OUT outside the school's state (private schools get PRIV of the in-state edge, service academies none). The national
 following spreads by population times 1 / (1 + (miles / d2)^K2), where d2 runs from D2 to D2 * R2 miles the more national
-the school; for Catholic universities (Notre Dame, Boston College) it is also weighted by each county's Catholic share.
+the school; for Catholic universities (Notre Dame, Boston College) it is instead weighted by each county's Catholic share,
+with half strength at CD2 miles, and makes up at least LAMC of their fans.
 How national: Wikipedia interest beyond what its home crowds predict (least-squares residual of log views on log crowd);
-the national part is 0.30 + 0.35 x that, between LAM0 and LAM1. Each county's fans split in proportion to every school's
-fans living there. Writes fanmap.json:
+the national part is 0.30 + 0.35 x that, between LAM0 and LAM1. TRANSPLANTS: a county's share born out of state is taken
+as TY x its yearly move-in rate from other states (IRS), at most TCAP; KEEP of those still root for the teams of the
+counties they came from (the movers' origins, by IRS counts), so their fan mix is blended in. Every school then keeps its
+size. Each county's fans split in proportion to every school's fans living there. Writes fanmap.json:
   {"teams": [[id, name, color, popularity index x100, fan share %, counties led, people in counties led, national %,
               Wikipedia pageviews a year], ...],
    "c": {fips: [population, [[team index, share %], ... top 4]]}, "meta": {...}}
@@ -26,14 +30,17 @@ and counties.json, the county map trimmed to what the page draws.
 """
 import csv, json, math, os, sys, statistics
 
-site, topo_p, pop_p, wiki_p, cath_p = sys.argv[1:6]
+site, topo_p, pop_p, wiki_p, cath_p, mig_dir = sys.argv[1:7]
 D, K, OUT, FLOOR = 85.0, 2.4, 0.25, 70.0   # distance scale (miles), distance falloff, out-of-state factor, distance floor (miles)
-D2, R2, K2 = 400.0, 8.0, 1.5                # the national following thins with distance far more slowly: half strength at
-                                            # 400 miles for the most local school, 3,200 for the most national
-LAM0, LAM1 = 0.12, 0.6                      # national part of a school's fans, least to most national
+D2, R2, K2 = 400.0, 4.0, 1.5                # the national following thins with distance far more slowly: half strength at
+                                            # 400 miles for the most local school, 1,600 for the most national
+LAM0, LAM1, LAMC = 0.12, 0.45, 0.6         # national part of a school's fans, least to most national; Catholic universities
 WV = json.load(open(wiki_p, encoding='utf8'))
 CATH = json.load(open(cath_p, encoding='utf8'))   # {county FIPS: Catholic adherents / population}, 2020 U.S. Religion Census
-CATHOLIC, CB = {'Notre Dame', 'Boston College'}, 1.0   # Catholic universities: national following by Catholic share ^ CB
+CATHOLIC, CB, CD2 = {'Notre Dame', 'Boston College'}, 1.0, 700.0   # Catholic universities: national following by Catholic
+                                    # share ^ CB, half strength at CD2 miles (the Catholic Northeast and Midwest, not every Catholic county)
+TY, TCAP, KEEP = 12.0, 0.6, 0.7     # transplants: share of a county born out of state ~ TY x its yearly out-of-state move-in rate
+                                    # (at most TCAP); KEEP of them still root for the team they grew up with
 
 R = json.load(open(os.path.join(site, 'ratings.json'), encoding='utf8'))['rows']
 Y = max(r['y'] for r in R)
@@ -71,6 +78,8 @@ mx = mu['att']; my = mu['wiki']
 slope = sum((lg['att'][i] - mx) * (lg['wiki'][i] - my) for i in range(len(teams))) / sum((x - mx) ** 2 for x in lg['att'])
 for i, t in enumerate(teams): t['natz'] = lg['wiki'][i] - my - slope * (lg['att'][i] - mx)
 for t in teams: t['lam'] = min(LAM1, max(LAM0, 0.30 + 0.35 * t['natz']))   # national part of its fans
+for t in teams:                                      # a Catholic university's national following is its Catholic one
+    if t['n'] in CATHOLIC: t['lam'] = max(t['lam'], LAMC)
 for t in teams: t['d2'] = D2 * R2 ** ((t['lam'] - LAM0) / (LAM1 - LAM0))   # and how far it reaches
 def shares(G):
     w = [t['pop_ix'] ** G for t in teams]; s_ = sum(w); return [x / s_ for x in w]
@@ -143,19 +152,43 @@ for t in teams:
     row, row2 = [], []
     for c in US:
         d = max(FLOOR, miles(c['lat'], c['lon'], t['lat'], t['lon']))
-        row2.append(1 / (1 + (d / t['d2']) ** K2) * ((CATH.get(c['f'], 0) / cmean) ** CB if t['n'] in CATHOLIC else 1))
+        row2.append(1 / (1 + (d / CD2) ** K2) * (CATH.get(c['f'], 0) / cmean) ** CB if t['n'] in CATHOLIC else 1 / (1 + (d / t['d2']) ** K2))
         row.append(1 / (1 + (d / D) ** K) * (OUT if t['n'] in ACAD or t['st'] != c['st'] else PRIV if t['n'] in PRIVATE else 1))
     den = sum(w * c['pop'] for w, c in zip(row, US)) or 1
     loc_w.append([w / den for w in row])
     den2 = sum(w * c['pop'] for w, c in zip(row2, US)); nat_w.append([w / den2 for w in row2])
+F = [[t['size'] * (t['lam'] * nat_w[i][j] + (1 - t['lam']) * loc_w[i][j]) for i, t in enumerate(teams)] for j in range(len(US))]   # fans per resident
+# transplants (IRS county-to-county migration, individuals moving in from another state, summed over the years given):
+# a county's movers-in bring the fan mix of the counties they came from
+jx = {c['f']: j for j, c in enumerate(US)}; inflow = {}; years = 0
+for fn in sorted(os.listdir(mig_dir)):
+    if not fn.startswith('countyinflow'): continue
+    years += 1
+    with open(os.path.join(mig_dir, fn), encoding='latin-1') as fh:
+        for r in csv.DictReader(fh):
+            s2, s1 = int(r['y2_statefips']), int(r['y1_statefips'])
+            if s1 > 56 or s1 == s2 or int(r['y1_countyfips']) == 0: continue
+            dst = f"{s2:02d}{int(r['y2_countyfips']):03d}"; src = f"{s1:02d}{int(r['y1_countyfips']):03d}"
+            if dst in jx and src in jx and int(r['n2']) > 0: inflow.setdefault(jx[dst], {}).setdefault(jx[src], 0); inflow[jx[dst]][jx[src]] += int(r['n2'])
+F2 = []
+for j, c in enumerate(US):
+    src = inflow.get(j, {}); n = sum(src.values())
+    if not n or not c['pop']: F2.append(F[j]); continue
+    a = min(TCAP, TY * n / years / c['pop']) * KEEP
+    mix = [sum(F[o][i] * k for o, k in src.items()) / n for i in range(len(teams))]
+    F2.append([(1 - a) * F[j][i] + a * mix[i] for i in range(len(teams))])
+for i, t in enumerate(teams):                        # each school keeps its size: transplants move its fans, they don't add any
+    tot = sum(F2[j][i] * c['pop'] for j, c in enumerate(US)); k = t['size'] / tot if tot else 0
+    for j in range(len(US)): F2[j][i] *= k
+print(years, 'years of moves,', sum(len(v) for v in inflow.values()), 'county pairs')
 led = [0] * len(teams); ledpop = [0] * len(teams); outc = {}
 for j, c in enumerate(US):
-    f = [t['size'] * (t['lam'] * nat_w[i][j] + (1 - t['lam']) * loc_w[i][j]) for i, t in enumerate(teams)]   # fans per resident
+    f = F2[j]
     tot = sum(f); sh = sorted(((x / tot, i) for i, x in enumerate(f)), reverse=True)
     led[sh[0][1]] += 1; ledpop[sh[0][1]] += c['pop']
     outc[c['f']] = [c['pop'], [[i, round(x * 100, 1)] for x, i in sh[:4]]]
 out_t = [[t['id'], t['n'], t['c'], round(t['pop_ix'] * 100), round(t['size'] * 100, 2), led[i], ledpop[i], round(t['lam'] * 100), round(t['wiki'])] for i, t in enumerate(teams)]
-json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'WT': WT, 'OUT': OUT, 'PRIV': PRIV, 'FLOOR': FLOOR}},
+json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'TY': TY, 'TCAP': TCAP, 'KEEP': KEEP, 'mig': years, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'WT': WT, 'OUT': OUT, 'PRIV': PRIV, 'FLOOR': FLOOR}},
           open(os.path.join(site, 'fanmap.json'), 'w', encoding='utf8'), separators=(',', ':'))
 # the page draws counties and states only
 T['objects'] = {k: T['objects'][k] for k in ('counties', 'states')}
