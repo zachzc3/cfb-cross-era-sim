@@ -267,7 +267,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261206a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -657,6 +657,14 @@ const DATA_V='20261205w';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="bnow" id="bMapReg"></div>
   <div class="fig" id="bMapFig" style="min-height:0"><svg id="bMapSvg" role="img" aria-label="Map of where the blue bloods were each season" style="position:static;display:block;width:100%"></svg><div class="tip" id="bMapTip" hidden></div></div>
   <p class="note" id="bMapNote"></p></div>
+<div class="card" style="margin-top:20px" id="fmCard"><h2 id="fmH">Fan base map</h2>
+  <div class="mapctl" style="margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label>Show</label><div class="seg" id="fmV"><button data-v="lead">Who leads each county</button><button data-v="team">One team’s fans</button></div></div>
+  <div><label for="fmT">Team</label><select id="fmT" style="width:auto"></select></div>
+  <label class="pchk" style="margin:0 0 6px"><input type="checkbox" id="fmFade" checked> Fade close races</label></div>
+  <p class="note" id="fmNote" style="margin:0 0 8px">Loading the county map…</p>
+  <div class="fig" id="fmFig" style="min-height:0;position:relative"><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
+  <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table class="leg" id="fmTbl"></table></div>
+  <p class="note" id="fmAbout" style="margin-top:8px"></p></div>
 <div class="card" style="margin-top:20px"><h2 id="dyH">Greatest dynasties</h2>
   <div class="mapctl" style="margin:0 0 10px"><div><label>Length of the run</label><div class="seg" id="dyN"><button data-v="3">3 seasons</button><button data-v="5">5 seasons</button><button data-v="10">10 seasons</button><button data-v="15">15 seasons</button></div></div>
   <div><label>Programs</label><div class="seg" id="dyOne"><button data-v="all">Every great run</button><button data-v="one">Best run per program</button></div></div></div>
@@ -3086,6 +3094,53 @@ function bWinsRange(a,b){const key=a+'-'+b+(bSt.vac?'v':'o');if(bWC[key])return 
       const z=bSos(id,y);if(z&&z[0]){sg+=z[0];so+=z[1]*z[0];se+=z[2];sa+=z[3]}cum.push(w);cumA.push(sa-se)}
     if(w+l+t)rows.push({id,w,l,t,n,pct:(w+t/2)/(w+l+t),cum,cumA,sg,op:sg?so/sg:null,ex:se,ac:sa,waa:sa-se})}
   return bWC[key]=rows}
+/* fan base map: a model, not a survey (scripts/build_fanmap.py). fanmap.json: teams [id, name, color, pull, fan share %,
+   counties led, people in counties led]; c {fips: [population, [[team index, share %] x4]]}. counties.json: us-atlas counties. */
+let fmP=null,fmD=null,fmGeo=null,fmSt=(()=>{try{return JSON.parse(localStorage.getItem('cfbfans'))||{v:'lead',t:'194',fade:true}}catch(e){return {v:'lead',t:'194',fade:true}}})();
+const fmSave=()=>{try{localStorage.setItem('cfbfans',JSON.stringify(fmSt))}catch(e){}};
+function loadFM(){if(!fmP)fmP=Promise.all([fetch('fanmap.json').then(r=>r.json()),fetch('counties.json').then(r=>r.json()),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')])
+  .then(([d,us])=>{fmD=d;fmGeo={c:topojson.feature(us,us.objects.counties).features.filter(f=>d.c[f.id]),st:topojson.mesh(us,us.objects.states,(a,b)=>a!==b),nat:topojson.feature(us,us.objects.states)};
+    const T=d.teams.map((t,i)=>[t,i]).sort((a,b)=>a[0][1].localeCompare(b[0][1]));$('fmT').innerHTML=T.map(([t,i])=>`<option value="${esc(t[0])}">${esc(t[1])}</option>`).join('');drawFM()})
+  .catch(()=>{fmP=null;$('fmNote').textContent='The fan map could not load. Reload the page to try again.'});return fmP}
+const fmCol=t=>{const c=(t[2]||'888888').toLowerCase();return '#'+(c==='ffffff'||c==='fff'?'888888':c)};
+function fmLogo(id,sz){return BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:middle;margin-right:5px">`:''}
+function drawFM(){
+  if(!fmD||!fmGeo)return;const D=fmD,T=D.teams,ti=new Map(T.map((t,i)=>[t[0],i])),svg=$('fmSvg'),W=svg.clientWidth||900,H=Math.round(W*.62);if(!ti.has(fmSt.t))fmSt.t=T[0][0];
+  for(const b of $('fmV').children)b.setAttribute('aria-pressed',b.dataset.v===fmSt.v);$('fmT').value=fmSt.t;$('fmFade').checked=!!fmSt.fade;$('fmFade').parentElement.style.display=fmSt.v==='lead'?'':'none';
+  svg.style.height=H+'px';svg.setAttribute('height',H);
+  const proj=d3.geoAlbersUsa().fitExtent([[6,6],[W-6,H-6]],fmGeo.nat),path=d3.geoPath(proj),me=ti.get(fmSt.t),mt=T[me];
+  let mx=0;if(fmSt.v==='team')for(const f of fmGeo.c){const x=D.c[f.id][1].find(q=>q[0]===me);if(x&&x[1]>mx)mx=x[1]}
+  const lerp=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+  let o='';
+  for(const f of fmGeo.c){const [pop,top]=D.c[f.id];let fill,op=1;
+    if(fmSt.v==='lead'){const [i,sh]=top[0],second=top[1]?top[1][1]:0;fill=fmCol(T[i]);if(fmSt.fade)op=Math.max(.28,Math.min(1,.28+(sh-second)/25))}
+    else{const x=top.find(q=>q[0]===me),sh=x?x[1]:0;fill=sh?lerp('#eeeeee',fmCol(mt),Math.pow(sh/Math.max(mx,1),.8)):'#f4f4f4'}
+    o+=`<path d="${path(f)}" fill="${fill}" fill-opacity="${op.toFixed(2)}" data-f="${f.id}"/>`}
+  o+=`<path d="${path(fmGeo.st)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`;
+  /* logos at the population-weighted center of each leader's counties */
+  if(fmSt.v==='lead'){const acc={};for(const f of fmGeo.c){const [pop,top]=D.c[f.id],i=top[0][0],c=path.centroid(f);if(!isFinite(c[0]))continue;const a=acc[i]??={n:0,x:0,y:0,p:0};a.n++;const w=Math.max(pop,1000);a.x+=c[0]*w;a.y+=c[1]*w;a.p+=w}
+    const L=Object.entries(acc).filter(([,a])=>a.n>=6).map(([i,a])=>({i:+i,x:a.x/a.p,y:a.y/a.p,p:a.p})).sort((a,b)=>b.p-a.p),placed=[];
+    for(const l of L){const sz=Math.max(16,Math.min(34,6+Math.sqrt(l.p)/110)),t=T[l.i];if(placed.some(q=>Math.hypot(q.x-l.x,q.y-l.y)<(q.sz+sz)/2+2))continue;placed.push({...l,sz});
+      o+=BLOGO.has(String(t[0]))?`<circle cx="${l.x}" cy="${l.y}" r="${sz/2+2}" fill="#fff" opacity=".9" pointer-events="none"/><image href="logos/${esc(t[0])}.png" x="${l.x-sz/2}" y="${l.y-sz/2}" width="${sz}" height="${sz}" pointer-events="none"/>`:''}}
+  o+=`<path id="fmHi" fill="none" stroke="#111" stroke-width="2" pointer-events="none"/>`;
+  svg.innerHTML=o;
+  const tot=fmGeo.c.reduce((a,f)=>a+D.c[f.id][0],0);
+  $('fmH').textContent=fmSt.v==='lead'?'Fan base map: who leads each county':`Fan base map: ${mt[1]} fans`;
+  $('fmNote').innerHTML=fmSt.v==='lead'?`Each county in the color of the FBS school estimated to have the most fans there${fmSt.fade?'; paler counties are close races':''}. Hover a county for its top four.`:`${esc(mt[1])}’s estimated share of each county’s college football fans, from none (gray) to its best county (${D.c&&mx.toFixed(0)}%). It leads ${mt[5].toLocaleString()} counties with ${(mt[6]/1e6).toFixed(1)} million people and has about ${mt[4].toFixed(1)}% of the country’s fans.`;
+  svg.onpointermove=ev=>{const p=ev.target.closest('path[data-f]');if(!p){$('fmTip').hidden=true;$('fmHi').setAttribute('d','');return}const f=fmGeo.c.find(x=>x.id===p.dataset.f),[pop,top]=D.c[f.id],fb=$('fmFig').getBoundingClientRect();$('fmHi').setAttribute('d',p.getAttribute('d'));
+    tipAt($('fmFig'),$('fmTip'),ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc((f.properties&&f.properties.name)||'County')}</b> <small>${pop.toLocaleString()} people</small>`+top.map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px">${fmLogo(T[i][0],16)}<span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join(''))};
+  svg.onpointerleave=()=>{$('fmTip').hidden=true;$('fmHi').setAttribute('d','')};
+  svg.onclick=ev=>{const p=ev.target.closest('path[data-f]');if(!p)return;const [,top]=D.c[p.dataset.f];fmSt.v='team';fmSt.t=T[top[0][0]][0];fmSave();drawFM()};
+  const R=T.map((t,i)=>({t,i})).sort((a,b)=>b.t[4]-a.t[4]);
+  $('fmTbl').innerHTML=`<thead><tr><th>#</th><th>School</th><th class="n">Share of US fans</th><th class="n">Counties led</th><th class="n">People in those counties</th><th class="n">Pull</th></tr></thead><tbody>`+
+    R.map(({t},k)=>`<tr data-t="${esc(t[0])}" style="cursor:pointer${t[0]===fmSt.t&&fmSt.v==='team'?';font-weight:700':''}"><td>${k+1}</td><td style="white-space:nowrap">${fmLogo(t[0],18)}${esc(t[1])}</td><td class="n">${t[4].toFixed(2)}%</td><td class="n">${t[5]||'—'}</td><td class="n">${t[6]?(t[6]/1e6).toFixed(2)+'M':'—'}</td><td class="n">${t[3].toLocaleString()}</td></tr>`).join('')+'</tbody>';
+  const m=D.meta;$('fmAbout').innerHTML=`<b>This is a model, not a survey.</b> Maps like the <a href="https://www.nytimes.com/interactive/2014/10/03/upshot/ncaa-football-map.html" target="_blank" rel="noopener">New York Times’ 2014 map</a> (Facebook likes) and <a href="https://college-football-map.vercel.app/" target="_blank" rel="noopener">fan-submitted maps</a> count real fans; this one estimates them from what the site already knows. Each current FBS school gets a <b>pull</b>: the geometric mean of its median TV audience (${m.tv[0]}–${m.tv[1]}), its median home crowd (last ten seasons) and its weeks in the AP poll (last 30 seasons). Its draw on a county is pull<sup>${m.A}</sup> × 1/(1 + (miles/${m.D})<sup>${m.K}</sup>), with distance counted as at least ${m.FLOOR} miles (so a metro area splits by pull, not by who is nearest), times ${m.OUT} outside the school’s state (private schools get ${'0.8'} of the in-state edge, service academies none), plus a small national following. Each county’s fans split in proportion to the draws, and “share of US fans” weights counties by population (Census 2024 estimates). Expect it to miss things a survey would catch: transplants, alumni far from campus, a hot decade. States without an FBS school nearby (Montana, the Dakotas, Wyoming) fall to the biggest national brands by thin margins, so they show pale. County shapes: us-atlas (Census).`;
+  $('fmTbl').onclick=e=>{const tr=e.target.closest('tr[data-t]');if(!tr)return;fmSt.v='team';fmSt.t=tr.dataset.t;fmSave();drawFM();$('fmCard').scrollIntoView({behavior:'smooth',block:'start'})}}
+$('fmV').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;fmSt.v=b.dataset.v;fmSave();drawFM()});
+$('fmT').addEventListener('change',()=>{fmSt.t=$('fmT').value;fmSt.v='team';fmSave();drawFM()});
+$('fmFade').addEventListener('change',()=>{fmSt.fade=$('fmFade').checked;fmSave();drawFM()});
+new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadFM()},{rootMargin:'400px'}).observe($('fmCard'));
+window.addEventListener('resize',()=>{if(fmD&&!$('vBB').hidden)drawFM()});
 /* dynasties: every program's best runs of N straight seasons. Each season scores its Elo edge (season-end Elo over that
    season's top-division average, per 100 points), plus 4 for an NCAA-recognized national title and 2 for a final AP top-5
    finish (1 for 6th-10th, from 1936); a run's score is its average. Runs of one program can't overlap. */
