@@ -186,7 +186,7 @@ for j, c in enumerate(US):
     f = F2[j]
     tot = sum(f); sh = sorted(((x / tot, i) for i, x in enumerate(f)), reverse=True)
     led[sh[0][1]] += 1; ledpop[sh[0][1]] += c['pop']
-    outc[c['f']] = [c['pop'], [[i, round(x * 100, 1)] for x, i in sh[:4]]]
+    outc[c['f']] = [c['pop'], [[i, round(x * 100, 1)] for k, (x, i) in enumerate(sh) if k < 4 or x >= 0.006]]   # top 4, then every share of 0.6%+ for the one-team view
 out_t = [[t['id'], t['n'], t['c'], round(t['pop_ix'] * 100), round(t['size'] * 100, 2), led[i], ledpop[i], round(t['lam'] * 100), round(t['wiki'])] for i, t in enumerate(teams)]
 json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'WT': WT, 'OUT': OUT, 'PRIV': PRIV, 'FLOOR': FLOOR}},
           open(os.path.join(site, 'fanmap.json'), 'w', encoding='utf8'), separators=(',', ':'))

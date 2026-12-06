@@ -267,7 +267,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261206e';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261206f';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -3128,7 +3128,7 @@ function drawFM(){
   $('fmH').textContent=fmSt.v==='lead'?'Fanbases: who leads each county':`Fanbases: ${mt[1]} fans`;
   $('fmNote').innerHTML=fmSt.v==='lead'?`Each county in the color of the FBS school estimated to have the most fans there${fmSt.fade?'; paler counties are close races':''}. Hover a county for its top four.`:`${esc(mt[1])}’s estimated share of each county’s college football fans, from none (gray) to its best county (${D.c&&mx.toFixed(0)}%). It leads ${mt[5].toLocaleString()} counties with ${(mt[6]/1e6).toFixed(1)} million people and has about ${mt[4].toFixed(1)}% of the country’s fans.`;
   svg.onpointermove=ev=>{const p=ev.target.closest('path[data-f]');if(!p){$('fmTip').hidden=true;$('fmHi').setAttribute('d','');return}const f=fmGeo.c.find(x=>x.id===p.dataset.f),[pop,top]=D.c[f.id],fb=$('fmFig').getBoundingClientRect();$('fmHi').setAttribute('d',p.getAttribute('d'));
-    tipAt($('fmFig'),$('fmTip'),ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc((f.properties&&f.properties.name)||'County')}</b> <small>${pop.toLocaleString()} people</small>`+top.map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px">${fmLogo(T[i][0],16)}<span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join(''))};
+    tipAt($('fmFig'),$('fmTip'),ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc((f.properties&&f.properties.name)||'County')}</b> <small>${pop.toLocaleString()} people</small>`+(()=>{const L=top.slice(0,4);if(fmSt.v==='team'){const k=top.findIndex(q=>q[0]===me);if(k>=4)L.push(top[k])}return L})().map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px">${fmLogo(T[i][0],16)}<span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join(''))};
   svg.onpointerleave=()=>{$('fmTip').hidden=true;$('fmHi').setAttribute('d','')};
   svg.onclick=ev=>{const p=ev.target.closest('path[data-f]');if(!p)return;const [,top]=D.c[p.dataset.f];fmSt.v='team';fmSt.t=T[top[0][0]][0];fmSave();drawFM()};
   const R=T.map((t,i)=>({t,i})).sort((a,b)=>b.t[4]-a.t[4]);
