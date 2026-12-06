@@ -17,7 +17,7 @@ SPREAD: a school's fans split between a national following and a local base. The
     1 / (1 + (miles / D)^K)   (distance counted as at least FLOOR miles, so a metro area isn't decided by who is nearest)
 times OUT outside the school's state (private schools get PRIV of the in-state edge, service academies none). The national
 following spreads by population times 1 / (1 + (miles / d2)^K2), where d2 runs from D2 to D2 * R2 miles the more national
-the school; for Catholic universities (Notre Dame, Boston College) it is instead weighted by each county's Catholic share,
+the school; for Catholic universities (Notre Dame, Boston College) it is instead weighted by each county's Catholic share ^ CB,
 with half strength at CD2 miles, and makes up at least LAMC of their fans.
 How national: Wikipedia interest beyond what its home crowds predict (least-squares residual of log views on log crowd);
 the national part is 0.30 + 0.35 x that, between LAM0 and LAM1. TRANSPLANTS: KEEP of a county's residents born in another
@@ -33,14 +33,19 @@ import csv, json, math, os, sys, statistics
 
 site, topo_p, pop_p, wiki_p, cath_p, births_p = sys.argv[1:7]
 D, K, OUT, FLOOR = 85.0, 2.4, 0.25, 70.0   # distance scale (miles), distance falloff, out-of-state factor, distance floor (miles)
-D2, R2, K2 = 400.0, 4.0, 1.5                # the national following thins with distance far more slowly: half strength at
-                                            # 400 miles for the most local school, 1,600 for the most national
-LAM0, LAM1, LAMC = 0.12, 0.45, 0.6         # national part of a school's fans, least to most national; Catholic universities
+D2, R2, K2 = 400.0, 6.0, 1.5                # the national following thins with distance far more slowly: half strength at
+                                            # 400 miles for the most local school, 2,400 for the most national
+LAM0, LAM1, LAMC = 0.12, 0.55, 0.8         # national part of a school's fans, least to most national; Catholic universities
 WV = json.load(open(wiki_p, encoding='utf8'))
 CATH = json.load(open(cath_p, encoding='utf8'))   # {county FIPS: Catholic adherents / population}, 2020 U.S. Religion Census
-CATHOLIC, CB, CD2 = {'Notre Dame', 'Boston College'}, 1.0, 700.0   # Catholic universities: national following by Catholic
+CATHOLIC, CB, CD2 = {'Notre Dame', 'Boston College'}, 0.15, 700.0   # Catholic universities: national following by Catholic
                                     # share ^ CB, half strength at CD2 miles (the Catholic Northeast and Midwest, not every Catholic county)
 KEEP = 0.6                          # transplants: share of people born in another state who still root for that state's teams
+for _k in ('D', 'K', 'OUT', 'FLOOR', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMC', 'CB', 'CD2', 'KEEP'):   # FM_<name>=value overrides, for tuning
+# Settings were checked against Google Trends' 2004-2026 search interest by TV market for eight big programs (a private
+# check, not an input: Notre Dame's following is spread wider and leans less on Catholic share, the most national
+# programs reach further).
+    if os.environ.get('FM_' + _k): globals()[_k] = float(os.environ['FM_' + _k])
 BIRTHS = json.load(open(births_p))  # {county FIPS: [[birthplace (state index, 52 abroad), share of residents], ...]}
 
 R = json.load(open(os.path.join(site, 'ratings.json'), encoding='utf8'))['rows']
@@ -188,7 +193,7 @@ for j, c in enumerate(US):
     led[sh[0][1]] += 1; ledpop[sh[0][1]] += c['pop']
     outc[c['f']] = [c['pop'], [[i, round(x * 100, 1)] for k, (x, i) in enumerate(sh) if k < 4 or x >= 0.006]]   # top 4, then every share of 0.6%+ for the one-team view
 out_t = [[t['id'], t['n'], t['c'], round(t['pop_ix'] * 100), round(t['size'] * 100, 2), led[i], ledpop[i], round(t['lam'] * 100), round(t['wiki'])] for i, t in enumerate(teams)]
-json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'WT': WT, 'OUT': OUT, 'PRIV': PRIV, 'FLOOR': FLOOR}},
+json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'LAMC': LAMC, 'WT': WT, 'OUT': OUT, 'PRIV': PRIV, 'FLOOR': FLOOR}},
           open(os.path.join(site, 'fanmap.json'), 'w', encoding='utf8'), separators=(',', ':'))
 # the page draws counties and states only
 T['objects'] = {k: T['objects'][k] for k in ('counties', 'states')}
