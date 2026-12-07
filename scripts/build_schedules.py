@@ -25,7 +25,9 @@ postseason neutral], ...] for every game the team played away from home, regular
 (non-conference home games never returned within 4 seasons), of them against lower-division teams, home-and-home
 games (home or road), one-way road games (it went and never hosted the return), home games too recent to judge, the
 top-division teams it bought, regular-season true road games at teams ranked in the AP poll at kickoff, of them
-non-conference, won, tied, at top-10 teams, best of those wins ([rank, opponent, points, opponent points] or 0)]],
+non-conference, won, tied, at top-10 teams, best of those wins ([rank, opponent, points, opponent points] or 0), the sites (indices into sites) of its
+non-conference neutral-site games, how many of them were in its home state, its wins in them (ties count half) and
+the sum of those opponents' Elo]], sites: ['City, ST', ...],
 brands: the 40 programs with the most AP poll standing since 1936 (26 minus the rank, every week ranked),
 met: {team with 10+ top-division seasons since 1936: [[regular-season games, postseason games] against each brand]}}.
 """
@@ -85,6 +87,24 @@ def home(t, y):
     l = LOC.get(t)
     return (l[0], l[1], l[3]) if l else None
 
+# a game listed as neutral is a home game when it is at the listed home team's own stadium (within 5 miles, or in
+# the same city as a stadium it hosted at that season), or in a
+# second home city in its state where it was the listed home team against at least 3 different teams within 5 seasons
+# (Arkansas in Little Rock, Alabama in Birmingham; not Florida in Jacksonville, where it only ever hosts Georgia, nor
+# Colorado in Denver)
+hv = defaultdict(list)                                            # (team, city, state) -> [(season, opponent)]
+for g in H['games']:
+    if not g[7] and g[8] >= 0: hv[(g[2], V[g[8]][1], V[g[8]][2])].append((g[0], g[3]))
+def really_home(g):
+    y, t, vi = g[0], g[2], g[8]
+    if vi < 0 or V[vi][3] is None: return False
+    mh = home(t, y)
+    if not mh or V[vi][2] != mh[2]: return False
+    if miles((V[vi][3], V[vi][4]), mh[:2]) <= 5: return True
+    c = hc.get((y, t))
+    if c and any(V[v][1] == V[vi][1] for v in c): return True          # the same city as one of its home stadiums that season
+    return len({o for z, o in hv.get((t, V[vi][1], V[vi][2]), ()) if abs(z - y) <= 5}) >= 3
+
 # AP rank at kickoff. The poll file lists each season's polls in order without dates, so each season's polls are lined
 # up with its calendar weeks (Monday to Sunday, from the week of its first game) by the offset that best fits the
 # polls themselves: a ranked team that loses should drop in the next poll and a ranked team that wins should not.
@@ -120,17 +140,21 @@ def row(y, t):
     k = (y, t)
     if k not in R: R[k] = dict(c=conf.get(k, 'Independent'), G=0, H=0, R=0, N=0, mi=0.0, mx=0.0, tzg=0, tzx=0, nc=0, nh=0, nr=0, nn=0,
                                ne=0.0, nl=0, nm=0, nmi=0.0, pg=0, pmi=0.0, p6=0, p6p=0, v=defaultdict(lambda: [0, 0, 0, 0]),
-                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[], rg=0, rgn=0, rgw=0, rgt=0, rg10=0, rbw=None)
+                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[], rg=0, rgn=0, rgw=0, rgt=0, rg10=0, rbw=None, ns=[], nst=0, nw=0, ne2=0.0)
     return R[k]
+SITE = {}                                                         # 'City, ST' -> index, for neutral sites
 NCG = []                                                          # non-conference regular-season games on a campus
 TRIPS = defaultdict(list)                                         # team -> its games away from home, for chaining trips
 met = defaultdict(lambda: defaultdict(lambda: [0, 0]))            # team -> opponent -> [regular-season games, postseason]
 for g in H['games']:
-    y, day, ht, at = g[0], g[1], g[2], g[3]
     if len(g) < 13 or not g[12]: continue
+    if not g[7]:                                                  # a game at the listed visitor's home: the visitor hosted
+        sw = [*g[:2], g[3], g[2], g[5], g[4], *g[6:12], ((g[12] & 1) << 1) | ((g[12] & 2) >> 1), *g[13:]]
+        if not really_home(g) and really_home(sw): g = sw
+    y, day, ht, at = g[0], g[1], g[2], g[3]
     met[ht][at][1 if g[7] else 0] += 1; met[at][ht][1 if g[7] else 0] += 1
     vv = V[g[8]] if g[8] >= 0 and V[g[8]][3] is not None else None
-    hh = home(ht, y); neutral = bool(g[6])
+    hh = home(ht, y); neutral = bool(g[6]) and not really_home(g)
     if not neutral and vv and hh and vv[2] != hh[2] and miles((vv[3], vv[4]), hh[:2]) > 60: neutral = True
     for me, op, bit, at_home in ((ht, at, 1, True), (at, ht, 2, False)):
         if not g[12] & bit: continue
@@ -159,6 +183,14 @@ for g in H['games']:
                 r['nc'] += 1; r['n' + kind.lower()] += 1; r['ne'] += elo(op, day) if g[12] & (3 - bit) else 1250
                 if not g[12] & (3 - bit): r['nl'] += 1
                 if gi is not None: r['nm'] += 1
+                if kind == 'N':                                           # a non-conference neutral-site game
+                    r['ne2'] += elo(op, day) if g[12] & (3 - bit) else 1250
+                    sm = (g[4] - g[5]) * (1 if at_home else -1); r['nw'] += (sm > 0) + (sm == 0) / 2
+                    if vv:
+                        r['nst'] += bool(mh and vv[2] and vv[2] == mh[2])
+                        c = f"{vv[1]}, {vv[2] or vv[5]}"
+                        if c not in SITE: SITE[c] = len(SITE)
+                        r['ns'].append(SITE[c])
         if away and gi is not None: r['v'][gi][(2 if g[7] else 0) + (1 if neutral else 0)] += 1
     if not g[7] and not neutral and (conf.get((y, ht)) is None or conf.get((y, ht)) != conf.get((y, at))): NCG.append((y, ht, at, g[12]))
 
@@ -216,12 +248,13 @@ for (y, t), r in sorted(R.items()):
     rows.append([y, t, r['c'], r['G'], r['H'], r['R'], r['N'], round(r['mi']), round(r['mx']), r['tzg'], r['tzx'], r['nc'], r['nh'],
                  r['nr'], r['nn'], round(r['ne']), r['nl'], r['nm'], round(r['nmi']), r['pg'], round(r['pmi']),
                  [[k, *x] for k, x in sorted(r['v'].items())], r['p6'], r['p6p'], r['bh'], r['bhl'], r['hh'], r['br'], r['pend'], r['bo'],
-                 r['rg'], r['rgn'], r['rgw'], r['rgt'], r['rg10'], r['rbw'] or 0])
+                 r['rg'], r['rgn'], r['rgw'], r['rgt'], r['rg10'], r['rbw'] or 0,
+                 r['ns'], r['nst'], r['nw'], round(r['ne2'])])
 teams = {t: [T[t][0], T[t][1]] for t in {x[1] for x in rows} | set(BRANDS) if t in T}
 last = max(int(y) for y in CF)
 now = {t: c for (y, t), c in conf.items() if y == last}
 now[ND] = 'Independent'
 seasons = Counter(x[1] for x in rows if x[0] >= 1936)
 mt = {t: [met[t][b] if b in met[t] else [0, 0] for b in BRANDS] for t, n in seasons.items() if n >= 10}
-json.dump(dict(groups=GROUPS, teams=teams, now=now, last=last, brands=BRANDS, met=mt, rows=rows), open(outp, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+json.dump(dict(sites=list(SITE),groups=GROUPS, teams=teams, now=now, last=last, brands=BRANDS, met=mt, rows=rows), open(outp, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
 print(len(rows), 'team-seasons;', len(mt), 'teams with brand meetings')
