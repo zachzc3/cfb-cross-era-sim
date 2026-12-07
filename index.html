@@ -274,7 +274,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261207i';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261207j';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -599,7 +599,7 @@ const DATA_V='20261207i';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="fig" id="fmFig" style="min-height:0;position:relative"><div class="fmzc"><button id="fmZin" aria-label="Zoom in">+</button><button id="fmZout" aria-label="Zoom out">−</button><button id="fmZ0" aria-label="Reset zoom" hidden>Reset</button></div><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
   <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table class="leg" id="fmTbl"></table></div>
   <p class="note" id="fmAbout" style="margin-top:8px"></p></div>
-<div class="card" style="margin-top:20px"><h2>Hate meter: who rival fans resent most</h2>
+<div class="card" style="margin-top:20px" id="htCard"><h2>Hate meter: who rival fans resent most</h2>
   <div class="mapctl" style="margin:0 0 8px"><div><label>Count</label><div class="seg" id="htSeg"><button data-v="1">Weighted by fan base size</button><button data-v="0">Every fan base the same</button></div></div></div>
   <p class="note" style="margin:0 0 8px" id="htNote">Loading the rivalry survey…</p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="htTbl"></table></div></div>
@@ -609,6 +609,7 @@ const DATA_V='20261207i';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="mapctl" style="margin:0 0 8px"><div><label for="rvA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="rvA" style="width:auto" aria-label="First season"></select><span>to</span><select id="rvB" style="width:auto" aria-label="Last season"></select></div></div></div>
 <div class="presets" id="rvP"></div>
 <p id="rvStatus" class="note"></p>
+<p class="note" style="margin:12px 0 0">Who is the most hated team? See the <a href="#fanbase" id="rvHate">hate meter on the Fanbase tab</a>: the rivalry points every other fan base gives each team.</p>
 <div class="card" style="margin-top:12px"><h2 id="rvTmH">A team’s rivals</h2>
   <div class="mapctl" style="margin:0 0 8px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div><label for="rvTm">Team</label><select id="rvTm" style="width:auto"></select></div><div><label>Sort by</label><div class="seg" id="rvTmSort"><button data-v="fan">Fan intensity</button><button data-v="g">Games</button><button data-v="p">Win %</button></div></div><div><label>Show as</label><div class="seg" id="rvTmView" aria-label="Show rivals as"><button data-v="list">Table</button><button data-v="bub">Bubbles</button></div></div></div>
   <p class="note" id="rvTmNote" style="margin:0 0 8px"></p>
@@ -686,6 +687,9 @@ const DATA_V='20261207i';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px"><h2 id="scNH">Neutral-site games</h2>
   <p class="note" style="margin:0 0 8px" id="scNNote"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scNTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="scXH">Road record, opponents and droughts</h2>
+  <p class="note" style="margin:0 0 8px" id="scXNote"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scXTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2 id="scVH">Where they go on the road</h2>
   <div class="mapctl" style="margin:0 0 8px"><div><label>Sort by</label><div class="seg" id="scVSort"><button data-v="zero">Most conferences never visited</button><button data-v="name">Team</button></div></div></div>
   <div id="scVNever" style="margin:0 0 8px"></div>
@@ -1930,7 +1934,7 @@ const tvPSave=()=>{try{localStorage.setItem('cfbtvp',JSON.stringify(tvPS))}catch
 /* hate meter (a proxy): KnowRivalry's survey (knowrivalry.json "t": team -> [[rival, its fans' points for the rival (of 100),
    the rival's fans' points back, sum]]) read the other way round: the rivalry points every other fan base gives a team,
    weighted by that fan base's share of US fans from the fan map, plus the prejudice rivals' fans report toward its fans */
-let htKR=null,htP=null,htW=1;document.addEventListener('click',e=>{const b=e.target.closest('#htSeg button');if(!b)return;htW=+b.dataset.v;renderHate()});
+let htKR=null,htP=null,htW=1;document.addEventListener('click',e=>{if(!e.target.closest('#rvHate'))return;e.preventDefault();location.hash='#fanbase';setTimeout(()=>{$('htCard').scrollIntoView({block:'start'});setTimeout(()=>$('htCard').scrollIntoView({block:'start'}),1500)},150)});document.addEventListener('click',e=>{const b=e.target.closest('#htSeg button');if(!b)return;htW=+b.dataset.v;renderHate()});
 function renderHate(){
   if(!fmD||$('vTv').hidden)return;
   if(!htKR){if(!htP)htP=Promise.all([fetch('knowrivalry.json').then(r=>r.json()),fetch('rivalries.json').then(r=>r.json())]).then(([k,rv])=>{htKR={k,rv};renderHate()}).catch(()=>{htP=null;$('htNote').textContent='The rivalry survey could not load. Reload the page to try again.'});return}
@@ -3896,7 +3900,7 @@ function drawHzPos(){
 /* schedules.json (scripts/build_schedules.py): rows [season, team, conference, games, home, road, neutral, round-trip miles,
    longest trip, games in another time zone, zones crossed, non-conf games, home, road, neutral, opp Elo sum, lower-division,
    major-conference, non-conf miles, postseason games, postseason miles, [[group, road, neutral], ...]] */
-let SC=null,scLoad=null,scSt=(()=>{const d={a:1990,b:2026,set:'p4',k:'score',d:-1,mk:'mps',md:-1,vk:'zero',wk:'p6s',wd:-1,ps:0,wsel:null,bk:'bsh',bd:-1,rk:'rgps',rd:-1,nk:'msh',nd:-1};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsch'))||{})}catch(e){return d}})();
+let SC=null,scLoad=null,scSt=(()=>{const d={a:1990,b:2026,set:'p4',k:'score',d:-1,mk:'mps',md:-1,vk:'zero',wk:'p6s',wd:-1,ps:0,wsel:null,bk:'bsh',bd:-1,rk:'rgps',rd:-1,nk:'msh',nd:-1,xk:'dl',xd:-1};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsch'))||{})}catch(e){return d}})();
 const scSave=()=>{try{localStorage.setItem('cfbsch',JSON.stringify(scSt))}catch(e){}};
 const SCPRE=[['Since 1990',1990,2026],['All-time (1869–)',1869,2026],['Since the AP poll (1936–)',1936,2026],['1936–69',1936,1969],['1970–97',1970,1997],['BCS era (1998–2013)',1998,2013],['Playoff era (2014–)',2014,2026],['Last 10 seasons',2017,2026]];
 const SCP4=new Set(['SEC','Big Ten','Big 12','ACC']);
@@ -3908,11 +3912,12 @@ function loadSch(){
   return scLoad.then(()=>{if(SC)renderSch()})}
 function scRange(){let a=Math.max(1869,Math.min(SC.last,+scSt.a||1990)),b=Math.max(1869,Math.min(SC.last,+scSt.b||SC.last));if(a>b)[a,b]=[b,a];return [a,b]}
 function scAgg(a,b){const m={};
-  for(const r of SC.rows){if(r[0]<a||r[0]>b)continue;const o=m[r[1]]??={id:r[1],s:0,G:0,H:0,R:0,N:0,mi:0,mx:0,mxY:0,tzg:0,tzx:0,nc:0,nh:0,nr:0,nn:0,ne:0,nl:0,nm:0,nmi:0,pg:0,pmi:0,p6:0,p6pp:0,bh:0,bhl:0,hh:0,br:0,pend:0,bo:{},rg:0,rgn:0,rgw:0,rgt:0,rg10:0,rbw:null,ns:{},nst:0,nw:0,ne2:0,v:[0,0,0,0,0,0,0,0],vn:[0,0,0,0,0,0,0,0],own:{}};
+  for(const r of SC.rows){if(r[0]<a||r[0]>b)continue;const o=m[r[1]]??={id:r[1],s:0,G:0,H:0,R:0,N:0,mi:0,mx:0,mxY:0,tzg:0,tzx:0,nc:0,nh:0,nr:0,nn:0,ne:0,nl:0,nm:0,nmi:0,pg:0,pmi:0,p6:0,p6pp:0,bh:0,bhl:0,hh:0,br:0,pend:0,bo:{},rg:0,rgn:0,rgw:0,rgt:0,rg10:0,rbw:null,ns:{},nst:0,nw:0,ne2:0,rp:0,rpw:0,rpt:0,ops:new Set(),sts:new Set(),ys:[],v:[0,0,0,0,0,0,0,0],vn:[0,0,0,0,0,0,0,0],own:{}};
     o.s++;o.G+=r[3];o.H+=r[4];o.R+=r[5];o.N+=r[6];o.mi+=r[7];if(r[8]>o.mx){o.mx=r[8];o.mxY=r[0]}o.tzg+=r[9];o.tzx+=r[10];o.nc+=r[11];o.nh+=r[12];o.nr+=r[13];o.nn+=r[14];o.ne+=r[15];o.nl+=r[16];o.nm+=r[17];o.nmi+=r[18];o.pg+=r[19];o.pmi+=r[20];
-    for(const [g,x,y,px,py] of r[21]){o.v[g]+=x+(scSt.ps?px:0);o.vn[g]+=y+(scSt.ps?py:0)}o.own[r[2]]=(o.own[r[2]]||0)+1;o.p6+=r[22];o.p6pp+=r[23];o.bh+=r[24];o.bhl+=r[25];o.hh+=r[26];o.br+=r[27];o.pend+=r[28];for(const t of r[29])o.bo[t]=(o.bo[t]||0)+1;o.rg+=r[30];o.rgn+=r[31];o.rgw+=r[32];o.rgt+=r[33];o.rg10+=r[34];if(r[35]&&(!o.rbw||r[35][0]<o.rbw[0]||r[35][0]===o.rbw[0]&&r[35][2]-r[35][3]>o.rbw[2]-o.rbw[3]))o.rbw=[...r[35],r[0]];for(const x of r[36])o.ns[x]=(o.ns[x]||0)+1;o.nst+=r[37];o.nw+=r[38];o.ne2+=r[39]}
+    for(const [g,x,y,px,py] of r[21]){o.v[g]+=x+(scSt.ps?px:0);o.vn[g]+=y+(scSt.ps?py:0)}o.own[r[2]]=(o.own[r[2]]||0)+1;o.p6+=r[22];o.p6pp+=r[23];o.bh+=r[24];o.bhl+=r[25];o.hh+=r[26];o.br+=r[27];o.pend+=r[28];for(const t of r[29])o.bo[t]=(o.bo[t]||0)+1;o.rg+=r[30];o.rgn+=r[31];o.rgw+=r[32];o.rgt+=r[33];o.rg10+=r[34];if(r[35]&&(!o.rbw||r[35][0]<o.rbw[0]||r[35][0]===o.rbw[0]&&r[35][2]-r[35][3]>o.rbw[2]-o.rbw[3]))o.rbw=[...r[35],r[0]];for(const x of r[36])o.ns[x]=(o.ns[x]||0)+1;o.nst+=r[37];o.nw+=r[38];o.ne2+=r[39];o.rp+=r[40];o.rpw+=r[41];o.rpt+=r[42];for(let i=0;i<r[43].length;i+=SC.ow)o.ops.add(r[43].substr(i,SC.ow));for(let i=0;i<r[44].length;i+=2)o.sts.add(r[44].substr(i,2));o.ys.push([r[0],r[13]])}
   const need=Math.max(3,Math.round((b-a+1)*.4)),L=Object.values(m).filter(o=>o.s>=need&&(scSt.set!=='p4'||SCP4.has(SC.now[o.id])||SC.now[o.id]==='Independent'&&o.id==='87'));
-  for(const o of L){o.ncps=o.nc/o.s;o.away=o.nc?(o.nr+o.nn)/o.nc:0;o.roadps=o.nr/o.s;o.elo=o.nc?o.ne/o.nc:0;o.maj=o.nc?o.nm/o.nc:0;o.low=o.nc?o.nl/o.nc:0;o.mps=(o.mi+(scSt.ps?o.pmi:0))/o.s;o.tot=o.mi+(scSt.ps?o.pmi:0);o.tzps=o.tzg/o.s;o.tzxps=o.tzx/o.s;o.nmps=o.nmi/o.s;o.bsh=o.nh?o.bh/Math.max(o.bh,o.nh-o.pend):0}
+  for(const o of L){o.ncps=o.nc/o.s;o.away=o.nc?(o.nr+o.nn)/o.nc:0;o.roadps=o.nr/o.s;o.elo=o.nc?o.ne/o.nc:0;o.maj=o.nc?o.nm/o.nc:0;o.low=o.nc?o.nl/o.nc:0;o.mps=(o.mi+(scSt.ps?o.pmi:0))/o.s;o.tot=o.mi+(scSt.ps?o.pmi:0);o.tzps=o.tzg/o.s;o.tzxps=o.tzx/o.s;o.nmps=o.nmi/o.s;o.bsh=o.nh?o.bh/Math.max(o.bh,o.nh-o.pend):0;
+    o.ys.sort((p,q)=>p[0]-q[0]);o.dl=[0,0,0];let run=0,st=0;for(const [y,n] of o.ys){if(n){run=0;continue}if(!run)st=y;run++;if(run>o.dl[0])o.dl=[run,st,y]}o.dc=[o.ys.length&&o.ys[o.ys.length-1][0]===b?run:0,st]}
   /* anyone, anywhere: the average percentile of non-conference opponent Elo, the share of non-conference games away
      from home, true non-conference road games per season and (reversed) the share against lower-division teams */
   const pc=f=>{const v=L.map(f).sort((x,y)=>x-y),n=v.length;return x=>n>1?100*(v.indexOf(x)+(v.lastIndexOf(x)-v.indexOf(x))/2)/(n-1):50};
@@ -3984,6 +3989,15 @@ function renderSch(){
       Q.map((o,i)=>{const ms=o.nn+o.nr?o.nn/(o.nn+o.nr):0,l=o.nn-o.nw;return `<tr><td>${i+1}</td>${team(o)}<td><b>${pct(ms)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(ms*60))}px;background:var(--bw1)"></span></td><td>${f1(o.nn/o.s)}</td><td>${o.nc?pct(o.nn/o.nc):'—'}</td><td>${o.nn?pct(o.nst/o.nn):'—'}</td><td>${o.nn?Math.round(o.ne2/o.nn):'—'}</td><td style="white-space:nowrap">${o.nn?`${o.nw%1?o.nw.toFixed(1):o.nw}–${l%1?l.toFixed(1):l} <small style="display:inline;opacity:.7">${pct(o.nw/o.nn)}</small>`:'—'}</td><td style="white-space:nowrap">${fav(o)}</td></tr>`}).join('')+'</tbody>';
     $('scNNote').textContent=`Non-conference regular-season games at neutral sites: the kickoff classics, NFL-stadium showcases, and annual series in a city between the schools. The first column asks how a team leaves home for non-conference games: a high share means it would rather meet at a neutral stadium, usually a paid one, than play at the other team’s place. “In its home state” is the share of those games played in its own state. A game listed as neutral counts as a home game when it was at the host’s own stadium or city, or in a second home it used for at least 3 different opponents within 5 seasons (Arkansas in Little Rock, Alabama in Birmingham). Army–Navy and Texas–Oklahoma in Dallas count when they were non-conference games. In ${lbl}.`}
 
+  /* 8: road record vs Power 6, opponents, states, droughts */
+  {const pr=o=>o.rp?(o.rpw+o.rpt/2)/o.rp:-1,KS={rpp:pr,n:o=>scName(o.id),rpps:o=>o.rp/o.s,ops:o=>o.ops.size,sts:o=>o.sts.size,dl:o=>o.dl[0],dc:o=>o.dc[0]};const k=KS[scSt.xk]?scSt.xk:'dl',d=scSt.xd||-1;
+    const Q=L.slice().sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||scName(x.id).localeCompare(scName(y.id))});
+    $('scXH').textContent=`Road record, opponents and droughts, ${lbl}`;
+    const h=(c,l,t)=>scHead(c,l,t,0,'xk','xd'),yr=(a,b)=>a===b?a:a+'–'+b;
+    $('scXTbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('dl','Longest stretch with no non-conference road game','Most seasons in a row without a regular-season non-conference game at the other team’s own stadium')}${h('dc','Current stretch','Seasons in a row up to the last season shown without a non-conference road game')}${h('rpp','Road record vs Power 6','Regular-season record at Power 6 teams’ stadiums (SEC, Big Ten, Big 12, Pac-12 through 2023, ACC lineages and Notre Dame), conference games included; ties count half')}${h('rpps','Power 6 road games a season','Regular-season games at Power 6 teams’ stadiums per season')}${h('ops','Different opponents','Different teams played, postseason included')}${h('sts','States visited','Different states (or countries) it played in away from home, postseason included')}</tr></thead><tbody>`+
+      Q.map((o,i)=>`<tr><td>${i+1}</td>${team(o)}<td><b>${o.dl[0]}</b>${o.dl[0]?`<small style="display:block;opacity:.7">${yr(o.dl[1],o.dl[2])}</small>`:''}</td><td>${o.dc[0]}${o.dc[0]?`<small style="display:block;opacity:.7">since ${o.dc[1]}</small>`:''}</td><td style="white-space:nowrap">${o.rp?`${o.rpw}–${o.rp-o.rpw-o.rpt}${o.rpt?'–'+o.rpt:''} <small style="display:inline;opacity:.7">${pct(pr(o))}</small>`:'—'}</td><td>${f1(o.rp/o.s)}</td><td>${o.ops.size}</td><td title="${esc([...o.sts].sort().join(', '))}">${o.sts.size}</td></tr>`).join('')+'</tbody>';
+    $('scXNote').textContent=`A stretch counts the team’s seasons in a row with no regular-season non-conference game at the other team’s own stadium (neutral sites don’t count as road games), within ${lbl}; “current” runs to ${b}. The road record against Power 6 teams includes conference games: it is how a team does on the road against the best leagues. Different opponents and states visited count every game, postseason included; hover a states count to see them. A country counts as one (Ireland, Australia).`}
+
   /* 4: who they play: Power 6 opponents and the big programs never played */
   {const KS={p6s:o=>o.p6s,n:o=>scName(o.id),p6sh:o=>o.p6sh,p6p:o=>o.p6p,miss:o=>o.miss.length,big:o=>o.miss.length?-SC.brands.indexOf(o.miss[0]):-99};const k=KS[scSt.wk]?scSt.wk:'p6s',d=scSt.wd||-1;
     for(const o of L){const m=SC.met[o.id];o.p6s=(o.p6+(scSt.ps?o.p6pp:0))/o.s;o.p6sh=o.p6s*o.s/Math.max(1,o.G+(scSt.ps?o.pg:0));o.p6p=o.p6pp;
@@ -4006,7 +4020,7 @@ function renderSch(){
   $('scVSort').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;scSt.vk=x.dataset.v;re()});
   $('scPS').addEventListener('change',()=>{scSt.ps=$('scPS').checked?1:0;re()});
   $('scWTbl').addEventListener('click',e=>{if(e.target.closest('th[data-k]'))return;const tr=e.target.closest('tr[data-id]');if(tr){scSt.wsel=tr.dataset.id;re();$('scWDet').scrollIntoView({behavior:'smooth',block:'nearest'})}});
-  for(const id of ['scATbl','scMTbl','scWTbl','scBTbl','scRTbl','scNTbl'])$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const kk=th.dataset.t,dk={k:'d',mk:'md',wk:'wd',bk:'bd',rk:'rd',nk:'nd'}[kk],k=th.dataset.k;scSt[dk]=scSt[kk]===k?-(scSt[dk]||-1):k==='n'?1:-1;scSt[kk]=k;re()})}
+  for(const id of ['scATbl','scMTbl','scWTbl','scBTbl','scRTbl','scNTbl','scXTbl'])$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const kk=th.dataset.t,dk={k:'d',mk:'md',wk:'wd',bk:'bd',rk:'rd',nk:'nd',xk:'xd'}[kk],k=th.dataset.k;scSt[dk]=scSt[kk]===k?-(scSt[dk]||-1):k==='n'?1:-1;scSt[kk]=k;re()})}
 /* ---------- Rivalries view ---------- */
 /* rivalries.json (scripts/build_rivalries.py): games [season, date, rivalry, winner, loser, winner pts, loser pts, winner Elo, loser Elo,
    winner AP at kickoff, loser AP at kickoff, flags: 1 winner was the AP champion, 2 loser was, 4 loser unbeaten going in, 8 winner unbeaten, 16 bowl] */

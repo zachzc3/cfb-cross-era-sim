@@ -27,7 +27,9 @@ games (home or road), one-way road games (it went and never hosted the return), 
 top-division teams it bought, regular-season true road games at teams ranked in the AP poll at kickoff, of them
 non-conference, won, tied, at top-10 teams, best of those wins ([rank, opponent, points, opponent points] or 0), the sites (indices into sites) of its
 non-conference neutral-site games, how many of them were in its home state, its wins in them (ties count half) and
-the sum of those opponents' Elo]], sites: ['City, ST', ...],
+the sum of those opponents' Elo, regular-season true road games at Power 6 teams, won, tied, every opponent (indices
+into opps as one string of ow-character base-36 codes, postseason included), the states (2-letter codes, or a country's)
+of its games away from home as one string, postseason included]], ow: code width, opps: [team id, ...], sites: ['City, ST', ...],
 brands: the 40 programs with the most AP poll standing since 1936 (26 minus the rank, every week ranked),
 met: {team with 10+ top-division seasons since 1936: [[regular-season games, postseason games] against each brand]}}.
 """
@@ -140,7 +142,8 @@ def row(y, t):
     k = (y, t)
     if k not in R: R[k] = dict(c=conf.get(k, 'Independent'), G=0, H=0, R=0, N=0, mi=0.0, mx=0.0, tzg=0, tzx=0, nc=0, nh=0, nr=0, nn=0,
                                ne=0.0, nl=0, nm=0, nmi=0.0, pg=0, pmi=0.0, p6=0, p6p=0, v=defaultdict(lambda: [0, 0, 0, 0]),
-                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[], rg=0, rgn=0, rgw=0, rgt=0, rg10=0, rbw=None, ns=[], nst=0, nw=0, ne2=0.0)
+                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[], rg=0, rgn=0, rgw=0, rgt=0, rg10=0, rbw=None, ns=[], nst=0, nw=0, ne2=0.0,
+                               rp=0, rpw=0, rpt=0, op=set(), st=set())
     return R[k]
 SITE = {}                                                         # 'City, ST' -> index, for neutral sites
 NCG = []                                                          # non-conference regular-season games on a campus
@@ -159,6 +162,8 @@ for g in H['games']:
     for me, op, bit, at_home in ((ht, at, 1, True), (at, ht, 2, False)):
         if not g[12] & bit: continue
         r = row(y, me); mh = home(me, y); away = neutral or not at_home
+        r['op'].add(op)
+        if away and vv: r['st'].add(vv[2] if vv[2] and len(vv[2]) == 2 else (vv[5] or vv[2] or '')[:2].upper())
         nc = conf.get((y, op)) is None or conf.get((y, op)) != conf.get((y, me))
         TRIPS[me].append([day, y, away, (vv[3], vv[4]) if vv else None, mh, bool(g[7]), nc and not g[7]])
         trip = miles(mh[:2], (vv[3], vv[4])) if away and mh and vv else 0.0
@@ -169,11 +174,12 @@ for g in H['games']:
         else:
             r['G'] += 1; r['mx'] = max(r['mx'], trip)
             if gi in P6: r['p6'] += 1
-            if not neutral and not at_home:                 # a true road game: at a ranked team?
-                k = aprank(op, y, day)
+            if not neutral and not at_home:                 # a true road game: at a ranked team? at a Power 6 team?
+                k = aprank(op, y, day); sm = g[5] - g[4]
+                if gi in P6: r['rp'] += 1; r['rpw'] += sm > 0; r['rpt'] += sm == 0
                 if k:
                     r['rg'] += 1; r['rgn'] += nc; r['rg10'] += k <= 10
-                    sm = g[5] - g[4]; r['rgw'] += sm > 0; r['rgt'] += sm == 0
+                    r['rgw'] += sm > 0; r['rgt'] += sm == 0
                     if sm > 0 and (r['rbw'] is None or k < r['rbw'][0]): r['rbw'] = [k, op, g[5], g[4]]
             kind = 'N' if neutral else 'H' if at_home else 'R'; r[kind] += 1
             if away and mh and vv:
@@ -242,6 +248,7 @@ for y, S in AP.items():
     for t, rk in S['t'].items(): bs[t] += sum(26 - r for r in rk if r)
 BRANDS = [t for t, _ in bs.most_common(40)]
 
+OPX = {}                                                          # opponent id -> index into opps
 rows = []
 for (y, t), r in sorted(R.items()):
     if not r['G']: continue
@@ -249,12 +256,17 @@ for (y, t), r in sorted(R.items()):
                  r['nr'], r['nn'], round(r['ne']), r['nl'], r['nm'], round(r['nmi']), r['pg'], round(r['pmi']),
                  [[k, *x] for k, x in sorted(r['v'].items())], r['p6'], r['p6p'], r['bh'], r['bhl'], r['hh'], r['br'], r['pend'], r['bo'],
                  r['rg'], r['rgn'], r['rgw'], r['rgt'], r['rg10'], r['rbw'] or 0,
-                 r['ns'], r['nst'], r['nw'], round(r['ne2'])])
+                 r['ns'], r['nst'], r['nw'], round(r['ne2']), r['rp'], r['rpw'], r['rpt'],
+                 sorted(OPX.setdefault(o, len(OPX)) for o in r['op']), ''.join(sorted(r['st']))])
+# opponents as fixed-width base-36 codes in one string per row (half the size of a list of numbers)
+OW = 2 if len(OPX) <= 36 ** 2 else 3
+b36 = lambda n: ''.join('0123456789abcdefghijklmnopqrstuvwxyz'[n // 36 ** k % 36] for k in range(OW - 1, -1, -1))
+for x in rows: x[43] = ''.join(b36(i) for i in x[43])
 teams = {t: [T[t][0], T[t][1]] for t in {x[1] for x in rows} | set(BRANDS) if t in T}
 last = max(int(y) for y in CF)
 now = {t: c for (y, t), c in conf.items() if y == last}
 now[ND] = 'Independent'
 seasons = Counter(x[1] for x in rows if x[0] >= 1936)
 mt = {t: [met[t][b] if b in met[t] else [0, 0] for b in BRANDS] for t, n in seasons.items() if n >= 10}
-json.dump(dict(sites=list(SITE),groups=GROUPS, teams=teams, now=now, last=last, brands=BRANDS, met=mt, rows=rows), open(outp, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+json.dump(dict(ow=OW, opps=list(OPX), sites=list(SITE),groups=GROUPS, teams=teams, now=now, last=last, brands=BRANDS, met=mt, rows=rows), open(outp, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
 print(len(rows), 'team-seasons;', len(mt), 'teams with brand meetings')
