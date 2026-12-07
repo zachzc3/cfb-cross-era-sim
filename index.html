@@ -599,6 +599,10 @@ const DATA_V='20261207i';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="fig" id="fmFig" style="min-height:0;position:relative"><div class="fmzc"><button id="fmZin" aria-label="Zoom in">+</button><button id="fmZout" aria-label="Zoom out">−</button><button id="fmZ0" aria-label="Reset zoom" hidden>Reset</button></div><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
   <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table class="leg" id="fmTbl"></table></div>
   <p class="note" id="fmAbout" style="margin-top:8px"></p></div>
+<div class="card" style="margin-top:20px"><h2>Hate meter: who rival fans resent most</h2>
+  <div class="mapctl" style="margin:0 0 8px"><div><label>Count</label><div class="seg" id="htSeg"><button data-v="1">Weighted by fan base size</button><button data-v="0">Every fan base the same</button></div></div></div>
+  <p class="note" style="margin:0 0 8px" id="htNote">Loading the rivalry survey…</p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="htTbl"></table></div></div>
 <p class="note" id="tvAbout" style="margin-top:16px"></p>
 </div></main>
 <main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
@@ -1923,6 +1927,27 @@ $('hTvTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]')
 /* ---- the TV ratings page */
 let tvPS=(()=>{try{return JSON.parse(localStorage.getItem('cfbtvp'))||{}}catch(e){return {}}})(),tvPL=null,tvG=null;
 const tvPSave=()=>{try{localStorage.setItem('cfbtvp',JSON.stringify(tvPS))}catch(e){}};
+/* hate meter (a proxy): KnowRivalry's survey (knowrivalry.json "t": team -> [[rival, its fans' points for the rival (of 100),
+   the rival's fans' points back, sum]]) read the other way round: the rivalry points every other fan base gives a team,
+   weighted by that fan base's share of US fans from the fan map, plus the prejudice rivals' fans report toward its fans */
+let htKR=null,htP=null,htW=1;document.addEventListener('click',e=>{const b=e.target.closest('#htSeg button');if(!b)return;htW=+b.dataset.v;renderHate()});
+function renderHate(){
+  if(!fmD||$('vTv').hidden)return;
+  if(!htKR){if(!htP)htP=Promise.all([fetch('knowrivalry.json').then(r=>r.json()),fetch('rivalries.json').then(r=>r.json())]).then(([k,rv])=>{htKR={k,rv};renderHate()}).catch(()=>{htP=null;$('htNote').textContent='The rivalry survey could not load. Reload the page to try again.'});return}
+  const {k,rv}=htKR,sh={},nm={},col={};for(const t of fmD.teams){sh[t[0]]=t[4];nm[t[0]]=t[1];col[t[0]]=t[2]}
+  const n=id=>nm[id]||(rv.teams&&rv.teams[id]?rv.teams[id][0]:id);
+  const O={};let W=0,nf=0;const none=[];
+  for(const [y,L] of Object.entries(k.t)){const tot=L.reduce((s,x)=>s+x[1],0);if(tot<50){none.push(y);continue}W+=sh[y]||0;nf++;
+    for(const x of L){const o=O[x[0]]??={id:x[0],w:0,u:0,n:0,by:[],pj:[]};o.w+=(sh[y]||0)*x[1]/100;o.u+=x[1];if(x[1]>=10)o.n++;o.by.push([y,x[1],x[2]])}}
+  for(const [i,p] of Object.entries(k.p||{})){const r=rv.rivalries[+i];if(!r||!p.pj)continue;
+    if(O[r[2]])O[r[2]].pj.push([r[1],p.pj[0]]);if(O[r[1]])O[r[1]].pj.push([r[2],p.pj[1]])}
+  for(const o of Object.values(O)){o.wp=W?100*o.w/W:0;o.by.sort((p,q)=>q[1]-p[1]);o.pjm=o.pj.length?o.pj.reduce((s,x)=>s+x[1],0)/o.pj.length:null}
+  const L=Object.values(O).filter(o=>nm[o.id]).sort(htW?(p,q)=>q.wp-p.wp:(p,q)=>q.u-p.u).slice(0,50),mx=htW?L[0].wp:L[0].u;
+  for(const x of $('htSeg').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.v===htW);
+  $('htTbl').innerHTML=`<thead><tr><th>#</th><th>Team</th><th>${htW?'Share of all fans’ rivalry points':'Fan bases’ worth of rivalry points'}</th><th>Fan bases that rate it a big rival</th><th>Who resents it most</th><th>Prejudice from rivals’ fans</th></tr></thead><tbody>`+
+    L.map((o,i)=>{const v=htW?o.wp:o.u,b=o.by[0];return `<tr><td>${i+1}</td><td style="white-space:nowrap">${fmLogo(o.id,18)}${esc(n(o.id))}</td><td><b>${htW?v.toFixed(1)+'%':(v/100).toFixed(2)}</b><span style="display:block;height:5px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(90*v/mx))}px;background:var(--bw2)"></span></td><td>${o.n}</td><td>${o.by.slice(0,3).map(x=>`<span style="white-space:nowrap">${fmLogo(x[0],14)}${esc(n(x[0]))} <small style="display:inline;opacity:.7">${Math.round(x[1])}${x===b&&x[2]!=null?`, gets ${Math.round(x[2])} back`:''}</small></span>`).join('<br>')}</td><td>${o.pjm!=null?`${o.pjm.toFixed(1)} <small style="display:inline;opacity:.7">of 7, ${o.pj.length} rivalr${o.pj.length===1?'y':'ies'}</small>`:'—'}</td></tr>`}).join('')+'</tbody>';
+  $('htNote').textContent=`A proxy, not a poll of hatred. KnowRivalry asked fans of each team to split 100 “rivalry points” among their rivals. This turns that around: the points every other fan base gives a team. Weighted by fan base size (each fan base’s share of US fans from the fan map above), it is the share of all college football fans’ rivalry points aimed at the team; unweighted, every fan base counts the same, and 1.00 means one whole fan base’s worth of points. “Rate it a big rival” counts fan bases that give it at least 10 points; under “Who resents it most”, the small numbers are the points each gives, and for the top one, the points the team gives back. Prejudice is KnowRivalry’s 1–7 scale of how fans see the other side’s fans, averaged over the ${Object.keys(k.p||{}).length} rivalries on the Rivalries tab it measured. ${nf} fan bases answered; ${none.length} newer FBS programs (${none.map(n).join(', ')}) have no survey results, so they give no points. Data: KnowRivalry (B. David Tyler and Joe Cobbs), CC BY-SA.`}
+
 function loadTvPage(){
   if(!tvPL){$('tvStatus').textContent='Loading every game and its TV audience…';
     tvPL=Promise.all([getHist('tvStatus'),tvLoad(),fetch('bowls.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([,,bw])=>{if(!TV)throw 0;$('tvStatus').textContent='';
@@ -3247,7 +3272,7 @@ let fmP=null,fmD=null,fmGeo=null,fmLoc={},fmSt=(()=>{try{return JSON.parse(local
 const fmSave=()=>{try{localStorage.setItem('cfbfans',JSON.stringify(fmSt))}catch(e){}};
 function loadFM(){if(!fmP)fmP=Promise.all([fetch('fanmap.json').then(r=>r.json()),fetch('counties.json').then(r=>r.json()),fetch('teamloc.json').then(r=>r.json()).then(d=>{fmLoc=d}).catch(()=>{}),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')])
   .then(([d,us])=>{fmD=d;fmGeo={c:topojson.feature(us,us.objects.counties).features.filter(f=>d.c[f.id]),st:topojson.mesh(us,us.objects.states,(a,b)=>a!==b),nat:topojson.feature(us,us.objects.states)};
-    const T=d.teams.map((t,i)=>[t,i]).sort((a,b)=>a[0][1].localeCompare(b[0][1]));$('fmT').innerHTML=T.map(([t,i])=>`<option value="${esc(t[0])}">${esc(t[1])}</option>`).join('');drawFM()})
+    const T=d.teams.map((t,i)=>[t,i]).sort((a,b)=>a[0][1].localeCompare(b[0][1]));$('fmT').innerHTML=T.map(([t,i])=>`<option value="${esc(t[0])}">${esc(t[1])}</option>`).join('');drawFM();renderHate()})
   .catch(()=>{fmP=null;$('fmNote').textContent='The fan map could not load. Reload the page to try again.'});return fmP}
 const fmCol=t=>{const c=(t[2]||'888888').toLowerCase();return '#'+(c==='ffffff'||c==='fff'?'888888':c)};
 function fmLogo(id,sz){return BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:middle;margin-right:5px">`:''}
