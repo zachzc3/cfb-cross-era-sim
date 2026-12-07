@@ -274,7 +274,8 @@ for j, c in enumerate(US):
     other = [(b, w) for b, w in bm if b < 51 and b != s0 and b in stmix]; tb = sum(w for _, w in other); tshare.append(tb)
     mi = INM * min(1.0, c['pop'] / PM) * sum(w for b, w in bm if b == s0)   # in-state movers
     ad = ADOPT * (1 - KEEP) * tb                     # newcomers who drop their old team take up the local mix's in-state
-    own = [F[j][i] if t['st'] == c['st'] else 0 for i, t in enumerate(teams)]   # schools (Mohave's Californians: ASU, not USC)
+    own = [F[j][i] if t['st'] == c['st'] and t['n'] not in ACAD else 0 for i, t in enumerate(teams)]   # schools (Mohave's
+    # Californians: ASU, not USC; the service academies draw nationally, not from their state)
     so = sum(own); own = [x * sum(F[j]) / so for x in own] if so else F[j]
     rp = sttot[s0][-1] - c['pop']                    # in-state movers come from the rest of the state: its mix without this county
     rest = [(sttot[s0][i] - F[j][i] * c['pop']) / rp for i in range(len(teams))] if rp > 0 else F[j]
