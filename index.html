@@ -78,7 +78,7 @@ select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-o
 .trlist details{border-top:1px solid var(--line);padding:8px 0}.trlist summary{cursor:pointer;font-weight:600}.trlist ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:28px;font-size:14px}.trlist li{break-inside:avoid;margin:2px 0}
 @media (max-width:700px){.shelf{grid-template-columns:minmax(0,1fr)}.trlist ol{columns:1}}
 .zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px;min-height:34px}.zbar button{min-height:32px;font-size:13.5px;padding:0 12px}#hApNav,.tnav{display:block;width:100%;height:58px;margin-top:4px;touch-action:none;cursor:grab;user-select:none}#hApNav:focus-visible,.tnav:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#bwRGames td,#bwRGames th{text-align:left}.rkgrid td,.rkgrid th{text-align:center;min-width:46px}.rkgrid td.c{cursor:pointer;font-variant-numeric:tabular-nums;border:2px solid var(--card)}.rkgrid td.c[aria-selected=true]{outline:2px solid var(--ink);outline-offset:-2px}.rkgrid th[scope=row]{text-align:right;white-space:nowrap}.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -274,7 +274,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261206t';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261207a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -639,6 +639,20 @@ const DATA_V='20261206t';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <p class="note" style="margin:0 0 8px" id="bwCNote"></p>
   <div class="presets" id="bwLeg" style="margin:0 0 8px" aria-label="Bowls on the chart: tap to hide or show"></div>
   <div class="fig" id="bwFig" style="min-height:0"><svg id="bwSvg" role="img" aria-label="Average Elo of the two teams in each bowl, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="bwTip" hidden></div></div></div>
+<div class="card" style="margin-top:20px"><h2 id="bwRH">Which AP ranks met in the bowls</h2>
+  <div class="mapctl" style="margin:0 0 10px"><div><label for="bwRSel">Bowls</label><select id="bwRSel" style="width:auto"></select></div></div>
+  <p class="note" style="margin:0 0 8px" id="bwRNote"></p>
+  <div class="bnow" id="bwRSum" style="margin:0 0 10px"></div>
+  <div class="fig" id="bwRFig" style="min-height:0"><div class="scroll"><table class="leg rkgrid" id="bwRGrid"></table></div><div class="tip" id="bwRTip" hidden></div></div>
+  <h3 style="margin:18px 0 6px" id="bwRGH" hidden></h3>
+  <div class="scroll" style="max-height:420px;overflow-y:auto"><table class="leg" id="bwRGames"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="bwMH">Where the bowls were played</h2>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px"><button id="bwMPlay" class="primary" style="min-width:96px">▶ Play</button><input type="range" id="bwMY" min="1936" max="2025" step="1" style="flex:1;min-width:180px;max-width:520px" aria-label="Show bowls through this season"><b id="bwMYL" style="font-size:22px;min-width:56px"></b></div>
+  <label class="pchk" style="margin:0 0 4px"><input type="checkbox" id="bwMC"> Include the playoff’s first-round games on campus (2024–)</label>
+  <div class="bnow" id="bwMLeg"></div>
+  <div class="fig" id="bwMFig" style="min-height:0"><svg id="bwMSvg" role="img" aria-label="Map of bowl game sites, each circle sized by the average Elo of the teams that played there" style="position:static;display:block;width:100%"></svg><div class="tip" id="bwMTip" hidden></div></div>
+  <p class="note" id="bwMNote"></p>
+  <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:8px"><table class="leg" id="bwMTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2 id="bwIH">How much the bowls mattered, season by season</h2>
   <p class="note" style="margin:0 0 8px" id="bwINote"></p>
   <div class="fig" id="bwIFig" style="min-height:0"><svg id="bwISvg" role="img" aria-label="Bowl game importance, season by season" style="position:static;display:block;width:100%"></svg><div class="tip" id="bwITip" hidden></div></div>
@@ -3455,7 +3469,7 @@ function bStart(){const cum=bSt.w==='cum',w=cum?0:+bSt.w;let V=bV();
 /* ---------- Bowls view ---------- */
 /* bowls.json (scripts/build_bowls.py): [season, date, bowl, playoff round, winner, loser, winner pts, loser pts, winner Elo,
    loser Elo, winner AP before, loser AP before, winner AP final, loser AP final, final poll after the bowls, AP champion 1 won / 2 lost] */
-let BW=null,bwLoad=null,bwSt=(()=>{const d={a:1936,b:2025,k:'elo',d:-1,sel:'Rose',off:[]};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbbowl'))||{})}catch(e){return d}})();
+let BW=null,bwLoad=null,bwSt=(()=>{const d={a:1936,b:2025,k:'elo',d:-1,sel:'Rose',off:[],rs:'all'};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbbowl'))||{})}catch(e){return d}})();
 const bwSave=()=>{try{localStorage.setItem('cfbbowl',JSON.stringify(bwSt))}catch(e){}};
 const BWNM={'Title game':'BCS/CFP title game','CFP first round':'Playoff first round',Rose:'Rose Bowl',Sugar:'Sugar Bowl',Orange:'Orange Bowl',Cotton:'Cotton Bowl',Fiesta:'Fiesta Bowl',Peach:'Peach Bowl',Gator:'Gator Bowl',Citrus:'Citrus Bowl',Sun:'Sun Bowl',Liberty:'Liberty Bowl',Alamo:'Alamo Bowl',Holiday:'Holiday Bowl',Independence:'Independence Bowl',Outback:'Outback Bowl',
   'Music City':'Music City Bowl','Las Vegas':'Las Vegas Bowl',Pinstripe:'Pinstripe Bowl',Other:'Every other bowl'};
@@ -3526,7 +3540,7 @@ function renderBowl(){
   const th=(c,l,t)=>`<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${k===c?(dd>0?'ascending':'descending'):'none'}"><button>${l}${k===c?(dd>0?' ↑':' ↓'):''}</button></th>`;
   $('bwTbl').innerHTML=`<thead><tr><th>#</th>${th('k','Bowl')}${th('n','Games')}${th('imp','Avg importance','0–100: team quality, AP ranks and title stakes; see the chart below')}${th('elo','Avg Elo')}${th('avr','Avg AP rank','Lower is better')}${th('t10','Top-10 matchups')}${th('one2','#1 vs #2')}${th('cl','Titles clinched')}${th('up','Upsets')}${th('mv','Poll move')}</tr></thead><tbody>`+
     rows.map((o,i)=>`<tr data-b="${esc(o.k)}" tabindex="0" style="cursor:pointer"${o.k===bwSt.sel?' aria-selected="true"':''}><td>${i+1}</td><td>${(()=>{const sk=bwSerOf(o.k),c=sk&&BWSER.find(x=>x[0]===sk);return `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;background:${c?c[1]:'transparent'}"></span>`})()}${o.k===bwSt.sel?'<b>':''}${esc(BWNM[o.k]||o.k)}${o.k===bwSt.sel?'</b>':''}</td><td>${o.n}</td><td>${Math.round(o.imp)}</td><td><b>${Math.round(o.elo)}</b></td><td>${o.avr.toFixed(1)}</td><td>${pct(o.t10)}</td><td>${o.one2?pct(o.one2):''}</td><td>${o.cl||''}</td><td>${pct(o.up)}</td><td>${o.mv==null?'':o.mv.toFixed(1)}</td></tr>`).join('')+'</tbody>';
-  drawBowl(a,b);drawBowlImp(a,b);renderBowlGames(a,b,rows)}
+  drawBowl(a,b);renderBowlRanks(a,b);drawBowlMap(a,b);drawBowlImp(a,b);renderBowlGames(a,b,rows)}
 function drawBowl(a,b){
   const svg=$('bwSvg'),fig=$('bwFig'),tp=$('bwTip'),W=svg.clientWidth;if(!W)return;
   const narrow=W<560,H=narrow?320:420,pl=narrow?40:50,pr=narrow?10:150,pt=12,pb=28,off=new Set(bwSt.off||[]),N=5;
@@ -3572,14 +3586,98 @@ function renderBowlGames(a,b,rows){
     G.map(g=>{const tie=g[6]===g[7],notes=[g.cl?'<b>Clinched the AP title</b>':'',g[3]?'Playoff '+g[3].toLowerCase():'',!tie&&g[8]<g[9]?'Upset by Elo':'',tie?'Tie':''].filter(Boolean).join(' · ');
       return `<tr><td>${g[0]}<small style="display:block;opacity:.7">${fd(g[1])}</small></td><td>${rk(g[10])}${bwLogo(g[4])}${esc(bwName(g[4]))}</td><td>${g[6]}–${g[7]}</td><td>${rk(g[11])}${bwLogo(g[5])}${esc(bwName(g[5]))}</td><td>${Math.round((g[8]+g[9])/2)}</td><td>${g.imp}</td><td><small style="display:inline">${notes}</small></td></tr>`}).join('')+'</tbody>';
   if(!G.length)$('bwGames').innerHTML='<tbody><tr><td>No games in these seasons.</td></tr></tbody>'}
-{const re=()=>{bwSave();renderBowl()};
+/* ---------- AP ranks that met in the bowls: rows are the better-ranked team, columns the other team ---------- */
+const BWRB=['#1','#2','#3','#4','#5','6–10','11–15','16–25','Unranked'],bwRb=r=>!r?8:r<=5?r-1:r<=10?5:r<=15?6:7;
+const BWMAJ=new Set(['Title game','Rose','Sugar','Orange','Cotton','Fiesta','Peach']);
+const bwBN=k=>k==='Other'?'Other bowls':k==='CFP first round'?'Playoff first round':BWNM[k]||k;
+let bwRCell=null,bwRM=null,bwRN=0;
+function bwRFilt(k){return k==='all'?()=>true:k==='maj'?g=>BWMAJ.has(g[2]):k==='po'?g=>!!g[3]:g=>g[2]===k}
+function bwGameTbl(L){const rk=r=>r?`<small style="display:inline;opacity:.7">#${r} </small>`:'';
+  return `<thead><tr><th>Season</th><th>Bowl</th><th>Winner</th><th>Score</th><th>Loser</th><th>Avg Elo</th></tr></thead><tbody>`+L.map(g=>`<tr><td>${g[0]}</td><td>${esc(bwBN(g[2]))}${g[3]?`<small style="display:block;opacity:.7">Playoff ${g[3].toLowerCase()}</small>`:''}</td><td style="white-space:nowrap">${rk(g[10])}${bwLogo(g[4])}${esc(bwName(g[4]))}</td><td>${g[6]}–${g[7]}</td><td style="white-space:nowrap">${rk(g[11])}${bwLogo(g[5])}${esc(bwName(g[5]))}</td><td>${Math.round((g[8]+g[9])/2)}</td></tr>`).join('')+'</tbody>'}
+function renderBowlRanks(a,b){
+  const ks=[...new Set(BW.games.filter(g=>g[0]>=a&&g[0]<=b).map(g=>g[2]))].sort((x,y)=>(x==='Other')-(y==='Other')||bwBN(x).localeCompare(bwBN(y)));
+  const opts=[['all','All bowls'],['maj','Major bowls and title games'],['po','Title and playoff games'],...ks.map(k=>[k,bwBN(k)])];
+  if(!opts.some(o=>o[0]===bwSt.rs))bwSt.rs='all';
+  $('bwRSel').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}"${v===bwSt.rs?' selected':''}>${esc(l)}</option>`).join('');
+  const f=bwRFilt(bwSt.rs),G=BW.games.filter(g=>g[0]>=a&&g[0]<=b&&f(g)),n=G.length,M=BWRB.map(()=>BWRB.map(()=>[]));
+  for(const g of G){let i=bwRb(g[10]),j=bwRb(g[11]);if(i>j)[i,j]=[j,i];M[i][j].push(g)}
+  bwRM=M;bwRN=n;let mx=1;for(const r of M)for(const c of r)mx=Math.max(mx,c.length);
+  const lbl=a===b?String(a):a+'–'+b,pct=v=>n?Math.round(100*v/n)+'%':'—',has=(g,t)=>(g[10]&&g[10]<=t)||(g[11]&&g[11]<=t);
+  $('bwRH').textContent=`Which AP ranks met in the bowls, ${lbl}`;
+  $('bwRSum').innerHTML=[['Games',n],['A #1 team',pct(G.filter(g=>has(g,1)).length)],['A top-5 team',pct(G.filter(g=>has(g,5)).length)],['Top 10 vs top 10',pct(G.filter(g=>g[10]&&g[10]<=10&&g[11]&&g[11]<=10).length)],['Both ranked',pct(G.filter(g=>g[10]&&g[11]).length)],['Neither ranked',pct(G.filter(g=>!g[10]&&!g[11]).length)]].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
+  if(bwRCell&&!M[bwRCell[0]][bwRCell[1]].length)bwRCell=null;
+  let o=`<thead><tr><th scope="col" style="text-align:right"><small style="display:inline;opacity:.7;font-weight:400">Better rank ↓ vs →</small></th>${BWRB.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<9;i++){o+=`<tr><th scope="row">${BWRB[i]}</th>`;
+    for(let j=0;j<9;j++){if(j<i||(j===i&&i<5)){o+='<td></td>';continue}const c=M[i][j].length;if(!c){o+='<td style="opacity:.3">·</td>';continue}
+      const m=Math.round(10+75*Math.log1p(c)/Math.log1p(mx)),sel=bwRCell&&bwRCell[0]===i&&bwRCell[1]===j;
+      o+=`<td class="c" data-i="${i}" data-j="${j}" tabindex="0" aria-label="${BWRB[i]} vs ${BWRB[j]}: ${c} games"${sel?' aria-selected="true"':''} style="background:color-mix(in srgb,var(--bw1) ${m}%,transparent);color:${m>=55?'#fff':'inherit'};font-weight:${m>=55?600:400}">${c}</td>`}
+    o+='</tr>'}
+  $('bwRGrid').innerHTML=o+'</tbody>';
+  $('bwRNote').textContent=`Each square counts the ${n} ${bwSt.rs==='all'?'bowl games':bwSt.rs==='maj'?'major bowl and title games':bwSt.rs==='po'?'title and playoff games':bwBN(bwSt.rs)+' games'} between teams with those ranks in the last AP poll before the bowls. Rows are the better-ranked team and columns the other team, so #1 vs #2 is the second square of the top row. Darker squares are more common (the shading is on a log scale, so the rare matchups still show). The AP ranked 20 teams from 1936 to 1961, only 10 from 1962 to 1967, 20 again from 1968 and 25 from 1989, so the 16–25 column is thin before 1989 and everyone outside the top 10 counts as unranked in 1962–67. Tap a square to list its games.`;
+  const gh=$('bwRGH'),gt=$('bwRGames');
+  if(!bwRCell){gh.hidden=true;gt.innerHTML=''}
+  else{const L=M[bwRCell[0]][bwRCell[1]].slice().sort((x,y)=>y[1].localeCompare(x[1]));gh.hidden=false;gh.textContent=`${BWRB[bwRCell[0]]} vs ${BWRB[bwRCell[1]]}: ${L.length} game${L.length===1?'':'s'}, ${lbl}`;gt.innerHTML=bwGameTbl(L)}}
+/* ---------- bowl sites: stadiums within 45 km of each other share one circle ---------- */
+let bwSites=null,bwMY=null,bwMT=0;
+const BWCITY={Whitney:'Las Vegas','Miami Gardens':'Miami'};
+function bwSiteList(){if(bwSites)return bwSites;const V=BW.venues,cnt=V.map(()=>0);for(const g of BW.games)if(g[16]>=0)cnt[g[16]]++;
+  const km=(p,q)=>{const r=Math.PI/180,dl=(q[3]-p[3])*r,dn=(q[4]-p[4])*r,h=Math.sin(dl/2)**2+Math.cos(p[3]*r)*Math.cos(q[3]*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+  const S=[],of=V.map(()=>-1);
+  for(const i of V.map((v,i)=>i).sort((x,y)=>cnt[y]-cnt[x])){if(!cnt[i])continue;const v=V[i];let k=S.findIndex(c=>km(V[c.v[0]],v)<45);
+    if(k<0){k=S.length;S.push({v:[],lat:v[3],lon:v[4],city:BWCITY[v[1]]||v[1],st:v[2]})}S[k].v.push(i);of[i]=k}
+  return bwSites={S,of}}
+function drawBowlMap(a,b){
+  const svg=$('bwMSvg'),fig=$('bwMFig'),tp=$('bwMTip'),W=svg.clientWidth;if(!W||!BW||$('vBowl').hidden)return;
+  if(!bGeo||!window.d3){cGeo().then(()=>{if(bGeo&&window.d3)drawBowlMap(...bwRange());else $('bwMNote').textContent='The map could not load. Reload the page to try again.'});return}
+  if(bwMY==null||bwMY>b||bwMY<a)bwMY=b;const y=bwMY,sl=$('bwMY');sl.min=a;sl.max=b;sl.value=y;$('bwMYL').textContent=y;
+  const {S,of}=bwSiteList(),narrow=W<560,H=Math.round(Math.min(620,W*.62)),proj=d3.geoAlbersUsa().fitExtent([[8,8],[W-8,H-8]],bGeo.nation),path=d3.geoPath(proj);
+  svg.style.height=H+'px';svg.setAttribute('height',H);const sel=d3.select(svg);
+  if(sel.select('#bwmBase').empty()||svg.dataset.w!=W){svg.dataset.w=W;sel.html(`<g id="bwmBase"><path d="${path(bGeo.nation)}" fill="currentColor" opacity=".06"/><path d="${path(bGeo.states)}" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width=".7"/></g><g id="bwmDots"></g><g id="bwmLab" pointer-events="none"></g>`)}
+  const A=S.map((s,k)=>({k,s,n:0,elo:0,last:0,first:9999,by:{},top:null}));let miss=0;
+  $('bwMC').checked=!!bwSt.mc;for(const g of BW.games){if(g[0]<a||g[0]>y||(!bwSt.mc&&g[2]==='CFP first round'))continue;if(g[16]<0){miss++;continue}const o=A[of[g[16]]];o.n++;o.elo+=(g[8]+g[9])/2;o.last=Math.max(o.last,g[0]);o.first=Math.min(o.first,g[0]);o.by[g[2]]=(o.by[g[2]]||0)+1;if(!o.top||g.imp>o.top.imp)o.top=g}
+  const L=A.filter(o=>o.n).map(o=>{o.elo/=o.n;o.main=Object.entries(o.by).sort((p,q)=>q[1]-p[1])[0][0];const q=proj([o.s.lon,o.s.lat]);o.x=q?q[0]:null;o.y=q?q[1]:null;return o});
+  const on=L.filter(o=>o.x!=null),offm=L.filter(o=>o.x==null),R=narrow?15:24,rad=e=>3+(R-3)*Math.max(0,Math.min(1,(e-1450)/450));
+  const col=o=>{const sk=bwSerOf(o.main),c=sk&&BWSER.find(x=>x[0]===sk);return c?c[1]:'var(--bw8)'},faded=o=>y-a>=10&&o.last<y-9;
+  on.sort((p,q)=>q.elo-p.elo);
+  const dur=bwMT?140:350,ds=sel.select('#bwmDots').selectAll('circle').data(on,d=>d.k);
+  ds.exit().transition().duration(dur).attr('r',0).remove();
+  const all=ds.enter().append('circle').attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',0).attr('stroke','var(--card)').attr('stroke-width',1.5).style('cursor','pointer').merge(ds);
+  all.order().transition().duration(dur).attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',d=>rad(d.elo)).attr('fill',col).attr('fill-opacity',d=>faded(d)?.3:.85);
+  const lb=narrow?[]:on.slice().sort((p,q)=>q.n-p.n).slice(0,8);
+  sel.select('#bwmLab').html(lb.map(o=>`<text x="${(o.x+rad(o.elo)+3).toFixed(1)}" y="${(o.y+4).toFixed(1)}" font-size="11" font-weight="600" fill="currentColor" stroke="var(--card)" stroke-width="3" paint-order="stroke">${esc(o.s.city)}</text>`).join(''));
+  all.on('pointerenter pointerdown',(e,d)=>{const fb=fig.getBoundingClientRect(),st=[...new Set(d.s.v.map(i=>BW.venues[i][0]))];
+    tipAt(fig,tp,e.clientX-fb.left,e.clientY-fb.top,`<b>${esc(d.s.city)}${d.s.st?', '+esc(d.s.st):''}</b><br><small>${esc(st.slice(0,3).join(' · '))}${st.length>3?' …':''}</small><br>${d.n} game${d.n===1?'':'s'}, ${d.first===d.last?d.first:d.first+'–'+d.last}<br>Avg Elo <b>${Math.round(d.elo)}</b><br><small>`+Object.entries(d.by).sort((p,q)=>q[1]-p[1]).slice(0,4).map(([k,c])=>`${esc(bwBN(k))} ${c}`).join(' · ')+`</small>`+(d.top?`<br><small>Biggest: ${d.top[0]}, ${esc(bwName(d.top[4]))} ${d.top[6]}–${d.top[7]} ${esc(bwName(d.top[5]))}</small>`:''))})
+    .on('pointerleave',()=>tp.hidden=true)
+    .on('click',(e,d)=>{if(d.main==='Other'||d.main==='CFP first round')return;bwMStop();bwSt.sel=d.main;bwSave();renderBowl();$('bwGH').scrollIntoView({behavior:'smooth',block:'start'})});
+  const sers=new Set(on.map(o=>bwSerOf(o.main)||'_rest'));
+  $('bwMLeg').innerHTML=`<span><b>Avg Elo</b></span>`+[1550,1700,1850].map(e=>{const r=rad(e);return `<span style="display:inline-flex;align-items:center;gap:5px"><svg width="${2*r+2}" height="${2*r+2}" aria-hidden="true"><circle cx="${r+1}" cy="${r+1}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".6"/></svg>${e}</span>`}).join('')+
+    `<span style="margin-left:10px"><b>Bowl played there most</b></span>`+BWSER.filter(x=>sers.has(x[0])).map(([k,c])=>`<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:${c}"></i>${esc(bwSerNm(k).replace(/^BCS\/CFP t/,'T'))}</span>`).join('');
+  $('bwMH').textContent=`Where the bowls were played, ${a===y?a:a+'–'+y}`;
+  $('bwMNote').textContent=`Each circle is a bowl site; stadiums within about 30 miles of each other share one, so the old Orange Bowl and Hard Rock Stadium are one Miami circle. A circle's size is the average Elo of the teams that played there going in, and its color is the bowl played there most (grey for every other bowl). Press play to build the map season by season from ${a}; faded circles hosted no bowl in the last 10 seasons shown.`+(bwSt.mc?' The playoff’s first-round games, on campus since 2024, put a few college towns on the map with one game each.':' The playoff’s first-round games, played on campus since 2024, are left off unless you tick the box above.')+(offm.length?` Off the map: ${offm.map(o=>`${o.s.city} (${o.n} game${o.n===1?'':'s'})`).join(', ')}.`:'')+(miss?` ${miss} game${miss===1?' has':'s have'} no stadium in the data.`:'')+' The table lists every site with 3 or more games, best average Elo first.';
+  const T=L.filter(o=>o.n>=3).sort((p,q)=>q.elo-p.elo);
+  $('bwMTbl').innerHTML=`<thead><tr><th>#</th><th>Site</th><th>Games</th><th>Seasons</th><th>Avg Elo</th><th>Bowls played there</th></tr></thead><tbody>`+T.map((o,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${col(o)}"></span>${esc(o.s.city)}${o.s.st?', '+esc(o.s.st):''}</td><td>${o.n}</td><td>${o.first===o.last?o.first:o.first+'–'+o.last}</td><td><b>${Math.round(o.elo)}</b></td><td><small style="display:inline">${Object.entries(o.by).sort((p,q)=>q[1]-p[1]).slice(0,4).map(([k,c])=>esc(bwBN(k))+' '+c).join(' · ')}</small></td></tr>`).join('')+'</tbody>'}
+function bwMStop(){if(bwMT){clearInterval(bwMT);bwMT=0;$('bwMPlay').textContent='▶ Play'}}
+function bwMStart(){const [a,b]=bwRange();if(bwMY==null||bwMY>=b)bwMY=a;$('bwMPlay').textContent='❚❚ Pause';drawBowlMap(a,b);bwMT=setInterval(()=>{const [a2,b2]=bwRange();if($('vBowl').hidden||bwMY>=b2){bwMStop();return}bwMY++;drawBowlMap(a2,b2)},160)}
+{const re=()=>{bwMStop();bwMY=null;bwRCell=null;bwSave();renderBowl()};
   for(const [i,k] of [['bwA','a'],['bwB','b']])$(i).addEventListener('change',()=>{bwSt[k]=+$(i).value;re()});
   $('bwP').addEventListener('click',e=>{const x=e.target.closest('button[data-i]');if(!x)return;const q=BWYPRE[+x.dataset.i];bwSt.a=q[1];bwSt.b=q[2];re()});
   $('bwTbl').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(t){const k=t.dataset.k;bwSt.d=bwSt.k===k?-(bwSt.d||-1):k==='k'?1:-1;bwSt.k=k;re();return}const r=e.target.closest('tr[data-b]');if(r){bwSt.sel=r.dataset.b;re();$('bwGH').scrollIntoView({behavior:'smooth',block:'start'})}});
   $('bwTbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=e.target.closest('tr[data-b]');if(r){bwSt.sel=r.dataset.b;re()}});
   $('bwSel').addEventListener('change',()=>{bwSt.sel=$('bwSel').value;re()});
   $('bwLeg').addEventListener('click',e=>{const x=e.target.closest('button[data-k]');if(!x)return;const o=new Set(bwSt.off||[]);o.has(x.dataset.k)?o.delete(x.dataset.k):o.add(x.dataset.k);bwSt.off=[...o];bwSave();drawBowl(...bwRange())});
-  new ResizeObserver(()=>{if(BW&&!$('vBowl').hidden)drawBowl(...bwRange())}).observe($('bwFig'))}
+  new ResizeObserver(()=>{if(BW&&!$('vBowl').hidden)drawBowl(...bwRange())}).observe($('bwFig'));
+  new ResizeObserver(()=>{if(BW&&!$('vBowl').hidden&&!bwMT)drawBowlMap(...bwRange())}).observe($('bwMFig'));
+  $('bwRSel').addEventListener('change',()=>{bwSt.rs=$('bwRSel').value;bwRCell=null;bwSave();renderBowlRanks(...bwRange())});
+  const pick=td=>{const c=[+td.dataset.i,+td.dataset.j];bwRCell=bwRCell&&bwRCell[0]===c[0]&&bwRCell[1]===c[1]?null:c;renderBowlRanks(...bwRange());if(bwRCell)$('bwRGH').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  $('bwRGrid').addEventListener('click',e=>{const td=e.target.closest('td.c');if(td)pick(td)});
+  $('bwRGrid').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const td=e.target.closest('td.c');if(td){e.preventDefault();pick(td)}});
+  $('bwRGrid').addEventListener('pointerover',e=>{const td=e.target.closest('td.c'),tp=$('bwRTip'),fig=$('bwRFig');if(!td||!bwRM){tp.hidden=true;return}
+    const i=+td.dataset.i,j=+td.dataset.j,L=bwRM[i][j],by={};for(const g of L)by[g[2]]=(by[g[2]]||0)+1;const last=L.reduce((m,g)=>!m||g[1]>m[1]?g:m,null),fb=fig.getBoundingClientRect(),cb=td.getBoundingClientRect();
+    tipAt(fig,tp,cb.left-fb.left+cb.width/2,cb.top-fb.top,`<b>${BWRB[i]} vs ${BWRB[j]}</b><br>${L.length} game${L.length===1?'':'s'} (${Math.round(100*L.length/Math.max(1,bwRN))}%)<br><small>`+Object.entries(by).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([k,c])=>`${esc(bwBN(k))} ${c}`).join(' · ')+`</small>`+(last?`<br><small>Latest: ${last[0]}, ${esc(bwName(last[4]))} ${last[6]}–${last[7]} ${esc(bwName(last[5]))}</small>`:''))});
+  $('bwRGrid').addEventListener('pointerleave',()=>$('bwRTip').hidden=true);
+  $('bwMPlay').addEventListener('click',()=>{if(!BW)return;if(bwMT)bwMStop();else bwMStart()});
+  $('bwMC').addEventListener('change',()=>{bwSt.mc=$('bwMC').checked;bwSave();drawBowlMap(...bwRange())});
+  $('bwMY').addEventListener('input',()=>{bwMStop();bwMY=+$('bwMY').value;drawBowlMap(...bwRange())})}
 /* ---------- Rivalries view ---------- */
 /* rivalries.json (scripts/build_rivalries.py): games [season, date, rivalry, winner, loser, winner pts, loser pts, winner Elo, loser Elo,
    winner AP at kickoff, loser AP at kickoff, flags: 1 winner was the AP champion, 2 loser was, 4 loser unbeaten going in, 8 winner unbeaten, 16 bowl] */

@@ -13,7 +13,8 @@ whether the final AP #1 played in it.
 
 Writes {teams: {id: [name, color]}, games: [[season, date, bowl, playoff round, winner, loser, winner pts,
 loser pts, winner Elo, loser Elo, winner AP before, loser AP before, winner AP final, loser AP final,
-final poll after the bowls, AP champion (1 the winner, 2 the loser, 0 neither)], ...]}. Ties list the home team first.
+final poll after the bowls, AP champion (1 the winner, 2 the loser, 0 neither), stadium (index into venues, -1 when
+the data has no stadium or no coordinates)], ...], venues: [[stadium, city, state, latitude, longitude], ...]}. Ties list the home team first.
 """
 import bisect, datetime, json, re, sys
 
@@ -57,7 +58,8 @@ def name(note, y, date, city):
     if city == 'New Orleans' and late: return 'Sugar'
     if city in ('Miami', 'Miami Gardens') and late: return 'Orange'
     if city in ('Dallas', 'Arlington') and (jan or (date.month == 12 and date.day >= 29)): return 'Cotton'
-    if city in ('Tempe', 'Glendale') and (jan or y <= 1980): return 'Fiesta'
+    # the Fiesta left Tempe for Glendale in 2006; Tempe's late-December games after that were the Insight Bowl
+    if (city == 'Glendale' and late) or (city == 'Tempe' and ((late and y <= 2005) or y <= 1980)): return 'Fiesta'
     if city == 'Atlanta' and y >= 1968: return 'Peach'
     if city == 'Jacksonville': return 'Gator'
     if city == 'Orlando' and (y < 2001 or jan): return 'Citrus'
@@ -72,7 +74,7 @@ def rnd(note):
     n = note.upper()
     return 'Final' if 'NATIONAL CHAMPIONSHIP' in n else 'Semifinal' if 'SEMIFINAL' in n else 'Quarterfinal' if 'QUARTERFINAL' in n else 'First round' if 'FIRST ROUND' in n else ''
 
-games, used = [], set()
+games, used, vix = [], set(), {}
 for g in H['games']:
     if not g[7] or g[0] < 1936: continue
     date = base + datetime.timedelta(days=g[1])
@@ -86,9 +88,19 @@ for g in H['games']:
     champ = next((t for t, q in apr.items() if q[1] == 1), None)
     rw, rl = apr.get(w, (0, 0)), apr.get(l, (0, 0))
     games.append([g[0], date.isoformat(), b, r, w, l, ws, ls, pre(w, date), pre(l, date), rw[0], rl[0], rw[1], rl[1],
-                  1 if postbowl else 0, 1 if champ == w and ws > ls else 2 if champ in (w, l) else 0])
+                  1 if postbowl else 0, 1 if champ == w and ws > ls else 2 if champ in (w, l) else 0,
+                  vix.setdefault(g[8], len(vix)) if g[8] >= 0 and V[g[8]][3] is not None else -1])
     used |= {w, l}
+# four-team playoff seasons whose semifinals carry no note: a bowl whose winner went on to that season's final
+fin = {g[0]: (g[4], g[5]) for g in games if g[3] == 'Final'}
+for g in games:
+    if 2014 <= g[0] <= 2023 and not g[3] and g[1] >= f'{g[0]}-12-28' and g[4] in fin.get(g[0], ()): g[3] = 'Semifinal'
+venues = [None] * len(vix)
+# the data lists one Independence Stadium row under Florida; games abroad get their country in place of a state
+for i, k in vix.items():
+    st = 'LA' if V[i][1] == 'Shreveport' else V[i][2] or {'BS': 'Bahamas', 'CA': 'Canada', 'JP': 'Japan', 'IE': 'Ireland'}.get(V[i][5], V[i][5])
+    venues[k] = [V[i][0], V[i][1], st, V[i][3], V[i][4]]
 teams = {t: [H['teams'][t][0], H['teams'][t][1]] for t in used if t in H['teams']}
-json.dump(dict(teams=teams, games=games), open(outp, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+json.dump(dict(teams=teams, venues=venues, games=games), open(outp, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
 from collections import Counter
 print(len(games), 'bowl games;', Counter(x[2] for x in games).most_common())
