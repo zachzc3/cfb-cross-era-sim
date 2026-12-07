@@ -274,7 +274,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261207g';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261207h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -282,7 +282,7 @@ const DATA_V='20261207g';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="mybar"><a id="myLink" href="#team" hidden></a><label for="myT">My team <select id="myT"><option value="">None</option></select></label></div>
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#schedules" id="navSch">Schedules</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#schedules" id="navSch">Schedules</a><a href="#heisman" id="navHeis">Heisman</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -633,6 +633,36 @@ const DATA_V='20261207g';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div id="rvTape" style="margin:6px 0 16px"></div>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvGames"></table></div>
   <p class="note" style="margin-top:8px">The rivalries are hand-picked: the game data doesn’t say which games are rivalries. Every meeting in our game data counts, bowl rematches included, as played (wins the NCAA later vacated still count); games only count while at least one team was in the top division, so Harvard–Yale stops after 1981 and Lafayette–Lehigh after 1946 (the series itself goes on in FCS). AP ranks are at kickoff, from CollegeFootballData and each season’s Wikipedia article (the poll began in 1936). Elo is the site’s.</p></div>
+</div></main>
+<main class="band" style="padding-top:0" id="vHeis" hidden><div class="wrap">
+<div class="mapctl" style="margin:0 0 8px"><div><label for="hzA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="hzA" style="width:auto" aria-label="First season"></select><span>to</span><select id="hzB" style="width:auto" aria-label="Last season"></select></div></div></div>
+<div class="presets" id="hzP"></div>
+<p id="hzStatus" class="note"></p>
+<div class="card" style="margin-top:12px"><h2 id="hzMH">Where the Heisman was won</h2>
+  <label class="pchk" style="margin:0 0 8px"><input type="checkbox" id="hzAll"> Show schools whose players finished in the top four but never won</label>
+  <div id="hzMLeg" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;margin:0 0 6px"></div>
+  <div class="fig" id="hzMFig" style="min-height:0"><svg id="hzMSvg" role="img" aria-label="Map of schools with Heisman winners, each circle sized by its number of winners" style="position:static;display:block;width:100%"></svg><div class="tip" id="hzMTip" hidden></div></div>
+  <p class="note" style="margin:8px 0" id="hzMNote"></p>
+  <div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="hzSTbl"></table></div>
+  <div id="hzSt"></div><div id="hzCf"></div></div>
+<div class="card" style="margin-top:20px"><h2 id="hzPH">Winners by position and decade</h2>
+  <label class="pchk" style="margin:0 0 8px"><input type="checkbox" id="hzPAll"> Count every top-four finish, not just winners</label>
+  <div id="hzPLeg" style="display:flex;flex-wrap:wrap;font-size:13px;margin:0 0 6px"></div>
+  <div class="fig" id="hzPFig" style="min-height:0"><svg id="hzPSvg" role="img" aria-label="Bars of Heisman winners per decade, split by position" style="position:static;display:block;width:100%"></svg><div class="tip" id="hzPTip" hidden></div></div>
+  <div class="scroll" style="margin-top:10px"><table class="leg" id="hzPTbl"></table></div>
+  <p class="note" style="margin:8px 0 0" id="hzPNote"></p></div>
+<div class="card" style="margin-top:20px"><h2 id="hzGH">Closest and biggest votes</h2>
+  <div class="mapctl" style="margin:0 0 8px"><div><label>Sort by</label><div class="seg" id="hzMS"><button data-v="close">Closest first</button><button data-v="big">Biggest first</button><button data-v="year">Newest first</button></div></div></div>
+  <p class="note" style="margin:0 0 8px" id="hzGNote"></p>
+  <div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="hzGTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="hzXH">Biggest snubs</h2>
+  <p class="note" style="margin:0 0 8px" id="hzXNote"></p>
+  <div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="hzXTbl"></table></div>
+  <div id="hzXNever"></div></div>
+<div class="card" style="margin-top:20px"><h2 id="hzYH">Every vote</h2>
+  <div class="mapctl" style="margin:0 0 8px"><div><label>Order</label><div class="seg" id="hzYS"><button data-v="-1">Newest first</button><button data-v="1">Oldest first</button></div></div></div>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="hzYTbl"></table></div>
+  <p class="note" style="margin:8px 0 0">Vote points, positions and the top four each season come from the NCAA’s <a href="https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/football_records/Awards.pdf">Football Award Winners</a> book. Team records include bowls and playoff games; the small number is the team’s final AP rank. Class marks: juniors, sophomores and freshmen as the book flags them.</p></div>
 </div></main>
 <main class="band" style="padding-top:0" id="vSch" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px"><div><label for="scA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="scA" style="width:auto" aria-label="First season"></select><span>to</span><select id="scB" style="width:auto" aria-label="Last season"></select></div></div>
@@ -1076,15 +1106,16 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   rs:['A season, played your way','Pick a season and play it with the conferences from your realignment lab. Every team gets a full schedule built from its real one, then the season is played out from Elo: standings, conference title games and a playoff. Play it once, or 2,000 times for everyone’s chances.'],
   tv:['Fanbase: who watches, and where','Which schools draw the biggest TV audiences, and where their fans live. Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games and the bowls in 2010, ABC’s in 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for the major bowls since 1985 and most national games of 2004–2007. Pick the seasons, games and network to compare.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
+  heis:['The Heisman, every vote since 1935','Where the winners played, which positions win, the closest and most lopsided votes, and the players who had the best case and lost. Pick the seasons to compare eras.'],
   sch:['Who plays anyone, anywhere','How far every program travels, how tough its non-conference games are, how often it plays them away from home, and which conferences it has never visited on the road. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#schedules':'sch','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';$('vSch').hidden=v!=='sch';
-  for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSch','sch'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#schedules':'sch','#heisman':'heis','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';$('vSch').hidden=v!=='sch';$('vHeis').hidden=v!=='heis';
+  for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSch','sch'],['navHeis','heis'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='tv')loadTvPage();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(v==='sch')loadSch();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='tv')loadTvPage();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(v==='sch')loadSch();else if(v==='heis')loadHeis();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -3718,6 +3749,125 @@ function bwMStart(){const [a,b]=bwRange();if(bwMY==null||bwMY>=b)bwMY=a;$('bwMPl
   $('bwMC').addEventListener('change',()=>{bwSt.mc=$('bwMC').checked;bwSave();drawBowlMap(...bwRange())});
   $('bwMY').addEventListener('input',()=>{bwMStop();bwMY=+$('bwMY').value;drawBowlMap(...bwRange())})}
 /* ---------- Schedules view ---------- */
+/* heisman.json (scripts/build_heisman.py): rows [season, place 1-4, player, position, team id, school as printed, points,
+   class mark], rec {"season-team": [w, l, t, final AP rank, conference]}, other [[season, award, player, team]] */
+let HZ=null,hzLoad=null;
+const hzSt=Object.assign({a:1935,b:2025,all:0,pall:0,ms:'close',ys:-1},JSON.parse(localStorage.getItem('cfbheis')||'{}'));
+const hzSave=()=>localStorage.setItem('cfbheis',JSON.stringify(hzSt));
+const HZG=[['QB','Quarterback','var(--bw1)'],['RB','Running back','var(--bw2)'],['WR','Receiver or end','var(--bw3)'],['D','Defense or line','var(--bw4)'],['2W','Two-way','var(--bw7)']];
+const hzGrp=p=>{p=(p||'').toUpperCase();if(p==='DB/WR'||p==='WR/DB')return '2W';const q=p.split('/')[0];return q==='QB'?'QB':['HB','RB','FB','TB','B'].includes(q)?'RB':['WR','E','TE','SE','FL'].includes(q)?'WR':'D'};
+const hzGN=k=>HZG.find(g=>g[0]===k)[1],hzGC=k=>HZG.find(g=>g[0]===k)[2];
+const hzName=r=>HZ.teams[r[4]]?HZ.teams[r[4]][0]:r[5];
+const hzLogo=(id,sz=18)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:`<span style="display:inline-block;width:${sz-6}px;height:${sz-6}px;border-radius:50%;background:#${(HZ.teams[id]||[])[1]||'888'};vertical-align:-2px;margin-right:7px"></span>`;
+const hzRec=r=>HZ.rec[r[0]+'-'+r[4]];
+const hzRecTxt=r=>{const x=hzRec(r);if(!x)return '—';return `${x[0]}–${x[1]}${x[2]?'–'+x[2]:''}${x[3]?` <small style="display:inline;opacity:.7">#${x[3]}</small>`:''}`};
+const hzCls=m=>m==='f'?'freshman':m==='**'?'sophomore':m==='*'?'junior':'';
+const hzNorm=s=>s.normalize('NFKD').toLowerCase().replace(/[^a-z]/g,'');
+function hzRange(){const mx=HZ?Math.max(...HZ.rows.map(r=>r[0])):2025;let a=Math.max(1935,Math.min(mx,+hzSt.a||1935)),b=Math.max(1935,Math.min(mx,+hzSt.b||mx));if(a>b)[a,b]=[b,a];return [a,b,mx]}
+function loadHeis(){
+  if(!hzLoad){$('hzStatus').textContent='Loading…';
+    hzLoad=fetch('heisman.json?v='+DATA_V).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{HZ=d;$('hzStatus').textContent=''}).catch(()=>{hzLoad=null;$('hzStatus').textContent='The Heisman data could not load. Reload the page to try again.'});
+    const go=()=>renderHeis();
+    $('hzA').onchange=e=>{hzSt.a=+e.target.value;hzSave();go()};$('hzB').onchange=e=>{hzSt.b=+e.target.value;hzSave();go()};
+    $('hzP').onclick=e=>{const b=e.target.closest('button');if(!b)return;hzSt.a=+b.dataset.a;hzSt.b=+b.dataset.b;hzSave();go()};
+    $('hzAll').onchange=e=>{hzSt.all=e.target.checked?1:0;hzSave();go()};
+    $('hzPAll').onchange=e=>{hzSt.pall=e.target.checked?1:0;hzSave();go()};
+    $('hzMS').onclick=e=>{const b=e.target.closest('button');if(!b)return;hzSt.ms=b.dataset.v;hzSave();go()};
+    $('hzYS').onclick=e=>{const b=e.target.closest('button');if(!b)return;hzSt.ys=+b.dataset.v;hzSave();go()};
+    new ResizeObserver(()=>{if(HZ&&!$('vHeis').hidden){drawHzMap();drawHzPos()}}).observe($('hzMFig'));}
+  return hzLoad.then(renderHeis)}
+let hzCur=null;
+function renderHeis(){
+  if(!HZ||$('vHeis').hidden)return;const [a,b,mx]=hzRange(),lbl=a===b?String(a):a+'–'+b;
+  const yo=v=>{let o='';for(let y=1935;y<=mx;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};
+  $('hzA').innerHTML=yo(a);$('hzB').innerHTML=yo(b);
+  const PRE=[['All time',1935,mx],['Before 1970',1935,1969],['1970–1997',1970,1997],['BCS era',1998,2013],['Playoff era',2014,mx],['Since 2000',2000,mx]];
+  $('hzP').innerHTML=PRE.map(q=>`<button data-a="${q[1]}" data-b="${q[2]}" aria-pressed="${q[1]===a&&q[2]===b}">${q[0]}</button>`).join('');
+  $('hzAll').checked=!!hzSt.all;$('hzPAll').checked=!!hzSt.pall;
+  for(const x of $('hzMS').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.v===hzSt.ms);
+  for(const x of $('hzYS').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.v===hzSt.ys);
+  const R=HZ.rows.filter(r=>r[0]>=a&&r[0]<=b),Y={};for(const r of R)(Y[r[0]]??=[])[r[1]-1]=r;
+  const yrs=Object.keys(Y).map(Number).sort((p,q)=>p-q),W=yrs.map(y=>Y[y][0]).filter(Boolean);
+  const mg=y=>{const v=Y[y];return v[0]&&v[1]?{d:v[0][6]-v[1][6],p:(v[0][6]-v[1][6])/v[0][6],sh:v[0][6]/v.reduce((s,r)=>s+(r?r[6]:0),0)}:null};
+  hzCur={R,Y,yrs,W,mg,lbl,a,b};
+  const who=r=>`${hzLogo(r[4],16)}${esc(r[2])}`,nm=(r,s)=>`<span style="white-space:nowrap">${hzLogo(r[4],16)}<b>${esc(r[2])}</b></span>${s?`<small style="display:block;opacity:.7">${esc(r[3])}, ${esc(hzName(r))}</small>`:''}`;
+  /* schools */
+  {const S={};for(const r of R){const k=r[4]||'?'+r[5],o=S[k]??={r,w:0,f:0,last:null};if(r[1]===1){o.w++;if(!o.last||r[0]>o.last[0])o.last=r}o.f++}
+    const L=Object.values(S).sort((p,q)=>q.w-p.w||q.f-p.f).filter(o=>o.w||hzSt.all).slice(0,30);
+    $('hzSTbl').innerHTML=`<thead><tr><th>#</th><th>School</th><th>Winners</th><th>Top-four finishes</th><th>Latest winner</th></tr></thead><tbody>`+L.map((o,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap">${hzLogo(o.r[4])}${esc(hzName(o.r))}</td><td><b>${o.w}</b></td><td>${o.f}</td><td style="white-space:nowrap">${o.last?`${esc(o.last[2])} <small style="display:inline;opacity:.7">${o.last[0]}</small>`:'—'}</td></tr>`).join('')+'</tbody>';
+    const st={},cf={};for(const r of W){const l=bLoc&&bLoc[r[4]];if(l)st[l[3]]=(st[l[3]]||0)+1;const x=hzRec(r);if(x){const c=x[4].replace(/^(Pac-1[02]|Pac-8|AAWU|Pacific Coast)$/,'Pac-12');cf[c]=(cf[c]||0)+1}}
+    const chips=o=>Object.entries(o).sort((p,q)=>q[1]-p[1]).map(([k,n])=>`<span class="chip" style="display:inline-block;margin:0 6px 6px 0;padding:2px 9px;border-radius:12px;background:color-mix(in srgb,currentColor 8%,transparent)">${esc(k)} <b>${n}</b></span>`).join('');
+    $('hzSt').innerHTML=bLoc?`<p style="margin:10px 0 4px"><b>Winners by state</b></p>${chips(st)}`:'';
+    $('hzCf').innerHTML=`<p style="margin:10px 0 4px"><b>Winners by conference at the time</b> <small style="opacity:.7">(the Pac-12 with its earlier names)</small></p>${chips(cf)}`;
+    $('hzMH').textContent=`Where the Heisman was won, ${lbl}`;
+    $('hzMNote').textContent=`Each circle is a school, sized by its Heisman winners in ${lbl}${hzSt.all?'; rings are schools whose players finished in the top four but never won':''}. Reggie Bush’s 2005 trophy counts: he forfeited it in 2010 and the Heisman Trust gave it back in 2024. Steve McNair (Alcorn State, 3rd in 1994) is the only top-four finisher from outside the top division.`}
+  drawHzMap();drawHzPos();
+  /* positions table */
+  {const G={};for(const g of HZG)G[g[0]]={w:0,f:0,last:null,best:null};
+    for(const r of R){const o=G[hzGrp(r[3])];o.f++;if(r[1]===1){o.w++;if(!o.last||r[0]>o.last[0])o.last=r;const m=mg(r[0]);if(m&&(!o.best||m.p>o.best[1].p))o.best=[r,m]}}
+    $('hzPTbl').innerHTML=`<thead><tr><th>Position</th><th>Winners</th><th>Top-four finishes</th><th>Won when in the top four</th><th>Latest winner</th><th>Most dominant win</th></tr></thead><tbody>`+HZG.map(([k,n,c])=>{const o=G[k];return `<tr><td style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:6px"></i>${n}</td><td><b>${o.w}</b></td><td>${o.f}</td><td>${o.f?Math.round(100*o.w/o.f)+'%':'—'}</td><td style="white-space:nowrap">${o.last?`${who(o.last)} <small style="display:inline;opacity:.7">${o.last[0]}</small>`:'—'}</td><td style="white-space:nowrap">${o.best?`${who(o.best[0])} <small style="display:inline;opacity:.7">${o.best[0][0]}, won by ${o.best[1].d.toLocaleString('en-US')} (${Math.round(o.best[1].p*100)}%)</small>`:'—'}</td></tr>`}).join('')+'</tbody>';
+    $('hzPNote').textContent=`Positions as the NCAA’s awards book lists them. Running backs include the old halfbacks and fullbacks; before the 1960s a single-wing halfback often did the passing too, so early “halfback” winners were the offense’s main playmaker. Receivers include ends and tight ends. “Defense or line” covers every lineman and defender (Leon Hart, an end who also played defense, counts as a receiver). Travis Hunter (2024) is the two-way winner. “Most dominant win” is the biggest margin over the runner-up as a share of the winner’s points, which compares eras with different numbers of voters. In ${lbl}.`}
+  /* margins */
+  {const L=yrs.filter(y=>mg(y)).map(y=>({y,v:Y[y],m:mg(y)}));
+    L.sort(hzSt.ms==='close'?(p,q)=>p.m.p-q.m.p:hzSt.ms==='big'?(p,q)=>q.m.p-p.m.p:(p,q)=>q.y-p.y);
+    $('hzGH').textContent=`Closest and biggest votes, ${lbl}`;
+    $('hzGTbl').innerHTML=`<thead><tr><th>Season</th><th>Winner</th><th>Points</th><th>Runner-up</th><th>Points</th><th>Margin</th><th>Margin, share of winner’s points</th><th>Winner’s share of top-four points</th></tr></thead><tbody>`+L.map(o=>`<tr><td>${o.y}</td><td>${nm(o.v[0],1)}</td><td>${o.v[0][6].toLocaleString('en-US')}</td><td>${nm(o.v[1],1)}</td><td>${o.v[1][6].toLocaleString('en-US')}</td><td><b>${o.m.d.toLocaleString('en-US')}</b></td><td>${Math.round(o.m.p*100)}%<span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(o.m.p*80))}px;background:var(--bw1)"></span></td><td>${Math.round(o.m.sh*100)}%</td></tr>`).join('')+'</tbody>';
+    $('hzGNote').textContent=`Points as the NCAA’s awards book gives them (3 for a first-place vote, 2 for second, 1 for third since 1950; earlier counts differ). The number of voters has changed over the years, so the margin as a share of the winner’s points is the fairer way to compare eras. In ${lbl}.`}
+  /* snubs */
+  {const oth={};for(const o of HZ.other)(oth[o[0]]??=[]).push(o);
+    const S=[];for(const y of yrs){const v=Y[y],w=v[0];if(!w)continue;const wr=hzRec(w);
+      for(const r of v.slice(1)){if(!r)continue;const t=[];let sc=0;
+        const aw=(oth[y]||[]).filter(o=>hzNorm(o[2]).slice(-6)===hzNorm(r[2]).slice(-6)&&hzNorm(o[2])[0]===hzNorm(r[2])[0]).map(o=>HZ.awards[o[1]]);
+        if(aw.length){const ph=aw.map(n=>/^AP /.test(n)?'was '+n:'won the '+n).join(' and ');t.push(ph[0].toUpperCase()+ph.slice(1));sc+=2*aw.length}
+        const m=(w[6]-r[6])/w[6];if(r[1]===2&&m<.05){t.push(`Lost by ${(w[6]-r[6]).toLocaleString('en-US')} points`);sc+=1}
+        const rr=hzRec(r);if(rr&&wr){const pr=(x)=>(x[0]+x[2]/2)/Math.max(1,x[0]+x[1]+x[2]);if(rr[3]&&(!wr[3]||rr[3]<wr[3])&&pr(rr)>pr(wr)){t.push(`Team finished #${rr[3]}, the winner’s ${wr[3]?'#'+wr[3]:'unranked'}`);sc+=1}}
+        if(sc)S.push({r,w,t,sc,m})}}
+    S.sort((p,q)=>q.sc-p.sc||p.m-q.m);
+    $('hzXH').textContent=`Biggest snubs, ${lbl}`;
+    $('hzXTbl').innerHTML=`<thead><tr><th>#</th><th>Season</th><th>Player</th><th>Finished</th><th>Lost to</th><th>Why it stings</th></tr></thead><tbody>`+S.slice(0,40).map((o,i)=>`<tr><td>${i+1}</td><td>${o.r[0]}</td><td>${nm(o.r,1)}</td><td>${['','1st','2nd','3rd','4th'][o.r[1]]}<small style="display:block;opacity:.7">${o.r[6].toLocaleString('en-US')} pts</small></td><td>${nm(o.w,1)}</td><td>${o.t.map(esc).join('<br>')}</td></tr>`).join('')+'</tbody>';
+    const M={};for(const r of R){const k=hzNorm(r[2])+'|'+r[4];const o=M[k]??={r,n:0,w:0,ys:[]};o.n++;o.ys.push(r[0]+' ('+['','1st','2nd','3rd','4th'][r[1]]+')');if(r[1]===1)o.w++}
+    const nv=Object.values(M).filter(o=>o.n>=2&&!o.w).sort((p,q)=>q.n-p.n);
+    $('hzXNever').innerHTML=nv.length?`<p style="margin:12px 0 4px"><b>In the top four more than once, never won</b></p><ul style="margin:0;padding-left:18px">${nv.map(o=>`<li>${who(o.r)}, ${esc(hzName(o.r))}: ${o.ys.join(', ')}</li>`).join('')}</ul>`:'';
+    $('hzXNote').textContent=`Finishers who missed out, ranked by how strong the case is: winning the Maxwell, the Walter Camp award or AP Player of the Year that same season counts double; losing by less than 5% of the winner’s points, or playing for a team that finished higher in the final AP poll with a better record than the winner’s, counts once. In ${lbl}.`}
+  /* every vote */
+  {const L=yrs.slice().sort((p,q)=>(p-q)*hzSt.ys);
+    $('hzYH').textContent=`Every vote, ${lbl}`;
+    $('hzYTbl').innerHTML=`<thead><tr><th>Season</th><th>Winner</th><th>Team record, final AP</th><th>Points</th><th>2nd</th><th>3rd</th><th>4th</th></tr></thead><tbody>`+L.map(y=>{const v=Y[y],w=v[0],c=w&&hzCls(w[7]);return `<tr><td>${y}</td><td>${w?nm(w,0)+`<small style="display:block;opacity:.7">${esc(w[3])}, ${esc(hzName(w))}${c?', '+c:''}</small>`:'—'}</td><td style="white-space:nowrap">${w?hzRecTxt(w):'—'}</td><td>${w&&w[6]!=null?w[6].toLocaleString('en-US'):'—'}</td>${[1,2,3].map(i=>`<td>${v[i]?nm(v[i],1):'—'}</td>`).join('')}</tr>`}).join('')+'</tbody>';}
+}
+function drawHzMap(){
+  const svg=$('hzMSvg'),fig=$('hzMFig'),tp=$('hzMTip'),Wd=svg.clientWidth;if(!Wd||!HZ||!hzCur||$('vHeis').hidden)return;
+  if(!bGeo||!bLoc||!window.d3){cGeo().then(()=>{if(bGeo&&bLoc&&window.d3)renderHeis();else $('hzMNote').textContent='The map could not load. Reload the page to try again.'});return}
+  const H=Math.round(Math.min(560,Wd*.6)),proj=d3.geoAlbersUsa().fitExtent([[8,8],[Wd-8,H-8]],bGeo.nation),path=d3.geoPath(proj);
+  svg.style.height=H+'px';svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);
+  const S={};for(const r of hzCur.R){if(!r[4]||!bLoc[r[4]])continue;const o=S[r[4]]??={id:r[4],w:[],f:[]};(r[1]===1?o.w:o.f).push(r)}
+  const L=Object.values(S).filter(o=>o.w.length||hzSt.all).map(o=>{const l=bLoc[o.id],q=proj([l[1],l[0]]);return q?{...o,x:q[0],y:q[1],l}:null}).filter(Boolean);
+  const narrow=Wd<560,rad=o=>o.w.length?(narrow?3:4)+(narrow?3.2:4.6)*Math.sqrt(o.w.length):3.5;
+  L.sort((p,q)=>rad(q)-rad(p));
+  const lab=narrow?[]:L.filter(o=>o.w.length).sort((p,q)=>q.w.length-p.w.length).slice(0,7);
+  svg.innerHTML=`<path d="${path(bGeo.nation)}" fill="currentColor" opacity=".06"/><path d="${path(bGeo.states)}" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width=".7"/>`+
+    L.map((o,i)=>o.w.length?`<circle data-i="${i}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${rad(o).toFixed(1)}" fill="var(--bw1)" fill-opacity=".8" stroke="var(--card)" stroke-width="2" style="cursor:pointer"/>`:`<circle data-i="${i}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="3.5" fill="var(--card)" stroke="var(--bw8)" stroke-width="2" style="cursor:pointer"/>`).join('')+
+    lab.map(o=>`<text x="${(o.x+rad(o)+3).toFixed(1)}" y="${(o.y+4).toFixed(1)}" font-size="11" font-weight="600" fill="currentColor" stroke="var(--card)" stroke-width="3" paint-order="stroke" pointer-events="none">${esc(HZ.teams[o.id]?HZ.teams[o.id][0]:'')} ${o.w.length}</text>`).join('');
+  svg.onpointermove=svg.onpointerdown=e=>{const c=e.target.closest('circle');if(!c){tp.hidden=true;return}const o=L[+c.dataset.i],fb=fig.getBoundingClientRect();
+    tipAt(fig,tp,e.clientX-fb.left,e.clientY-fb.top,`${hzLogo(o.id,16)}<b>${esc(HZ.teams[o.id]?HZ.teams[o.id][0]:'')}</b> <small>${esc(o.l[2])}, ${esc(o.l[3])}</small><br>${o.w.length?`${o.w.length} winner${o.w.length===1?'':'s'}: ${o.w.map(r=>esc(r[2])+' '+r[0]).join(', ')}`:'No winners'}${o.f.length?`<br><small>${o.f.length} other top-four finish${o.f.length===1?'':'es'}</small>`:''}`)};
+  svg.onpointerleave=()=>tp.hidden=true;
+  $('hzMLeg').innerHTML=`<span><b>Winners</b></span>`+[1,3,7].map(n=>{const r=rad({w:{length:n}});return `<span style="display:inline-flex;align-items:center;gap:5px"><svg width="${2*r+2}" height="${2*r+2}" aria-hidden="true"><circle cx="${r+1}" cy="${r+1}" r="${r}" fill="var(--bw1)" fill-opacity=".8"/></svg>${n}</span>`}).join('')+(hzSt.all?`<span style="display:inline-flex;align-items:center;gap:5px;margin-left:8px"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="var(--bw8)" stroke-width="2"/></svg>Top four, never won</span>`:'')}
+function drawHzPos(){
+  const svg=$('hzPSvg'),fig=$('hzPFig'),tp=$('hzPTip'),Wd=svg.clientWidth;if(!Wd||!HZ||!hzCur||$('vHeis').hidden)return;
+  const D={};for(const r of hzCur.R){if(!hzSt.pall&&r[1]!==1)continue;const d=Math.floor(r[0]/10)*10,o=D[d]??={};(o[hzGrp(r[3])]??=[]).push(r)}
+  const ds=Object.keys(D).map(Number).sort((p,q)=>p-q),mxn=Math.max(1,...ds.map(d=>Object.values(D[d]).reduce((s,v)=>s+v.length,0)));
+  const lw=52,rh=26,H=ds.length*rh+24,x=n=>(Wd-lw-36)*n/mxn;
+  svg.style.height=H+'px';svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);
+  const seg=[];let out='';
+  ds.forEach((d,i)=>{let x0=lw;const y=i*rh+4;out+=`<text x="${lw-8}" y="${y+rh/2+1}" font-size="12" text-anchor="end" dominant-baseline="middle" fill="currentColor">${d}s</text>`;
+    let tot=0;for(const [k] of HZG){const v=D[d][k];if(!v)continue;const w=x(v.length);seg.push({d,k,v});out+=`<rect data-i="${seg.length-1}" x="${x0.toFixed(1)}" y="${y}" width="${Math.max(1,w-2).toFixed(1)}" height="${rh-8}" rx="3" fill="${hzGC(k)}" style="cursor:pointer"/>`+(w>22?`<text x="${(x0+(w-2)/2).toFixed(1)}" y="${y+(rh-8)/2+1}" font-size="11" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#fff" pointer-events="none">${v.length}</text>`:'');x0+=w;tot+=v.length}
+    out+=`<text x="${(x0+4).toFixed(1)}" y="${y+(rh-8)/2+1}" font-size="11" dominant-baseline="middle" fill="currentColor" opacity=".7">${tot}</text>`});
+  svg.innerHTML=out;
+  svg.onpointermove=svg.onpointerdown=e=>{const c=e.target.closest('rect');if(!c){tp.hidden=true;return}const s=seg[+c.dataset.i],fb=fig.getBoundingClientRect();
+    tipAt(fig,tp,e.clientX-fb.left,e.clientY-fb.top,`<b>${s.d}s: ${hzGN(s.k)}</b><br>${s.v.map(r=>`${r[0]} ${esc(r[2])}${hzSt.pall?` <small>(${['','1st','2nd','3rd','4th'][r[1]]})</small>`:''}`).join('<br>')}`)};
+  svg.onpointerleave=()=>tp.hidden=true;
+  $('hzPLeg').innerHTML=HZG.map(([k,n,c])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px"><i style="width:10px;height:10px;border-radius:2px;background:${c}"></i>${n}</span>`).join('');
+  $('hzPH').textContent=`${hzSt.pall?'Top-four finishes':'Winners'} by position and decade, ${hzCur.lbl}`}
+
 /* schedules.json (scripts/build_schedules.py): rows [season, team, conference, games, home, road, neutral, round-trip miles,
    longest trip, games in another time zone, zones crossed, non-conf games, home, road, neutral, opp Elo sum, lower-division,
    major-conference, non-conf miles, postseason games, postseason miles, [[group, road, neutral], ...]] */
