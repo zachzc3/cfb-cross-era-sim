@@ -274,7 +274,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261207a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261207d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -282,7 +282,7 @@ const DATA_V='20261207a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="mybar"><a id="myLink" href="#team" hidden></a><label for="myT">My team <select id="myT"><option value="">None</option></select></label></div>
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#schedules" id="navSch">Schedules</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -613,6 +613,12 @@ const DATA_V='20261207a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px"><h2 id="rvH">The biggest rivalries</h2>
   <p class="note" style="margin:0 0 8px" id="rvAbout"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvTbl"></table></div></div>
+<div class="card" style="margin-top:20px" id="rvFCard" hidden><h2>What the fans say</h2>
+  <div class="mapctl" style="margin:0 0 8px"><div><label>Sort by</label><div class="seg" id="rvFSort"></div></div></div>
+  <p class="note" style="margin:0 0 8px" id="rvFNote"></p>
+  <div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="rvFTbl"></table></div>
+  <div id="rvFRec"></div>
+  <p class="note" style="margin-top:10px">Survey data: <a href="https://knowrivalry.com" target="_blank" rel="noopener">KnowRivalry</a> (Tyler &amp; Cobbs), CC BY-SA.</p></div>
 <div class="card" style="margin-top:20px"><h2 id="rvLbH">The little brother sheet</h2>
   <p class="note" style="margin:0 0 8px" id="rvLbAbout"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvLb"></table></div>
@@ -627,6 +633,29 @@ const DATA_V='20261207a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div id="rvTape" style="margin:6px 0 16px"></div>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="rvGames"></table></div>
   <p class="note" style="margin-top:8px">The rivalries are hand-picked: the game data doesn’t say which games are rivalries. Every meeting in our game data counts, bowl rematches included, as played (wins the NCAA later vacated still count); games only count while at least one team was in the top division, so Harvard–Yale stops after 1981 and Lafayette–Lehigh after 1946 (the series itself goes on in FCS). AP ranks are at kickoff, from CollegeFootballData and each season’s Wikipedia article (the poll began in 1936). Elo is the site’s.</p></div>
+</div></main>
+<main class="band" style="padding-top:0" id="vSch" hidden><div class="wrap">
+<div class="mapctl" style="margin:0 0 8px"><div><label for="scA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="scA" style="width:auto" aria-label="First season"></select><span>to</span><select id="scB" style="width:auto" aria-label="Last season"></select></div></div>
+  <div><label>Teams</label><div class="seg" id="scSet"><button data-v="p4">Power conferences today</button><button data-v="all">Every top-division team</button></div></div></div>
+<div class="presets" id="scP"></div>
+<label class="pchk" style="margin-top:6px"><input type="checkbox" id="scPS"> Include bowls and playoff games (teams don’t choose those opponents)</label>
+<p id="scStatus" class="note"></p>
+<div class="card" style="margin-top:12px"><h2 id="scAH">Who plays anyone, anywhere</h2>
+  <p class="note" style="margin:0 0 8px" id="scANote"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scATbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="scVH">Where they go on the road</h2>
+  <div class="mapctl" style="margin:0 0 8px"><div><label>Sort by</label><div class="seg" id="scVSort"><button data-v="zero">Most conferences never visited</button><button data-v="name">Team</button></div></div></div>
+  <div id="scVNever" style="margin:0 0 8px"></div>
+  <p class="note" style="margin:0 0 8px" id="scVNote"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scVTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="scWH">Who they play</h2>
+  <p class="note" style="margin:0 0 8px" id="scWNote"></p>
+  <div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="scWTbl"></table></div>
+  <div id="scWDet"></div></div>
+<div class="card" style="margin-top:20px"><h2 id="scMH">Most traveled</h2>
+  <p class="note" style="margin:0 0 8px" id="scMNote"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scMTbl"></table></div>
+  <p class="note" style="margin-top:8px">Data: CollegeFootballData.com games and stadiums, conference memberships by season; Elo is the site’s.</p></div>
 </div></main>
 <main class="band" style="padding-top:0" id="vBowl" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px"><div><label for="bwA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="bwA" style="width:auto" aria-label="First season"></select><span>to</span><select id="bwB" style="width:auto" aria-label="Last season"></select></div></div></div>
@@ -1038,14 +1067,15 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   rs:['A season, played your way','Pick a season and play it with the conferences from your realignment lab. Every team gets a full schedule built from its real one, then the season is played out from Elo: standings, conference title games and a playoff. Play it once, or 2,000 times for everyone’s chances.'],
   tv:['Fanbase: who watches, and where','Which schools draw the biggest TV audiences, and where their fans live. Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games and the bowls in 2010, ABC’s in 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for the major bowls since 1985 and most national games of 2004–2007. Pick the seasons, games and network to compare.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
+  sch:['Who plays anyone, anywhere','How far every program travels, how tough its non-conference games are, how often it plays them away from home, and which conferences it has never visited on the road. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';
-  for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#schedules':'sch','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';$('vSch').hidden=v!=='sch';
+  for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSch','sch'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='tv')loadTvPage();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='tv')loadTvPage();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(v==='sch')loadSch();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -3678,6 +3708,94 @@ function bwMStart(){const [a,b]=bwRange();if(bwMY==null||bwMY>=b)bwMY=a;$('bwMPl
   $('bwMPlay').addEventListener('click',()=>{if(!BW)return;if(bwMT)bwMStop();else bwMStart()});
   $('bwMC').addEventListener('change',()=>{bwSt.mc=$('bwMC').checked;bwSave();drawBowlMap(...bwRange())});
   $('bwMY').addEventListener('input',()=>{bwMStop();bwMY=+$('bwMY').value;drawBowlMap(...bwRange())})}
+/* ---------- Schedules view ---------- */
+/* schedules.json (scripts/build_schedules.py): rows [season, team, conference, games, home, road, neutral, round-trip miles,
+   longest trip, games in another time zone, zones crossed, non-conf games, home, road, neutral, opp Elo sum, lower-division,
+   major-conference, non-conf miles, postseason games, postseason miles, [[group, road, neutral], ...]] */
+let SC=null,scLoad=null,scSt=(()=>{const d={a:1990,b:2026,set:'p4',k:'score',d:-1,mk:'mps',md:-1,vk:'zero',wk:'p6s',wd:-1,ps:0,wsel:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsch'))||{})}catch(e){return d}})();
+const scSave=()=>{try{localStorage.setItem('cfbsch',JSON.stringify(scSt))}catch(e){}};
+const SCPRE=[['Since 1990',1990,2026],['All-time (1869–)',1869,2026],['Since the AP poll (1936–)',1936,2026],['1936–69',1936,1969],['1970–97',1970,1997],['BCS era (1998–2013)',1998,2013],['Playoff era (2014–)',2014,2026],['Last 10 seasons',2017,2026]];
+const SCP4=new Set(['SEC','Big Ten','Big 12','ACC']);
+const scName=id=>SC.teams[id]?SC.teams[id][0]:id;
+const scLogo=(id,sz=20)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:`<span style="display:inline-block;width:${sz-6}px;height:${sz-6}px;border-radius:50%;background:#${(SC.teams[id]||[])[1]||'888'};vertical-align:-2px;margin-right:8px"></span>`;
+function loadSch(){
+  if(!scLoad){$('scStatus').textContent='Loading every schedule…';
+    scLoad=fetch('schedules.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SC=d;$('scStatus').textContent=''}).catch(()=>{scLoad=null;$('scStatus').textContent='The schedule data could not load. Reload the page to try again.'})}
+  return scLoad.then(()=>{if(SC)renderSch()})}
+function scRange(){let a=Math.max(1869,Math.min(SC.last,+scSt.a||1990)),b=Math.max(1869,Math.min(SC.last,+scSt.b||SC.last));if(a>b)[a,b]=[b,a];return [a,b]}
+function scAgg(a,b){const m={};
+  for(const r of SC.rows){if(r[0]<a||r[0]>b)continue;const o=m[r[1]]??={id:r[1],s:0,G:0,H:0,R:0,N:0,mi:0,mx:0,mxY:0,tzg:0,tzx:0,nc:0,nh:0,nr:0,nn:0,ne:0,nl:0,nm:0,nmi:0,pg:0,pmi:0,p6:0,p6pp:0,v:[0,0,0,0,0,0,0,0],vn:[0,0,0,0,0,0,0,0],own:{}};
+    o.s++;o.G+=r[3];o.H+=r[4];o.R+=r[5];o.N+=r[6];o.mi+=r[7];if(r[8]>o.mx){o.mx=r[8];o.mxY=r[0]}o.tzg+=r[9];o.tzx+=r[10];o.nc+=r[11];o.nh+=r[12];o.nr+=r[13];o.nn+=r[14];o.ne+=r[15];o.nl+=r[16];o.nm+=r[17];o.nmi+=r[18];o.pg+=r[19];o.pmi+=r[20];
+    for(const [g,x,y,px,py] of r[21]){o.v[g]+=x+(scSt.ps?px:0);o.vn[g]+=y+(scSt.ps?py:0)}o.own[r[2]]=(o.own[r[2]]||0)+1;o.p6+=r[22];o.p6pp+=r[23]}
+  const need=Math.max(3,Math.round((b-a+1)*.4)),L=Object.values(m).filter(o=>o.s>=need&&(scSt.set!=='p4'||SCP4.has(SC.now[o.id])||SC.now[o.id]==='Independent'&&o.id==='87'));
+  for(const o of L){o.ncps=o.nc/o.s;o.away=o.nc?(o.nr+o.nn)/o.nc:0;o.roadps=o.nr/o.s;o.elo=o.nc?o.ne/o.nc:0;o.maj=o.nc?o.nm/o.nc:0;o.low=o.nc?o.nl/o.nc:0;o.mps=(o.mi+(scSt.ps?o.pmi:0))/o.s;o.tot=o.mi+(scSt.ps?o.pmi:0);o.tzps=o.tzg/o.s;o.tzxps=o.tzx/o.s;o.nmps=o.nmi/o.s}
+  /* anyone, anywhere: the average percentile of non-conference opponent Elo, the share of non-conference games away
+     from home, true non-conference road games per season and (reversed) the share against lower-division teams */
+  const pc=f=>{const v=L.map(f).sort((x,y)=>x-y),n=v.length;return x=>n>1?100*(v.indexOf(x)+(v.lastIndexOf(x)-v.indexOf(x))/2)/(n-1):50};
+  const P=[[o=>o.elo,1],[o=>o.away,1],[o=>o.roadps,1],[o=>-o.low,1]].map(([f])=>[f,pc(f)]);
+  for(const o of L)o.score=P.reduce((s,[f,p])=>s+p(f(o)),0)/P.length;
+  return L}
+function scHead(c,l,t,st,kk,dk){const k=scSt[kk],d=scSt[dk];return `<th data-k="${c}" data-t="${kk}"${t?` title="${t}"`:''} aria-sort="${k===c?(d>0?'ascending':'descending'):'none'}"><button>${l}${k===c?(d>0?' ↑':' ↓'):''}</button></th>`}
+function renderSch(){
+  if(!SC||$('vSch').hidden)return;const [a,b]=scRange(),lbl=a===b?String(a):a+'–'+b;
+  const yo=v=>{let o='';for(let y=1869;y<=SC.last;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};
+  $('scA').innerHTML=yo(a);$('scB').innerHTML=yo(b);
+  $('scP').innerHTML=SCPRE.map((q,i)=>`<button data-i="${i}" aria-pressed="${q[1]===a&&q[2]===b}">${q[0]}</button>`).join('');
+  for(const x of $('scSet').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.v===scSt.set);$('scPS').checked=!!scSt.ps;
+  const L=scAgg(a,b),pct=v=>Math.round(v*100)+'%',f1=v=>v.toFixed(1),num=v=>Math.round(v).toLocaleString('en-US');
+  const who=scSt.set==='p4'?`today’s SEC, Big Ten, Big 12 and ACC teams and Notre Dame`:'every top-division team';
+  const team=o=>`<td style="white-space:nowrap">${scLogo(o.id)}${esc(scName(o.id))}<small style="display:block;opacity:.7">${o.s} season${o.s===1?'':'s'}</small></td>`;
+  /* 1: anyone, anywhere */
+  {const KS={score:o=>o.score,n:o=>scName(o.id),ncps:o=>o.ncps,away:o=>o.away,roadps:o=>o.roadps,elo:o=>o.elo,maj:o=>o.maj,low:o=>o.low};const k=KS[scSt.k]?scSt.k:'score',d=scSt.d||-1;
+    L.sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||y.score-x.score});
+    $('scAH').textContent=`Who plays anyone, anywhere, ${lbl}`;
+    const h=(c,l,t)=>scHead(c,l,t,0,'k','d');
+    $('scATbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('score','Anyone, anywhere','0–100: the average of where the team ranks among those listed on the four measures to the right of non-conference games')}${h('ncps','Non-conf games','Non-conference regular-season games per season')}${h('elo','Opponent Elo','Average Elo of non-conference opponents going in (lower-division teams count as 1250)')}${h('away','Away from home','Share of non-conference games played on the road or at a neutral site')}${h('roadps','True road games','Non-conference games per season at the opponent’s own stadium')}${h('maj','Vs major conferences','Share of non-conference games against teams in a major conference at the time, or Notre Dame')}${h('low','Vs lower division','Share of non-conference games against FCS and other lower-division teams')}</tr></thead><tbody>`+
+      L.map((o,i)=>`<tr><td>${i+1}</td>${team(o)}<td><b>${Math.round(o.score)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(o.score*.6))}px;background:var(--bw1)"></span></td><td>${f1(o.ncps)}</td><td>${Math.round(o.elo)}</td><td>${pct(o.away)}</td><td>${f1(o.roadps)}</td><td>${pct(o.maj)}</td><td>${pct(o.low)}</td></tr>`).join('')+'</tbody>';
+    $('scANote').textContent=`Non-conference regular-season games only, for ${who} with at least ${Math.max(3,Math.round((b-a+1)*.4))} seasons in the top division in ${lbl}. “Anyone, anywhere” averages where each team ranks among those listed (0 the lowest, 100 the highest) on four things: how good its non-conference opponents were (their average Elo going in), how many of those games it played away from home, how many it played at the other team’s own stadium, and, counted against it, how many came against lower-division teams. A team that hosts every non-conference game against weak teams lands near 0. Independents count every game as non-conference. A game the data lists as a home game but played more than 60 miles away and in another state counts as neutral. Click a column to sort.`}
+  /* 2: most traveled */
+  {const KS={mps:o=>o.mps,tot:o=>o.tot,n:o=>scName(o.id),mx:o=>o.mx,tzps:o=>o.tzps,tzxps:o=>o.tzxps,nmps:o=>o.nmps,psm:o=>o.pg?o.pmi/o.s:0};const k=KS[scSt.mk]?scSt.mk:'mps',d=scSt.md||-1;
+    const M=L.slice().sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||y.mps-x.mps}),top=Math.max(...M.map(o=>o.mps),1);
+    $('scMH').textContent=`Most traveled, ${lbl}`;
+    const h=(c,l,t)=>scHead(c,l,t,0,'mk','md');
+    $('scMTbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('mps','Miles a season','Miles to road and neutral games and back, as the crow flies, per season')}${h('tot','Total miles','Every mile in the seasons picked')}${h('nmps','Non-conf miles','The part of those miles for non-conference games')}${h('mx','Longest trip','The farthest regular-season game from home, one way')}${h('tzps','Games in another time zone','Regular-season road and neutral games per season in another time zone')}${h('tzxps','Time zones crossed','Time zones crossed per season, counting each game’s distance from home in zones')}${h('psm','Postseason miles','Round-trip miles to bowl and playoff games, per season')}</tr></thead><tbody>`+
+      M.map((o,i)=>`<tr><td>${i+1}</td>${team(o)}<td><b>${num(o.mps)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(o.mps/top*90))}px;background:var(--bw2)"></span></td><td>${num(o.tot)}</td><td>${num(o.nmps)}</td><td>${num(o.mx)}<small style="display:block;opacity:.7">${o.mxY}</small></td><td>${f1(o.tzps)}</td><td>${f1(o.tzxps)}</td><td>${o.pg?num(o.pmi/o.s):'—'}</td></tr>`).join('')+'</tbody>';
+    $('scMNote').textContent=`Straight-line miles from each team’s home stadium (the one where it played most of its home games that season) to every road and neutral-site game and back${scSt.ps?', bowls and playoff games included':' in the regular season (tick the box at the top to add the postseason)'}, per season and in total over ${lbl}; buses and flights go farther. Away games no more than 4 days apart count as one trip, so the old road tours run home, first game, second game, home rather than home and back for each. Time zones come from each stadium’s state, with the split states divided by longitude.`}
+  /* 3: where they go */
+  {const G=SC.groups,GL={SEC:0,'Big Ten':1,Western:1,'Big 12':2,'Big 8':2,'Big 7':2,'Big 6':2,'Pac-12':3,'Pac-10':3,'Pac-8':3,AAWU:3,Pacific:3,ACC:4,Southwest:5,'Big East':6},own=o=>o.ow??=new Set([...Object.keys(o.own).map(c=>GL[c]),o.id==='87'?7:null].filter(x=>x!=null));
+    const majors=[0,1,2,3,4,7],zeros=o=>{const w=own(o);return majors.filter(g=>!w.has(g)&&!o.v[g]).length};
+    const V=L.slice().sort(scSt.vk==='name'?(x,y)=>scName(x.id).localeCompare(scName(y.id)):(x,y)=>zeros(y)-zeros(x)||y.s-x.s||scName(x.id).localeCompare(scName(y.id)));
+    for(const x of $('scVSort').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.v===scSt.vk);
+    $('scVH').textContent=`Where they go on the road, ${lbl}`;
+    $('scVTbl').innerHTML=`<thead><tr><th>Team</th>${G.map(g=>`<th>${esc(g)}</th>`).join('')}<th title="Major conferences (SEC, Big Ten, Big 12, Pac-12 and ACC lineages) and Notre Dame the team never visited">Never visited</th></tr></thead><tbody>`+
+      V.map(o=>{const w=own(o);return `<tr>${team(o)}${G.map((g,i)=>{const n=o.v[i],nn=o.vn[i];if(w.has(i))return `<td style="opacity:.45" title="Its own conference in these seasons">${n}</td>`;
+        return `<td title="${n} road game${n===1?'':'s'} at ${esc(g)} teams${nn?`, ${nn} neutral-site`:''}" style="${n?'':majors.includes(i)?'color:#c4453c;font-weight:700':'opacity:.5'}">${n}${nn?`<small style="display:inline;opacity:.6"> +${nn}n</small>`:''}</td>`}).join('')}<td><b>${zeros(o)}</b></td></tr>`}).join('')+'</tbody>';
+    const nv=[0,1,2,4].map(g=>({g,L:L.filter(o=>!own(o).has(g)&&!o.v[g]&&o.s>=20).sort((x,y)=>y.s-x.s||scName(x.id).localeCompare(scName(y.id)))}));
+    $('scVNever').innerHTML=nv.map(({g,L})=>L.length?`<p class="note" style="margin:4px 0"><b>Never played at ${g===0||g===4?'an':'a'} ${esc(G[g])} team’s stadium${a===1869?'':` in ${lbl}`}:</b> ${L.slice(0,14).map(o=>`${esc(scName(o.id))} <small style="display:inline;opacity:.7">(${o.s} seasons${o.vn[g]?`, ${o.vn[g]} at neutral sites`:''})</small>`).join(', ')}${L.length>14?`, and ${L.length-14} more`:''}</p>`:'').join('');
+    $('scVNote').textContent=`True road games (at the host’s own stadium) in ${lbl}, ${scSt.ps?'regular season and postseason':'regular season only'}, counted by the host’s conference at the time and grouped by lineage: the Big Ten includes the Western Conference before 1953, the Big 12 the Big 8, Big 7 and Big 6, the Pac-12 the Pac-10, Pac-8, AAWU and Pacific Coast. “+n” counts neutral-site games against that conference’s teams. Red zeros are major conferences (and Notre Dame) the team never visited; any conference it belonged to in these seasons is greyed. The Pac-12 counts through 2023. The lists above cover teams with 20 or more seasons in the range.`}
+  /* 4: who they play: Power 6 opponents and the big programs never played */
+  {const KS={p6s:o=>o.p6s,n:o=>scName(o.id),p6sh:o=>o.p6sh,p6p:o=>o.p6p,miss:o=>o.miss.length,big:o=>o.miss.length?-SC.brands.indexOf(o.miss[0]):-99};const k=KS[scSt.wk]?scSt.wk:'p6s',d=scSt.wd||-1;
+    for(const o of L){const m=SC.met[o.id];o.p6s=(o.p6+(scSt.ps?o.p6pp:0))/o.s;o.p6sh=o.p6s*o.s/Math.max(1,o.G+(scSt.ps?o.pg:0));o.p6p=o.p6pp;
+      o.miss=m?SC.brands.filter((b,i)=>b!==o.id&&!(m[i][0]+(scSt.ps?m[i][1]:0))):[];o.post=m?SC.brands.filter((b,i)=>b!==o.id&&!m[i][0]&&m[i][1]):[]}
+    const W=L.slice().sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||y.p6s-x.p6s});
+    if(!W.some(o=>o.id===scSt.wsel))scSt.wsel=W.some(o=>o.id==='87')?'87':W[0]&&W[0].id;
+    $('scWH').textContent=`Who they play, ${lbl}`;
+    const h=(c,l,t)=>scHead(c,l,t,0,'wk','wd'),bn=b=>`#${SC.brands.indexOf(b)+1} ${esc(scName(b))}`;
+    $('scWTbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('p6s','Power 6 games a season','Games per season against SEC, Big Ten, Big 12, Pac-12 (through 2023) and ACC teams, by each conference’s lineage, and Notre Dame, conference games included')}${h('p6sh','Share of games')}${h('p6p','Power 6 in the postseason','Bowl and playoff games against Power 6 teams, in total')}${h('big','Biggest program never played','The highest of the 40 biggest programs (by AP poll standing since 1936) the team has never played')}${h('miss','Top 40 never played')}</tr></thead><tbody>`+
+      W.map((o,i)=>`<tr data-id="${esc(o.id)}" tabindex="0" style="cursor:pointer"${o.id===scSt.wsel?' aria-selected="true"':''}><td>${i+1}</td>${team(o)}<td><b>${f1(o.p6s)}</b></td><td>${pct(o.p6sh)}</td><td>${o.p6p}</td><td style="white-space:nowrap">${SC.met[o.id]?o.miss.length?`${scLogo(o.miss[0],16)}${bn(o.miss[0])}`:'<small style="display:inline;opacity:.7">Played them all</small>':'—'}</td><td>${SC.met[o.id]?o.miss.length:'—'}</td></tr>`).join('')+'</tbody>';
+    $('scWNote').textContent=`Power 6 games use ${scSt.ps?'every game, postseason included':'the regular season only (tick the box at the top to add bowls and playoff games, where teams don’t pick their opponent)'} in ${lbl}. The top 40 programs are ranked by AP poll standing since 1936 (every week in the poll earns 26 minus the rank); “never played” looks at every season back to 1869, not just the seasons picked${scSt.ps?'':', and counts only regular-season meetings'}. Tap a team for the programs it has never played.`;
+    const o=W.find(x=>x.id===scSt.wsel),D=$('scWDet');
+    if(!o||!SC.met[o.id]){D.innerHTML='';}
+    else D.innerHTML=`<h3 style="margin:16px 0 6px">${scLogo(o.id)}${esc(scName(o.id))}: the top 40 programs it has never played${scSt.ps?'':' in the regular season'}</h3>`+(o.miss.length?`<div class="bnow">${o.miss.map(b=>`<span style="white-space:nowrap">${scLogo(b,16)}${bn(b)}${!scSt.ps&&o.post.includes(b)?` <small style="display:inline;opacity:.7">(only in the postseason, ${SC.met[o.id][SC.brands.indexOf(b)][1]}×)</small>`:''}</span>`).join('')}</div>`:'<p class="note">None: it has played all of them.</p>')}
+}
+{const re=()=>{scSave();renderSch()};
+  for(const [i,k] of [['scA','a'],['scB','b']])$(i).addEventListener('change',()=>{scSt[k]=+$(i).value;re()});
+  $('scP').addEventListener('click',e=>{const x=e.target.closest('button[data-i]');if(!x)return;const q=SCPRE[+x.dataset.i];scSt.a=q[1];scSt.b=Math.min(q[2],SC?SC.last:q[2]);re()});
+  $('scSet').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;scSt.set=x.dataset.v;re()});
+  $('scVSort').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;scSt.vk=x.dataset.v;re()});
+  $('scPS').addEventListener('change',()=>{scSt.ps=$('scPS').checked?1:0;re()});
+  $('scWTbl').addEventListener('click',e=>{if(e.target.closest('th[data-k]'))return;const tr=e.target.closest('tr[data-id]');if(tr){scSt.wsel=tr.dataset.id;re();$('scWDet').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+  for(const id of ['scATbl','scMTbl','scWTbl'])$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const kk=th.dataset.t,dk={k:'d',mk:'md',wk:'wd'}[kk],k=th.dataset.k;scSt[dk]=scSt[kk]===k?-(scSt[dk]||-1):k==='n'?1:-1;scSt[kk]=k;re()})}
 /* ---------- Rivalries view ---------- */
 /* rivalries.json (scripts/build_rivalries.py): games [season, date, rivalry, winner, loser, winner pts, loser pts, winner Elo, loser Elo,
    winner AP at kickoff, loser AP at kickoff, flags: 1 winner was the AP champion, 2 loser was, 4 loser unbeaten going in, 8 winner unbeaten, 16 bowl] */
@@ -3689,8 +3807,12 @@ const rvName=id=>RV.teams[id]?RV.teams[id][0]:id,rvNm=r=>RV.rivalries[r][0],rvPa
 const rvLogo=(id,sz=20)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:4px" loading="lazy">`:`<span style="display:inline-block;width:${sz-6}px;height:${sz-6}px;border-radius:50%;background:#${(RV.teams[id]||[])[1]||'888'};vertical-align:-2px;margin-right:6px"></span>`;
 function loadRiv(){
   if(!rvLoad){$('rvStatus').textContent='Loading every rivalry game…';
-    rvLoad=Promise.all([fetch('rivalries.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('knowrivalry.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,k])=>{RV=d;RV.kr=k&&k.r||{};RV.krt=k&&k.t||{};$('rvStatus').textContent=''}).catch(()=>{rvLoad=null;$('rvStatus').textContent='The rivalry data could not load. Reload the page to try again.'})}
-  return rvLoad.then(()=>{if(RV)renderRiv()})}
+    rvLoad=Promise.all([fetch('rivalries.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('knowrivalry.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,k])=>{RV=d;RV.kr=k&&k.r||{};RV.krt=k&&k.t||{};RV.kp=k&&k.p||{};RV.ing=k&&k.ing||[];$('rvStatus').textContent=''}).catch(()=>{rvLoad=null;$('rvStatus').textContent='The rivalry data could not load. Reload the page to try again.'})}
+  return rvLoad.then(()=>{if(RV){renderRiv();renderRivFans()}})}
+{const pickF=tr=>{rvFSel=+tr.dataset.r;renderRivFans()};
+  $('rvFTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr){pickF(tr);$('rvFRec').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+  $('rvFTbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const tr=e.target.closest('tr[data-r]');if(tr)pickF(tr)});
+  $('rvFSort').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;rvSt.fk=x.dataset.v;rvSave();renderRivFans()})}
 function rvRange(){let a=Math.max(1869,Math.min(2026,+rvSt.a||1869)),b=Math.max(1869,Math.min(2026,+rvSt.b||2026));if(a>b)[a,b]=[b,a];return [a,b]}
 function rvAgg(a,b){const m=RV.rivalries.map((q,i)=>({r:i,n:0,elo:0,wa:0,wb:0,t:0,rk:0,rkn:0,both:0,t10:0,ch:0,spoil:0,close:0,up:0,ut:0,st:0,stT:null,cur:0,curT:null,bst:0,bstT:null}));
   const G=RV.games.filter(g=>g[0]>=a&&g[0]<=b).sort((x,y)=>x[1].localeCompare(y[1]));
@@ -3711,6 +3833,34 @@ function rvFan(r,long=false){const k=RV.kr&&RV.kr[r];if(!k)return '<span class="
   return krBar(k[0],k[1],rvTc(A),rvTc(B),`${rvName(A)} fans give ${rvName(B)} ${krF(k[0])} of 100 rivalry points; ${rvName(B)} fans give ${rvName(A)} ${krF(k[1])}`,120,k[2])}
 function rvSeries(o){const [,A,B]=RV.rivalries[o.r],lead=o.wa===o.wb?null:o.wa>o.wb?A:B,hi=Math.max(o.wa,o.wb),lo=Math.min(o.wa,o.wb);
   return lead?`${esc(rvName(lead))} leads ${hi}–${lo}${o.t?'–'+o.t:''}`:`Tied ${hi}–${lo}${o.t?'–'+o.t:''}`}
+/* ---------- What the fans say: KnowRivalry's fan survey (knowrivalry.com, CC BY-SA) ---------- */
+let rvFSel=null;
+const rvAvg=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+const RVFK=[['host','Hostility'],['pj','Prejudice'],['dc','Discrimination'],['gap','Most one-sided'],['pts','Rivalry points']];
+function rvFRows(){return Object.entries(RV.kp||{}).map(([r,e])=>{r=+r;const A=RV.rivalries[r][1],B=RV.rivalries[r][2],pj=e.pj||[null,null],dc=e.dc||[null,null],k=RV.kr[r];
+  const hA=rvAvg([pj[0],dc[0]]),hB=rvAvg([pj[1],dc[1]]),top=e.rc?e.rc.map((x,i)=>[i,(x[0]+x[1])/2]).sort((p,q)=>q[1]-p[1]):null;
+  return {r,A,B,pj,dc,hA,hB,host:rvAvg([hA,hB]),pjm:rvAvg(pj),dcm:rvAvg(dc),gap:hA!=null&&hB!=null?hA-hB:null,pts:k?k[2]:null,top,rc:e.rc}}).filter(o=>o.host!=null||o.rc)}
+function renderRivFans(){
+  if(!RV||!RV.kp||!Object.keys(RV.kp).length){$('rvFCard').hidden=true;return}$('rvFCard').hidden=false;
+  const k=RVFK.some(x=>x[0]===rvSt.fk)?rvSt.fk:'host',f=v=>v==null?'—':v.toFixed(1);
+  $('rvFSort').innerHTML=RVFK.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===k}">${l}</button>`).join('');
+  const KS={host:o=>o.host??-1,pj:o=>o.pjm??-1,dc:o=>o.dcm??-1,gap:o=>o.gap==null?-1:Math.abs(o.gap),pts:o=>o.pts??-1};
+  const R=rvFRows().sort((p,q)=>KS[k](q)-KS[k](p)||(q.host??0)-(p.host??0));
+  if(rvFSel==null||!R.some(o=>o.r===rvFSel))rvFSel=R[0]?R[0].r:null;
+  const two=(o,v)=>v[0]==null&&v[1]==null?'—':`<span style="white-space:nowrap">${rvLogo(o.A,16)}<b>${f(v[0])}</b></span><small style="display:block;white-space:nowrap;opacity:.8">${rvLogo(o.B,16)}${f(v[1])}</small>`;
+  const ang=o=>o.gap==null||Math.abs(o.gap)<.25?'<small style="display:inline;opacity:.7">About even</small>':`<span style="white-space:nowrap">${rvLogo(o.gap>0?o.A:o.B,16)}${esc(rvName(o.gap>0?o.A:o.B))}</span><small style="display:block;opacity:.7">by ${Math.abs(o.gap).toFixed(1)}</small>`;
+  $('rvFTbl').innerHTML=`<thead><tr><th>#</th><th>Rivalry</th><th title="Average of prejudice and discrimination, both fan bases, 1–7">Hostility</th><th title="How much prejudice each side's fans hold against the other's, 1–7">Prejudice</th><th title="How differently each side's fans would treat the other's in everyday life, 1–7">Discrimination</th><th>Angrier fans</th><th>What drives it most</th><th title="Rivalry points from both fan bases, out of 200">Rivalry points</th></tr></thead><tbody>`+
+    R.map((o,i)=>`<tr data-r="${o.r}" tabindex="0" style="cursor:pointer"${o.r===rvFSel?' aria-selected="true"':''}><td>${i+1}</td><td style="white-space:nowrap">${o.r===rvFSel?'<b>':''}${esc(rvNm(o.r))}${o.r===rvFSel?'</b>':''}<small style="display:block;opacity:.7">${esc(rvPair(o.r))}</small></td><td><b>${f(o.host)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${o.host==null?0:Math.max(2,Math.round((o.host-1)/6*70))}px;background:var(--bw1)"></span></td><td>${two(o,o.pj)}</td><td>${two(o,o.dc)}</td><td>${ang(o)}</td><td><small style="display:inline">${o.top?o.top.slice(0,2).map(([i])=>esc(RV.ing[i][0])).join(' · '):'—'}</small></td><td>${o.pts==null?'—':Math.round(o.pts)}</td></tr>`).join('')+'</tbody>';
+  $('rvFNote').textContent=`${R.length} of the ${RV.rivalries.length} rivalries have survey results on KnowRivalry, the fan survey run by researchers B. David Tyler (UMass Amherst) and Joe Cobbs (Northern Kentucky) (over 70,000 fans; data shared under CC BY-SA). Prejudice is how much prejudice each side's fans hold against the other side's fans (4 questions, such as whether a rival fan's character is more questionable than a typical fan's); discrimination is how differently they would treat rival fans in everyday life (6 questions, such as being less likely to hire or marry one). Both run from 1 (lowest) to 7 (highest); hostility here is the average of the two across both fan bases. "Angrier fans" is the side with more hostility. KnowRivalry doesn't publish schadenfreude. The survey covers fans who chose to take it, over several years, so it isn't tied to the seasons picked above. Tap a rivalry for its recipe.`;
+  rvFRecipe(R.find(o=>o.r===rvFSel))}
+function rvFRecipe(o){const W=$('rvFRec');if(!o){W.innerHTML='';return}
+  const bar=(v,c)=>v==null?'<small style="opacity:.6">—</small>':`<div style="display:flex;align-items:center;gap:6px"><span style="flex:0 0 auto;height:10px;border-radius:0 4px 4px 0;background:${c};width:${Math.max(2,(v-1)/6*100)}%"></span><small style="display:inline;font-variant-numeric:tabular-nums">${v.toFixed(1)}</small></div>`;
+  const row=(l,d,v)=>`<div style="display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><div><b style="font-weight:600">${esc(l)}</b>${d?`<small style="display:block;opacity:.7">${esc(d)}</small>`:''}</div><div style="display:grid;gap:3px">${bar(v[0],'var(--bw1)')}${bar(v[1],'var(--bw2)')}</div></div>`;
+  const key=`<div class="bnow" style="margin:0 0 6px"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:10px;border-radius:2px;background:var(--bw1)"></i>${rvLogo(o.A,16)}${esc(rvName(o.A))} fans</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:10px;border-radius:2px;background:var(--bw2)"></i>${rvLogo(o.B,16)}${esc(rvName(o.B))} fans</span><small style="opacity:.7">Bars run from 1 to 7</small></div>`;
+  let h=`<h3 style="margin:18px 0 4px">${esc(rvNm(o.r))}: how each side feels</h3>`+key+row('Prejudice','Against the other side’s fans',o.pj)+row('Discrimination','How differently they’d treat them',o.dc);
+  if(o.rc){h+=`<h3 style="margin:18px 0 4px">The rivalry recipe</h3><p class="note" style="margin:0 0 4px">How important each side’s fans rate each ingredient to this rivalry, most important first.</p>`;
+    for(const [i] of o.top)h+=row(RV.ing[i][0],RV.ing[i][1],o.rc[i])}
+  W.innerHTML=h}
 function renderRiv(){
   if(!RV||$('vRiv').hidden)return;const [a,b]=rvRange(),lbl=a===b?String(a):a+'–'+b;
   const yo=v=>{let o='';for(let y=1869;y<=2026;y++)o+=`<option${y===v?' selected':''}>${y}</option>`;return o};

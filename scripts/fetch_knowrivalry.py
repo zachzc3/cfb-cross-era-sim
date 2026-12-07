@@ -5,6 +5,10 @@ Each team page lists that team's rivals with "rivalry points": how many of 100 p
 rival's fans give back, and the sum (max 200). For each of rivalries.json's rivalries the script reads team A's page and, if
 B isn't listed there, B's. Writes knowrivalry.json: {"src": url, "r": {rivalry index: [A's fans' points for B,
 B's fans' points for A, sum, the KR page used]}}; rivalries neither page lists are left out.
+Each rated rivalry's own page (/team/<a>/rival/<b>/) adds "p": {rivalry index: {"pj": [A's fans' prejudice toward B's
+fans, B's toward A's], "dc": [the same for discrimination], "rc": [[A's rating, B's rating] for each ingredient]}},
+with "ing": the 10 "rivalry recipe" ingredients [label, description]. Prejudice and discrimination are 1-7 survey
+scales; each ingredient is how important each side's fans rate it to the rivalry, also 1-7.
 """
 import json, os, re, sys, time, html, urllib.request
 
@@ -62,6 +66,31 @@ for i, (nm, a, b) in enumerate(RV['rivalries']):
     y = rivals(pb).get(pa)
     if y: R[i] = [y[2], y[0], y[1], pb]; continue
     miss.append(f'{nm} (neither team lists the other)')
+# each rated rivalry's own page: hostility (prejudice, discrimination) and the rivalry recipe, turned to our A/B order
+def chart(s, title):
+    for m in re.finditer(r'''data-[\w-]+=(?:'([^']*)'|"(\{&quot;config[^"]*)")''', s):
+        try: d = json.loads(html.unescape(m.group(1) or m.group(2)))
+        except ValueError: continue
+        if d.get('config', {}).get('title') == title or (title is None and 'ingredients' in d): return d
+P, ING = {}, []
+for i, (nm, a, b) in enumerate(RV['rivalries']):
+    if i not in R: continue
+    pa, pb = kr_path(a), kr_path(b); own = R[i][3]; oth = pb if own == pa else pa
+    s = get(own + 'rival/' + oth[len('/team/'):], 'pair_' + (own + oth).strip('/').replace('/', '_') + '.html')
+    if not s: continue
+    flip = own != pa                                           # the page's own team is B: swap to A/B
+    o = lambda x, y: [y, x] if flip else [x, y]
+    e = {}
+    for k, t in (('pj', 'Prejudice'), ('dc', 'Discrimination')):
+        d = chart(s, t)
+        if d and d.get('rows'): r0 = d['rows'][0]; e[k] = o(r0.get('forwardValue'), r0.get('reverseValue'))
+    d = chart(s, None)
+    if d:
+        if not ING: ING = [[x['label'], x.get('longDescription', '')] for x in d['ingredients']]
+        by = {x['label']: x for x in d['ingredients']}
+        if all(l in by for l, _ in ING): e['rc'] = [o(by[l]['team1'], by[l]['team2']) for l, _ in ING]
+    if e: P[i] = e
+print(len(P), 'rivalry pages with hostility or recipe data')
 # with --all: every team on KR's FBS list, each with all the rivals its page lists, keyed by our team ids
 T = {}
 if '--all' in sys.argv:
@@ -84,5 +113,5 @@ if '--all' in sys.argv:
         rows = [[path2id.get(rp), x[0], x[2], x[1]] for rp, x in rivals(path).items()]   # rival, my fans' points, theirs back, sum
         T[me] = [r for r in rows if r[0]]
     print(len(T), 'teams with their rivals,', sum(len(v) for v in T.values()), 'rows')
-json.dump({'src': BASE, 'r': R, 't': T}, open(os.path.join(site, 'knowrivalry.json'), 'w', encoding='utf8'), separators=(',', ':'))
+json.dump({'src': BASE, 'r': R, 't': T, 'p': P, 'ing': ING}, open(os.path.join(site, 'knowrivalry.json'), 'w', encoding='utf8'), separators=(',', ':'))
 print(len(R), 'of', len(RV['rivalries']), 'rivalries rated'); print('missing:', '; '.join(miss))
