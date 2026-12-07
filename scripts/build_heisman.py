@@ -5,7 +5,7 @@ as text). Its Heisman pages list the top four each year since 1935 with their po
 PDF is read with each line's position (PyMuPDF): a line's points are the number on the same baseline to its right, in
 its own column, and its year the year printed to its left. The latest season is a separate voting table (1st, 2nd and
 3rd-place votes and total points).
-Writes heisman.json: {"rows": [[season, place 1-4, player, position, team id or "", school as printed, points,
+Writes heisman.json (and puts the same top four into awards.json, replacing build_awards.py's Heisman rows): {"rows": [[season, place 1-4, player, position, team id or "", school as printed, points,
 class mark of a winner ("*" junior, "**" sophomore, "f" freshman, "" senior)]], "teams": {id: [name, color]},
 "rec": {"season-team": [wins, losses, ties, final AP rank or 0, conference]}, "other": [[season, award code, player,
 team id], ...] (the Maxwell, Walter Camp and AP Player of the Year winners, from awards.json), "awards": {code: name}}.
@@ -83,7 +83,7 @@ for r in rows:
 # team ids: the same finish in awards.json (built from the same book), else the school's name as ours
 known = {(r[0], r[5]): r[1] for r in A['rows'] if r[2] == 'H'}
 FIX = {'Southern California': 'USC', 'Miami (FL)': 'Miami', 'Ole Miss': 'Ole Miss', 'Mississippi': 'Ole Miss', 'Pitt': 'Pittsburgh',
-       'Brigham Young': 'BYU', 'Southern Methodist': 'SMU', 'Texas Christian': 'TCU', 'Louisiana St.': 'LSU', 'Penn': 'Pennsylvania'}
+       'Brigham Young': 'BYU', 'Southern Methodist': 'SMU', 'Texas Christian': 'TCU', 'Louisiana St.': 'LSU', 'Penn': 'Pennsylvania', 'Alcorn': 'Alcorn State'}
 BYNAME = {v[0].lower(): k for k, v in T.items()}
 def team(s):
     s = FIX.get(s, s); s = re.sub(r'\bSt\.$', 'State', s)
@@ -115,3 +115,11 @@ ids = {r[4] for r in rows if r[4]} | {o[3] for o in other}
 json.dump({'rows': rows, 'teams': {t: [T[t][0], T[t][1]] for t in ids if t in T}, 'rec': rec, 'other': other,
            'awards': {k: A['awards'][k] for k in OTH}}, open(os.path.join(site, 'heisman.json'), 'w', encoding='utf8'),
           separators=(',', ':'), ensure_ascii=False)
+
+# the trophy case (Team history, Season, Conferences) reads the Heisman's top four from awards.json; build_awards.py's
+# text parser misses the finishers the PDF's layout scrambles (the 2023 and 2024 runners-up, Alcorn State's Steve
+# McNair), so replace its Heisman rows with these: [season, team id, "H", player, position, place]
+old = sum(1 for r in A['rows'] if r[2] == 'H')
+A['rows'] = [r for r in A['rows'] if r[2] != 'H'] + [[r[0], r[4], 'H', r[2], r[3], r[1]] for r in rows if r[4]]
+json.dump(A, open(os.path.join(site, 'awards.json'), 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+print('awards.json Heisman rows:', old, '->', sum(1 for r in A['rows'] if r[2] == 'H'))
