@@ -23,6 +23,7 @@ h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
 h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .lede{color:var(--mute);margin:0;max-width:68ch}
+.fmzc{position:absolute;right:6px;top:6px;z-index:2;display:flex;flex-direction:column;gap:4px}.fmzc button{min-width:36px;min-height:36px;padding:0 8px;font-size:18px;background:var(--bg);opacity:.92}#fmZ0{font-size:13px}#fmSvg{touch-action:pan-y pinch-zoom;cursor:grab}#fmSvg.zoomed{touch-action:none}
 .mybar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:4px}.mybar label{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:600;white-space:nowrap}.mybar select{min-height:36px}
 #myLink{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;min-height:36px}#myLink:hover{border-color:var(--ink)}
 tr.mine>td{background:color-mix(in srgb,var(--myc,#c8102e) 13%,transparent)}tr.mine>td:first-child{box-shadow:inset 3px 0 0 var(--myc,#c8102e)}
@@ -594,7 +595,7 @@ const DATA_V='20261206i';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div><label for="fmT">Team</label><select id="fmT" style="width:auto"></select></div>
   <label class="pchk" style="margin:0 0 6px"><input type="checkbox" id="fmFade" checked> Fade close races</label></div>
   <p class="note" id="fmNote" style="margin:0 0 8px">Loading the county map…</p>
-  <div class="fig" id="fmFig" style="min-height:0;position:relative"><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
+  <div class="fig" id="fmFig" style="min-height:0;position:relative"><div class="fmzc"><button id="fmZin" aria-label="Zoom in">+</button><button id="fmZout" aria-label="Zoom out">−</button><button id="fmZ0" aria-label="Reset zoom" hidden>Reset</button></div><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the college football team with the most fans" style="position:static;display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div>
   <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table class="leg" id="fmTbl"></table></div>
   <p class="note" id="fmAbout" style="margin-top:8px"></p></div>
 <p class="note" id="tvAbout" style="margin-top:16px"></p>
@@ -3127,15 +3128,21 @@ function drawFM(){
     o+=`<path d="${path(f)}" fill="${fill}" fill-opacity="${op.toFixed(2)}" data-f="${f.id}"/>`}
   o+=`<path d="${path(fmGeo.st)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`;
   /* logos at the population-weighted center of each leader's counties */
-  if(fmSt.v==='lead'){const acc={};for(const f of fmGeo.c){const [pop,top]=D.c[f.id],i=top[0][0],c=path.centroid(f);if(!isFinite(c[0]))continue;const a=acc[i]??={n:0,x:0,y:0,p:0};a.n++;const w=Math.max(pop,1000);a.x+=c[0]*w;a.y+=c[1]*w;a.p+=w}
-    const L=Object.entries(acc).filter(([,a])=>a.n>=6).map(([i,a])=>({i:+i,x:a.x/a.p,y:a.y/a.p,p:a.p})).sort((a,b)=>b.p-a.p),placed=[];
+  if(fmSt.v==='lead'){   /* a logo for each cluster of a school's counties: seeded at its county with the most fans, gathering the
+       counties it leads within reach, so a school that leads in several regions (Notre Dame) gets a logo in each, not one in between */
+    const by={},R=W*.11;for(const f of fmGeo.c){const [pop,top]=D.c[f.id],c=path.centroid(f);if(!isFinite(c[0]))continue;(by[top[0][0]]??=[]).push({x:c[0],y:c[1],w:Math.max(pop,1000),f:pop*top[0][1]})}
+    const L=[];for(const [i,arr] of Object.entries(by)){let pool=arr.slice(),k=0;
+      while(pool.length&&k<3){const s0=pool.reduce((a,b)=>b.f>a.f?b:a),cl=pool.filter(q=>Math.hypot(q.x-s0.x,q.y-s0.y)<R);pool=pool.filter(q=>!cl.includes(q));
+        const p=cl.reduce((a,q)=>a+q.w,0);if(k?p<1.5e6:(cl.length<6&&p<4e5))break;
+        L.push({i:+i,x:cl.reduce((a,q)=>a+q.x*q.w,0)/p,y:cl.reduce((a,q)=>a+q.y*q.w,0)/p,p});k++}}
+    L.sort((a,b)=>b.p-a.p);const placed=[];
     for(const l of L){const sz=Math.max(16,Math.min(34,6+Math.sqrt(l.p)/110)),t=T[l.i];if(placed.some(q=>Math.hypot(q.x-l.x,q.y-l.y)<(q.sz+sz)/2+2))continue;placed.push({...l,sz});
-      o+=BLOGO.has(String(t[0]))?`<circle cx="${l.x}" cy="${l.y}" r="${sz/2+2}" fill="#fff" opacity=".9" pointer-events="none"/><image href="logos/${esc(t[0])}.png" x="${l.x-sz/2}" y="${l.y-sz/2}" width="${sz}" height="${sz}" pointer-events="none"/>`:''}}
-  o+=`<path id="fmHi" fill="none" stroke="#111" stroke-width="2" pointer-events="none"/>`;
-  svg.innerHTML=o;
+      o+=BLOGO.has(String(t[0]))?`<g class="fmLg" data-x="${l.x}" data-y="${l.y}" transform="translate(${l.x},${l.y})" pointer-events="none"><circle r="${sz/2+2}" fill="#fff" opacity=".9"/><image href="logos/${esc(t[0])}.png" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"/></g>`:''}}
+  o+=`<path id="fmHi" fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+  svg.innerHTML=`<g id="fmZg">${o}</g>`;fmZoom(svg,W,H);
   const tot=fmGeo.c.reduce((a,f)=>a+D.c[f.id][0],0);
   $('fmH').textContent=fmSt.v==='lead'?'Fanbases: who leads each county':`Fanbases: ${mt[1]} fans`;
-  $('fmNote').innerHTML=fmSt.v==='lead'?`Each county in the color of the FBS school estimated to have the most fans there${fmSt.fade?'; paler counties are close races':''}. Hover a county for its top four.`:`${esc(mt[1])}’s estimated share of each county’s college football fans, from none (gray) to its best county (${D.c&&mx.toFixed(0)}%). It leads ${mt[5].toLocaleString()} counties with ${(mt[6]/1e6).toFixed(1)} million people and has about ${mt[4].toFixed(1)}% of the country’s fans.`;
+  $('fmNote').innerHTML=(fmSt.v==='lead'?`Each county in the color of the FBS school estimated to have the most fans there${fmSt.fade?'; paler counties are close races':''}. Hover a county for its top four.`:`${esc(mt[1])}’s estimated share of each county’s college football fans, from none (gray) to its best county (${D.c&&mx.toFixed(0)}%). It leads ${mt[5].toLocaleString()} counties with ${(mt[6]/1e6).toFixed(1)} million people and has about ${mt[4].toFixed(1)}% of the country’s fans.`)+' Zoom with the + and − buttons, a pinch, or Ctrl/⌘ + scroll; drag to move around.';
   svg.onpointermove=ev=>{const p=ev.target.closest('path[data-f]');if(!p){$('fmTip').hidden=true;$('fmHi').setAttribute('d','');return}const f=fmGeo.c.find(x=>x.id===p.dataset.f),[pop,top]=D.c[f.id],fb=$('fmFig').getBoundingClientRect();$('fmHi').setAttribute('d',p.getAttribute('d'));
     tipAt($('fmFig'),$('fmTip'),ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc((f.properties&&f.properties.name)||'County')}</b> <small>${pop.toLocaleString()} people</small>`+(()=>{const L=top.slice(0,4);if(fmSt.v==='team'){const k=top.findIndex(q=>q[0]===me);if(k>=4)L.push(top[k])}return L})().map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px">${fmLogo(T[i][0],16)}<span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join(''))};
   svg.onpointerleave=()=>{$('fmTip').hidden=true;$('fmHi').setAttribute('d','')};
@@ -4916,6 +4923,21 @@ function hRivCard(id){const card=$('hRivCard');
 const hRivGo=e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;rvSt.sel=+tr.dataset.r;rvSave();location.hash='#rivalries'};
 $('hRivTbl').addEventListener('click',hRivGo);$('hRivTbl').addEventListener('keydown',e=>{if(e.key==='Enter')hRivGo(e)});
 {const _rt=renderTeam;renderTeam=function(){_rt.apply(this,arguments);try{hExtra()}catch(e){console.error(e)}myUI()}}
+
+/* fan map zoom: drag to pan and pinch or Ctrl/⌘ + scroll to zoom (plain scrolling still scrolls the page); logos and lines
+   keep their size */
+function fmZApply(svg,t){const g=svg.querySelector('#fmZg');if(!g)return;g.setAttribute('transform',t);
+  for(const l of g.querySelectorAll('.fmLg'))l.setAttribute('transform',`translate(${l.dataset.x},${l.dataset.y}) scale(${1/t.k})`);
+  svg.classList.toggle('zoomed',t.k>1.01);$('fmZ0').hidden=t.k<=1.01}
+function fmZoom(svg,W,H){
+  for(const p of svg.querySelectorAll('#fmZg>path:not([data-f])'))p.setAttribute('vector-effect','non-scaling-stroke');
+  if(!svg._z){svg._z=d3.zoom().scaleExtent([1,12]).clickDistance(4)
+      .filter(ev=>ev.type==='wheel'?(ev.ctrlKey||ev.metaKey):ev.type.startsWith('touch')?(ev.touches.length>1||d3.zoomTransform(svg).k>1.01):!ev.button)
+      .on('zoom',ev=>fmZApply(svg,ev.transform));
+    d3.select(svg).call(svg._z);
+    const step=k=>d3.select(svg).transition().duration(250).call(svg._z.scaleBy,k);
+    $('fmZin').onclick=()=>step(2);$('fmZout').onclick=()=>step(.5);$('fmZ0').onclick=()=>d3.select(svg).transition().duration(250).call(svg._z.transform,d3.zoomIdentity)}
+  svg._z.extent([[0,0],[W,H]]).translateExtent([[0,0],[W,H]]);fmZApply(svg,d3.zoomTransform(svg))}
 addEventListener('hashchange',route);route();
 }
 </script>
