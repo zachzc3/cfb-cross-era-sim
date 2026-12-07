@@ -10,8 +10,8 @@ Usage: python build_fanmap.py <site_dir> <counties-10m.json> <co-est2024-alldata
   public use microdata by PUMA, split to counties by 2020 tract populations; Census Bureau, public domain).
 SIZE: every current FBS school (ratings.json's latest season) gets a popularity index, a weighted geometric mean of four
 signals, each against the average school: Wikipedia pageviews of its football article (2016-2025, counted double), its
-adjusted regular-season TV draw (every season, tv.json; see tv_draw), its median home crowd (last ten seasons, history.json) and its
-weeks in the AP poll since 1936 (plus 30), since fandom is passed down; a school that moved up to the top division
+adjusted regular-season TV draw (every season, tv.json; see tv_draw), its median home crowd (last ten seasons, history.json; counted double) and
+its weeks in the AP poll since 1936 (plus 30; counted half), since fandom is passed down; a school that moved up to the top division
 recently counts at its weekly rate per top-division season, up to WKUP times its weeks. Its share of fans is that index to the power G,
 normalized, G set so the 16 biggest hold about half of all fans. For the 16 schools in TJ Altimore's 2022 estimate (as
 reported by Sports Illustrated), the share is the geometric mean of the index's and his.
@@ -142,7 +142,8 @@ for tid, r in fbs.items():
     teams.append({'id': tid, 'n': r['n'], 'c': r['c'], 'lat': loc[tid][0], 'lon': loc[tid][1], 'st': loc[tid][3], 'tv': max(tvm, TV_LOW), 'att': am, 'wk': wk(tid), 'wiki': wiki})
 # popularity index: geometric mean of the four signals, each over its average across schools
 SIG = ('wiki', 'tv', 'att', 'wk')
-WT = {'wiki': 2, 'tv': 1, 'att': 1, 'wk': 1}          # Wikipedia, the most direct measure of interest, counts double
+WT = {'wiki': 2, 'tv': 1, 'att': 2, 'wk': 0.5}   # Wikipedia and home crowds, the most direct measures of interest and of
+                                                 # fans, count double; AP weeks (past success, which can outrun a fan base) half
 lg = {k: [math.log(t[k] + (30 if k == 'wk' else 0)) for t in teams] for k in SIG}
 mu = {k: sum(v) / len(v) for k, v in lg.items()}; sd = {k: statistics.pstdev(v) for k, v in lg.items()}
 for i, t in enumerate(teams):
