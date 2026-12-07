@@ -58,7 +58,7 @@ Game data comes from [CollegeFootballData.com](https://collegefootballdata.com).
 
 ```
 python scripts/fetch_cfbd.py cfbd.key cfbd_raw
-python scripts/build_cfbd.py cfbd_raw . games_by_season
+python scripts/build_cfbd.py cfbd_raw . games_by_season   # game dates in Eastern time (the API gives UTC)
 python scripts/ratings.py games_by_season ratings.json 1869
 python scripts/fetch_ref.py cfbd.key cfbd_raw/teams.json seasonref.json
 python scripts/fetch_wiki.py history.json cfbd_raw/teams.json wiki_raw
@@ -78,6 +78,7 @@ Get-ChildItem smw/prep/*.png | % { powershell -File scripts/ocr_image.ps1 -Path 
 python scripts/extract_smw.py smw smw/ocr smw_rows.json
 python scripts/extract_ratings.py smw/ratings ratings_rows.json   # Nielsen ratings, 2004-2007
 python scripts/build_tv.py . smw_rows.json --ratings ratings_rows.json
+python scripts/fix_dates.py cfbd_raw .   # only for files built before build_cfbd.py used Eastern time: moves late-night games back a day
 python scripts/build_gprob.py .                 # each game's pregame win chance from elo.json, for the upset lists
 python scripts/build_awards.py . awards.txt      # pdftotext of the NCAA's football awards book
 ```

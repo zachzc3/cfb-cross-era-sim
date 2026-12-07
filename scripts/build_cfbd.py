@@ -20,6 +20,19 @@ def add_venue(key, name, city, state, lat, lon, country):
     vidx[key] = len(venues)
     venues.append([name or '', city or '', state or '', round(lat, 4) if lat is not None else None, round(lon, 4) if lon is not None else None, country or ''])
     return vidx[key]
+
+def nth_sunday(y, m, n):                     # n-th Sunday of a month (n = -1: the last)
+    if n > 0:
+        d = dt.date(y, m, 1); d += dt.timedelta((6 - d.weekday()) % 7); return d + dt.timedelta(7 * (n - 1))
+    d = dt.date(y, m + 1, 1) - dt.timedelta(1); return d - dt.timedelta((d.weekday() + 1) % 7)
+def game_date(g, timed):                     # the day a game was played, in Eastern time. startDate is UTC; in seasons
+    u = dt.datetime.fromisoformat(g['startDate'][:19])   # with no start times (all midnight), or with startTimeTBD,
+    if not timed or g.get('startTimeTBD'): return u.date()   # it holds only the date
+    y = u.year
+    a, b = (nth_sunday(y, 3, 2), nth_sunday(y, 11, 1)) if y >= 2007 else (nth_sunday(y, 4, 1), nth_sunday(y, 10, -1))
+    dst = dt.datetime(a.year, a.month, a.day, 7) <= u < dt.datetime(b.year, b.month, b.day, 6)
+    return (u - dt.timedelta(hours=4 if dst else 5)).date()
+
 for v in venues_raw:
     add_venue(v['id'], v.get('name'), v.get('city'), v.get('state'), v.get('latitude'), v.get('longitude'), v.get('countryCode'))
 
@@ -39,7 +52,9 @@ confs = {}   # season -> conference -> FBS team ids
 for y in range(1869, 2027):
     p = os.path.join(cdir, f'g{y}.json')
     if not os.path.exists(p): print('missing', y, file=sys.stderr); continue
-    for g in json.load(open(p, encoding='utf8')):
+    G = json.load(open(p, encoding='utf8'))
+    timed = any(g['startDate'][11:19] != '00:00:00' for g in G)
+    for g in G:
         if g.get('homePoints') is None or g.get('awayPoints') is None: continue
         hf, af = g.get('homeClassification') == 'fbs', g.get('awayClassification') == 'fbs'
         if not (hf or af): continue
@@ -50,7 +65,7 @@ for y in range(1869, 2027):
         if af: everfbs.add(a)
         for i, n in ((h, g['homeTeam']), (a, g['awayTeam'])):
             seen_names.setdefault(i, n)
-        d = dt.date.fromisoformat(g['startDate'][:10])
+        d = game_date(g, timed)
         v, est = -1, 0
         if g.get('venueId') in vidx: v = vidx[g['venueId']]
         elif not g.get('neutralSite') and T.get(h, {}).get('hv') is not None: v, est = T[h]['hv'], 1
@@ -60,7 +75,7 @@ for y in range(1869, 2027):
         hl, al = g.get('homeLineScores') or [], g.get('awayLineScores') or []
         if len(hl) > 4 and len(al) > 4 and sum(hl[:4]) == sum(al[:4]) and sum(hl) == g['homePoints'] and sum(al) == g['awayPoints']:
             games[-1].append(sum(hl[:4]))   # went to overtime: tied score at the end of regulation
-        by_year.setdefault(g['season'], []).append(dict(d=g['startDate'][:10], h=str(h), a=str(a), hs=g['homePoints'], as_=g['awayPoints'], n=bool(g.get('neutralSite')), st=3 if post else 2, hf=hf, af=af))
+        by_year.setdefault(g['season'], []).append(dict(d=d.isoformat(), h=str(h), a=str(a), hs=g['homePoints'], as_=g['awayPoints'], n=bool(g.get('neutralSite')), st=3 if post else 2, hf=hf, af=af))
 
 games.sort(key=lambda r: (r[1], r[2]))
 teams = {}
