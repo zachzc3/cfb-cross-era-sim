@@ -32,7 +32,8 @@ take up the local mix, and ADOPT of the transplants who drop their old team take
 (squared, so mostly its leading one: Mohave County's Californians go to Arizona State, not USC). METRO: within
 MR miles of a county of MPOP+ people across a state line, a county gets MEDGE of that state's home edge, and all of it for
 a school in that big county itself, which counts those suburbs as home (Northern Kentucky is Cincinnati's suburbs: Ohio
-State is second there, and Cincinnati about even with Louisville). IN-STATE MOVERS: INM x min(1, people / PM) of a county's residents born in its own state bring the
+State is second there, and Cincinnati about even with Louisville). NEAR CAMPUS: within NEAR[0] miles of campus a state line costs a
+school nothing, fading to the full OUT by NEAR[1] miles (West Virginia in southwestern Pennsylvania, Ole Miss in Memphis). IN-STATE MOVERS: INM x min(1, people / PM) of a county's residents born in its own state bring the
 rest of the state's mix (cities draw from every corner of their state). Every school then keeps its
 size. Each county's fans split in proportion to every school's fans living there. Writes fanmap.json:
   {"teams": [[id, name, color, popularity index x100, fan share %, counties led, people in counties led, national %,
@@ -59,6 +60,7 @@ INM, PM = 0.3, 1e6                  # in-state movers: share INM x min(1, county
                                     # state carry the whole state's fan mix (cities draw people from every corner of their state)
 G5LAM, NATWK = 0.2, 600.0           # how national a school can be: G5LAM, rising to LAM1 at NATWK weeks in the AP poll
 ADOPT = 0.5                         # newcomers who drop their old team: this share take up the local mix's in-state schools
+NEAR = (40.0, 100.0)                # within NEAR[0] miles of campus a state line costs a school nothing, fading by NEAR[1]
 MPOP, MR, MEDGE = 500000, (20.0, 45.0), 0.3   # within MR[0] miles of a county of MPOP+ people across a state line, a
                                     # county gets MEDGE of that state's home edge too, fading out by MR[1] miles
 INSTATE = 0.7                       # at least this share of a school's local base lives in its own state
@@ -257,6 +259,8 @@ for t in teams:
         row2.append(1 / (1 + (d / CD2) ** K2) * (CATH.get(c['f'], 0) / cmean) ** CB if t['n'] in CATHOLIC else 1 / (1 + (d / t['d2']) ** K2))
         st_f = OUT if t['n'] in ACAD or t['st'] != c['st'] else PRIV if t['n'] in PRIVATE else 1
         mf = max(metro[len(row)].get(t['st'], 0), metro[len(row)].get(home['f'], 0)) if t['st'] != c['st'] and t['n'] not in ACAD else 0
+        nr = (NEAR[1] - d) / (NEAR[1] - NEAR[0]) if t['st'] != c['st'] and t['n'] not in ACAD else 0   # near campus,
+        mf = max(mf, min(1.0, nr))                                                 # a state line matters less (Morgantown and Pittsburgh)
         if mf: st_f = OUT + mf * ((PRIV if t['n'] in PRIVATE else 1) - OUT)   # (Northern Kentucky: Cincinnati's, so Ohio State's)
         row.append(1 / (1 + (d / dl) ** K) * st_f); rowh.append(1 / (1 + (max(5.0, miles(c['lat'], c['lon'], t['lat'], t['lon'])) / DH) ** 3) * st_f)
     den = sum(w * c['pop'] for w, c in zip(row, US)) or 1; denh = sum(w * c['pop'] for w, c in zip(rowh, US)) or 1
@@ -310,7 +314,7 @@ for j, c in enumerate(US):
     led[sh[0][1]] += 1; ledpop[sh[0][1]] += c['pop']
     outc[c['f']] = [c['pop'], [[i, round(x * 100, 1)] for k, (x, i) in enumerate(sh) if k < 4 or x >= 0.006]]   # top 4, then every share of 0.6%+ for the one-team view
 out_t = [[t['id'], t['n'], t['c'], round(t['pop_ix'] * 100), round(t['size'] * 100, 2), led[i], ledpop[i], round(t['lam'] * 100), round(t['wiki'])] for i, t in enumerate(teams)]
-json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'LAMC': LAMC, 'WT': WT, 'OUT': OUT, 'HC': HC, 'DH': DH, 'PRIV': PRIV, 'FLOOR': FLOOR, 'HP': HP, 'SB': SB, 'INM': INM, 'PM': PM, 'G5LAM': G5LAM, 'NATWK': NATWK, 'FULL': FULL, 'INSTATE': INSTATE, 'ADOPT': ADOPT, 'MEDGE': MEDGE, 'WKUP': WKUP}},
+json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'LAMC': LAMC, 'WT': WT, 'OUT': OUT, 'HC': HC, 'DH': DH, 'PRIV': PRIV, 'FLOOR': FLOOR, 'HP': HP, 'SB': SB, 'INM': INM, 'PM': PM, 'G5LAM': G5LAM, 'NATWK': NATWK, 'FULL': FULL, 'INSTATE': INSTATE, 'ADOPT': ADOPT, 'MEDGE': MEDGE, 'NEAR': NEAR, 'WKUP': WKUP}},
           open(os.path.join(site, 'fanmap.json'), 'w', encoding='utf8'), separators=(',', ':'))
 # the page draws counties and states only
 T['objects'] = {k: T['objects'][k] for k in ('counties', 'states')}
