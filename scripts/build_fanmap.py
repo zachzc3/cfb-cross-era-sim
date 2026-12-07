@@ -10,19 +10,24 @@ Usage: python build_fanmap.py <site_dir> <counties-10m.json> <co-est2024-alldata
 SIZE: every current FBS school (ratings.json's latest season) gets a popularity index, a weighted geometric mean of four
 signals, each against the average school: Wikipedia pageviews of its football article (2016-2025, counted double), its
 adjusted regular-season TV draw (every season, tv.json; see tv_draw), its median home crowd (last ten seasons, history.json) and its
-weeks in the AP poll since 1936 (plus 30), since fandom is passed down. Its share of fans is that index to the power G,
+weeks in the AP poll since 1936 (plus 30), since fandom is passed down; a school that moved up to the top division
+recently counts at its weekly rate per top-division season, up to WKUP times its weeks. Its share of fans is that index to the power G,
 normalized, G set so the 16 biggest hold about half of all fans. For the 16 schools in TJ Altimore's 2022 estimate (as
 reported by Sports Illustrated), the share is the geometric mean of the index's and his.
 SPREAD: a school's fans split between a national following and a local base. The local base spreads by population times
-    1 / (1 + (miles / D)^K)   (distance counted as at least FLOOR miles, so a metro area isn't decided by who is nearest)
-plus a home core (HC of the local base, by 1 / (1 + (miles / DH)^3) around campus), times OUT outside the school's state (private schools get PRIV of the in-state edge, service academies none). The national
+    1 / (1 + (miles / D')^K)   (distance counted as at least FLOOR miles, so a metro area isn't decided by who is nearest;
+    D' = D x (fan share / 1%)^SB, never under D: a big program's local base is statewide)
+plus a home core (HC of the local base, by 1 / (1 + (miles / DH)^3) around campus, thinning by sqrt(HP / people) in a
+campus county of more than HP people), times OUT outside the school's state (private schools get PRIV of the in-state edge, service academies none). The national
 following spreads by population times 1 / (1 + (miles / d2)^K2), where d2 runs from D2 to D2 * R2 miles the more national
 the school; for Catholic universities (Notre Dame, Boston College) it is instead weighted by each county's Catholic share ^ CB,
 with half strength at CD2 miles, and makes up at least LAMC of their fans.
 How national: Wikipedia interest beyond what its home crowds predict (least-squares residual of log views on log crowd);
-the national part is 0.30 + 0.35 x that, between LAM0 and LAM1. TRANSPLANTS: KEEP of a county's residents born in another
+the national part is 0.30 + 0.35 x that, between LAM0 and LAM1, at most G5LAM outside the power conferences (Notre Dame
+and the service academies aside). TRANSPLANTS: KEEP of a county's residents born in another
 state still root for that state's teams: they bring its fan mix (its counties' mix, by population); people born abroad
-take up the local mix. Every school then keeps its
+take up the local mix. IN-STATE MOVERS: INM x min(1, people / PM) of a county's residents born in its own state bring the
+rest of the state's mix (cities draw from every corner of their state). Every school then keeps its
 size. Each county's fans split in proportion to every school's fans living there. Writes fanmap.json:
   {"teams": [[id, name, color, popularity index x100, fan share %, counties led, people in counties led, national %,
               Wikipedia pageviews a year], ...],
@@ -41,8 +46,14 @@ WV = json.load(open(wiki_p, encoding='utf8'))
 CATH = json.load(open(cath_p, encoding='utf8'))   # {county FIPS: Catholic adherents / population}, 2020 U.S. Religion Census
 CATHOLIC, CB, CD2 = {'Notre Dame', 'Boston College'}, 0.15, 700.0   # Catholic universities: national following by Catholic
                                     # share ^ CB, half strength at CD2 miles (the Catholic Northeast and Midwest, not every Catholic county)
+HP = 350000.0                       # metro campuses: the core thins in a campus county of more people than this
+SB = 0.2                            # a big program's local base reaches further: D x (fan share / 1%) ^ SB, never under D
+INM, PM = 0.3, 1e6                  # in-state movers: share INM x min(1, county people / PM) of residents born in the
+                                    # state carry the whole state's fan mix (cities draw people from every corner of their state)
+G5LAM = 0.2                         # most of a Group of Five school's fans that are national
+WKUP = 3.0                          # most a recent arrival's AP weeks are scaled up
 KEEP = 0.6                          # transplants: share of people born in another state who still root for that state's teams
-for _k in ('HC', 'DH', 'D', 'K', 'OUT', 'FLOOR', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMC', 'CB', 'CD2', 'KEEP'):   # FM_<name>=value overrides, for tuning
+for _k in ('HC', 'DH', 'D', 'K', 'OUT', 'FLOOR', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMC', 'CB', 'CD2', 'KEEP', 'HP', 'SB', 'INM', 'PM', 'WKUP', 'G5LAM'):   # FM_<name>=value overrides, for tuning
 # Settings were checked against Google Trends' 2004-2026 search interest by TV market for eight big programs (a private
 # check, not an input: Notre Dame's following is spread wider and leans less on Catholic share, the most national
 # programs reach further).
@@ -96,7 +107,15 @@ att = {}
 for g in H:                                           # home attendance (not neutral sites), last ten seasons
     if g[0] > Y - 10 and not g[6] and g[10] and g[10] > 0: att.setdefault(g[2], []).append(g[10])
 AP = json.load(open(os.path.join(site, 'polls.json'), encoding='utf8'))
-def wk(tid): return sum(v[0] for y, v in AP.get(tid, {}).items())   # weeks in the AP poll since 1936: fandom is passed down
+fbsy = {}                                             # seasons each school played in the top division since 1936
+for g in H:
+    if g[0] >= 1936 and len(g) > 12:
+        if g[12] & 1: fbsy.setdefault(g[2], set()).add(g[0])
+        if g[12] & 2: fbsy.setdefault(g[3], set()).add(g[0])
+NY = Y - 1935
+def wk(tid):                                          # weeks in the AP poll since 1936: fandom is passed down. A school that
+    w = sum(v[0] for y, v in AP.get(tid, {}).items()) # moved up recently (App State, JMU) counts at its rate per top-division
+    return w * min(WKUP, max(1.0, NY / max(1, len(fbsy.get(tid, ())))))   # season, up to WKUP times its weeks
 _d = sorted(b for b, n in TVD.values() if n >= 3)
 TV_LOW = math.exp(_d[len(_d) // 10])        # the 10th percentile of teams with a draw
 teams = []
@@ -119,6 +138,12 @@ mx = mu['att']; my = mu['wiki']
 slope = sum((lg['att'][i] - mx) * (lg['wiki'][i] - my) for i in range(len(teams))) / sum((x - mx) ** 2 for x in lg['att'])
 for i, t in enumerate(teams): t['natz'] = lg['wiki'][i] - my - slope * (lg['att'][i] - mx)
 for t in teams: t['lam'] = min(LAM1, max(LAM0, 0.30 + 0.35 * t['natz']))   # national part of its fans
+CONF = json.load(open(os.path.join(site, 'confs.json'), encoding='utf8'))
+P4 = {i for c, ids in CONF[max(CONF)].items() if c in ('SEC', 'Big Ten', 'Big 12', 'ACC') for i in ids}
+for t in teams:                  # outside the power conferences a big Wikipedia residual is mostly a small stadium that is always
+    if t['id'] not in P4 and t['n'] not in ('Notre Dame', 'Army', 'Navy', 'Air Force'): t['lam'] = min(t['lam'], G5LAM)   # full, or
+    # one famous moment (Marshall's film, App State's 2007 win at Michigan), not fans across the country. Notre Dame and the
+    # service academies are national by nature
 NAT_CAP = {'California': 0.30}   # its article's views include general "California football" traffic, so its national part
 for t in teams:                  # looks far bigger than a school with its crowds and record has: held to a regional level
     if t['n'] in NAT_CAP: t['lam'] = min(t['lam'], NAT_CAP[t['n']])
@@ -133,6 +158,9 @@ for _ in range(60):                                  # bisect G so the top 16 ho
     if sum(sorted(shares(G), reverse=True)[:16]) < 0.5: lo = G
     else: hi = G
 for t, sh in zip(teams, shares(G)): t['size'] = sh
+if os.environ.get('FM_SIG'):
+    for t in teams:
+        if t['n'] in os.environ['FM_SIG'].split(','): print(t['n'], {k: round(t[k]) for k in SIG}, round(t['pop_ix'], 2), round(t['lam'], 2))
 # TJ Altimore's 2022 estimates (millions of fans) for the 16 biggest, from his study as reported by Sports Illustrated:
 # each of those schools' share is the geometric mean of the index's and his (his 16 taken as half of all fans), renormalized
 ALT = {'Ohio State': 11.26, 'Notre Dame': 8.21, 'Texas': 7.82, 'Penn State': 6.36, 'Michigan': 6.26, 'Florida': 5.89, 'Oregon': 5.45,
@@ -195,13 +223,16 @@ cmean = sum(CATH.get(c['f'], 0) * c['pop'] for c in US) / sum(c['pop'] for c in 
 loc_w, nat_w = [], []                                # each school's local and national pull on each county
 for t in teams:
     row, row2, rowh = [], [], []
+    home = min(US, key=lambda c: miles(c['lat'], c['lon'], t['lat'], t['lon']))   # the campus's county
+    dl = D * max(1.0, (t['size'] / 0.01) ** SB)
     for c in US:
         d = max(FLOOR, miles(c['lat'], c['lon'], t['lat'], t['lon']))
         row2.append(1 / (1 + (d / CD2) ** K2) * (CATH.get(c['f'], 0) / cmean) ** CB if t['n'] in CATHOLIC else 1 / (1 + (d / t['d2']) ** K2))
         st_f = OUT if t['n'] in ACAD or t['st'] != c['st'] else PRIV if t['n'] in PRIVATE else 1
-        row.append(1 / (1 + (d / D) ** K) * st_f); rowh.append(1 / (1 + (max(5.0, miles(c['lat'], c['lon'], t['lat'], t['lon'])) / DH) ** 3) * st_f)
+        row.append(1 / (1 + (d / dl) ** K) * st_f); rowh.append(1 / (1 + (max(5.0, miles(c['lat'], c['lon'], t['lat'], t['lon'])) / DH) ** 3) * st_f)
     den = sum(w * c['pop'] for w, c in zip(row, US)) or 1; denh = sum(w * c['pop'] for w, c in zip(rowh, US)) or 1
-    hc = HC * (0.5 if t['n'] in PRIVATE else 1)      # private schools' alumni scatter nationally: half the core
+    hc = HC * (0.5 if t['n'] in PRIVATE else 1) * min(1.0, math.sqrt(HP / max(home['pop'], 1)))   # private schools' alumni scatter
+    # nationally: half the core. In a big metro the campus community is a small part of the county: the core thins
     loc_w.append([(1 - hc) * w / den + hc * wh / denh for w, wh in zip(row, rowh)])
     den2 = sum(w * c['pop'] for w, c in zip(row2, US)); nat_w.append([w / den2 for w in row2])
 F = [[t['size'] * (t['lam'] * nat_w[i][j] + (1 - t['lam']) * loc_w[i][j]) for i, t in enumerate(teams)] for j in range(len(US))]   # fans per resident
@@ -216,13 +247,17 @@ for j, c in enumerate(US):
     m = stmix.setdefault(s0, [0.0] * (len(teams) + 1))
     for i in range(len(teams)): m[i] += F[j][i] * c['pop']
     m[-1] += c['pop']
-stmix = {k: [x / v[-1] for x in v[:-1]] for k, v in stmix.items() if v[-1]}
+sttot = stmix                                        # each state's fans by school, and its people (last)
+stmix = {k: [x / v[-1] for x in v[:-1]] for k, v in sttot.items() if v[-1]}
 F2 = []; tshare = []
 for j, c in enumerate(US):
     s0 = SI.get(c['st']); bm = BIRTHS.get(c['f'])
     if not bm or s0 is None: F2.append(F[j]); continue
     other = [(b, w) for b, w in bm if b < 51 and b != s0 and b in stmix]; tb = sum(w for _, w in other); tshare.append(tb)
-    F2.append([(1 - KEEP * tb) * F[j][i] + KEEP * sum(w * stmix[b][i] for b, w in other) for i in range(len(teams))])
+    mi = INM * min(1.0, c['pop'] / PM) * sum(w for b, w in bm if b == s0)   # in-state movers
+    rp = sttot[s0][-1] - c['pop']                    # in-state movers come from the rest of the state: its mix without this county
+    rest = [(sttot[s0][i] - F[j][i] * c['pop']) / rp for i in range(len(teams))] if rp > 0 else F[j]
+    F2.append([(1 - KEEP * tb - mi) * F[j][i] + KEEP * sum(w * stmix[b][i] for b, w in other) + mi * rest[i] for i in range(len(teams))])
 for i, t in enumerate(teams):                        # each school keeps its size: transplants move its fans, they don't add any
     tot = sum(F2[j][i] * c['pop'] for j, c in enumerate(US)); k = t['size'] / tot if tot else 0
     for j in range(len(US)): F2[j][i] *= k
@@ -234,7 +269,7 @@ for j, c in enumerate(US):
     led[sh[0][1]] += 1; ledpop[sh[0][1]] += c['pop']
     outc[c['f']] = [c['pop'], [[i, round(x * 100, 1)] for k, (x, i) in enumerate(sh) if k < 4 or x >= 0.006]]   # top 4, then every share of 0.6%+ for the one-team view
 out_t = [[t['id'], t['n'], t['c'], round(t['pop_ix'] * 100), round(t['size'] * 100, 2), led[i], ledpop[i], round(t['lam'] * 100), round(t['wiki'])] for i, t in enumerate(teams)]
-json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'LAMC': LAMC, 'WT': WT, 'OUT': OUT, 'HC': HC, 'DH': DH, 'PRIV': PRIV, 'FLOOR': FLOOR}},
+json.dump({'teams': out_t, 'c': outc, 'meta': {'season': Y, 'tv': [ty - 9, ty], 'G': round(G, 2), 'D': D, 'K': K, 'CB': CB, 'CD2': CD2, 'KEEP': KEEP, 'births': 2024, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1], 'LAMC': LAMC, 'WT': WT, 'OUT': OUT, 'HC': HC, 'DH': DH, 'PRIV': PRIV, 'FLOOR': FLOOR, 'HP': HP, 'SB': SB, 'INM': INM, 'PM': PM, 'G5LAM': G5LAM, 'WKUP': WKUP}},
           open(os.path.join(site, 'fanmap.json'), 'w', encoding='utf8'), separators=(',', ':'))
 # the page draws counties and states only
 T['objects'] = {k: T['objects'][k] for k in ('counties', 'states')}
