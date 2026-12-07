@@ -280,7 +280,7 @@ const DATA_V='20261206h';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="mybar"><a id="myLink" href="#team" hidden></a><label for="myT">My team <select id="myT"><option value="">None</option></select></label></div>
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#ratings" id="navTv">TV ratings</a><a href="#conferences" id="navConf">Conferences</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -1020,12 +1020,12 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   coach:['Coach vs coach, since 1869','Pick up to three head coaches to compare their careers, their best teams and every game their teams played against each other.'],
   conf:['Conference power, 1869 to now','Rank the conferences in any span of seasons by their members’ Elo, national titles, AP top-10 finishes and record against everyone else, and build your own conference to see where it would stand.'],
   rs:['A season, played your way','Pick a season and play it with the conferences from your realignment lab. Every team gets a full schedule built from its real one, then the season is played out from Elo: standings, conference title games and a playoff. Play it once, or 2,000 times for everyone’s chances.'],
-  tv:['The most-watched games on TV','Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games and the bowls in 2010, ABC’s in 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for the major bowls since 1985 and most national games of 2004–2007. Pick the seasons, games and network to compare.'],
+  tv:['Fanbase: who watches, and where','Which schools draw the biggest TV audiences, and where their fans live. Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games and the bowls in 2010, ABC’s in 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for the major bowls since 1985 and most national games of 2004–2007. Pick the seasons, games and network to compare.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#conferences':'conf','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
   $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';
   for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
@@ -4884,7 +4884,7 @@ function hExtra(){const id=hTeam;if(hExK===id)return;hExK=id;const nm=hName(id);
   hFanCard(id);hRivCard(id)}
 $('hJump').addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;const id=hTeam,j=b.dataset.j;
   if(j==='elo'){eWith(id);location.hash='#elo'}
-  else if(j==='fan'){fmSt.v='team';fmSt.t=id;fmSave();location.hash='#ratings';loadFM().then(()=>{drawFM();setTimeout(()=>$('fmT').closest('.card').scrollIntoView({block:'start'}),200)})}
+  else if(j==='fan'){fmSt.v='team';fmSt.t=id;fmSave();location.hash='#fanbase';loadFM().then(()=>{drawFM();setTimeout(()=>$('fmT').closest('.card').scrollIntoView({block:'start'}),200)})}
   else if(j==='riv'){$('hRivCard').hidden?location.hash='#rivalries':$('hRivCard').scrollIntoView({block:'start',behavior:'smooth'})}
   else if(j==='tv'){$('hTvCard').hidden?0:$('hTvCard').scrollIntoView({block:'start',behavior:'smooth'})}});
 function hFanCard(id){const card=$('hFanCard');
@@ -4900,7 +4900,7 @@ function hFanCard(id){const card=$('hFanCard');
       (t[5]?`It has the most fans in ${t[5]} ${t[5]===1?'county':'counties'}, home to ${ppl(t[6])} people`:'It doesn’t have the most fans in any county')+
       (best?`; its strongest county is ${esc(best.properties&&best.properties.name||'')}, ${FIPS_AB[best.id.slice(0,2)]||''} (${mx.toFixed(0)}% of fans there).`:'.')+
       ` About ${t[7]}% of its fans are a national following rather than a local base.`;
-    $('hFanNote').innerHTML=`An estimate, not a survey: see how it’s built on the <a href="#ratings" id="hFanGo">fan map</a>. Darker counties are a bigger share of local fans, up to its best county.`;
+    $('hFanNote').innerHTML=`An estimate, not a survey: see how it’s built on the <a href="#fanbase" id="hFanGo">fan map</a>. Darker counties are a bigger share of local fans, up to its best county.`;
     $('hFanGo').onclick=e=>{e.preventDefault();$('hJump').querySelector('[data-j=fan]').click()}})}
 function hRivCard(id){const card=$('hRivCard');
   (hRvP??=(RV?Promise.resolve(RV):fetch('rivalries.json').then(r=>r.json()))).then(d=>{if(hTeam!==id)return;
