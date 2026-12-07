@@ -8,8 +8,8 @@ Usage: python build_fanmap.py <site_dir> <counties-10m.json> <co-est2024-alldata
 - county_births.json: build_county_births.py's share of each county's residents born in each state or abroad (2024 ACS
   public use microdata by PUMA, split to counties by 2020 tract populations; Census Bureau, public domain).
 SIZE: every current FBS school (ratings.json's latest season) gets a popularity index, a weighted geometric mean of four
-signals, each against the average school: Wikipedia pageviews of its football article (2016-2025, counted double), the
-average regular-season TV audience on ESPN & ABC (every season, tv.json), its median home crowd (last ten seasons, history.json) and its
+signals, each against the average school: Wikipedia pageviews of its football article (2016-2025, counted double), its
+adjusted regular-season TV draw (every season, tv.json; see tv_draw), its median home crowd (last ten seasons, history.json) and its
 weeks in the AP poll since 1936 (plus 30), since fandom is passed down. Its share of fans is that index to the power G,
 normalized, G set so the 16 biggest hold about half of all fans. For the 16 schools in TJ Altimore's 2022 estimate (as
 reported by Sports Illustrated), the share is the geometric mean of the index's and his.
@@ -29,7 +29,7 @@ size. Each county's fans split in proportion to every school's fans living there
    "c": {fips: [population, [[team index, share %], ... top 4]]}, "meta": {...}}
 and counties.json, the county map trimmed to what the page draws.
 """
-import csv, json, math, os, sys, statistics
+import csv, datetime, json, math, os, sys, statistics
 
 site, topo_p, pop_p, wiki_p, cath_p, births_p = sys.argv[1:7]
 D, K, OUT, FLOOR = 85.0, 2.4, 0.25, 25.0   # distance scale (miles), distance falloff, out-of-state factor, distance floor (miles)
@@ -55,25 +55,58 @@ fbs = {r['id']: r for r in R if r['y'] == Y}
 loc = json.load(open(os.path.join(site, 'teamloc.json'), encoding='utf8'))
 tv = json.load(open(os.path.join(site, 'tv.json'), encoding='utf8'))['rows']
 ty = max(r[0] for r in tv)
-ESPN = {'ABC', 'ESPN', 'ESPN2', 'ESPNU'}
-aud = {}                            # TV draw: average regular-season audience on ESPN & ABC, every season on record. One network
-for r in tv:                        # family keeps it even (Notre Dame's NBC home games and the conference networks are left out)
-    if r[4] is None or r[8] or r[5] not in ESPN: continue
-    for t in (r[2], r[3]): aud.setdefault(t, []).append(r[4])
 H = json.load(open(os.path.join(site, 'history.json'), encoding='utf8'))['games']
+def tv_draw(rows, H):
+    """Adjusted TV draw, the model the page's Fanbase tab fits (tvAdjFit): log audience = both teams' draws + network and
+    time slot + season + how highly ranked both teams were (AP, going in) + conference title game + weekday, least squares
+    with each team's draw pulled toward average (ridge 2). Regular season, every season and network on record. Returns
+    {team: (draw, games)}, the draw a log against the average team."""
+    G = {(g[1], g[2], g[3]): g for g in H}
+    D0 = datetime.date(1869, 1, 1)
+    ix = {}
+    def i_(k): return ix.setdefault(k, len(ix))
+    rk = lambda x: (26 - x) / 25 if 1 <= x <= 25 else 0
+    slot = lambda h: '?' if h is None else 'n' if h < 14 else 'a' if h < 18 else 'p' if h < 21 else 'l'
+    F, y = [], []
+    for r in rows:
+        if not r[4] or r[8]: continue
+        g = G.get((r[1], r[2], r[3])); fa = rk(g[14] if g and len(g) > 14 else 0); fb = rk(g[15] if g and len(g) > 15 else 0)
+        d = D0 + datetime.timedelta(r[1]); an = {r[2], r[3]} == {'349', '2426'}          # Army-Navy is not a title game
+        c = [(i_('t' + r[2]), 1), (i_('t' + r[3]), 1), (i_('c' + (r[5] or '?') + slot(r[6])), 1), (i_('s%d' % r[0]), 1), (i_('xr'), fa + fb), (i_('xb'), min(fa, fb))]
+        if g and ('championship' in (g[11] or '').lower() or (g[6] and not an and d.month == 12)): c.append((i_('kccg'), 1))
+        if d.weekday() != 5: c.append((i_('xw'), 1))
+        F.append(c); y.append(math.log(r[4]))
+    p = len(ix); A = [[0.0] * p for _ in range(p)]; v = [0.0] * p
+    for c, yy in zip(F, y):
+        for i, a in c:
+            v[i] += a * yy
+            for k, b in c: A[i][k] += a * b
+    for k, i in ix.items(): A[i][i] += 2 if k[0] == 't' else 0.01
+    for j in range(p):                                  # Cholesky
+        d = math.sqrt(max(A[j][j] - sum(A[j][k] ** 2 for k in range(j)), 1e-9)); A[j][j] = d
+        for i in range(j + 1, p): A[i][j] = (A[i][j] - sum(A[i][k] * A[j][k] for k in range(j))) / d
+    for i in range(p): v[i] = (v[i] - sum(A[i][k] * v[k] for k in range(i))) / A[i][i]
+    for i in reversed(range(p)): v[i] = (v[i] - sum(A[k][i] * v[k] for k in range(i + 1, p))) / A[i][i]
+    n = {}
+    for c in F:
+        for i, _ in c[:2]: n[i] = n.get(i, 0) + 1
+    return {k[1:]: (v[i], n.get(i, 0)) for k, i in ix.items() if k[0] == 't'}
+TVD = tv_draw(tv, H)
 att = {}
 for g in H:                                           # home attendance (not neutral sites), last ten seasons
     if g[0] > Y - 10 and not g[6] and g[10] and g[10] > 0: att.setdefault(g[2], []).append(g[10])
 AP = json.load(open(os.path.join(site, 'polls.json'), encoding='utf8'))
 def wk(tid): return sum(v[0] for y, v in AP.get(tid, {}).items())   # weeks in the AP poll since 1936: fandom is passed down
+_d = sorted(b for b, n in TVD.values() if n >= 3)
+TV_LOW = math.exp(_d[len(_d) // 10])        # the 10th percentile of teams with a draw
 teams = []
 for tid, r in fbs.items():
     if tid not in loc: print('no location for', r['n']); continue
-    v = aud.get(tid, [])
-    tvm = sum(v) / len(v) if len(v) >= 3 else 350.0               # thousands of viewers; under 3 games: a small school
+    b, n = TVD.get(tid, (0, 0))
+    tvm = math.exp(b) if n >= 3 else TV_LOW                       # adjusted draw; under 3 games: a small school
     am = statistics.median(att[tid]) if len(att.get(tid, [])) >= 5 else 20000.0
     wiki = sum(WV[tid]['m'].values()) / max(1, len(WV[tid]['m'])) * 12 if tid in WV else 20000.0   # pageviews a year
-    teams.append({'id': tid, 'n': r['n'], 'c': r['c'], 'lat': loc[tid][0], 'lon': loc[tid][1], 'st': loc[tid][3], 'tv': max(tvm, 250.0), 'att': am, 'wk': wk(tid), 'wiki': wiki})
+    teams.append({'id': tid, 'n': r['n'], 'c': r['c'], 'lat': loc[tid][0], 'lon': loc[tid][1], 'st': loc[tid][3], 'tv': max(tvm, TV_LOW), 'att': am, 'wk': wk(tid), 'wiki': wiki})
 # popularity index: geometric mean of the four signals, each over its average across schools
 SIG = ('wiki', 'tv', 'att', 'wk')
 WT = {'wiki': 2, 'tv': 1, 'att': 1, 'wk': 1}          # Wikipedia, the most direct measure of interest, counts double
