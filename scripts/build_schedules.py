@@ -23,8 +23,9 @@ non-conference miles, postseason games, postseason miles, [[group, regular-seaso
 postseason neutral], ...] for every game the team played away from home, regular-season games against Power 6 teams
 (SEC, Big Ten, Big 12, Pac-12 through 2023, ACC lineages and Notre Dame), postseason games against them, buy games
 (non-conference home games never returned within 4 seasons), of them against lower-division teams, home-and-home
-games (home or road), one-way road games (it went and never hosted the return), games too recent to judge, the
-top-division teams it bought]],
+games (home or road), one-way road games (it went and never hosted the return), home games too recent to judge, the
+top-division teams it bought, regular-season true road games at teams ranked in the AP poll at kickoff, of them
+non-conference, won, tied, at top-10 teams, best of those wins ([rank, opponent, points, opponent points] or 0)]],
 brands: the 40 programs with the most AP poll standing since 1936 (26 minus the rank, every week ranked),
 met: {team with 10+ top-division seasons since 1936: [[regular-season games, postseason games] against each brand]}}.
 """
@@ -84,13 +85,42 @@ def home(t, y):
     l = LOC.get(t)
     return (l[0], l[1], l[3]) if l else None
 
+# AP rank at kickoff. The poll file lists each season's polls in order without dates, so each season's polls are lined
+# up with its calendar weeks (Monday to Sunday, from the week of its first game) by the offset that best fits the
+# polls themselves: a ranked team that loses should drop in the next poll and a ranked team that wins should not.
+AP = json.load(open(pp, encoding='utf8'))['polls']['ap']
+def _align(y, gs):
+    S = AP[str(y)]; n = len(S['w']); Tk = S['t']; d0 = min(g[1] for g in gs); d0 -= (d0 + 3) % 7   # 1869-01-01 was a Friday
+    nr = lambda t, i: Tk.get(str(t), (0,) * n)[i]
+    best = None
+    for o in range(-3, 10):
+        sc = 0
+        for g in gs:
+            i = (g[1] - d0) // 7 - o - 1
+            if i < 0 or i + 1 >= n or g[4] == g[5]: continue
+            w, l = (g[2], g[3]) if g[4] > g[5] else (g[3], g[2])
+            if nr(l, i): sc += 1 if not nr(l, i + 1) or nr(l, i + 1) > nr(l, i) else -1
+            if nr(w, i) and nr(w, i + 1): sc += 1 if nr(w, i + 1) <= nr(w, i) else -1
+        if best is None or sc > best[0]: best = (sc, o)
+    return d0, best[1], n - (S['w'][-1] == 'Final'), Tk
+_gs = defaultdict(list)
+for g in H['games']:
+    if len(g) >= 13 and g[12] == 3 and not g[7] and str(g[0]) in AP: _gs[g[0]].append(g)
+PA = {y: _align(y, gs) for y, gs in _gs.items()}
+def aprank(t, y, day):
+    """the team's rank in the last AP poll before the game: 0 unranked, None when no poll was out yet"""
+    if y not in PA: return None
+    d0, o, n, Tk = PA[y]; i = (day - d0) // 7 - o - 1
+    if i < 0 and (i < -1 or o > 0): return None                    # no poll out yet (before 1950 the first came in October)
+    return Tk.get(str(t), (0,) * (n + 1))[min(max(i, 0), n - 1)]
+
 R = {}
 P6 = {0, 1, 2, 3, 4, 7}                                          # SEC, Big Ten, Big 12, Pac-12, ACC lineages and Notre Dame
 def row(y, t):
     k = (y, t)
     if k not in R: R[k] = dict(c=conf.get(k, 'Independent'), G=0, H=0, R=0, N=0, mi=0.0, mx=0.0, tzg=0, tzx=0, nc=0, nh=0, nr=0, nn=0,
                                ne=0.0, nl=0, nm=0, nmi=0.0, pg=0, pmi=0.0, p6=0, p6p=0, v=defaultdict(lambda: [0, 0, 0, 0]),
-                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[])
+                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[], rg=0, rgn=0, rgw=0, rgt=0, rg10=0, rbw=None)
     return R[k]
 NCG = []                                                          # non-conference regular-season games on a campus
 TRIPS = defaultdict(list)                                         # team -> its games away from home, for chaining trips
@@ -115,6 +145,12 @@ for g in H['games']:
         else:
             r['G'] += 1; r['mx'] = max(r['mx'], trip)
             if gi in P6: r['p6'] += 1
+            if not neutral and not at_home:                 # a true road game: at a ranked team?
+                k = aprank(op, y, day)
+                if k:
+                    r['rg'] += 1; r['rgn'] += nc; r['rg10'] += k <= 10
+                    sm = g[5] - g[4]; r['rgw'] += sm > 0; r['rgt'] += sm == 0
+                    if sm > 0 and (r['rbw'] is None or k < r['rbw'][0]): r['rbw'] = [k, op, g[5], g[4]]
             kind = 'N' if neutral else 'H' if at_home else 'R'; r[kind] += 1
             if away and mh and vv:
                 d = abs(tz(vv[3], vv[4], vv[2]) - tz(mh[0], mh[1], mh[2]))
@@ -169,7 +205,6 @@ for y, h, a, f in NCG:
         else: r['br'] += 1
 
 # brands: the 40 programs with the most AP poll standing since 1936 (each week ranked earns 26 minus the rank)
-AP = json.load(open(pp, encoding='utf8'))['polls']['ap']
 bs = Counter()
 for y, S in AP.items():
     for t, rk in S['t'].items(): bs[t] += sum(26 - r for r in rk if r)
@@ -180,7 +215,8 @@ for (y, t), r in sorted(R.items()):
     if not r['G']: continue
     rows.append([y, t, r['c'], r['G'], r['H'], r['R'], r['N'], round(r['mi']), round(r['mx']), r['tzg'], r['tzx'], r['nc'], r['nh'],
                  r['nr'], r['nn'], round(r['ne']), r['nl'], r['nm'], round(r['nmi']), r['pg'], round(r['pmi']),
-                 [[k, *x] for k, x in sorted(r['v'].items())], r['p6'], r['p6p'], r['bh'], r['bhl'], r['hh'], r['br'], r['pend'], r['bo']])
+                 [[k, *x] for k, x in sorted(r['v'].items())], r['p6'], r['p6p'], r['bh'], r['bhl'], r['hh'], r['br'], r['pend'], r['bo'],
+                 r['rg'], r['rgn'], r['rgw'], r['rgt'], r['rg10'], r['rbw'] or 0])
 teams = {t: [T[t][0], T[t][1]] for t in {x[1] for x in rows} | set(BRANDS) if t in T}
 last = max(int(y) for y in CF)
 now = {t: c for (y, t), c in conf.items() if y == last}
