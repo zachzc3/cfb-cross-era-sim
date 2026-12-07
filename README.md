@@ -82,6 +82,7 @@ python scripts/extract_ratings.py smw/ratings ratings_rows.json   # Nielsen rati
 python scripts/build_tv.py . smw_rows.json --ratings ratings_rows.json
 python scripts/fix_dates.py cfbd_raw .   # only for files built before build_cfbd.py used Eastern time: moves late-night games back a day
 python scripts/fetch_reddit_comments.py reddit.key <post URL> reddit_raw   # optional, for checks: every comment on a Reddit post (official API; setup in the script)
+# or, with no app: open the post on www.reddit.com, paste scripts/reddit_comments_console.js into the browser console (F12) and it downloads <post id>.csv
 python scripts/build_gprob.py .                 # each game's pregame win chance from elo.json, for the upset lists
 python scripts/build_awards.py . awards.txt      # pdftotext of the NCAA's football awards book
 ```
