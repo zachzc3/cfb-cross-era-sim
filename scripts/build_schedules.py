@@ -21,7 +21,10 @@ road, neutral, round-trip miles, longest one-way trip, games in another time zon
 games, of them home, road, neutral, sum of their opponents' Elo, lower-division opponents, major-conference opponents,
 non-conference miles, postseason games, postseason miles, [[group, regular-season road games, neutral, postseason road,
 postseason neutral], ...] for every game the team played away from home, regular-season games against Power 6 teams
-(SEC, Big Ten, Big 12, Pac-12 through 2023, ACC lineages and Notre Dame), postseason games against them]],
+(SEC, Big Ten, Big 12, Pac-12 through 2023, ACC lineages and Notre Dame), postseason games against them, buy games
+(non-conference home games never returned within 4 seasons), of them against lower-division teams, home-and-home
+games (home or road), one-way road games (it went and never hosted the return), games too recent to judge, the
+top-division teams it bought]],
 brands: the 40 programs with the most AP poll standing since 1936 (26 minus the rank, every week ranked),
 met: {team with 10+ top-division seasons since 1936: [[regular-season games, postseason games] against each brand]}}.
 """
@@ -86,8 +89,10 @@ P6 = {0, 1, 2, 3, 4, 7}                                          # SEC, Big Ten,
 def row(y, t):
     k = (y, t)
     if k not in R: R[k] = dict(c=conf.get(k, 'Independent'), G=0, H=0, R=0, N=0, mi=0.0, mx=0.0, tzg=0, tzx=0, nc=0, nh=0, nr=0, nn=0,
-                               ne=0.0, nl=0, nm=0, nmi=0.0, pg=0, pmi=0.0, p6=0, p6p=0, v=defaultdict(lambda: [0, 0, 0, 0]))
+                               ne=0.0, nl=0, nm=0, nmi=0.0, pg=0, pmi=0.0, p6=0, p6p=0, v=defaultdict(lambda: [0, 0, 0, 0]),
+                               bh=0, bhl=0, hh=0, br=0, pend=0, bo=[])
     return R[k]
+NCG = []                                                          # non-conference regular-season games on a campus
 TRIPS = defaultdict(list)                                         # team -> its games away from home, for chaining trips
 met = defaultdict(lambda: defaultdict(lambda: [0, 0]))            # team -> opponent -> [regular-season games, postseason]
 for g in H['games']:
@@ -119,6 +124,7 @@ for g in H['games']:
                 if not g[12] & (3 - bit): r['nl'] += 1
                 if gi is not None: r['nm'] += 1
         if away and gi is not None: r['v'][gi][(2 if g[7] else 0) + (1 if neutral else 0)] += 1
+    if not g[7] and not neutral and (conf.get((y, ht)) is None or conf.get((y, ht)) != conf.get((y, at))): NCG.append((y, ht, at, g[12]))
 
 # miles: a road trip runs home -> game -> home, except that away games no more than 4 days apart chain into one trip
 # (the old barnstorming tours: home -> first game -> second game -> ... -> home); each leg is charged to the game it
@@ -143,6 +149,25 @@ for t, L in TRIPS.items():
         pos, last = v, x
     if pos and last: charge(last, miles(pos, last[4][:2]))
 
+# buy games: a non-conference home game whose visitor never hosted the home team within 4 seasons either way (no
+# return game); a home-and-home has the return. Games in the last 3 seasons not yet returned are pending, since
+# the return may still be on the schedule. Lower-division visitors count as buys (they almost never host).
+hosted = defaultdict(set)                                         # (host, visitor) -> seasons
+for y, h, a, f in NCG: hosted[(h, a)].add(y)
+LAST = max(x[0] for x in NCG)
+for y, h, a, f in NCG:
+    back = any(abs(z - y) <= 4 for z in hosted.get((a, h), ()))
+    for me, at_home, bit in ((h, True, 1), (a, False, 2)):
+        if not f & bit: continue
+        r = R[(y, me)]
+        if back: r['hh'] += 1
+        elif y > LAST - 3 and f & (3 - bit): r['pend'] += at_home            # pending home games only
+        elif at_home:
+            r['bh'] += 1
+            if not f & 2: r['bhl'] += 1
+            else: r['bo'].append(a)
+        else: r['br'] += 1
+
 # brands: the 40 programs with the most AP poll standing since 1936 (each week ranked earns 26 minus the rank)
 AP = json.load(open(pp, encoding='utf8'))['polls']['ap']
 bs = Counter()
@@ -155,7 +180,7 @@ for (y, t), r in sorted(R.items()):
     if not r['G']: continue
     rows.append([y, t, r['c'], r['G'], r['H'], r['R'], r['N'], round(r['mi']), round(r['mx']), r['tzg'], r['tzx'], r['nc'], r['nh'],
                  r['nr'], r['nn'], round(r['ne']), r['nl'], r['nm'], round(r['nmi']), r['pg'], round(r['pmi']),
-                 [[k, *x] for k, x in sorted(r['v'].items())], r['p6'], r['p6p']])
+                 [[k, *x] for k, x in sorted(r['v'].items())], r['p6'], r['p6p'], r['bh'], r['bhl'], r['hh'], r['br'], r['pend'], r['bo']])
 teams = {t: [T[t][0], T[t][1]] for t in {x[1] for x in rows} | set(BRANDS) if t in T}
 last = max(int(y) for y in CF)
 now = {t: c for (y, t), c in conf.items() if y == last}

@@ -274,7 +274,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h2big{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;margin:0 0 6px}.h2big small{opacity:.7}.h2sch{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}.h2sch small{opacity:.6}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261207d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261207e';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -643,6 +643,9 @@ const DATA_V='20261207d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:12px"><h2 id="scAH">Who plays anyone, anywhere</h2>
   <p class="note" style="margin:0 0 8px" id="scANote"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scATbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="scBH">Buy games and home-and-homes</h2>
+  <p class="note" style="margin:0 0 8px" id="scBNote"></p>
+  <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="scBTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2 id="scVH">Where they go on the road</h2>
   <div class="mapctl" style="margin:0 0 8px"><div><label>Sort by</label><div class="seg" id="scVSort"><button data-v="zero">Most conferences never visited</button><button data-v="name">Team</button></div></div></div>
   <div id="scVNever" style="margin:0 0 8px"></div>
@@ -3712,7 +3715,7 @@ function bwMStart(){const [a,b]=bwRange();if(bwMY==null||bwMY>=b)bwMY=a;$('bwMPl
 /* schedules.json (scripts/build_schedules.py): rows [season, team, conference, games, home, road, neutral, round-trip miles,
    longest trip, games in another time zone, zones crossed, non-conf games, home, road, neutral, opp Elo sum, lower-division,
    major-conference, non-conf miles, postseason games, postseason miles, [[group, road, neutral], ...]] */
-let SC=null,scLoad=null,scSt=(()=>{const d={a:1990,b:2026,set:'p4',k:'score',d:-1,mk:'mps',md:-1,vk:'zero',wk:'p6s',wd:-1,ps:0,wsel:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsch'))||{})}catch(e){return d}})();
+let SC=null,scLoad=null,scSt=(()=>{const d={a:1990,b:2026,set:'p4',k:'score',d:-1,mk:'mps',md:-1,vk:'zero',wk:'p6s',wd:-1,ps:0,wsel:null,bk:'bsh',bd:-1};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsch'))||{})}catch(e){return d}})();
 const scSave=()=>{try{localStorage.setItem('cfbsch',JSON.stringify(scSt))}catch(e){}};
 const SCPRE=[['Since 1990',1990,2026],['All-time (1869–)',1869,2026],['Since the AP poll (1936–)',1936,2026],['1936–69',1936,1969],['1970–97',1970,1997],['BCS era (1998–2013)',1998,2013],['Playoff era (2014–)',2014,2026],['Last 10 seasons',2017,2026]];
 const SCP4=new Set(['SEC','Big Ten','Big 12','ACC']);
@@ -3724,15 +3727,15 @@ function loadSch(){
   return scLoad.then(()=>{if(SC)renderSch()})}
 function scRange(){let a=Math.max(1869,Math.min(SC.last,+scSt.a||1990)),b=Math.max(1869,Math.min(SC.last,+scSt.b||SC.last));if(a>b)[a,b]=[b,a];return [a,b]}
 function scAgg(a,b){const m={};
-  for(const r of SC.rows){if(r[0]<a||r[0]>b)continue;const o=m[r[1]]??={id:r[1],s:0,G:0,H:0,R:0,N:0,mi:0,mx:0,mxY:0,tzg:0,tzx:0,nc:0,nh:0,nr:0,nn:0,ne:0,nl:0,nm:0,nmi:0,pg:0,pmi:0,p6:0,p6pp:0,v:[0,0,0,0,0,0,0,0],vn:[0,0,0,0,0,0,0,0],own:{}};
+  for(const r of SC.rows){if(r[0]<a||r[0]>b)continue;const o=m[r[1]]??={id:r[1],s:0,G:0,H:0,R:0,N:0,mi:0,mx:0,mxY:0,tzg:0,tzx:0,nc:0,nh:0,nr:0,nn:0,ne:0,nl:0,nm:0,nmi:0,pg:0,pmi:0,p6:0,p6pp:0,bh:0,bhl:0,hh:0,br:0,pend:0,bo:{},v:[0,0,0,0,0,0,0,0],vn:[0,0,0,0,0,0,0,0],own:{}};
     o.s++;o.G+=r[3];o.H+=r[4];o.R+=r[5];o.N+=r[6];o.mi+=r[7];if(r[8]>o.mx){o.mx=r[8];o.mxY=r[0]}o.tzg+=r[9];o.tzx+=r[10];o.nc+=r[11];o.nh+=r[12];o.nr+=r[13];o.nn+=r[14];o.ne+=r[15];o.nl+=r[16];o.nm+=r[17];o.nmi+=r[18];o.pg+=r[19];o.pmi+=r[20];
-    for(const [g,x,y,px,py] of r[21]){o.v[g]+=x+(scSt.ps?px:0);o.vn[g]+=y+(scSt.ps?py:0)}o.own[r[2]]=(o.own[r[2]]||0)+1;o.p6+=r[22];o.p6pp+=r[23]}
+    for(const [g,x,y,px,py] of r[21]){o.v[g]+=x+(scSt.ps?px:0);o.vn[g]+=y+(scSt.ps?py:0)}o.own[r[2]]=(o.own[r[2]]||0)+1;o.p6+=r[22];o.p6pp+=r[23];o.bh+=r[24];o.bhl+=r[25];o.hh+=r[26];o.br+=r[27];o.pend+=r[28];for(const t of r[29])o.bo[t]=(o.bo[t]||0)+1}
   const need=Math.max(3,Math.round((b-a+1)*.4)),L=Object.values(m).filter(o=>o.s>=need&&(scSt.set!=='p4'||SCP4.has(SC.now[o.id])||SC.now[o.id]==='Independent'&&o.id==='87'));
-  for(const o of L){o.ncps=o.nc/o.s;o.away=o.nc?(o.nr+o.nn)/o.nc:0;o.roadps=o.nr/o.s;o.elo=o.nc?o.ne/o.nc:0;o.maj=o.nc?o.nm/o.nc:0;o.low=o.nc?o.nl/o.nc:0;o.mps=(o.mi+(scSt.ps?o.pmi:0))/o.s;o.tot=o.mi+(scSt.ps?o.pmi:0);o.tzps=o.tzg/o.s;o.tzxps=o.tzx/o.s;o.nmps=o.nmi/o.s}
+  for(const o of L){o.ncps=o.nc/o.s;o.away=o.nc?(o.nr+o.nn)/o.nc:0;o.roadps=o.nr/o.s;o.elo=o.nc?o.ne/o.nc:0;o.maj=o.nc?o.nm/o.nc:0;o.low=o.nc?o.nl/o.nc:0;o.mps=(o.mi+(scSt.ps?o.pmi:0))/o.s;o.tot=o.mi+(scSt.ps?o.pmi:0);o.tzps=o.tzg/o.s;o.tzxps=o.tzx/o.s;o.nmps=o.nmi/o.s;o.bsh=o.nh?o.bh/Math.max(o.bh,o.nh-o.pend):0}
   /* anyone, anywhere: the average percentile of non-conference opponent Elo, the share of non-conference games away
      from home, true non-conference road games per season and (reversed) the share against lower-division teams */
   const pc=f=>{const v=L.map(f).sort((x,y)=>x-y),n=v.length;return x=>n>1?100*(v.indexOf(x)+(v.lastIndexOf(x)-v.indexOf(x))/2)/(n-1):50};
-  const P=[[o=>o.elo,1],[o=>o.away,1],[o=>o.roadps,1],[o=>-o.low,1]].map(([f])=>[f,pc(f)]);
+  const P=[[o=>o.elo,1],[o=>o.away,1],[o=>o.roadps,1],[o=>-o.low,1],[o=>-o.bsh,1]].map(([f])=>[f,pc(f)]);
   for(const o of L)o.score=P.reduce((s,[f,p])=>s+p(f(o)),0)/P.length;
   return L}
 function scHead(c,l,t,st,kk,dk){const k=scSt[kk],d=scSt[dk];return `<th data-k="${c}" data-t="${kk}"${t?` title="${t}"`:''} aria-sort="${k===c?(d>0?'ascending':'descending'):'none'}"><button>${l}${k===c?(d>0?' ↑':' ↓'):''}</button></th>`}
@@ -3750,9 +3753,9 @@ function renderSch(){
     L.sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||y.score-x.score});
     $('scAH').textContent=`Who plays anyone, anywhere, ${lbl}`;
     const h=(c,l,t)=>scHead(c,l,t,0,'k','d');
-    $('scATbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('score','Anyone, anywhere','0–100: the average of where the team ranks among those listed on the four measures to the right of non-conference games')}${h('ncps','Non-conf games','Non-conference regular-season games per season')}${h('elo','Opponent Elo','Average Elo of non-conference opponents going in (lower-division teams count as 1250)')}${h('away','Away from home','Share of non-conference games played on the road or at a neutral site')}${h('roadps','True road games','Non-conference games per season at the opponent’s own stadium')}${h('maj','Vs major conferences','Share of non-conference games against teams in a major conference at the time, or Notre Dame')}${h('low','Vs lower division','Share of non-conference games against FCS and other lower-division teams')}</tr></thead><tbody>`+
+    $('scATbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('score','Anyone, anywhere','0–100: the average of where the team ranks among those listed on opponent Elo, games away from home, true road games, lower-division games and buy games')}${h('ncps','Non-conf games','Non-conference regular-season games per season')}${h('elo','Opponent Elo','Average Elo of non-conference opponents going in (lower-division teams count as 1250)')}${h('away','Away from home','Share of non-conference games played on the road or at a neutral site')}${h('roadps','True road games','Non-conference games per season at the opponent’s own stadium')}${h('maj','Vs major conferences','Share of non-conference games against teams in a major conference at the time, or Notre Dame')}${h('low','Vs lower division','Share of non-conference games against FCS and other lower-division teams')}</tr></thead><tbody>`+
       L.map((o,i)=>`<tr><td>${i+1}</td>${team(o)}<td><b>${Math.round(o.score)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(o.score*.6))}px;background:var(--bw1)"></span></td><td>${f1(o.ncps)}</td><td>${Math.round(o.elo)}</td><td>${pct(o.away)}</td><td>${f1(o.roadps)}</td><td>${pct(o.maj)}</td><td>${pct(o.low)}</td></tr>`).join('')+'</tbody>';
-    $('scANote').textContent=`Non-conference regular-season games only, for ${who} with at least ${Math.max(3,Math.round((b-a+1)*.4))} seasons in the top division in ${lbl}. “Anyone, anywhere” averages where each team ranks among those listed (0 the lowest, 100 the highest) on four things: how good its non-conference opponents were (their average Elo going in), how many of those games it played away from home, how many it played at the other team’s own stadium, and, counted against it, how many came against lower-division teams. A team that hosts every non-conference game against weak teams lands near 0. Independents count every game as non-conference. A game the data lists as a home game but played more than 60 miles away and in another state counts as neutral. Click a column to sort.`}
+    $('scANote').textContent=`Non-conference regular-season games only, for ${who} with at least ${Math.max(3,Math.round((b-a+1)*.4))} seasons in the top division in ${lbl}. “Anyone, anywhere” averages where each team ranks among those listed (0 the lowest, 100 the highest) on five things: how good its non-conference opponents were (their average Elo going in), how many of those games it played away from home, how many it played at the other team’s own stadium, and, counted against it, how many came against lower-division teams and how many of its home games were buy games (see below). A team that hosts every non-conference game against weak teams lands near 0. Independents count every game as non-conference. A game the data lists as a home game but played more than 60 miles away and in another state counts as neutral. Click a column to sort.`}
   /* 2: most traveled */
   {const KS={mps:o=>o.mps,tot:o=>o.tot,n:o=>scName(o.id),mx:o=>o.mx,tzps:o=>o.tzps,tzxps:o=>o.tzxps,nmps:o=>o.nmps,psm:o=>o.pg?o.pmi/o.s:0};const k=KS[scSt.mk]?scSt.mk:'mps',d=scSt.md||-1;
     const M=L.slice().sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||y.mps-x.mps}),top=Math.max(...M.map(o=>o.mps),1);
@@ -3773,6 +3776,15 @@ function renderSch(){
     const nv=[0,1,2,4].map(g=>({g,L:L.filter(o=>!own(o).has(g)&&!o.v[g]&&o.s>=20).sort((x,y)=>y.s-x.s||scName(x.id).localeCompare(scName(y.id)))}));
     $('scVNever').innerHTML=nv.map(({g,L})=>L.length?`<p class="note" style="margin:4px 0"><b>Never played at ${g===0||g===4?'an':'a'} ${esc(G[g])} team’s stadium${a===1869?'':` in ${lbl}`}:</b> ${L.slice(0,14).map(o=>`${esc(scName(o.id))} <small style="display:inline;opacity:.7">(${o.s} seasons${o.vn[g]?`, ${o.vn[g]} at neutral sites`:''})</small>`).join(', ')}${L.length>14?`, and ${L.length-14} more`:''}</p>`:'').join('');
     $('scVNote').textContent=`True road games (at the host’s own stadium) in ${lbl}, ${scSt.ps?'regular season and postseason':'regular season only'}, counted by the host’s conference at the time and grouped by lineage: the Big Ten includes the Western Conference before 1953, the Big 12 the Big 8, Big 7 and Big 6, the Pac-12 the Pac-10, Pac-8, AAWU and Pacific Coast. “+n” counts neutral-site games against that conference’s teams. Red zeros are major conferences (and Notre Dame) the team never visited; any conference it belonged to in these seasons is greyed. The Pac-12 counts through 2023. The lists above cover teams with 20 or more seasons in the range.`}
+  /* 5: buy games and home-and-homes */
+  {const KS={bps:o=>o.bh/o.s,n:o=>scName(o.id),bsh:o=>o.bsh,fbs:o=>(o.bh-o.bhl)/o.s,fcs:o=>o.bhl/o.s,hhps:o=>o.hh/o.s,brps:o=>o.br/o.s};const k=KS[scSt.bk]?scSt.bk:'bsh',d=scSt.bd||-1;
+    const B=L.slice().sort((x,y)=>{const p=KS[k](x),q=KS[k](y);return (p<q?-1:p>q?1:0)*d||y.bsh-x.bsh});
+    $('scBH').textContent=`Buy games and home-and-homes, ${lbl}`;
+    const h=(c,l,t)=>scHead(c,l,t,0,'bk','bd'),top=o=>{const e=Object.entries(o.bo).sort((p,q)=>q[1]-p[1]);return e.length&&e[0][1]>1?`${scLogo(e[0][0],16)}${esc(scName(e[0][0]))} <small style="display:inline;opacity:.7">${e[0][1]}×</small>`:'—'};
+    $('scBTbl').innerHTML=`<thead><tr><th>#</th>${h('n','Team')}${h('bsh','Buy share','Share of its non-conference home games where the visitor never got a return game')}${h('bps','Buy games a season','Non-conference home games never returned within 4 seasons')}${h('fbs','Vs top division','Buy games a season against top-division (FBS) teams')}${h('fcs','Vs lower division','Buy games a season against FCS and other lower-division teams')}${h('hhps','Home-and-home games a season','Non-conference games, home or away, in a series where each side hosted within 4 seasons')}${h('brps','One-way road trips a season','Non-conference road games it never hosted a return for: the other side of a buy game')}<th>Most-bought opponent</th></tr></thead><tbody>`+
+      B.map((o,i)=>`<tr><td>${i+1}</td>${team(o)}<td><b>${pct(o.bsh)}</b><span style="display:block;height:4px;border-radius:2px;margin-top:3px;width:${Math.max(2,Math.round(o.bsh*60))}px;background:var(--bw2)"></span></td><td>${f1(o.bh/o.s)}</td><td>${f1((o.bh-o.bhl)/o.s)}</td><td>${f1(o.bhl/o.s)}</td><td>${f1(o.hh/o.s)}</td><td>${f1(o.br/o.s)}</td><td style="white-space:nowrap">${top(o)}</td></tr>`).join('')+'</tbody>';
+    $('scBNote').textContent=`A buy game is a non-conference regular-season home game whose visitor never hosted the home team within 4 seasons either way: the home team paid for a game at its place and never went back. A home-and-home has the return trip. Lower-division visitors count as buys, since they almost never host. Neutral-site games are left out. Games from the last 3 seasons that haven’t been returned yet are left out too (${L.reduce((s,o)=>s+o.pend,0)} here), since the return may still be on the schedule. Rivalries played every year at alternating sites count as home-and-homes. In ${lbl}.`}
+
   /* 4: who they play: Power 6 opponents and the big programs never played */
   {const KS={p6s:o=>o.p6s,n:o=>scName(o.id),p6sh:o=>o.p6sh,p6p:o=>o.p6p,miss:o=>o.miss.length,big:o=>o.miss.length?-SC.brands.indexOf(o.miss[0]):-99};const k=KS[scSt.wk]?scSt.wk:'p6s',d=scSt.wd||-1;
     for(const o of L){const m=SC.met[o.id];o.p6s=(o.p6+(scSt.ps?o.p6pp:0))/o.s;o.p6sh=o.p6s*o.s/Math.max(1,o.G+(scSt.ps?o.pg:0));o.p6p=o.p6pp;
@@ -3795,7 +3807,7 @@ function renderSch(){
   $('scVSort').addEventListener('click',e=>{const x=e.target.closest('button[data-v]');if(!x)return;scSt.vk=x.dataset.v;re()});
   $('scPS').addEventListener('change',()=>{scSt.ps=$('scPS').checked?1:0;re()});
   $('scWTbl').addEventListener('click',e=>{if(e.target.closest('th[data-k]'))return;const tr=e.target.closest('tr[data-id]');if(tr){scSt.wsel=tr.dataset.id;re();$('scWDet').scrollIntoView({behavior:'smooth',block:'nearest'})}});
-  for(const id of ['scATbl','scMTbl','scWTbl'])$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const kk=th.dataset.t,dk={k:'d',mk:'md',wk:'wd'}[kk],k=th.dataset.k;scSt[dk]=scSt[kk]===k?-(scSt[dk]||-1):k==='n'?1:-1;scSt[kk]=k;re()})}
+  for(const id of ['scATbl','scMTbl','scWTbl','scBTbl'])$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const kk=th.dataset.t,dk={k:'d',mk:'md',wk:'wd',bk:'bd'}[kk],k=th.dataset.k;scSt[dk]=scSt[kk]===k?-(scSt[dk]||-1):k==='n'?1:-1;scSt[kk]=k;re()})}
 /* ---------- Rivalries view ---------- */
 /* rivalries.json (scripts/build_rivalries.py): games [season, date, rivalry, winner, loser, winner pts, loser pts, winner Elo, loser Elo,
    winner AP at kickoff, loser AP at kickoff, flags: 1 winner was the AP champion, 2 loser was, 4 loser unbeaten going in, 8 winner unbeaten, 16 bowl] */
