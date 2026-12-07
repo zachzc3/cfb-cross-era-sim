@@ -3106,9 +3106,9 @@ function bWinsRange(a,b){const key=a+'-'+b+(bSt.vac?'v':'o');if(bWC[key])return 
   return bWC[key]=rows}
 /* fan base map: a model, not a survey (scripts/build_fanmap.py). fanmap.json: teams [id, name, color, pull, fan share %,
    counties led, people in counties led]; c {fips: [population, [[team index, share %] x4]]}. counties.json: us-atlas counties. */
-let fmP=null,fmD=null,fmGeo=null,fmSt=(()=>{try{return JSON.parse(localStorage.getItem('cfbfans'))||{v:'lead',t:'194',fade:true}}catch(e){return {v:'lead',t:'194',fade:true}}})();
+let fmP=null,fmD=null,fmGeo=null,fmLoc={},fmSt=(()=>{try{return JSON.parse(localStorage.getItem('cfbfans'))||{v:'lead',t:'194',fade:true}}catch(e){return {v:'lead',t:'194',fade:true}}})();
 const fmSave=()=>{try{localStorage.setItem('cfbfans',JSON.stringify(fmSt))}catch(e){}};
-function loadFM(){if(!fmP)fmP=Promise.all([fetch('fanmap.json').then(r=>r.json()),fetch('counties.json').then(r=>r.json()),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')])
+function loadFM(){if(!fmP)fmP=Promise.all([fetch('fanmap.json').then(r=>r.json()),fetch('counties.json').then(r=>r.json()),fetch('teamloc.json').then(r=>r.json()).then(d=>{fmLoc=d}).catch(()=>{}),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')])
   .then(([d,us])=>{fmD=d;fmGeo={c:topojson.feature(us,us.objects.counties).features.filter(f=>d.c[f.id]),st:topojson.mesh(us,us.objects.states,(a,b)=>a!==b),nat:topojson.feature(us,us.objects.states)};
     const T=d.teams.map((t,i)=>[t,i]).sort((a,b)=>a[0][1].localeCompare(b[0][1]));$('fmT').innerHTML=T.map(([t,i])=>`<option value="${esc(t[0])}">${esc(t[1])}</option>`).join('');drawFM()})
   .catch(()=>{fmP=null;$('fmNote').textContent='The fan map could not load. Reload the page to try again.'});return fmP}
@@ -3128,16 +3128,12 @@ function drawFM(){
     o+=`<path d="${path(f)}" fill="${fill}" fill-opacity="${op.toFixed(2)}" data-f="${f.id}"/>`}
   o+=`<path d="${path(fmGeo.st)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`;
   /* logos at the population-weighted center of each leader's counties */
-  if(fmSt.v==='lead'){   /* a logo for each cluster of a school's counties: seeded at its county with the most fans, gathering the
-       counties it leads within reach, so a school that leads in several regions (Notre Dame) gets a logo in each, not one in between */
-    const by={},R=W*.11;for(const f of fmGeo.c){const [pop,top]=D.c[f.id],c=path.centroid(f);if(!isFinite(c[0]))continue;(by[top[0][0]]??=[]).push({x:c[0],y:c[1],w:Math.max(pop,1000),f:pop*top[0][1]})}
-    const L=[];for(const [i,arr] of Object.entries(by)){let pool=arr.slice(),k=0;
-      while(pool.length&&k<3){const s0=pool.reduce((a,b)=>b.f>a.f?b:a),cl=pool.filter(q=>Math.hypot(q.x-s0.x,q.y-s0.y)<R);pool=pool.filter(q=>!cl.includes(q));
-        const p=cl.reduce((a,q)=>a+q.w,0);if(k?p<1.5e6:(cl.length<6&&p<4e5))break;
-        L.push({i:+i,x:cl.reduce((a,q)=>a+q.x*q.w,0)/p,y:cl.reduce((a,q)=>a+q.y*q.w,0)/p,p});k++}}
+  if(fmSt.v==='lead'){   /* each logo sits on its school's campus, for every school that leads at least one county;
+       bigger followings are placed first when two campuses are too close for both */
+    const L=[];T.forEach((t,i)=>{const g=fmLoc[t[0]];if(!t[5]||!g)return;const c=proj([g[1],g[0]]);if(c)L.push({i,x:c[0],y:c[1],p:Math.max(t[6],4e5)})});
     L.sort((a,b)=>b.p-a.p);const placed=[];
-    for(const l of L){const sz=Math.max(16,Math.min(34,6+Math.sqrt(l.p)/110)),t=T[l.i];if(placed.some(q=>Math.hypot(q.x-l.x,q.y-l.y)<(q.sz+sz)/2+2))continue;placed.push({...l,sz});
-      o+=BLOGO.has(String(t[0]))?`<g class="fmLg" data-x="${l.x}" data-y="${l.y}" transform="translate(${l.x},${l.y})" pointer-events="none"><circle r="${sz/2+2}" fill="#fff" opacity=".9"/><image href="logos/${esc(t[0])}.png" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"/></g>`:''}}
+    for(const l of L){const sz=Math.max(16,Math.min(34,6+Math.sqrt(l.p)/110)),t=T[l.i];
+      o+=BLOGO.has(String(t[0]))?`<g class="fmLg" data-x="${l.x}" data-y="${l.y}" data-s="${sz}" transform="translate(${l.x},${l.y})" pointer-events="none"><circle r="${sz/2+2}" fill="#fff" opacity=".9"/><image href="logos/${esc(t[0])}.png" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"/></g>`:''}}
   o+=`<path id="fmHi" fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
   svg.innerHTML=`<g id="fmZg">${o}</g>`;fmZoom(svg,W,H);
   const tot=fmGeo.c.reduce((a,f)=>a+D.c[f.id][0],0);
@@ -4927,7 +4923,9 @@ $('hRivTbl').addEventListener('click',hRivGo);$('hRivTbl').addEventListener('key
 /* fan map zoom: drag to pan and pinch or Ctrl/⌘ + scroll to zoom (plain scrolling still scrolls the page); logos and lines
    keep their size */
 function fmZApply(svg,t){const g=svg.querySelector('#fmZg');if(!g)return;g.setAttribute('transform',t);
-  for(const l of g.querySelectorAll('.fmLg'))l.setAttribute('transform',`translate(${l.dataset.x},${l.dataset.y}) scale(${1/t.k})`);
+  const placed=[];   /* biggest followings first; a logo that would overlap one already shown waits until zoomed in enough */
+  for(const l of g.querySelectorAll('.fmLg')){const x=l.dataset.x*t.k,y=l.dataset.y*t.k,sz=+l.dataset.s,hide=placed.some(q=>Math.hypot(q.x-x,q.y-y)<(q.sz+sz)/2+2);
+    l.style.display=hide?'none':'';if(!hide)placed.push({x,y,sz});l.setAttribute('transform',`translate(${l.dataset.x},${l.dataset.y}) scale(${1/t.k})`)}
   svg.classList.toggle('zoomed',t.k>1.01);$('fmZ0').hidden=t.k<=1.01}
 function fmZoom(svg,W,H){
   for(const p of svg.querySelectorAll('#fmZg>path:not([data-f])'))p.setAttribute('vector-effect','non-scaling-stroke');
