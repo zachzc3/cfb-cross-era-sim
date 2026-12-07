@@ -9,7 +9,7 @@ Usage: python build_fanmap.py <site_dir> <counties-10m.json> <co-est2024-alldata
   public use microdata by PUMA, split to counties by 2020 tract populations; Census Bureau, public domain).
 SIZE: every current FBS school (ratings.json's latest season) gets a popularity index, a weighted geometric mean of four
 signals, each against the average school: Wikipedia pageviews of its football article (2016-2025, counted double), the
-median TV audience of its games (last ten seasons, tv.json), its median home crowd (last ten seasons, history.json) and its
+average regular-season TV audience on ESPN & ABC (every season, tv.json), its median home crowd (last ten seasons, history.json) and its
 weeks in the AP poll since 1936 (plus 30), since fandom is passed down. Its share of fans is that index to the power G,
 normalized, G set so the 16 biggest hold about half of all fans. For the 16 schools in TJ Altimore's 2022 estimate (as
 reported by Sports Illustrated), the share is the geometric mean of the index's and his.
@@ -55,9 +55,10 @@ fbs = {r['id']: r for r in R if r['y'] == Y}
 loc = json.load(open(os.path.join(site, 'teamloc.json'), encoding='utf8'))
 tv = json.load(open(os.path.join(site, 'tv.json'), encoding='utf8'))['rows']
 ty = max(r[0] for r in tv)
-aud = {}
-for r in tv:
-    if r[0] <= ty - 10 or r[4] is None: continue
+ESPN = {'ABC', 'ESPN', 'ESPN2', 'ESPNU'}
+aud = {}                            # TV draw: average regular-season audience on ESPN & ABC, every season on record. One network
+for r in tv:                        # family keeps it even (Notre Dame's NBC home games and the conference networks are left out)
+    if r[4] is None or r[8] or r[5] not in ESPN: continue
     for t in (r[2], r[3]): aud.setdefault(t, []).append(r[4])
 H = json.load(open(os.path.join(site, 'history.json'), encoding='utf8'))['games']
 att = {}
@@ -69,7 +70,7 @@ teams = []
 for tid, r in fbs.items():
     if tid not in loc: print('no location for', r['n']); continue
     v = aud.get(tid, [])
-    tvm = statistics.median(v) if len(v) >= 5 else 350.0          # thousands of viewers; few games on record: a small school
+    tvm = sum(v) / len(v) if len(v) >= 3 else 350.0               # thousands of viewers; under 3 games: a small school
     am = statistics.median(att[tid]) if len(att.get(tid, [])) >= 5 else 20000.0
     wiki = sum(WV[tid]['m'].values()) / max(1, len(WV[tid]['m'])) * 12 if tid in WV else 20000.0   # pageviews a year
     teams.append({'id': tid, 'n': r['n'], 'c': r['c'], 'lat': loc[tid][0], 'lon': loc[tid][1], 'st': loc[tid][3], 'tv': max(tvm, 250.0), 'att': am, 'wk': wk(tid), 'wiki': wiki})
@@ -167,7 +168,8 @@ for t in teams:
         st_f = OUT if t['n'] in ACAD or t['st'] != c['st'] else PRIV if t['n'] in PRIVATE else 1
         row.append(1 / (1 + (d / D) ** K) * st_f); rowh.append(1 / (1 + (max(5.0, miles(c['lat'], c['lon'], t['lat'], t['lon'])) / DH) ** 3) * st_f)
     den = sum(w * c['pop'] for w, c in zip(row, US)) or 1; denh = sum(w * c['pop'] for w, c in zip(rowh, US)) or 1
-    loc_w.append([(1 - HC) * w / den + HC * wh / denh for w, wh in zip(row, rowh)])
+    hc = HC * (0.5 if t['n'] in PRIVATE else 1)      # private schools' alumni scatter nationally: half the core
+    loc_w.append([(1 - hc) * w / den + hc * wh / denh for w, wh in zip(row, rowh)])
     den2 = sum(w * c['pop'] for w, c in zip(row2, US)); nat_w.append([w / den2 for w in row2])
 F = [[t['size'] * (t['lam'] * nat_w[i][j] + (1 - t['lam']) * loc_w[i][j]) for i, t in enumerate(teams)] for j in range(len(US))]   # fans per resident
 # transplants (where each county's residents were born, ACS microdata by PUMA): people born in another state bring that
