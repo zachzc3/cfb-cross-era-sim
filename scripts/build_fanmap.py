@@ -30,8 +30,9 @@ base lives in its own state (a big city across the line, like Cincinnati for Ken
 state still root for that state's teams: they bring its fan mix (its counties' mix, by population); people born abroad
 take up the local mix, and ADOPT of the transplants who drop their old team take up the local mix's in-state schools only
 (squared, so mostly its leading one: Mohave County's Californians go to Arizona State, not USC). METRO: within
-MR miles of a county of MPOP+ people across a state line, a county gets MEDGE of that state's home edge (Northern Kentucky
-is Cincinnati's suburbs, so Ohio State is second there). IN-STATE MOVERS: INM x min(1, people / PM) of a county's residents born in its own state bring the
+MR miles of a county of MPOP+ people across a state line, a county gets MEDGE of that state's home edge, and all of it for
+a school in that big county itself, which counts those suburbs as home (Northern Kentucky is Cincinnati's suburbs: Ohio
+State is second there, and Cincinnati about even with Louisville). IN-STATE MOVERS: INM x min(1, people / PM) of a county's residents born in its own state bring the
 rest of the state's mix (cities draw from every corner of their state). Every school then keeps its
 size. Each county's fans split in proportion to every school's fans living there. Writes fanmap.json:
   {"teams": [[id, name, color, popularity index x100, fan share %, counties led, people in counties led, national %,
@@ -243,7 +244,9 @@ for j, c in enumerate(US):
     for b in big:
         if b['st'] == c['st']: continue
         dm = miles(c['lat'], c['lon'], b['lat'], b['lon'])
-        if dm < MR[1]: metro[j][b['st']] = max(metro[j].get(b['st'], 0), min(1.0, (MR[1] - dm) / (MR[1] - MR[0])))
+        if dm < MR[1]:
+            f = min(1.0, (MR[1] - dm) / (MR[1] - MR[0]))
+            metro[j][b['st']] = max(metro[j].get(b['st'], 0), MEDGE * f); metro[j][b['f']] = f   # the city's own school: all of it
 loc_w, nat_w = [], []                                # each school's local and national pull on each county
 for t in teams:
     row, row2, rowh = [], [], []
@@ -253,17 +256,18 @@ for t in teams:
         d = max(FLOOR, miles(c['lat'], c['lon'], t['lat'], t['lon']))
         row2.append(1 / (1 + (d / CD2) ** K2) * (CATH.get(c['f'], 0) / cmean) ** CB if t['n'] in CATHOLIC else 1 / (1 + (d / t['d2']) ** K2))
         st_f = OUT if t['n'] in ACAD or t['st'] != c['st'] else PRIV if t['n'] in PRIVATE else 1
-        mf = metro[len(row)].get(t['st']) if t['st'] != c['st'] and t['n'] not in ACAD else None
-        if mf: st_f = OUT + MEDGE * mf * ((PRIV if t['n'] in PRIVATE else 1) - OUT)   # (Northern Kentucky: Cincinnati's, so Ohio State's)
+        mf = max(metro[len(row)].get(t['st'], 0), metro[len(row)].get(home['f'], 0)) if t['st'] != c['st'] and t['n'] not in ACAD else 0
+        if mf: st_f = OUT + mf * ((PRIV if t['n'] in PRIVATE else 1) - OUT)   # (Northern Kentucky: Cincinnati's, so Ohio State's)
         row.append(1 / (1 + (d / dl) ** K) * st_f); rowh.append(1 / (1 + (max(5.0, miles(c['lat'], c['lon'], t['lat'], t['lon'])) / DH) ** 3) * st_f)
     den = sum(w * c['pop'] for w, c in zip(row, US)) or 1; denh = sum(w * c['pop'] for w, c in zip(rowh, US)) or 1
     hc = HC * (0.5 if t['n'] in PRIVATE else 1) * min(1.0, math.sqrt(HP / max(home['pop'], 1)))   # private schools' alumni scatter
     # nationally: half the core. In a big metro the campus community is a small part of the county: the core thins
     lw = [(1 - hc) * w / den + hc * wh / denh for w, wh in zip(row, rowh)]
-    ins = sum(w * c['pop'] for w, c in zip(lw, US) if c['st'] == t['st'])          # the share of its local base in its state
+    home_w = [1.0 if c['st'] == t['st'] else max(metro[j].get(t['st'], 0), metro[j].get(home['f'], 0)) for j, c in enumerate(US)]   # its state, and its big
+    ins = sum(w * c['pop'] * h for w, c, h in zip(lw, US, home_w))                 # cities' suburbs over the line: its home base
     if INSTATE and t['n'] not in ACAD and 0 < ins < INSTATE:                        # at least INSTATE: a school's local fans live
         k_in, k_out = INSTATE / ins, (1 - INSTATE) / (1 - ins)                      # mostly in its own state, even beside bigger
-        lw = [w * (k_in if c['st'] == t['st'] else k_out) for w, c in zip(lw, US)]   # cities across the line (Kentucky, Cincinnati)
+        lw = [w * (h * k_in + (1 - h) * k_out) for w, h in zip(lw, home_w)]          # cities across the line (Kentucky, Cincinnati)
     if os.environ.get('FM_SIG') and t['n'] in os.environ['FM_SIG'].split(','): print(t['n'], 'local base in state', round(ins, 2))
     loc_w.append(lw)
     den2 = sum(w * c['pop'] for w, c in zip(row2, US)); nat_w.append([w / den2 for w in row2])
