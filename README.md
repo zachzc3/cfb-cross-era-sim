@@ -81,6 +81,7 @@ python scripts/extract_smw.py smw smw/ocr smw_rows.json
 python scripts/extract_ratings.py smw/ratings ratings_rows.json   # Nielsen ratings, 2004-2007
 python scripts/build_tv.py . smw_rows.json --ratings ratings_rows.json
 python scripts/fix_dates.py cfbd_raw .   # only for files built before build_cfbd.py used Eastern time: moves late-night games back a day
+python scripts/fetch_reddit_comments.py reddit.key <post URL> reddit_raw   # optional, for checks: every comment on a Reddit post (official API; setup in the script)
 python scripts/build_gprob.py .                 # each game's pregame win chance from elo.json, for the upset lists
 python scripts/build_awards.py . awards.txt      # pdftotext of the NCAA's football awards book
 ```
