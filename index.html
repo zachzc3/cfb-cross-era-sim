@@ -497,7 +497,7 @@ const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="cwwrap"><div id="cwFig"><svg id="cwSvg" viewBox="0 0 800 800" role="img" aria-label="Every game between the conference groups, on a wheel"></svg><div class="tip" id="cwTip" hidden></div></div></div>
   <h3 class="sub" style="margin:12px 0 6px" id="cwBH"></h3><div class="cwbox" id="cwBox"></div>
   <p class="note" id="cwNote"></p>
-  <div class="two" style="margin-top:14px"><div><h3 class="sub">Most wins over expected</h3><div class="scroll"><table class="leg" id="cwTop"></table></div></div><div><h3 class="sub">Fewest wins over expected</h3><div class="scroll"><table class="leg" id="cwBot"></table></div></div></div></div>
+  <div class="two" style="margin-top:14px"><div><h3 class="sub">Most wins over expected</h3><div class="scroll"><table class="leg" id="cwTop"></table></div></div><div><h3 class="sub">Fewest wins over expected</h3><div class="scroll"><table class="leg" id="cwBot"></table></div></div></div><p class="note" id="cwTN"></p></div>
 <div class="card" style="margin-top:20px"><h2>Build a conference</h2>
   <p class="note" style="margin:0 0 8px">Pick any programs, or start from an idea below. A hypothetical conference keeps the same members every season and counts each one only in seasons it was in the top division. Its record against everyone else leaves out games between its own members, just like a real conference. Add up to 4; they show in the table and chart, marked ◆.</p>
   <div class="presets" id="cfIdeas" style="margin:0 0 10px"></div>
@@ -3842,41 +3842,52 @@ const cwSt=Object.assign({a:2022,b:2026,sel:null,m:'top',ph:'reg'},JSON.parse(lo
 let cwCJ=null,cwCur=null,cwEL=null;
 const cwSave=()=>localStorage.setItem('cfbcw',JSON.stringify({a:cwSt.a,b:cwSt.b,sel:cwSt.sel,m:cwSt.m,ph:cwSt.ph}));
 const cwGN=k=>(CWG.find(x=>x[0]===k)||[k,k])[1];
-function cwGroupMap(y,mode,NAME){
+/* each season's conferences (6+ members) with their average Elo against the season's average */
+function cwSeason(y){
   if(!cwEL){cwEL={};for(const r of D.rows)if(r.e!=null)(cwEL[r.y]??={})[r.id]=r.e}
   const EL=cwEL[y]||{},vals=Object.values(EL),avg=vals.length?vals.reduce((p,q)=>p+q,0)/vals.length:1500;
-  const cc=cwCJ[y]||{},m={},big=ids=>{if(ids.length<6)return false;let t=0,n=0;for(const id of ids)if(EL[id]!=null){t+=EL[id];n++}return n&&t/n>avg};
-  for(const [c,ids] of Object.entries(cc)){const L=cfLin(c);const k=mode==='all'||big(ids)?'c:'+L:'OTH';if(k!=='OTH')NAME[k]=c;for(const id of ids)m[id]=k}
-  const ind=Object.keys(EL).filter(id=>!m[id]&&id!=='87');
-  const ik=mode==='all'||big(ind)?'IND':'OTH';for(const id of ind)m[id]=ik;
-  if(EL['87']!=null&&!m['87'])m['87']='ND';
-  return m}
+  const dv=ids=>{let t=0,n=0;for(const id of ids)if(EL[id]!=null){t+=EL[id];n++}return n?t/n-avg:null};
+  const cc=cwCJ[y]||{},L=[],inC=new Set();
+  for(const [c,ids] of Object.entries(cc)){L.push({c,k:'c:'+cfLin(c),ids,d:ids.length>=6?dv(ids):null});for(const id of ids)inC.add(id)}
+  const ind=Object.keys(EL).filter(id=>!inC.has(id)&&id!=='87');L.push({c:'Independents',k:'IND',ids:ind,d:ind.length>=6?dv(ind):null});
+  return {L,nd:EL['87']!=null&&!inC.has('87')}}
+/* team -> group for every season of the span. "top" mode: a conference (or the independents, as one group) is a group
+   when it averaged above the season's average Elo over the span; it drops out of a season with under 6 members or more
+   than 25 Elo below average. Everyone else is one group. */
+function cwMaps(a,b,mode,NAME){
+  const SS={};for(let y=a;y<=b;y++)SS[y]=cwSeason(y);
+  const tot={};for(const y in SS)for(const c of SS[y].L)if(c.d!=null){const t=tot[c.k]??=[0,0];t[0]+=c.d;t[1]++}
+  const major=new Set(Object.keys(tot).filter(k=>tot[k][0]/tot[k][1]>0));
+  const GM={};
+  for(const y in SS){const m=GM[y]={};for(const c of SS[y].L){const k=mode==='all'||(major.has(c.k)&&c.d!=null&&c.d>-25)?c.k:'OTH';if(k!=='OTH'&&k!=='IND')NAME[k]=c.c;for(const id of c.ids)m[id]=k}if(SS[y].nd)m['87']='ND'}
+  return GM}
 const cwPh=g=>cwSt.ph==='all'||(cwSt.ph==='post'?!!g[7]:!g[7]);
 function cwData(a,b,mode){
-  const GM={},NAME={};for(let y=a;y<=b;y++)GM[y]=cwGroupMap(y,mode,NAME);
-  /* in "top" mode, a group with under 2% of the span's games (a conference that qualified only a season or two) joins everyone else */
-  if(mode!=='all'){const cnt={};let tot=0;for(const g of HI.games){const y=g[0];if(y<a||y>b||!cwPh(g)||g[4]==null)continue;const m=GM[y],ga=m[g[2]],gb=m[g[3]];if(!ga||!gb||ga===gb)continue;cnt[ga]=(cnt[ga]||0)+1;cnt[gb]=(cnt[gb]||0)+1;tot++}
+  const NAME={},GM=cwMaps(a,b,mode,NAME);
+  const each=f=>{for(const g of HI.games){const y=g[0];if(y<a||y>b||!cwPh(g)||g[4]==null||g[5]==null)continue;const m=GM[y],ga=m[g[2]],gb=m[g[3]];if(!ga||!gb||ga===gb)continue;f(g,ga,gb)}};
+  /* in "top" mode, a group with under 2% of the span's games (one that qualified only a season or two) joins everyone else */
+  if(mode!=='all'){const cnt={};let tot=0;each((g,ga,gb)=>{cnt[ga]=(cnt[ga]||0)+1;cnt[gb]=(cnt[gb]||0)+1;tot++});
     const small=new Set(Object.keys(cnt).filter(k=>k!=='OTH'&&k!=='ND'&&cnt[k]<Math.max(10,tot*.02)));
     if(small.size)for(const m of Object.values(GM))for(const id in m)if(small.has(m[id]))m[id]='OTH'}
-  const N={},games=[];
-  for(const g of HI.games){const y=g[0];if(y<a||y>b||!cwPh(g)||g[4]==null||g[5]==null)continue;const m=GM[y],ga=m[g[2]],gb=m[g[3]];if(!ga||!gb||ga===gb)continue;
-    const p=g.p!=null?g.p/100:null,hw=g[4]>g[5]?1:g[4]<g[5]?0:.5;
-    const ka=g[2]+'|'+ga,kb=g[3]+'|'+gb;
-    for(const [k,id,gr,w,e] of [[ka,g[2],ga,hw,p],[kb,g[3],gb,1-hw,p==null?null:1-p]]){const o=N[k]??={k,id,g:gr,w:0,l:0,t:0,n:0,x:0,xn:0,xw:0};o.n++;if(w===1)o.w++;else if(w===0)o.l++;else o.t++;if(e!=null){o.x+=e;o.xn++;o.xw+=w}}
-    games.push({y,a:ka,b:kb,wa:hw,p,po:!!g[7]})}
+  const N={},GS={},games=[],add=(o,w,e)=>{o.n++;if(w===1)o.w++;else if(w===0)o.l++;else o.t++;if(e!=null){o.x+=e;o.xn++;o.xw+=w}},blank=()=>({w:0,l:0,t:0,n:0,x:0,xn:0,xw:0});
+  each((g,ga,gb)=>{const y=g[0],p=g.p!=null?g.p/100:null,hw=g[4]>g[5]?1:g[4]<g[5]?0:.5;
+    for(const [id,gr,w,e] of [[g[2],ga,hw,p],[g[3],gb,1-hw,p==null?null:1-p]]){
+      const o=N[id]??={k:id,id,...blank(),by:{}};add(o,w,e);const c=o.by[gr]??=[0,0];c[0]++;c[1]=Math.max(c[1],y);
+      add(GS[gr]??=blank(),w,e)}
+    games.push({y,a:g[2],b:g[3],ga,gb,wa:hw,p,po:!!g[7]})});
+  /* each team sits in the group it played the most of these games for (the latest one on a tie) */
+  for(const o of Object.values(N))o.g=Object.entries(o.by).sort((p,q)=>q[1][0]-p[1][0]||q[1][1]-p[1][1])[0][0];
   /* group order: conferences by games against the others, then Notre Dame, the independents and everyone else */
-  const ks=[...new Set(Object.values(N).map(o=>o.g))],sc={};for(const o of Object.values(N)){const s=sc[o.g]??={w:0,n:0};s.w+=o.w+o.t/2;s.n+=o.n}
-  const rank=k=>k==='OTH'?3:k==='IND'?2:k==='ND'?1:0;
-  ks.sort((p,q)=>rank(p)-rank(q)||sc[q].n-sc[p].n);
+  const rank=k=>k==='OTH'?3:k==='IND'?2:k==='ND'?1:0,ks=Object.keys(GS).sort((p,q)=>rank(p)-rank(q)||GS[q].n-GS[p].n);
   CWG=ks.map(k=>[k,k==='OTH'?(a>=2014&&mode!=='all'?'Group of 6':'Everyone else'):k==='IND'?'Independents':k==='ND'?'Notre Dame':NAME[k]||k.slice(2)]);
-  return {N,games}}
+  return {N,GS,games}}
 function cwRender(){
   if(!HI||!D||!cwCJ||$('vConf').hidden)return;
   const mx=Math.max(...Object.keys(cwCJ).map(Number)),yrs=[];for(let y=1869;y<=mx;y++)yrs.push(y);
   let a=Math.max(1869,Math.min(mx,+cwSt.a)),b=Math.max(1869,Math.min(mx,+cwSt.b));if(a>b)[a,b]=[b,a];
   $('cwA').innerHTML=yrs.map(v=>`<option${v===a?' selected':''}>${v}</option>`).join('');$('cwB').innerHTML=yrs.map(v=>`<option${v===b?' selected':''}>${v}</option>`).join('');
-  const {N,games}=cwData(a,b,cwSt.m),lbl=a===b?String(a):`${a}–${b}`;
-  const G=CWG.filter(([k])=>Object.values(N).some(o=>o.g===k));
+  const {N,GS,games}=cwData(a,b,cwSt.m),lbl=a===b?String(a):`${a}–${b}`;
+  const G=CWG.filter(([k])=>Object.values(N).some(o=>o.g===k)||GS[k]);
   const nm=id=>(HI.teams[id]||[id])[0],col=id=>'#'+(((HI.teams[id]||[])[1])||'888').replace('#','');
   /* layout: sectors in order, sized by teams, two staggered rings */
   const C=400,R1=362,R2=330,gap=Math.min(.05,.6/Math.max(1,CWG.length)),nodes=[];
@@ -3886,6 +3897,7 @@ function cwRender(){
   per.forEach((L,gi)=>{const w=span*L.length/tot,a0=th;L.forEach((o,i)=>{const t=a0+w*(i+.5)/L.length,r=i%2?R2:R1;o.ang=t;o.px=C+r*Math.cos(t);o.py=C+r*Math.sin(t);o.r0=r;nodes.push(o)});sect.push({k:G[gi][0],n:G[gi][1],a0,a1:a0+w});th+=w+gap});
   const sel=cwSt.sel,selN=sel&&sel.t?N[sel.t]:null,selG=sel&&sel.g&&G.some(x=>x[0]===sel.g)?sel.g:null;
   const on=o=>selN?o.k===selN.k:selG?o.g===selG:false;
+  const side=g=>selN?(g.a===selN.id?'a':g.b===selN.id?'b':''):selG?(g.ga===selG?'a':g.gb===selG?'b':''):'';
   let h='';
   /* sector bands and dividers */
   for(const s of sect){const ri=R2-26,ro=R1+24;
@@ -3896,18 +3908,17 @@ function cwRender(){
   let hi='';
   for(const g of games){const A=N[g.a],B=N[g.b];if(!A||!B)continue;const mx2=(A.px+B.px)/2,my=(A.py+B.py)/2,cx=C+(mx2-C)*.25,cy=C+(my-C)*.25;
     const d=`M${A.px.toFixed(1)} ${A.py.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${B.px.toFixed(1)} ${B.py.toFixed(1)}`;
-    const ia=on(A),ib=on(B);
-    if(ia||ib){const w=ia?g.wa:1-g.wa;hi+=`<path d="${d}" fill="none" stroke="${w===1?'var(--bw3)':w===0?'var(--bw2)':'var(--bw8)'}" stroke-width="${selN?1.8:1.1}" opacity="${selN?.95:.7}"/>`}
+    const sd=side(g);
+    if(sd){const w=sd==='a'?g.wa:1-g.wa;hi+=`<path d="${d}" fill="none" stroke="${w===1?'var(--bw3)':w===0?'var(--bw2)':'var(--bw8)'}" stroke-width="${selN?1.8:1.1}" opacity="${selN?.95:.7}"/>`}
     else if(!big)h+=`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width=".5" opacity="${sel?.08:.2}"/>`}
   h+=hi;
   /* nodes */
-  const nb=new Set();if(selN)for(const g of games){if(g.a===selN.k)nb.add(g.b);else if(g.b===selN.k)nb.add(g.a)}
+  const nb=new Set();if(selN)for(const g of games){if(g.a===selN.id)nb.add(g.b);else if(g.b===selN.id)nb.add(g.a)}
   for(const o of nodes){const dim=sel&&!on(o)&&!nb.has(o.k);const s=on(o)?Math.max(s0*1.4,selN?28:s0):s0;
     h+=`<g class="nd" data-k="${esc(o.k)}" opacity="${dim?.3:1}"><circle cx="${o.px}" cy="${o.py}" r="${s/2+2}" fill="var(--card)" stroke="${on(o)?'var(--ink)':'var(--line)'}" stroke-width="${on(o)?2:1}"/>`+
       (BLOGO.has(String(o.id))&&s>=11?`<image href="logos/${esc(o.id)}.png" x="${o.px-s/2+1}" y="${o.py-s/2+1}" width="${s-2}" height="${s-2}"/>`:`<circle cx="${o.px}" cy="${o.py}" r="${Math.max(2,s/2-2)}" fill="${col(o.id)}"/>`)+'</g>'}
   /* center */
   const recT=o=>`${o.w}–${o.l}${o.t?'–'+o.t:''}`,woe=o=>o.xw-o.x,sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
-  const GS={};for(const o of Object.values(N)){const s=GS[o.g]??={w:0,l:0,t:0,n:0,x:0,xw:0,xn:0};for(const k of ['w','l','t','n','x','xw','xn'])s[k]+=o[k]}
   if(selN){h+=`<circle cx="${C}" cy="${C}" r="62" fill="var(--card)" stroke="var(--line)"/>`+(BLOGO.has(String(selN.id))?`<image href="logos/${esc(selN.id)}.png" x="${C-44}" y="${C-44}" width="88" height="88"/>`:`<circle cx="${C}" cy="${C}" r="40" fill="${col(selN.id)}"/>`)+
       `<rect x="${C-110}" y="${C+76}" width="220" height="56" rx="28" fill="var(--board)"/><text x="${C}" y="${C+100}" text-anchor="middle" fill="var(--bink)" style="font:700 20px 'Barlow Condensed'">${esc(recT(selN))} vs. others</text><text x="${C}" y="${C+120}" text-anchor="middle" fill="var(--bink)" style="font:600 13px system-ui" opacity=".85">${sg(woe(selN))} wins over expected</text>`}
   else if(selG){const s=GS[selG];h+=`<rect x="${C-120}" y="${C-44}" width="240" height="88" rx="44" fill="var(--board)"/><text x="${C}" y="${C-10}" text-anchor="middle" fill="var(--bink)" style="font:700 24px 'Barlow Condensed'">${esc(cwGN(selG))} ${esc(recT(s))}</text><text x="${C}" y="${C+18}" text-anchor="middle" fill="var(--bink)" style="font:600 14px system-ui" opacity=".85">${sg(s.xw-s.x)} wins over expected</text>`}
@@ -3924,13 +3935,15 @@ function cwRender(){
   /* boxes */
   $('cwBH').textContent=`Record vs. everyone else, ${lbl}`;
   $('cwBox').innerHTML=G.map(([k,n])=>{const s=GS[k],v=s.xw-s.x;return `<button data-g="${k}" aria-pressed="${selG===k}"><b>${esc(n)}</b><span class="r">${recT(s)}</span><small>${s.n?Math.round((s.w+s.t/2)/s.n*1000)/10:0}% wins</small><span class="x" style="color:${v>=0?'var(--bw3)':'var(--bw2)'}">${sg(v)}</span><small>wins over expected</small></button>`}).join('');
-  $('cwNote').textContent=`Expected wins add up each team’s Elo win chance going in (with home field), so an upset counts for a lot and a win the team was supposed to get barely counts. Each game counts for the groups the teams were in that season, and conferences are joined across their renames. ${cwSt.m==='all'?'Every conference is its own group, and so are the independents.':'A conference is its own group in a season when it had 6 or more top-division members and their average Elo was above that season’s average (so the 2022–23 Pac-12 counts, and the smaller Pac-12 after it doesn’t); the other independents are tested the same way as one group, and everyone else is lumped together, along with any group that played under 2% of the span’s games.'} Notre Dame, when independent, is always its own group. Games inside a group and games with lower-division teams are left out${cwSt.ph==='reg'?', and so are bowls and playoff games':cwSt.ph==='post'?'; postseason means bowls and playoff games (conference title games are inside a group anyway)':'; postseason means bowls and playoff games'}.${games.filter(g=>g.p==null).length?' '+games.filter(g=>g.p==null).length.toLocaleString('en-US')+' games without an Elo chance count in the record only.':''}${big?' With more than 3,000 games, only the picked team’s or group’s games are drawn.':''}`;
+  $('cwNote').textContent=`Expected wins add up each team’s Elo win chance going in (with home field), so an upset counts for a lot and a win the team was supposed to get barely counts. Each game counts for the groups the teams were in that season, and conferences are joined across their renames. Each team has one dot, in the group it played most of these games for. ${cwSt.m==='all'?'Every conference is its own group, and so are the independents.':'A conference is its own group when its members’ average Elo was above the national average over the span; it drops out of any season when it had under 6 top-division members or sat more than 25 Elo below average (so the 2022–23 Pac-12 counts, and the smaller Pac-12 after it doesn’t). The other independents are tested the same way as one group, and everyone else is lumped together, along with any group that played under 2% of the span’s games.'} Notre Dame, when independent, is always its own group. Games inside a group and games with lower-division teams are left out${cwSt.ph==='reg'?', and so are bowls and playoff games':cwSt.ph==='post'?'; postseason means bowls and playoff games (conference title games are inside a group anyway)':'; postseason means bowls and playoff games'}.${games.filter(g=>g.p==null).length?' '+games.filter(g=>g.p==null).length.toLocaleString('en-US')+' games without an Elo chance count in the record only.':''}${big?' With more than 3,000 games, only the picked team’s or group’s games are drawn.':''}`;
   /* teams */
-  const L=Object.values(N).filter(o=>o.xn>=Math.max(3,Math.round((b-a+1)*.8))).map(o=>({...o,v:woe(o)})).sort((p,q)=>q.v-p.v);
+  const XN=Object.values(N).map(o=>o.xn).sort((p,q)=>q-p),minN=Math.max(3,XN[Math.min(XN.length-1,49)]||3);
+  const L=Object.values(N).filter(o=>o.xn>=minN).map(o=>({...o,v:woe(o)})).sort((p,q)=>q.v-p.v);
   const row=(o,i)=>`<tr data-k="${esc(o.k)}" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${BLOGO.has(String(o.id))?`<img src="logos/${esc(o.id)}.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:''}${esc(nm(o.id))} <small style="opacity:.7">${esc(cwGN(o.g))}</small></td><td>${recT(o)}</td><td>${o.x.toFixed(1)}</td><td><b>${sg(o.v)}</b></td></tr>`;
   const hd='<thead><tr><th>#</th><th>Team</th><th>Record</th><th>Expected wins</th><th>Over expected</th></tr></thead>';
   $('cwTop').innerHTML=hd+'<tbody>'+L.slice(0,10).map(row).join('')+'</tbody>';
   $('cwBot').innerHTML=hd+'<tbody>'+L.slice(-10).reverse().map(row).join('')+'</tbody>';
+  $('cwTN').textContent=L.length?`Among the ${L.length} teams with at least ${minN} of these games that have Elo odds. Each team sits in the group it played most of them for; its record counts every game. Tap one to show it on the wheel.`:'';
 }
 function cwInit(){
   if(cwInit.done)return;cwInit.done=1;
