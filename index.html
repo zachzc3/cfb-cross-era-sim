@@ -279,6 +279,8 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pochamp{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:130px;flex:0 1 150px;gap:6px}.pochamp img{width:64px;height:64px;background:#fff;border-radius:50%;padding:7px}.pochamp b{font:700 22px/1.05 "Barlow Condensed"}
 .poreal{font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px;background:color-mix(in srgb,currentColor 10%,transparent);margin-left:4px;white-space:nowrap}
 #poTbl th button,#poPTbl th button,#poYTbl th button{all:unset;cursor:pointer}#poYTbl tbody tr{cursor:pointer}
+.cwwrap{max-width:760px;margin:8px auto 0}#cwFig{position:relative}#cwSvg{width:100%;height:auto;aspect-ratio:1;display:block;position:static}#cwSvg .nd{cursor:pointer}#cwSvg .sl{cursor:pointer;font:700 15px "Barlow Condensed";fill:var(--mute);letter-spacing:.04em}
+.cwbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.cwbox button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;background:var(--card)}.cwbox button[aria-pressed=true]{outline:2px solid var(--ink)}.cwbox b{display:block;font:700 17px "Barlow Condensed"}.cwbox .r{font-size:15px;font-weight:700}.cwbox .x{font-size:13px;font-weight:700}.cwbox small{display:block;font-size:11.5px;color:var(--mute)}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
 const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
@@ -489,6 +491,12 @@ const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:12px"><h2 id="cfH">Conference power</h2>
   <p class="note" style="margin:0 0 8px" id="cfAbout"></p>
   <div class="scroll" style="max-height:640px;overflow-y:auto"><table class="leg" id="cfTbl"></table></div></div>
+<div class="card" style="margin-top:20px" id="cwCard"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><div><h2 style="margin:0" id="cwH">Who beats expectations against everyone else</h2><p class="note" id="cwSub" style="margin:2px 0 0"></p></div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><label for="cwA" style="margin:0">Seasons</label><select id="cwA" style="width:auto" aria-label="First season for the wheel"></select><span>to</span><select id="cwB" style="width:auto" aria-label="Last season for the wheel"></select></div></div>
+  <div class="cwwrap"><div id="cwFig"><svg id="cwSvg" viewBox="0 0 800 800" role="img" aria-label="Every game between the conference groups, on a wheel"></svg><div class="tip" id="cwTip" hidden></div></div></div>
+  <h3 class="sub" style="margin:12px 0 6px" id="cwBH"></h3><div class="cwbox" id="cwBox"></div>
+  <p class="note" id="cwNote"></p>
+  <div class="two" style="margin-top:14px"><div><h3 class="sub">Most wins over expected</h3><div class="scroll"><table class="leg" id="cwTop"></table></div></div><div><h3 class="sub">Fewest wins over expected</h3><div class="scroll"><table class="leg" id="cwBot"></table></div></div></div></div>
 <div class="card" style="margin-top:20px"><h2>Build a conference</h2>
   <p class="note" style="margin:0 0 8px">Pick any programs, or start from an idea below. A hypothetical conference keeps the same members every season and counts each one only in seasons it was in the top division. Its record against everyone else leaves out games between its own members, just like a real conference. Add up to 4; they show in the table and chart, marked ◆.</p>
   <div class="presets" id="cfIdeas" style="margin:0 0 10px"></div>
@@ -3817,6 +3825,102 @@ function bwMStart(){const [a,b]=bwRange();if(bwMY==null||bwMY>=b)bwMY=a;$('bwMPl
   $('bwMPlay').addEventListener('click',()=>{if(!BW)return;if(bwMT)bwMStop();else bwMStart()});
   $('bwMC').addEventListener('change',()=>{bwSt.mc=$('bwMC').checked;bwSave();drawBowlMap(...bwRange())});
   $('bwMY').addEventListener('input',()=>{bwMStop();bwMY=+$('bwMY').value;drawBowlMap(...bwRange())})}
+/* ---------- Conference wheel: every regular-season game between the conference groups ---------- */
+/* Groups: SEC, Big Ten, Big 12, ACC, the Pac-12 (in seasons it had 10+ members), Notre Dame, and the Group of 6 (AAC, C-USA,
+   MAC, Mountain West, Sun Belt, the two- to eight-team Pac-12 from 2024, and the other top-division independents). Games
+   inside a group (so Group of 6 vs Group of 6) are left out, and so are games with lower-division teams. Expected wins add
+   up each team's Elo win chance going in (gprob.json, with home field), so an upset counts for a lot and an expected win
+   barely counts. Each game counts for the groups the teams were in that season. */
+const CWG=[['SEC','SEC'],['B1G','Big Ten'],['B12','Big 12'],['ACC','ACC'],['P12','Pac-12'],['ND','Notre Dame'],['G6','Group of 6']];
+const CWC={SEC:'SEC','Big Ten':'B1G','Big 12':'B12',ACC:'ACC'},CW6=new Set(['American Athletic','Conference USA','Mid-American','Mountain West','Sun Belt']);
+const cwSt=Object.assign({a:2022,b:2026,sel:null},JSON.parse(localStorage.getItem('cfbcw')||'{}'));
+let cwCJ=null,cwCur=null;
+const cwSave=()=>localStorage.setItem('cfbcw',JSON.stringify({a:cwSt.a,b:cwSt.b,sel:cwSt.sel}));
+function cwGroupMap(y){
+  const cc=cwCJ[y]||{},m={};
+  for(const [c,ids] of Object.entries(cc)){const k=CWC[c]||(c==='Pac-12'?(ids.length>=10?'P12':'G6'):CW6.has(c)?'G6':null);if(k)for(const id of ids)m[id]=k}
+  for(const r of D.rows)if(r.y===y&&!m[r.id])m[r.id]=r.id==='87'?'ND':'G6';
+  return m}
+function cwData(a,b){
+  const GM={};for(let y=a;y<=b;y++)GM[y]=cwGroupMap(y);
+  const N={},games=[];
+  for(const g of HI.games){const y=g[0];if(y<a||y>b||g[7]||g[4]==null||g[5]==null)continue;const m=GM[y],ga=m[g[2]],gb=m[g[3]];if(!ga||!gb||ga===gb)continue;
+    const p=g.p!=null?g.p/100:null,hw=g[4]>g[5]?1:g[4]<g[5]?0:.5;
+    const ka=g[2]+'|'+ga,kb=g[3]+'|'+gb;
+    for(const [k,id,gr,w,e] of [[ka,g[2],ga,hw,p],[kb,g[3],gb,1-hw,p==null?null:1-p]]){const o=N[k]??={k,id,g:gr,w:0,l:0,t:0,n:0,x:0,xn:0,xw:0};o.n++;if(w===1)o.w++;else if(w===0)o.l++;else o.t++;if(e!=null){o.x+=e;o.xn++;o.xw+=w}}
+    games.push({y,a:ka,b:kb,wa:hw,p,s:[g[4],g[5]],d:g[1]})}
+  return {N,games}}
+function cwRender(){
+  if(!HI||!D||!cwCJ||$('vConf').hidden)return;
+  const yrs=Object.keys(cwCJ).map(Number).filter(y=>y>=2014),mx=Math.max(...yrs);
+  let a=Math.max(2014,Math.min(mx,+cwSt.a)),b=Math.max(2014,Math.min(mx,+cwSt.b));if(a>b)[a,b]=[b,a];
+  $('cwA').innerHTML=yrs.map(v=>`<option${v===a?' selected':''}>${v}</option>`).join('');$('cwB').innerHTML=yrs.map(v=>`<option${v===b?' selected':''}>${v}</option>`).join('');
+  const {N,games}=cwData(a,b),lbl=a===b?String(a):`${a}–${b}`;
+  const G=CWG.filter(([k])=>Object.values(N).some(o=>o.g===k));
+  const nm=id=>(HI.teams[id]||[id])[0],col=id=>'#'+(((HI.teams[id]||[])[1])||'888').replace('#','');
+  /* layout: sectors in order, sized by teams, two staggered rings */
+  const C=400,R1=362,R2=330,gap=.05,nodes=[];
+  const per=G.map(([k])=>Object.values(N).filter(o=>o.g===k).sort((p,q)=>nm(p.id).localeCompare(nm(q.id))));
+  const tot=per.reduce((s,l)=>s+l.length,0),span=2*Math.PI-gap*G.length;let th=-Math.PI/2+gap/2;
+  const sect=[];
+  per.forEach((L,gi)=>{const w=span*L.length/tot,a0=th;L.forEach((o,i)=>{const t=a0+w*(i+.5)/L.length,r=i%2?R2:R1;o.ang=t;o.px=C+r*Math.cos(t);o.py=C+r*Math.sin(t);o.r0=r;nodes.push(o)});sect.push({k:G[gi][0],n:G[gi][1],a0,a1:a0+w});th+=w+gap});
+  const sel=cwSt.sel,selN=sel&&sel.t?N[sel.t]:null,selG=sel&&sel.g&&G.some(x=>x[0]===sel.g)?sel.g:null;
+  const on=o=>selN?o.k===selN.k:selG?o.g===selG:false;
+  let h='';
+  /* sector bands and dividers */
+  for(const s of sect){const ri=R2-26,ro=R1+24;
+    const p=`M${C+ro*Math.cos(s.a0)} ${C+ro*Math.sin(s.a0)}A${ro} ${ro} 0 ${s.a1-s.a0>Math.PI?1:0} 1 ${C+ro*Math.cos(s.a1)} ${C+ro*Math.sin(s.a1)}L${C+ri*Math.cos(s.a1)} ${C+ri*Math.sin(s.a1)}A${ri} ${ri} 0 ${s.a1-s.a0>Math.PI?1:0} 0 ${C+ri*Math.cos(s.a0)} ${C+ri*Math.sin(s.a0)}Z`;
+    h+=`<path d="${p}" fill="currentColor" opacity="${selG===s.k?.1:.04}"/>`;
+    const tm=(s.a0+s.a1)/2,lr=R2-58;h+=`<text class="sl" data-g="${s.k}" x="${C+lr*Math.cos(tm)}" y="${C+lr*Math.sin(tm)}" text-anchor="middle" dominant-baseline="middle"${selG===s.k?' style="fill:var(--ink)"':''}>${esc(s.n.toUpperCase())}</text>`}
+  /* chords */
+  let hi='';
+  for(const g of games){const A=N[g.a],B=N[g.b];if(!A||!B)continue;const mx2=(A.px+B.px)/2,my=(A.py+B.py)/2,cx=C+(mx2-C)*.25,cy=C+(my-C)*.25;
+    const d=`M${A.px.toFixed(1)} ${A.py.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${B.px.toFixed(1)} ${B.py.toFixed(1)}`;
+    const ia=on(A),ib=on(B);
+    if(ia||ib){const w=ia?g.wa:1-g.wa;hi+=`<path d="${d}" fill="none" stroke="${w===1?'var(--bw3)':w===0?'var(--bw2)':'var(--bw8)'}" stroke-width="${selN?1.8:1.1}" opacity="${selN?.95:.7}"/>`}
+    else h+=`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width=".5" opacity="${sel?.08:.2}"/>`}
+  h+=hi;
+  /* nodes */
+  for(const o of nodes){const dim=sel&&!on(o)&&!(selN&&games.some(g=>(g.a===selN.k&&g.b===o.k)||(g.b===selN.k&&g.a===o.k)));const s=on(o)?28:20;
+    h+=`<g class="nd" data-k="${esc(o.k)}" opacity="${dim?.3:1}"><circle cx="${o.px}" cy="${o.py}" r="${s/2+2}" fill="var(--card)" stroke="${on(o)?'var(--ink)':'var(--line)'}" stroke-width="${on(o)?2:1}"/>`+
+      (BLOGO.has(String(o.id))?`<image href="logos/${esc(o.id)}.png" x="${o.px-s/2+1}" y="${o.py-s/2+1}" width="${s-2}" height="${s-2}"/>`:`<circle cx="${o.px}" cy="${o.py}" r="${s/2-3}" fill="${col(o.id)}"/>`)+'</g>'}
+  /* center */
+  const recT=o=>`${o.w}–${o.l}${o.t?'–'+o.t:''}`,woe=o=>o.xw-o.x,sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+  const GS={};for(const o of Object.values(N)){const s=GS[o.g]??={w:0,l:0,t:0,n:0,x:0,xw:0,xn:0};for(const k of ['w','l','t','n','x','xw','xn'])s[k]+=o[k]}
+  if(selN){h+=`<circle cx="${C}" cy="${C}" r="62" fill="var(--card)" stroke="var(--line)"/>`+(BLOGO.has(String(selN.id))?`<image href="logos/${esc(selN.id)}.png" x="${C-44}" y="${C-44}" width="88" height="88"/>`:`<circle cx="${C}" cy="${C}" r="40" fill="${col(selN.id)}"/>`)+
+      `<rect x="${C-110}" y="${C+76}" width="220" height="56" rx="28" fill="var(--board)"/><text x="${C}" y="${C+100}" text-anchor="middle" fill="var(--bink)" style="font:700 20px 'Barlow Condensed'">${esc(recT(selN))} vs. others</text><text x="${C}" y="${C+120}" text-anchor="middle" fill="var(--bink)" style="font:600 13px system-ui" opacity=".85">${sg(woe(selN))} wins over expected</text>`}
+  else if(selG){const s=GS[selG];h+=`<rect x="${C-120}" y="${C-44}" width="240" height="88" rx="44" fill="var(--board)"/><text x="${C}" y="${C-10}" text-anchor="middle" fill="var(--bink)" style="font:700 24px 'Barlow Condensed'">${esc(CWG.find(x=>x[0]===selG)[1])} ${esc(recT(s))}</text><text x="${C}" y="${C+18}" text-anchor="middle" fill="var(--bink)" style="font:600 14px system-ui" opacity=".85">${sg(s.xw-s.x)} wins over expected</text>`}
+  else h+=`<text x="${C}" y="${C-6}" text-anchor="middle" style="font:700 22px 'Barlow Condensed';fill:var(--ink)">${games.length} games</text><text x="${C}" y="${C+16}" text-anchor="middle" style="font:13px system-ui;fill:var(--mute)">Tap a team or a group</text>`;
+  $('cwSvg').innerHTML=h;
+  cwCur={N,games,nodes};
+  $('cwH').textContent=`Who beats expectations against everyone else, ${lbl}`;
+  $('cwSub').textContent=`All ${games.length} regular-season games between the groups. Green: a win for the team or group picked; orange: a loss.`;
+  /* boxes */
+  $('cwBH').textContent=`Record vs. everyone else, ${lbl}`;
+  $('cwBox').innerHTML=G.map(([k,n])=>{const s=GS[k],v=s.xw-s.x;return `<button data-g="${k}" aria-pressed="${selG===k}"><b>${esc(n)}</b><span class="r">${recT(s)}</span><small>${s.n?Math.round((s.w+s.t/2)/s.n*1000)/10:0}% wins</small><span class="x" style="color:${v>=0?'var(--bw3)':'var(--bw2)'}">${sg(v)}</span><small>wins over expected</small></button>`}).join('');
+  $('cwNote').textContent=`Expected wins add up each team’s Elo win chance going in (with home field), so an upset counts for a lot and a win the team was supposed to get barely counts. Each game counts for the groups the teams were in that season (USC and UCLA count for the Pac-12 through 2023 and the Big Ten after). The Pac-12 is its own group only in seasons it had 10 or more members; the smaller Pac-12 from 2024 goes with the Group of 6, as do the other top-division independents. Games inside a group, games between two Group of 6 teams and games with lower-division teams are left out, and so are bowls and playoff games. ${games.filter(g=>g.p==null).length?games.filter(g=>g.p==null).length+' games without an Elo chance count in the record only.':''}`;
+  /* teams */
+  const L=Object.values(N).filter(o=>o.xn>=3).map(o=>({...o,v:woe(o)})).sort((p,q)=>q.v-p.v);
+  const row=(o,i)=>`<tr data-k="${esc(o.k)}" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${BLOGO.has(String(o.id))?`<img src="logos/${esc(o.id)}.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:''}${esc(nm(o.id))} <small style="opacity:.7">${esc(CWG.find(x=>x[0]===o.g)[1])}</small></td><td>${recT(o)}</td><td>${o.x.toFixed(1)}</td><td><b>${sg(o.v)}</b></td></tr>`;
+  const hd='<thead><tr><th>#</th><th>Team</th><th>Record</th><th>Expected wins</th><th>Over expected</th></tr></thead>';
+  $('cwTop').innerHTML=hd+'<tbody>'+L.slice(0,10).map(row).join('')+'</tbody>';
+  $('cwBot').innerHTML=hd+'<tbody>'+L.slice(-10).reverse().map(row).join('')+'</tbody>';
+}
+function cwInit(){
+  if(cwInit.done)return;cwInit.done=1;
+  const go=()=>{cwSave();cwRender()};
+  $('cwA').onchange=e=>{cwSt.a=+e.target.value;go()};$('cwB').onchange=e=>{cwSt.b=+e.target.value;go()};
+  $('cwSvg').addEventListener('click',e=>{const n=e.target.closest('.nd'),s=e.target.closest('.sl');
+    if(n){const k=n.dataset.k;cwSt.sel=cwSt.sel&&cwSt.sel.t===k?null:{t:k}}else if(s){const g=s.dataset.g;cwSt.sel=cwSt.sel&&cwSt.sel.g===g?null:{g}}else cwSt.sel=null;go()});
+  $('cwBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;cwSt.sel=cwSt.sel&&cwSt.sel.g===g?null:{g};go()});
+  for(const id of ['cwTop','cwBot'])$(id).addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;cwSt.sel={t:tr.dataset.k};go();$('cwFig').scrollIntoView({behavior:'smooth',block:'center'})});
+  const tip=$('cwTip');
+  $('cwSvg').addEventListener('pointermove',e=>{const n=e.target.closest('.nd');if(!n||!cwCur){tip.hidden=true;return}const o=cwCur.N[n.dataset.k];if(!o){tip.hidden=true;return}
+    const v=o.xw-o.x;tip.innerHTML=`<b>${esc((HI.teams[o.id]||[o.id])[0])}</b> · ${esc(CWG.find(x=>x[0]===o.g)[1])}<br>${o.w}–${o.l}${o.t?'–'+o.t:''} vs. other groups<br>${o.x.toFixed(1)} wins expected, ${(v>=0?'+':'−')+Math.abs(v).toFixed(1)} over`;
+    const r=$('cwFig').getBoundingClientRect();tip.hidden=false;tip.style.left=Math.min(r.width-200,e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+12)+'px'});
+  $('cwSvg').addEventListener('pointerleave',()=>tip.hidden=true);
+}
+function loadCW(cj){cwCJ=cj;cwInit();loadAwd().then(()=>{if(!$('vConf').hidden)cwRender()})}
 /* ---------- Retro playoff view ---------- */
 /* playoff.json (scripts/build_playoff.py): seasons {year: {cut, src, prov, t: [[id, Elo going into the bowls, w, l, t,
    AP rank before the bowls, selection rank], ...], ap, n, g}}. Odds are exact: each round's chances are worked out
@@ -4502,7 +4606,7 @@ function loadConf(){
       const G={},NM={};for(const [y,cc] of Object.entries(cj))for(const [c,ids] of Object.entries(cc)){const L=cfLin(c);(G[L]??={})[y]=new Set(ids);((NM[L]??={})[c]??=[]).push(+y)}
       /* every team's games by season */
       const TS={};for(const g of HI.games){if(g[4]==null||g[5]==null)continue;for(const t of [g[2],g[3]])((TS[t]??={})[g[0]]??=[]).push(g)}
-      CFD={G,NM,TS};$('cfStatus').textContent='';
+      CFD={G,NM,TS};$('cfStatus').textContent='';loadCW(cj);
       $('cfTeams').innerHTML=[...new Set(Object.values(byTeam).map(t=>t.n))].sort().map(n=>`<option value="${esc(n)}">`).join('')})
     .catch(()=>{cfLoad=null;$('cfStatus').textContent='The game data could not load. Reload the page to try again.'})}
   return cfLoad.then(()=>{if(CFD)renderConf()})}
@@ -4534,7 +4638,7 @@ function cfAgg(a,b){const key=a+'-'+b+JSON.stringify(cfSt.hyp)+cfTag();if(cfAC[k
     o.idx=100*(ap?.5*e+.2*tt+.15*t10+.15*nc:.6*e+.2*tt+.2*nc)}
   rows.sort((x,y)=>y.idx-x.idx);rows.forEach((o,i)=>o.rk=i+1);
   return cfAC[key]=rows}
-function renderConf(skipRL){
+function renderConf(skipRL){if(cwCJ&&!skipRL)cwRender();
   if(!CFD||$('vConf').hidden)return;cfRLS=null;const [a,b]=cfRange(),lbl=a===b?String(a):a+'–'+b;
   {const mv=rlMoves(),on=cfUseRL(),nt=new Set(mv.map(m=>m.id)).size,nl=rlLab().length;$('cfRLw').style.display=mv.length?'flex':'none';
     for(const x of $('cfRL').children)x.setAttribute('aria-pressed',(x.dataset.v==='1')===(cfSt.rl!==false));
