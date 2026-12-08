@@ -2,8 +2,8 @@
 Usage: python build_sos.py <elo.json> <ratings.json> <out sos.json>
 
 For every game a top-division program played, take the opponent's Elo going into the game and ask how often an
-average top-division team of that season would have won it, at the same site (home teams get the site's Elo
-home-field edge). Wins above average is the program's actual wins (ties count half) minus that expected total:
+average top-division team of that season would have won it, at the same site, with the site's fitted Elo odds
+(1/(1+10^(-gap/S)), S by decade and 50 Elo of home field: the same table as build_gprob.py and index.html). Wins above average is the program's actual wins (ties count half) minus that expected total:
 how many more games it won than an average team would have against the same schedule.
 
 Lower-division opponents have no Elo history of their own; scripts/ratings.py rates them as one pool at 1250, and so
@@ -18,7 +18,11 @@ from collections import defaultdict
 elop, ratp, outp = sys.argv[1:4]
 E = json.load(open(elop, encoding='utf8'))
 R = json.load(open(ratp, encoding='utf8'))
-HFA = R['meta'].get('hfaElo', 55)
+# the site's fitted Elo odds: keep in step with ELO_S in build_gprob.py and index.html
+ELO_S = {1890: 200, 1900: 210, 1910: 230, 1920: 250, 1930: 260, 1940: 270, 1950: 310, 1960: 310, 1970: 300, 1980: 300,
+         1990: 280, 2000: 290, 2010: 290, 2020: 330}
+HFA = 50
+def scale(y): return ELO_S[max(1890, min(2020, y // 10 * 10))]
 FCS_ELO = 1250                                          # scripts/ratings.py rates every lower-division team as one pool at 1250
 top = defaultdict(set)                                  # season -> top-division programs
 for r in R['rows']: top[r['y']].add(r['id'])
@@ -57,7 +61,7 @@ avg = {y: sum(v) / len(v) for y, v in avg.items()}
 out = defaultdict(lambda: defaultdict(lambda: [0, 0.0, 0.0, 0.0]))
 for t, y, me, op, site, res in games:
     adv = HFA if site == 'h' else -HFA if site == 'a' else 0
-    p = 1 / (1 + 10 ** (-(avg[y] + adv - op) / 400))
+    p = 1 / (1 + 10 ** (-(avg[y] + adv - op) / scale(y)))
     a = out[t][str(y)]
     a[0] += 1; a[1] += op; a[2] += p; a[3] += res
 res = {t: {y: [a[0], round(a[1] / a[0]), round(a[2], 2), a[3]] for y, a in sorted(s.items())} for t, s in out.items()}

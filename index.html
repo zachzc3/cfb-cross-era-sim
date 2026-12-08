@@ -283,7 +283,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cwbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.cwbox button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;background:var(--card)}.cwbox button[aria-pressed=true]{outline:2px solid var(--ink)}.cwbox b{display:block;font:700 17px "Barlow Condensed"}.cwbox .r{font-size:15px;font-weight:700}.cwbox .x{font-size:13px;font-weight:700}.cwbox small{display:block;font-size:11.5px;color:var(--mute)}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261208b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -886,6 +886,11 @@ const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 const $=id=>document.getElementById(id);
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&/logos\//.test(t.getAttribute('src')||''))t.style.visibility='hidden';else if(t.tagName==='image')t.remove()},true);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Elo win chance, fitted to every game between two top-division teams (scripts/build_gprob.py --fit): 1/(1+10^(−gap/S)),
+   with S by decade (Elo called games more surely in the early years) and 50 Elo of home field. Keep in step with ELO_S in
+   build_gprob.py. */
+const ELO_S={1890:200,1900:210,1910:230,1920:250,1930:260,1940:270,1950:310,1960:310,1970:300,1980:300,1990:280,2000:290,2010:290,2020:330},ELO_HFA=50;
+const eloS=y=>ELO_S[Math.max(1890,Math.min(2020,Math.floor(y/10)*10))],eloWp=(d,y)=>1/(1+Math.pow(10,-d/eloS(y)));
 let D,M,byTeam={},state={site:'n',model:'blend'},last=null,sel=null;
 let HC={};
 let TT={},AP={};
@@ -1410,7 +1415,7 @@ function teamSpan(id){const G=HI.byTeam[id],ys=Object.keys(BX[id]||{}).filter(y=
 function hXSum(id,a,b,low=false){let w=0,l=0,t=0,n=0;for(let y=a;y<=b;y++){if(lowDiv(id,y)!==low)continue;const x=hX(id,y);if(x){w+=x[0];l+=x[1];t+=x[2];n++}}return {w,l,t,g:w+l+t,n}}
 function teamGames(id){
   return HI.byTeam[id].filter(g=>g[0]>=hRange[0]&&g[0]<=hRange[1]).map(g=>{const home=g[2]===id;
-    return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0,wk:g[16]>=1,ws:g[16]===2,tv:tvOf(g),rat:tvRatOf(g),p:g.p==null?null:home?g.p:100-g.p}});
+    return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:g[7]===1,v:g[8]>=0?g[8]:null,est:g[9],att:g[10],note:g[11],rk:(home?g[14]:g[15])||0,ork:(home?g[15]:g[14])||0,wk:g[16]>=1,ws:g[16]===2,tv:tvOf(g),rat:tvRatOf(g),p:g.p==null?null:home?g.p:Math.round((100-g.p)*10)/10}});
 }
 function hNC(id){return (HI.nc&&HI.nc[id]||[]).filter(g=>g[0]>=hRange[0]&&g[0]<=hRange[1]).map(g=>{const home=g[2]===id;
   return {s:g[0],d:g[1],opp:home?g[3]:g[2],us:home?g[4]:g[5],them:home?g[5]:g[4],loc:g[6]?'n':home?'h':'a',post:false,v:null,est:0,att:0,note:g[11],rk:0,ork:0,wk:true,nc:true,guess:g[13]===3}})}
@@ -3980,7 +3985,7 @@ function cwInit(){
 }
 function loadCW(cj){cwCJ=cj;cwInit();loadAwd().then(()=>{if(!$('vConf').hidden)cwRender()})}
 /* ---------- Upsets view ---------- */
-/* Every game's chance comes from gprob.json: the home team's Elo win chance going in (the entry before the game, 55 Elo of
+/* Every game's chance comes from gprob.json: the home team's Elo win chance going in (the entry before the game, the site's fitted odds and 50 Elo of
    home field unless neutral, lower-division teams at 1250). An upset is a win by the team with under a 50% chance;
    ties are left out of the upset lists and count half in records. */
 let upLoad=null,upTop=null;
@@ -3988,7 +3993,7 @@ const upSt=Object.assign({a:1869,b:2026,ph:'all',t:'',low:0,one:0,gk:'dx',gd:-1}
 const upSave=()=>localStorage.setItem('cfbup',JSON.stringify(upSt));
 const upNm=id=>(HI.teams[id]||[id])[0];
 const upLogo=(id,sz=18)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:'';
-const upOdds=p=>p>=.5?Math.round(p*100)+'%':(p*100<1?(p*100).toFixed(1):Math.round(p*100))+'% · 1 in '+(1/p>=10?Math.round(1/p):(1/p).toFixed(1));
+const upOdds=p=>p>=.5?Math.round(p*100)+'%':(p*100<10?(p*100).toFixed(1):Math.round(p*100))+'% · 1 in '+(1/p>=10?Math.round(1/p):(1/p).toFixed(1));
 function loadUP(){
   if(!upLoad){$('upStatus').textContent='Loading every game since 1869…';
     upLoad=Promise.all([getHist('upStatus'),ratingsP]).then(()=>loadAwd()).then(()=>{
@@ -4090,15 +4095,15 @@ function drawUpChart(){
 /* ---------- Retro playoff view ---------- */
 /* playoff.json (scripts/build_playoff.py): seasons {year: {cut, src, prov, t: [[id, Elo going into the bowls, w, l, t,
    AP rank before the bowls, selection rank], ...], ap, n, g}}. Odds are exact: each round's chances are worked out
-   from every possible earlier result, with the Elo win chance 1/(1+10^(−gap/400)); campus first-round games (12 and
-   16 teams) give the higher seed the site's 55 Elo of home field. */
+   from every possible earlier result, with the site's fitted Elo win chance (eloWp); campus first-round games (12 and
+   16 teams) give the higher seed 50 Elo of home field. */
 let PO=null,poLoad=null,poSim=null;
 const poSt=Object.assign({y:1997,n:12,s:'sel',a:1936,b:2025,pk:'d',pd:-1,yk:'y',yd:-1},JSON.parse(localStorage.getItem('cfbpo')||'{}'));
 const poSave=()=>localStorage.setItem('cfbpo',JSON.stringify(poSt));
 const poNm=id=>(PO.teams[id]||['?'])[0];
 const poLogo=(id,sz=18)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px" loading="lazy">`:`<span style="display:inline-block;width:${sz-6}px;height:${sz-6}px;border-radius:50%;background:#${(PO.teams[id]||[])[1]||'888'};vertical-align:-2px;margin:0 3px"></span>`;
 const poSrcName={ap:'the AP poll before the bowls',bcs:'the final BCS standings',cfp:'the playoff committee’s final ranking',elo:'Elo (no poll before 1936)'};
-const poWp=(a,b,h)=>1/(1+Math.pow(10,-(a-b+h)/400));
+const poWp=(a,b,h,y)=>eloWp(a-b+h,y);
 /* bracket trees: a leaf is a seed number, a game is {a,b,c} (c: campus game at the better seed's home) */
 function poTree(n){
   const G=(a,b,c=0)=>({a,b,c});
@@ -4116,11 +4121,11 @@ function poField(S,n,by){
   return {F,filled};
 }
 /* exact odds: returns win distribution {seed: p} for a node, and stores it on the node */
-function poDist(node,F){
+function poDist(node,F,y){
   if(typeof node==='number')return {[node]:1};
-  const A=poDist(node.a,F),B=poDist(node.b,F),D={};
+  const A=poDist(node.a,F,y),B=poDist(node.b,F,y),D={};
   for(const i in A)for(const j in B){
-    const h=node.c?(+i<+j?55:-55):0,p=poWp(F[i-1][1],F[j-1][1],h),pp=A[i]*B[j];
+    const h=node.c?(+i<+j?ELO_HFA:-ELO_HFA):0,p=poWp(F[i-1][1],F[j-1][1],h,y),pp=A[i]*B[j];
     D[i]=(D[i]||0)+pp*p;D[j]=(D[j]||0)+pp*(1-p)}
   node.d=D;node.da=A;node.db=B;return D;
 }
@@ -4130,7 +4135,7 @@ const poRName=(k,H,n)=>{const f=H-k;return f===1?'Title game':f===2?'Semifinals'
 /* reach: chance each seed plays in a node = its chance to win the child it comes from */
 function poSeason(y,n,by){
   const S=PO.seasons[y];if(!S)return null;const {F,filled}=poField(S,n,by);if(F.length<n)return null;
-  const T=poTree(n),W=poDist(T,F),cols=poRounds(T),H=cols.length;
+  const T=poTree(n),W=poDist(T,F,y),cols=poRounds(T),H=cols.length;
   const reach=F.map(()=>Array(H+1).fill(0));
   cols.forEach((col,k)=>{for(const g of col){for(const [s,p] of Object.entries(g.da))reach[s-1][k]+=p;for(const [s,p] of Object.entries(g.db))reach[s-1][k]+=p}});
   for(const [s,p] of Object.entries(W))reach[s-1][H]=p;
@@ -4173,14 +4178,14 @@ function renderPO(){
   else{
   const {F,filled,cols,H,reach,W}=R;
   /* play it out: draw every game once */
-  let win=null;if(poSim){win=new Map();(function play(nd){if(typeof nd==='number')return nd;const a=play(nd.a),b=play(nd.b),h=nd.c?(a<b?55:-55):0,p=poWp(F[a-1][1],F[b-1][1],h),w=Math.random()<p?a:b;win.set(nd,{a,b,w,p});return w})(R.T)}
+  let win=null;if(poSim){win=new Map();(function play(nd){if(typeof nd==='number')return nd;const a=play(nd.a),b=play(nd.b),h=nd.c?(a<b?ELO_HFA:-ELO_HFA):0,p=poWp(F[a-1][1],F[b-1][1],h,y),w=Math.random()<p?a:b;win.set(nd,{a,b,w,p});return w})(R.T)}
   /* who sits in each slot: the played-out team, or the most likely one */
   const occ=(child)=>{if(typeof child==='number')return child;if(win)return win.get(child).w;let b=null,bp=-1;for(const [s,p] of Object.entries(child.d))if(p>bp){bp=p;b=+s}return b};
   const realC=poReal(S),realSet=new Set([...S.n,S.ap,S.g].filter(Boolean));
   const tag=id=>{const t=[];if(S.g===id)t.push(S.src==='cfp'?'Won the real playoff':'Won the BCS title game');if(S.ap===id)t.push('AP champion');if(S.n.includes(id)&&!t.length)t.push('NCAA-recognized champion');return t.length?`<span class="poreal" title="${esc(t.join('; '))}">★ ${S.prov?'':'real champ'}</span>`:''};
   const rec=r=>`${r[2]}–${r[3]}${r[4]?'–'+r[4]:''}`;
   const slot=(s,g,side,other)=>{const r=F[s-1],w=win&&win.get(g);const isW=w?w.w===s:null;
-    const pr=w?(side==='a'?w.p:1-w.p):(()=>{const o=occ(other),h=g.c?(s<o?55:-55):0;return poWp(r[1],F[o-1][1],h)})();
+    const pr=w?(side==='a'?w.p:1-w.p):(()=>{const o=occ(other),h=g.c?(s<o?ELO_HFA:-ELO_HFA):0;return poWp(r[1],F[o-1][1],h,y)})();
     const rc=s-1,k=cols.findIndex(c=>c.includes(g)),rp=reach[rc][k];
     const up=w&&isW&&s>(side==='a'?w.b:w.a)?'<span class="up">UPSET</span>':'';
     return `<div class="pos${isW===true?' w':isW===false?' l':''}"><span class="sd">${s}</span>${poLogo(r[0],20)}<span class="nmx" title="${esc(poNm(r[0]))}, ${rec(r)}, Elo ${r[1]}">${esc(poNm(r[0]))}${up}${tag(r[0])}<small>${rec(r)} · Elo ${r[1]}${!win&&rp<.999?` · ${poPct(rp)} to get here`:''}</small></span><span class="pc" title="Chance to win this game">${poPct(pr)}</span></div>`};
@@ -4192,7 +4197,7 @@ function renderPO(){
   $('poBr').innerHTML=html;
   $('poBH').textContent=`${y}: the ${n}-team playoff that ${S.prov?'could be':y>=2024&&n===12?'was (sort of)':y>=2014&&n===4?'was (sort of)':'never was'}`;
   $('poBSub').textContent=`Seeded by ${byElo?'Elo going into the bowls':poSrcName[S.src]}${filled?`, which ranked too few teams: the last ${filled} spot${filled>1?'s go':' goes'} to the best unranked teams by Elo`:''}. Frozen ${new Date(S.cut+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}, before the first bowl.`;
-  $('poBNote').textContent=(win?'One random run of the bracket: every game drawn from its Elo odds. Play it again for another; the odds below don’t change. ':'Each slot shows the team most likely to get there. The percent beside a team is its chance to win that game; “to get here” is its chance to reach that round. ')+`The higher seed hosts campus games${n>=12?' (55 Elo of home field)':''}; the rest are neutral. ★ marks the real champion. Straight seeding, no automatic bids for conference champions.`;
+  $('poBNote').textContent=(win?'One random run of the bracket: every game drawn from its Elo odds. Play it again for another; the odds below don’t change. ':'Each slot shows the team most likely to get there. The percent beside a team is its chance to win that game; “to get here” is its chance to reach that round. ')+`The higher seed hosts campus games${n>=12?' (50 Elo of home field)':''}; the rest are neutral. ★ marks the real champion. Straight seeding, no automatic bids for conference champions.`;
   /* odds table */
   const H2=cols.map((c,k)=>poRName(k,H,n).replace(' (campus)',''));
   const order=F.map((r,i)=>i).sort((p,q)=>reach[q][H]-reach[p][H]||p-q);
@@ -4920,7 +4925,7 @@ function rlSched(T,y){const R=rlRun(),ck=T+'|'+y;if(R.sc[ck])return R.sc[ck];con
   const real={w:0,l:0,t:0,cw:0,cl:0,ct:0};
   const row=g=>{const home=g[2]===T,opp=home?g[3]:g[2],us=home?g[4]:g[5],them=home?g[5]:g[4];return {opp,site:g[6]?'n':home?'h':'a',us,them,day:g[1]}};
   for(const g of G){const r=row(g),k=r.us>r.them?'w':r.us<r.them?'l':'t';real[k]++;if(actSet&&actSet.has(r.opp))real['c'+k]++}
-  const games=[],c=st.c,P=(oe,site)=>1/(1+Math.pow(10,-(c+(site==='h'?hfa:site==='a'?-hfa:0)-oe)/400));
+  const games=[],c=st.c,P=(oe,site)=>eloWp(c+(site==='h'?ELO_HFA:site==='a'?-ELO_HFA:0)-oe,y);
   if(!newSet){for(const g of G){const r=row(g),oe=rlE(r.opp,y)??1250;games.push({...r,conf:!!(actSet&&actSet.has(r.opp)),oe,p:P(oe,r.site),kept:true})}}
   else{const opps=[...newSet].filter(i=>i!==T).sort();
     let nC=actSet?G.filter(g=>actSet.has(row(g).opp)).length:0;
@@ -5468,7 +5473,7 @@ function rsBuild(){
     const sc=w=>((freed[g.h]&&freed[g.h].has(w))?3:0)+((freed[g.a]&&freed[g.a].has(w))?3:0)+(w>=wMax*.4?2:0)+((rlHash(g.h+g.a+w)%100)/1000);
     const w=ws.slice().sort((p,q)=>sc(q)-sc(p))[0];g.wk=w;g.day=sat0+7*w;put(g.h,w);put(g.a,w)}
   for(const g of G)if(g.wk==null&&g.day!=null)g.wk=wk(g.day);
-  for(const g of G){g.d=eo(g.h)-eo(g.a)+(g.n?0:hfa);g.p=1/(1+Math.pow(10,-g.d/400));for(const [t,q] of [[g.h,g.p],[g.a,1-g.p]]){ew[t]=(ew[t]||0)+q;ng[t]=(ng[t]||0)+1}}
+  for(const g of G){g.d=eo(g.h)-eo(g.a)+(g.n?0:hfa);g.p=eloWp(g.d-(g.n?0:hfa)+(g.n?0:ELO_HFA),y);for(const [t,q] of [[g.h,g.p],[g.a,1-g.p]]){ew[t]=(ew[t]||0)+q;ng[t]=(ng[t]||0)+1}}
   let tt=0,tn=0;for(const g of RG){tt+=g[4]+g[5];tn++}
   const avgE=k=>{const m=memOf(k);return m.reduce((a,i)=>a+E(i),0)/m.length};
   confs.sort((p,q)=>avgE(q)-avgE(p));
@@ -5667,7 +5672,7 @@ function abTeam(id,a,b){const B=biasBase(),at=Array.from({length:26},()=>[0,0,0,
   return {at,vs,ew,ee,en}}
 function abLead(a,b){const key=a+'-'+b;if(BIASL&&BIASL.key===key)return BIASL.L;const B=biasBase(),T={};
   for(const g of HI.games){if(g[0]<a||g[0]>b||!abOk(g))continue;const r=g[4]>g[5]?1:g[4]<g[5]?0:.5;
-    for(const [t,rk,res,hp] of [[g[2],g[14],r,g.p],[g[3],g[15],1-r,g.p==null?null:100-g.p]]){if(!rk||rk>25)continue;const x=T[t]??=[0,0,0,0,0,0,0];x[0]++;x[1]+=res;x[2]+=B.at[rk];if(hp!=null){x[3]+=res;x[4]+=hp/100;x[5]++}if(rk<=5)x[6]++}}
+    for(const [t,rk,res,hp] of [[g[2],g[14],r,g.p],[g[3],g[15],1-r,g.p==null?null:Math.round((100-g.p)*10)/10]]){if(!rk||rk>25)continue;const x=T[t]??=[0,0,0,0,0,0,0];x[0]++;x[1]+=res;x[2]+=B.at[rk];if(hp!=null){x[3]+=res;x[4]+=hp/100;x[5]++}if(rk<=5)x[6]++}}
   const L=Object.entries(T).map(([t,x])=>{const pre=abPre(t,a,b);return {t,n:x[0],w:x[1],ex:x[2],d:x[1]-x[2],ed:x[5]?x[3]-x[4]:null,en:x[5],t5:x[6],pre:pre.length,pd:pre.length?pre.reduce((s,q)=>s+((q[2]||26)-q[1]),0)/pre.length:null,out:pre.filter(q=>!q[2]).length}});
   BIASL={key,L};return L}
 const abRec=x=>`${x[0]}–${x[1]}${x[2]?'–'+x[2]:''}`,abPct=x=>{const n=x[0]+x[1]+x[2];return n?((x[0]+x[2]/2)/n*100).toFixed(0)+'%':'—'},abNm=t=>AW&&AW.teams[t]?aName(t):hName(t),abLg=t=>AW&&AW.teams[t]?aLogo(t,20):hLogo(t,20),abPm=(v,dp=1)=>v==null?'—':Math.abs(v)<.5/10**dp?(0).toFixed(dp):`<span style="color:${v>=.05?'#3aa66b':v<=-.05?'#d0473f':'inherit'}">${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(dp)}</span>`;
