@@ -278,7 +278,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pos.w{font-weight:700}.pos.l{opacity:.55}.pos .up{font-size:10.5px;font-weight:700;color:var(--acc);margin-left:4px}
 .pochamp{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:130px;flex:0 1 150px;gap:6px}.pochamp img{width:64px;height:64px;background:#fff;border-radius:50%;padding:7px}.pochamp b{font:700 22px/1.05 "Barlow Condensed"}
 .poreal{font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px;background:color-mix(in srgb,currentColor 10%,transparent);margin-left:4px;white-space:nowrap}
-#poTbl th button,#poPTbl th button,#poYTbl th button{all:unset;cursor:pointer}#poYTbl tbody tr{cursor:pointer}
+#poTbl th button,#poPTbl th button,#poYTbl th button{all:unset;cursor:pointer}#upLTbl td,#upLTbl th,#upVTbl td,#upVTbl th{text-align:left}#upGTbl td:last-child small,#upVTbl td:last-child small{white-space:nowrap}#upGTbl td:last-child,#upVTbl td:last-child{min-width:220px}#poYTbl tbody tr{cursor:pointer}
 .cwwrap{max-width:760px;margin:8px auto 0}#cwFig{position:relative}#cwSvg{width:100%;height:auto;aspect-ratio:1;display:block;position:static}#cwSvg .nd{cursor:pointer}#cwSvg .sl{cursor:pointer;font:700 15px "Barlow Condensed";fill:var(--mute);letter-spacing:.04em}
 .cwbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.cwbox button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;background:var(--card)}.cwbox button[aria-pressed=true]{outline:2px solid var(--ink)}.cwbox b{display:block;font:700 17px "Barlow Condensed"}.cwbox .r{font-size:15px;font-weight:700}.cwbox .x{font-size:13px;font-weight:700}.cwbox small{display:block;font-size:11.5px;color:var(--mute)}
 </style>
@@ -291,7 +291,7 @@ const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="mybar"><a id="myLink" href="#team" hidden></a><label for="myT">My team <select id="myT"><option value="">None</option></select></label></div>
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#schedules" id="navSch">Schedules</a><a href="#heisman" id="navHeis">Heisman</a><a href="#playoff" id="navPO">Retro playoff</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="navSim">Head to head</a><a href="#elo" id="navElo">Elo by team</a><a href="#team" id="navTeam">Team history</a><a href="#season" id="navSeason">Season</a><a href="#coach" id="navCoach">Coaches</a><a href="#ap" id="navAp">Polls</a><a href="#bb" id="navBB">Blue bloods</a><a href="#bowls" id="navBowl">Bowls</a><a href="#rivalries" id="navRiv">Rivalries</a><a href="#fanbase" id="navTv">Fanbase</a><a href="#conferences" id="navConf">Conferences</a><a href="#schedules" id="navSch">Schedules</a><a href="#heisman" id="navHeis">Heisman</a><a href="#playoff" id="navPO">Retro playoff</a><a href="#upsets" id="navUP">Upsets</a><a href="#realigned" id="navRS" hidden>Realigned season</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -703,6 +703,22 @@ const DATA_V='20261208a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px"><h2 id="poYH" style="margin:0 0 4px"></h2><p class="note" id="poYSum" style="margin:0 0 8px"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="poYTbl"></table></div><p class="note" id="poYNote"></p></div>
 <div class="card" style="margin-top:20px"><h2 id="poXH" style="margin:0 0 4px"></h2><p class="note" style="margin:0 0 8px">Teams with the best retro title odds that didn’t get an NCAA-recognized title that season.</p><div class="scroll" style="max-height:460px;overflow-y:auto"><table class="leg" id="poXTbl"></table></div></div>
 </div></main>
+<main class="band" style="padding-top:0" id="vUP" hidden><div class="wrap">
+<div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
+  <div><label for="upA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="upA" style="width:auto" aria-label="First season"></select><span>to</span><select id="upB" style="width:auto" aria-label="Last season"></select></div></div>
+  <div><label>Games</label><div class="seg" id="upPh"><button data-v="all">All</button><button data-v="reg">Regular season</button><button data-v="post">Postseason</button></div></div>
+  <div style="flex:0 1 240px"><label for="upT">Team</label><select id="upT"></select></div>
+  <label class="pchk" style="margin:0 0 8px"><input type="checkbox" id="upLow"> Include games with lower-division and non-college teams</label>
+</div>
+<div class="presets" id="upP"></div>
+<p id="upStatus" class="note"></p>
+<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><div><h2 style="margin:0" id="upLH"></h2><p class="note" id="upLSub" style="margin:2px 0 0"></p></div><div class="seg" id="upOne"><button data-v="0">Biggest overall</button><button data-v="1">Biggest each season</button></div></div>
+  <div class="scroll" style="max-height:560px;overflow-y:auto;margin-top:8px"><table class="leg" id="upLTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2 id="upCH" style="margin:0 0 4px"></h2><p class="note" id="upCSub" style="margin:0 0 6px"></p><div id="upCLeg" style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:0 0 4px"></div><div class="fig" id="upCFig" style="min-height:260px"><svg id="upCSvg" role="img" aria-label="Share of games won by the underdog, season by season"></svg><div class="tip" id="upCTip" hidden></div></div><p class="note" id="upCNote"></p></div>
+<div class="card" style="margin-top:20px"><h2 id="upGH" style="margin:0 0 4px"></h2><p class="note" id="upGSub" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="upGTbl"></table></div><p class="note" id="upGNote"></p></div>
+<div class="card" style="margin-top:20px"><h2 id="upVH" style="margin:0 0 4px"></h2><p class="note" id="upVSub" style="margin:0 0 8px"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="upVTbl"></table></div></div>
+</div></main>
+
 
 <main class="band" style="padding-top:0" id="vSch" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px"><div><label for="scA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="scA" style="width:auto" aria-label="First season"></select><span>to</span><select id="scB" style="width:auto" aria-label="Last season"></select></div></div>
@@ -1150,16 +1166,17 @@ const TEXTS={sim:['Any team, any season, one neutral field','Pick two top-divisi
   tv:['Fanbase: who watches, and where','Which schools draw the biggest TV audiences, and where their fans live. Every college football game’s TV audience we could find, from Nielsen’s estimates as Sports Media Watch published them: the full national TV slate from 2012 on, plus 2009, ABC’s games and the bowls in 2010, ABC’s in 2011, every BCS bowl since 1998, the Orange Bowl and Big 12 title game, and the playoff through 2025–26, plus Nielsen ratings for the major bowls since 1985 and most national games of 2004–2007. Pick the seasons, games and network to compare.'],
   riv:['The great rivalries, 1869 to now','How strong each rivalry’s matchups were, by both teams’ Elo and AP rank going in, how often a title team or an unbeaten season was on the line, and how close the series has been. Pick the seasons to compare eras.'],
   heis:['The Heisman, every vote since 1935','Where the winners played, which positions win, the closest and most lopsided votes, and the players who had the best case and lost. Pick the seasons to compare eras.'],
+  up:['The biggest upsets since 1869','Every game since 1869 with its Elo odds going in: the biggest upsets, how often underdogs win, which programs kill giants and which choke as favorites, and the stadiums where favorites lose most.'],
   po:['A playoff for every season','Every season since 1872 gets the bracket it never had: the top 4, 8, 12 or 16 teams going into the bowls, seeded by that year’s ranking or by Elo, with each team’s exact odds from the site’s Elo. See which programs a playoff would have crowned, and which titles it would have put in doubt.'],
   sch:['Who plays anyone, anywhere','How far every program travels, how tough its non-conference games are, how often it plays them away from home, and which conferences it has never visited on the road. Pick the seasons to compare eras.'],
   bowl:['Which bowls mattered, 1936 to now','How strong each bowl’s matchups were, by the teams’ Elo and AP rank going in, and which bowls decided national titles. Pick the seasons to compare eras.'],
   elo:['Every game, every rating, since 1869','Follow up to three programs through every game since 1869. The star marks each team’s best Elo, the frown its worst. A trophy marks a national title: gold if the NCAA recognizes it, bronze if only the school claims it.']};
 function route(){
-  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#schedules':'sch','#heisman':'heis','#playoff':'po','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
-  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';$('vSch').hidden=v!=='sch';$('vHeis').hidden=v!=='heis';$('vPO').hidden=v!=='po';
-  for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSch','sch'],['navHeis','heis'],['navPO','po'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
+  const v={'#elo':'elo','#team':'team','#season':'season','#coach':'coach','#ap':'ap','#bb':'bb','#bowls':'bowl','#rivalries':'riv','#ratings':'tv','#fanbase':'tv','#conferences':'conf','#schedules':'sch','#heisman':'heis','#playoff':'po','#upsets':'up','#realigned':'rs'}[location.hash]||'sim';if(v!=='bb'&&typeof bStop==='function'){bStop();bMapStop()}
+  $('vSim').hidden=v!=='sim';$('vElo').hidden=v!=='elo';$('vTeam').hidden=v!=='team';$('vSeason').hidden=v!=='season';$('vCoach').hidden=v!=='coach';$('vAp').hidden=v!=='ap';$('vBB').hidden=v!=='bb';$('vBowl').hidden=v!=='bowl';$('vRiv').hidden=v!=='riv';$('vTv').hidden=v!=='tv';$('vConf').hidden=v!=='conf';$('vRS').hidden=v!=='rs';$('vSch').hidden=v!=='sch';$('vHeis').hidden=v!=='heis';$('vPO').hidden=v!=='po';$('vUP').hidden=v!=='up';
+  for(const [a,k] of [['navTv','tv'],['navBowl','bowl'],['navRiv','riv'],['navConf','conf'],['navSch','sch'],['navHeis','heis'],['navPO','po'],['navUP','up'],['navRS','rs'],['navSim','sim'],['navElo','elo'],['navTeam','team'],['navSeason',v==='rs'?'rs':'season'],['navCoach','coach'],['navAp','ap'],['navBB','bb']]){if(k===v)$(a).setAttribute('aria-current','page');else $(a).removeAttribute('aria-current')}
   $('h1').textContent=TEXTS[v][0];$('lede').textContent=TEXTS[v][1];
-  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='tv')loadTvPage();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(v==='sch')loadSch();else if(v==='heis')loadHeis();else if(v==='po')loadPO();else if(last)drawHist();
+  if(v==='elo')loadElo();else if(v==='team')loadTeam();else if(v==='season')loadSeason();else if(v==='coach')loadCoach();else if(v==='ap')loadAp();else if(v==='bb')loadBB();else if(v==='bowl')loadBowl();else if(v==='riv')loadRiv();else if(v==='tv')loadTvPage();else if(v==='conf')loadConf();else if(v==='rs')loadRS();else if(v==='sch')loadSch();else if(v==='heis')loadHeis();else if(v==='po')loadPO();else if(v==='up')loadUP();else if(last)drawHist();
 }
 function loadElo(){
   if(eLoad)return eLoad.then(renderElo);
@@ -3962,6 +3979,114 @@ function cwInit(){
   $('cwSvg').addEventListener('pointerleave',()=>tip.hidden=true);
 }
 function loadCW(cj){cwCJ=cj;cwInit();loadAwd().then(()=>{if(!$('vConf').hidden)cwRender()})}
+/* ---------- Upsets view ---------- */
+/* Every game's chance comes from gprob.json: the home team's Elo win chance going in (the entry before the game, 55 Elo of
+   home field unless neutral, lower-division teams at 1250). An upset is a win by the team with under a 50% chance;
+   ties are left out of the upset lists and count half in records. */
+let upLoad=null,upTop=null;
+const upSt=Object.assign({a:1869,b:2026,ph:'all',t:'',low:0,one:0,gk:'dx',gd:-1},JSON.parse(localStorage.getItem('cfbup')||'{}'));
+const upSave=()=>localStorage.setItem('cfbup',JSON.stringify(upSt));
+const upNm=id=>(HI.teams[id]||[id])[0];
+const upLogo=(id,sz=18)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:'';
+const upOdds=p=>p>=.5?Math.round(p*100)+'%':(p*100<1?(p*100).toFixed(1):Math.round(p*100))+'% · 1 in '+(1/p>=10?Math.round(1/p):(1/p).toFixed(1));
+function loadUP(){
+  if(!upLoad){$('upStatus').textContent='Loading every game since 1869…';
+    upLoad=Promise.all([getHist('upStatus'),ratingsP]).then(()=>loadAwd()).then(()=>{
+      upTop={};for(const r of D.rows)(upTop[r.y]??=new Set()).add(r.id);
+      const ids=Object.keys(byTeam).sort((p,q)=>byTeam[p].n.localeCompare(byTeam[q].n));
+      $('upT').innerHTML='<option value="">Any team</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(byTeam[id].n)}</option>`).join('');
+      $('upStatus').textContent=''}).catch(()=>{upLoad=null;$('upStatus').textContent='The game data could not load. Reload the page to try again.'});
+    const go=()=>{upSave();renderUP()};
+    $('upA').onchange=e=>{upSt.a=+e.target.value;go()};$('upB').onchange=e=>{upSt.b=+e.target.value;go()};
+    $('upP').onclick=e=>{const b=e.target.closest('button');if(!b)return;upSt.a=+b.dataset.a;upSt.b=+b.dataset.b;go()};
+    $('upPh').onclick=e=>{const b=e.target.closest('button');if(!b)return;upSt.ph=b.dataset.v;go()};
+    $('upOne').onclick=e=>{const b=e.target.closest('button');if(!b)return;upSt.one=+b.dataset.v;go()};
+    $('upT').onchange=e=>{upSt.t=e.target.value;go()};$('upLow').onchange=e=>{upSt.low=e.target.checked?1:0;go()};
+    $('upGTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const c=th.dataset.k;if(upSt.gk===c)upSt.gd=-upSt.gd;else{upSt.gk=c;upSt.gd=-1}go();return}
+      const tr=e.target.closest('tr[data-id]');if(tr){upSt.t=tr.dataset.id;go();$('upLH').scrollIntoView({behavior:'smooth',block:'start'})}});
+    new ResizeObserver(()=>{if(upLoad&&!$('vUP').hidden&&upCur)drawUpChart()}).observe($('upCFig'));
+  }
+  return upLoad.then(renderUP)}
+let upCur=null;
+function upGames(){
+  const [a,b]=[Math.min(upSt.a,upSt.b),Math.max(upSt.a,upSt.b)],ph=upSt.ph,L=[];
+  for(const g of HI.games){const y=g[0];if(y<a||y>b||g.p==null||g[4]==null||g[5]==null)continue;
+    if(ph==='reg'&&g[7]||ph==='post'&&!g[7])continue;
+    const T=upTop[y];if(!upSt.low&&!(T&&T.has(g[2])&&T.has(g[3])))continue;
+    L.push(g)}
+  return L}
+function renderUP(){
+  if(!HI||!upTop||$('vUP').hidden)return;
+  const mx=Math.max(...Object.keys(upTop).map(Number)),yrs=[];for(let y=1869;y<=mx;y++)yrs.push(y);
+  let a=Math.max(1869,Math.min(mx,+upSt.a)),b=Math.max(1869,Math.min(mx,+upSt.b));if(a>b)[a,b]=[b,a];upSt.a=a;upSt.b=b;
+  $('upA').innerHTML=yrs.map(v=>`<option${v===a?' selected':''}>${v}</option>`).join('');$('upB').innerHTML=yrs.map(v=>`<option${v===b?' selected':''}>${v}</option>`).join('');
+  const PRE=[['All time',1869,mx],['Since 1936 (AP poll)',1936,mx],['Playoff era',2014,mx],['BCS era',1998,2013],['1970–1997',1970,1997],['1936–1969',1936,1969],['Before 1936',1869,1935],['Last 10 seasons',mx-9,mx]];
+  $('upP').innerHTML=PRE.map(q=>`<button data-a="${q[1]}" data-b="${q[2]}" aria-pressed="${q[1]===a&&q[2]===b}">${q[0]}</button>`).join('');
+  for(const x of $('upPh').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.v===upSt.ph);
+  for(const x of $('upOne').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.v===upSt.one);
+  $('upT').value=upSt.t;$('upLow').checked=!!upSt.low;
+  const lbl=a===b?String(a):`${a}–${b}`,tm=upSt.t,G=upGames();
+  const d0=Date.parse(HI.d0+'T12:00'),dt=g=>fmtD(new Date(d0+g[1]*864e5));
+  const rk=(g,home)=>{const r=home?g[14]:g[15];return r?`<small style="display:inline;opacity:.7">#${r}</small> `:''};
+  const upV=i=>i>=0?(HI.va&&HI.va[i]!=null?HI.va[i]:i):-1;
+  const site=g=>{const v=g[8]>=0&&HI.venues[upV(g[8])];return (g[6]?'Neutral':'')+(v?(g[6]?' · ':'')+esc(v[0])+(v[1]&&!v[0].includes(v[1])?', '+esc(v[1]):''):'')};
+  /* biggest upsets */
+  let U=[];for(const g of G){if(g[4]===g[5])continue;const hw=g[4]>g[5],w=hw?g[2]:g[3],l=hw?g[3]:g[2],p=hw?g.p/100:1-g.p/100;if(p>=.5)continue;if(tm&&w!==tm&&l!==tm)continue;U.push({g,w,l,p,hw})}
+  U.sort((x,z)=>x.p-z.p||x.g[0]-z.g[0]);
+  if(upSt.one){const seen=new Set();U=U.filter(u=>!seen.has(u.g[0])&&seen.add(u.g[0])).sort((x,z)=>z.g[0]-x.g[0])}
+  $('upLH').textContent=`${upSt.one?'The biggest upset of each season':'The biggest upsets'}${tm?` with ${upNm(tm)}`:''}, ${lbl}`;
+  $('upLSub').textContent=`${U.length.toLocaleString('en-US')} upsets in ${G.filter(g=>!tm||g[2]===tm||g[3]===tm).length.toLocaleString('en-US')} games with Elo odds. Ranks are the AP poll at kickoff (from 1936).`;
+  $('upLTbl').innerHTML=`<thead><tr><th>#</th><th>Date</th><th>Winner</th><th>Score</th><th>Loser</th><th>Where</th><th>Winner’s chance</th></tr></thead><tbody>`+U.slice(0,upSt.one?200:100).map((u,i)=>{const g=u.g,ws=u.hw?g[4]:g[5],ls=u.hw?g[5]:g[4];
+    return `<tr${tm&&u.w===tm?' style="background:color-mix(in srgb,var(--bw3) 10%,transparent)"':tm&&u.l===tm?' style="background:color-mix(in srgb,var(--bw2) 10%,transparent)"':''}><td>${i+1}</td><td style="white-space:nowrap">${dt(g)}${g[7]?' <small style="display:inline;opacity:.7">bowl/playoff</small>':''}</td><td style="white-space:nowrap">${upLogo(u.w)}${rk(g,u.hw)}<b>${esc(upNm(u.w))}</b>${u.hw&&!g[6]?' <small style="display:inline;opacity:.7">home</small>':''}</td><td style="white-space:nowrap">${ws}–${ls}</td><td style="white-space:nowrap">${upLogo(u.l)}${rk(g,!u.hw)}${esc(upNm(u.l))}</td><td><small style="display:inline">${site(g)}</small></td><td style="white-space:nowrap"><b>${upOdds(u.p)}</b></td></tr>`}).join('')+'</tbody>';
+  /* upset rate by season */
+  const S={};for(const g of G){if(g[4]===g[5])continue;const p=g.p/100,s=S[g[0]]??={n:0,u:0,e:0};s.n++;const fav=p>=.5;if((g[4]>g[5])!==fav)s.u++;s.e+=Math.min(p,1-p)}
+  upCur={S,a,b,lbl};drawUpChart();
+  /* giant-killers */
+  const T={};for(const g of G){for(const [id,me,them,p] of [[g[2],g[4],g[5],g.p/100],[g[3],g[5],g[4],1-g.p/100]]){if(!byTeam[id])continue;const w=me>them?1:me<them?0:.5,o=T[id]??={id,n:0,dn:0,dw:0,dt:0,de:0,fn:0,fw:0,fe:0,big:0,choke:0,best:null};o.n++;
+    if(p<.5){o.dn++;o.dw+=w;o.de+=p;if(w===.5)o.dt++;if(w===1&&p<.2)o.big++;if(w===1&&(!o.best||p<o.best.p))o.best={p,g}}else{o.fn++;o.fw+=w;o.fe+=p;if(w===0&&p>.8)o.choke++}}}
+  const need=Math.max(10,Math.round(Math.max(...Object.values(T).map(o=>o.dn),0)*.15));
+  const GL=Object.values(T).filter(o=>o.dn>=need).map(o=>({...o,dr:o.dw/o.dn,dx:o.dw-o.de,fx:o.fw-o.fe,fl:o.fn?(o.fn-o.fw)/o.fn:0}));
+  const k=upSt.gk,dd=upSt.gd,val={nm:o=>upNm(o.id),dn:o=>o.dn,dw:o=>o.dw,dr:o=>o.dr,dx:o=>o.dx,big:o=>o.big,fx:o=>o.fx,choke:o=>o.choke}[k]||(o=>o.dx);
+  GL.sort((x,z)=>{const p=val(x),q=val(z);return (typeof p==='string'?p.localeCompare(q):p-q)*dd||z.dx-x.dx});
+  const hd=(c,l,t)=>`<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${k===c?(dd>0?'ascending':'descending'):'none'}" style="cursor:pointer">${l}${k===c?(dd>0?' ↑':' ↓'):''}</th>`;
+  $('upGH').textContent=`Giant-killers and chokers, ${lbl}`;
+  $('upGSub').textContent=`Every top-division team with at least ${need} games as the underdog. “Underdog wins over expected” is wins as the underdog minus the wins its Elo odds called for; “Favorite” does the same when favored, so a negative number means it lost more than it should have. Tap a team to list its upsets; tap a column to sort.`;
+  $('upGTbl').innerHTML=`<thead><tr><th>#</th>${hd('nm','Team')}${hd('dn','Games as underdog')}${hd('dw','Record as underdog','Ties count half')}${hd('dr','Underdog win %')}${hd('dx','Underdog wins over expected')}${hd('big','Big upsets','Wins with under a 20% chance')}${hd('fx','Favorite wins over expected')}${hd('choke','Big chokes','Losses with over an 80% chance')}<th>Biggest upset</th></tr></thead><tbody>`+
+    GL.slice(0,150).map((o,i)=>{const bg=o.best&&o.best.g,opp=bg&&(bg[2]===o.id?bg[3]:bg[2]);return `<tr data-id="${esc(o.id)}" style="cursor:pointer${o.id===tm?';background:color-mix(in srgb,var(--acc) 12%,transparent)':''}"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(o.id)}${esc(upNm(o.id))}</td><td>${o.dn}</td><td>${o.dw-o.dt/2}–${o.dn-(o.dw-o.dt/2)-o.dt}${o.dt?'–'+o.dt:''}</td><td>${(o.dr*100).toFixed(1)}%</td><td><b style="color:${o.dx>=0?'var(--bw3)':'var(--bw2)'}">${o.dx>=0?'+':'−'}${Math.abs(o.dx).toFixed(1)}</b></td><td>${o.big}</td><td style="color:${o.fx>=0?'var(--bw3)':'var(--bw2)'}">${o.fx>=0?'+':'−'}${Math.abs(o.fx).toFixed(1)}</td><td>${o.choke}</td><td style="white-space:nowrap">${bg?`<small style="display:inline">${bg[0]} vs. ${esc(upNm(opp))}, ${Math.round(o.best.p*100)}%</small>`:''}</td></tr>`}).join('')+'</tbody>';
+  $('upGNote').textContent='Records count only games with Elo odds. Big upsets and chokes use the 20% and 80% marks.';
+  /* stadiums */
+  const V={};for(const g of G){if(g[8]<0||g[4]===g[5])continue;const vi=upV(g[8]),v=HI.venues[vi];if(!v)continue;const o=V[vi]??={v,n:0,u:0,e:0,hu:0,hf:0,best:null};o.n++;const p=g.p/100,fav=p>=.5,hw=g[4]>g[5];o.e+=Math.min(p,1-p);
+    if(hw!==fav){o.u++;const up=hw?p:1-p;if(!o.best||up<o.best.p)o.best={p:up,g}}if(!g[6]&&fav){o.hf++;if(!hw)o.hu++}}
+  const VL=Object.values(V).filter(o=>o.n>=60).map(o=>({...o,r:o.u/o.n,x:o.u-o.e})).sort((x,z)=>z.x-x.x);
+  $('upVH').textContent=`Where favorites go to lose, ${lbl}`;
+  $('upVSub').textContent=`Stadiums with at least 60 of these games, ranked by upsets above what the odds called for. “Home favorites beaten” counts home teams that were favored and lost.`;
+  $('upVTbl').innerHTML=`<thead><tr><th>#</th><th>Stadium</th><th>Games</th><th>Upsets</th><th>Upset rate</th><th>Upsets over expected</th><th>Home favorites beaten</th><th>Biggest upset there</th></tr></thead><tbody>`+VL.slice(0,30).map((o,i)=>{const bg=o.best&&o.best.g,hw=bg&&bg[4]>bg[5];return `<tr><td>${i+1}</td><td><b>${esc(o.v[0])}</b><small style="display:block;opacity:.7">${esc(o.v[1]||'')}${o.v[2]?', '+esc(o.v[2]):''}</small></td><td>${o.n}</td><td>${o.u}</td><td>${(o.r*100).toFixed(1)}%</td><td><b>${o.x>=0?'+':'−'}${Math.abs(o.x).toFixed(1)}</b></td><td>${o.hu} of ${o.hf}</td><td style="white-space:nowrap"><small style="display:inline">${bg?`${bg[0]}: ${esc(upNm(hw?bg[2]:bg[3]))} over ${esc(upNm(hw?bg[3]:bg[2]))}, ${Math.round(o.best.p*100)}%`:''}</small></td></tr>`}).join('')+'</tbody>';
+}
+function drawUpChart(){
+  const {S,a,b,lbl}=upCur,svg=$('upCSvg'),W=$('upCFig').clientWidth||800,H=260,P={l:44,r:12,t:12,b:26};
+  const ys=Object.keys(S).map(Number).filter(y=>S[y].n>=10).sort((p,q)=>p-q);
+  $('upCH').textContent=`How often the underdog wins, ${lbl}`;
+  $('upCLeg').innerHTML=`<span><i style="display:inline-block;width:18px;height:3px;background:var(--bw1);vertical-align:middle;margin-right:6px;border-radius:2px"></i>Underdog wins (5-season average)</span><span><i style="display:inline-block;width:18px;border-top:2px dashed var(--bw8);vertical-align:middle;margin-right:6px"></i>What the Elo odds expected</span>`;
+  if(ys.length<2){svg.innerHTML='';$('upCSub').textContent='Not enough seasons to chart.';$('upCNote').textContent='';return}
+  const sm=(y,f)=>{let n=0,v=0;for(let k=y-2;k<=y+2;k++){const s=S[k];if(s&&s.n>=10){n+=s.n;v+=f(s)}}return n?v/n:null};
+  const act=ys.map(y=>[y,sm(y,s=>s.u)]),exp=ys.map(y=>[y,sm(y,s=>s.e)]);
+  const mxv=Math.max(.35,...act.map(p=>p[1]),...exp.map(p=>p[1])),mnv=Math.min(.1,...act.map(p=>p[1]),...exp.map(p=>p[1]));
+  const X=y=>P.l+(y-ys[0])/(ys[ys.length-1]-ys[0]||1)*(W-P.l-P.r),Y=v=>P.t+(1-(v-mnv)/(mxv-mnv))*(H-P.t-P.b);
+  let h='';for(let v=Math.ceil(mnv*20)/20;v<=mxv;v+=.05)h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" style="font-size:11px;fill:var(--mute)">${Math.round(v*100)}%</text>`;
+  const span=ys[ys.length-1]-ys[0],step=span>100?20:span>40?10:span>15?5:1;for(let y=Math.ceil(ys[0]/step)*step;y<=ys[ys.length-1];y+=step)h+=`<text x="${X(y)}" y="${H-6}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">${y}</text>`;
+  const line=L=>L.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  h+=`<path d="${line(exp)}" fill="none" stroke="var(--bw8)" stroke-width="2" stroke-dasharray="5 4"/><path d="${line(act)}" fill="none" stroke="var(--bw1)" stroke-width="2"/><line id="upCX" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" visibility="hidden"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.width='100%';svg.style.height=H+'px';svg.innerHTML=h;
+  const tot=ys.reduce((s,y)=>[s[0]+S[y].u,s[1]+S[y].e,s[2]+S[y].n],[0,0,0]);
+  $('upCSub').textContent=`Underdogs won ${(tot[0]/tot[2]*100).toFixed(1)}% of ${tot[2].toLocaleString('en-US')} games; the Elo odds expected ${(tot[1]/tot[2]*100).toFixed(1)}%.`;
+  $('upCNote').textContent='Each point averages five seasons (two either side). Seasons with under 10 games are left out. When the solid line sits above the dashed one, favorites lost more often than Elo expected.';
+  const tip=$('upCTip');
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;let best=ys[0];for(const y of ys)if(Math.abs(X(y)-x)<Math.abs(X(best)-x))best=y;const s=S[best];
+    const cx=$('upCX');cx.setAttribute('x1',X(best));cx.setAttribute('x2',X(best));cx.setAttribute('visibility','visible');
+    tip.hidden=false;tip.innerHTML=`<b>${best}</b><br>Underdogs won ${s.u} of ${s.n} (${(s.u/s.n*100).toFixed(1)}%)<br>Elo expected ${(s.e/s.n*100).toFixed(1)}%`;
+    tip.style.left=Math.min(r.width-190,e.clientX-r.left+12)+'px';tip.style.top='20px'};
+  svg.onpointerleave=()=>{tip.hidden=true;$('upCX')?.setAttribute('visibility','hidden')};
+}
 /* ---------- Retro playoff view ---------- */
 /* playoff.json (scripts/build_playoff.py): seasons {year: {cut, src, prov, t: [[id, Elo going into the bowls, w, l, t,
    AP rank before the bowls, selection rank], ...], ap, n, g}}. Odds are exact: each round's chances are worked out
