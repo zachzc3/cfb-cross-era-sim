@@ -278,7 +278,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pos.w{font-weight:700}.pos.l{opacity:.55}.pos .up{font-size:10.5px;font-weight:700;color:var(--acc);margin-left:4px}
 .pochamp{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:130px;flex:0 1 150px;gap:6px}.pochamp img{width:64px;height:64px;background:#fff;border-radius:50%;padding:7px}.pochamp b{font:700 22px/1.05 "Barlow Condensed"}
 .poreal{font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px;background:color-mix(in srgb,currentColor 10%,transparent);margin-left:4px;white-space:nowrap}
-#poTbl th button,#poPTbl th button,#poYTbl th button{all:unset;cursor:pointer}#upLTbl td,#upLTbl th,#upVTbl td,#upVTbl th{text-align:left}#upGTbl td:last-child small,#upVTbl td:last-child small{white-space:nowrap}#upGTbl td:last-child,#upVTbl td:last-child{min-width:220px}#poYTbl tbody tr{cursor:pointer}
+#poTbl th button,#poPTbl th button,#poYTbl th button{all:unset;cursor:pointer}#upLTbl td,#upLTbl th,#upVTbl td,#upVTbl th,#upRTbl td,#upRTbl th{text-align:left}#upGTbl td:last-child small,#upVTbl td:last-child small,#upRTbl td:last-child small{white-space:nowrap}#upGTbl td:last-child,#upVTbl td:last-child{min-width:220px}#poYTbl tbody tr{cursor:pointer}
 .cwwrap{max-width:760px;margin:8px auto 0}#cwFig{position:relative}#cwSvg{width:100%;height:auto;aspect-ratio:1;display:block;position:static}#cwSvg .nd{cursor:pointer}#cwSvg .sl{cursor:pointer;font:700 15px "Barlow Condensed";fill:var(--mute);letter-spacing:.04em}
 .cwbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.cwbox button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 6px;text-align:center;background:var(--card)}.cwbox button[aria-pressed=true]{outline:2px solid var(--ink)}.cwbox b{display:block;font:700 17px "Barlow Condensed"}.cwbox .r{font-size:15px;font-weight:700}.cwbox .x{font-size:13px;font-weight:700}.cwbox small{display:block;font-size:11.5px;color:var(--mute)}
 </style>
@@ -708,7 +708,13 @@ const DATA_V='20261208b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div><label for="upA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="upA" style="width:auto" aria-label="First season"></select><span>to</span><select id="upB" style="width:auto" aria-label="Last season"></select></div></div>
   <div><label>Games</label><div class="seg" id="upPh"><button data-v="all">All</button><button data-v="reg">Regular season</button><button data-v="post">Postseason</button></div></div>
   <div style="flex:0 1 240px"><label for="upT">Team</label><select id="upT"></select></div>
-  <label class="pchk" style="margin:0 0 8px"><input type="checkbox" id="upLow"> Include games with lower-division and non-college teams</label>
+  <div><label>Teams</label><div class="seg" id="upPw"><button data-v="0">All top-division</button><button data-v="1" title="Today's SEC, Big Ten, Big 12 and ACC under every earlier name, the Pac-12 through 2023, and Notre Dame">Power conferences</button></div></div>
+  <label class="pchk" style="margin:0 0 8px" id="upLowW"><input type="checkbox" id="upLow"> Include games with lower-division and non-college teams</label>
+</div>
+<div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
+  <div><label>Call an upset by</label><div class="seg" id="upByS"><button data-v="elo">Elo odds</button><button data-v="rank">Poll ranking</button></div></div>
+  <div><label>Ranking</label><div class="seg" id="upPoll"><button data-v="ap">AP poll</button><button data-v="bcs">BCS</button><button data-v="cfp">CFP</button></div></div>
+  <p class="note" id="upPollNote" style="margin:0 0 10px;flex:1 1 260px"></p>
 </div>
 <div class="presets" id="upP"></div>
 <p id="upStatus" class="note"></p>
@@ -716,6 +722,11 @@ const DATA_V='20261208b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div class="scroll" style="max-height:560px;overflow-y:auto;margin-top:8px"><table class="leg" id="upLTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2 id="upCH" style="margin:0 0 4px"></h2><p class="note" id="upCSub" style="margin:0 0 6px"></p><div id="upCLeg" style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:0 0 4px"></div><div class="fig" id="upCFig" style="min-height:260px"><svg id="upCSvg" role="img" aria-label="Share of games won by the underdog, season by season"></svg><div class="tip" id="upCTip" hidden></div></div><p class="note" id="upCNote"></p></div>
 <div class="card" style="margin-top:20px"><h2 id="upGH" style="margin:0 0 4px"></h2><p class="note" id="upGSub" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="upGTbl"></table></div><p class="note" id="upGNote"></p></div>
+<div class="card" style="margin-top:20px"><h2 id="upRH" style="margin:0 0 8px"></h2>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 8px"><div><label>Opponent</label><div class="seg" id="upRT"><button data-v="1">#1</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button><button data-v="25">Ranked</button></div></div>
+  <div><label>The team was</label><div class="seg" id="upRS"><button data-v="nr">Unranked</button><button data-v="low">Unranked or lower-ranked</button><button data-v="rk">Ranked</button><button data-v="any">Anything</button></div></div>
+  <div><label>Where</label><div class="seg" id="upSite"><button data-v="any">Anywhere</button><button data-v="h">At home</button><button data-v="a">On the road</button><button data-v="n">Neutral</button></div></div></div>
+  <p class="note" id="upRSum" style="margin:0 0 8px"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="upRTbl"></table></div><p class="note" id="upRNote"></p></div>
 <div class="card" style="margin-top:20px"><h2 id="upVH" style="margin:0 0 4px"></h2><p class="note" id="upVSub" style="margin:0 0 8px"></p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="upVTbl"></table></div></div>
 </div></main>
 
@@ -3985,39 +3996,72 @@ function cwInit(){
 }
 function loadCW(cj){cwCJ=cj;cwInit();loadAwd().then(()=>{if(!$('vConf').hidden)cwRender()})}
 /* ---------- Upsets view ---------- */
-/* Every game's chance comes from gprob.json: the home team's Elo win chance going in (the entry before the game, the site's fitted odds and 50 Elo of
-   home field unless neutral, lower-division teams at 1250). An upset is a win by the team with under a 50% chance;
-   ties are left out of the upset lists and count half in records. */
-let upLoad=null,upTop=null;
-const upSt=Object.assign({a:1869,b:2026,ph:'all',t:'',low:0,one:0,gk:'dx',gd:-1},JSON.parse(localStorage.getItem('cfbup')||'{}'));
+/* Two ways to call an upset. By Elo: a win by the team with under a 50% chance going in (gprob.json, the site's fitted
+   odds). By ranking: a win by the worse-ranked team (unranked counts as worst) in a game with at least one ranked team,
+   in the AP poll (from 1936), the BCS standings (1998-2013) or the playoff committee's ranking (from 2014). Ranks are the
+   ones in force at kickoff: history.json's AP ranks before 2014 (its late-season ranks from 2014 are the committee's), and
+   otherwise pollweeks.json's weekly ranking for the game's week, fitted per season (a game in week N uses that poll's
+   "Week N" release, or the latest one before it; bowls use the last ranking before the bowls). Games before a ranking's
+   first release that season have no rank and are left out in ranking mode. Ties are left out of the upset lists and
+   count half in records. */
+let upLoad=null,upTop=null,upPow=null,upBy=null,upWk={},upCur=null;
+const upSt=Object.assign({a:1869,b:2026,ph:'all',t:'',low:0,one:0,gk:'dx',gd:-1,pw:0,by:'elo',poll:'ap',rt:'5',rs:'nr',st:'any',rk:'w',rd:-1},JSON.parse(localStorage.getItem('cfbup')||'{}'));
 const upSave=()=>localStorage.setItem('cfbup',JSON.stringify(upSt));
 const upNm=id=>(HI.teams[id]||[id])[0];
 const upLogo=(id,sz=18)=>BLOGO.has(String(id))?`<img src="logos/${esc(id)}.png" alt="" width="${sz}" height="${sz}" style="vertical-align:-4px;margin-right:5px" loading="lazy">`:'';
-const upOdds=p=>p>=.5?Math.round(p*100)+'%':(p*100<10?(p*100).toFixed(1):Math.round(p*100))+'% · 1 in '+(1/p>=10?Math.round(1/p):(1/p).toFixed(1));
+const upOdds=p=>p==null?'—':p>=.5?Math.round(p*100)+'%':(p*100<10?(p*100).toFixed(1):Math.round(p*100))+'% · 1 in '+(1/p>=10?Math.round(1/p):(1/p).toFixed(1));
+const UP_POLL={ap:['AP poll',1936,9999],bcs:['BCS standings',1998,2013],cfp:['CFP ranking',2014,9999]};
+const upPOW=new Set(['SEC','Big Ten','Big 12','ACC']);
 function loadUP(){
   if(!upLoad){$('upStatus').textContent='Loading every game since 1869…';
-    upLoad=Promise.all([getHist('upStatus'),ratingsP]).then(()=>loadAwd()).then(()=>{
+    upLoad=Promise.all([getHist('upStatus'),ratingsP,loadPW(),fetch('confs.json').then(r=>r.json())]).then(([,,,cj])=>loadAwd().then(()=>{
       upTop={};for(const r of D.rows)(upTop[r.y]??=new Set()).add(r.id);
+      upPow={};for(const [y,cc] of Object.entries(cj)){const s=upPow[y]=new Set();for(const [c,ids] of Object.entries(cc)){const L=CFLIN[c]||c;if(upPOW.has(L)||(L==='Pac-12'&&+y<=2023))for(const id of ids)s.add(id)}if(upTop[y]&&upTop[y].has('87'))s.add('87')}
+      upBy={};for(const g of HI.games)if(!g[7]&&g[4]!=null&&g[0]>=1998)(upBy[g[0]]??=[]).push(g);
       const ids=Object.keys(byTeam).sort((p,q)=>byTeam[p].n.localeCompare(byTeam[q].n));
       $('upT').innerHTML='<option value="">Any team</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(byTeam[id].n)}</option>`).join('');
-      $('upStatus').textContent=''}).catch(()=>{upLoad=null;$('upStatus').textContent='The game data could not load. Reload the page to try again.'});
-    const go=()=>{upSave();renderUP()};
+      $('upStatus').textContent=''})).catch(e=>{console.error(e);upLoad=null;$('upStatus').textContent='The game data could not load. Reload the page to try again.'});
+    const go=()=>{upSave();renderUP()},seg=(id,k,num)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;upSt[k]=num?+b.dataset.v:b.dataset.v;go()};
     $('upA').onchange=e=>{upSt.a=+e.target.value;go()};$('upB').onchange=e=>{upSt.b=+e.target.value;go()};
     $('upP').onclick=e=>{const b=e.target.closest('button');if(!b)return;upSt.a=+b.dataset.a;upSt.b=+b.dataset.b;go()};
-    $('upPh').onclick=e=>{const b=e.target.closest('button');if(!b)return;upSt.ph=b.dataset.v;go()};
-    $('upOne').onclick=e=>{const b=e.target.closest('button');if(!b)return;upSt.one=+b.dataset.v;go()};
+    seg('upPh','ph');seg('upOne','one',1);seg('upPw','pw',1);seg('upByS','by');seg('upPoll','poll');seg('upRT','rt');seg('upRS','rs');seg('upSite','st');
     $('upT').onchange=e=>{upSt.t=e.target.value;go()};$('upLow').onchange=e=>{upSt.low=e.target.checked?1:0;go()};
-    $('upGTbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const c=th.dataset.k;if(upSt.gk===c)upSt.gd=-upSt.gd;else{upSt.gk=c;upSt.gd=-1}go();return}
+    const sorter=(id,kk,dk)=>$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){const c=th.dataset.k;if(upSt[kk]===c)upSt[dk]=-upSt[dk];else{upSt[kk]=c;upSt[dk]=c==='nm'?1:-1}go();return}
       const tr=e.target.closest('tr[data-id]');if(tr){upSt.t=tr.dataset.id;go();$('upLH').scrollIntoView({behavior:'smooth',block:'start'})}});
+    sorter('upGTbl','gk','gd');sorter('upRTbl','rk','rd');
     new ResizeObserver(()=>{if(upLoad&&!$('vUP').hidden&&upCur)drawUpChart()}).observe($('upCFig'));
   }
   return upLoad.then(renderUP)}
-let upCur=null;
+/* poll columns: "Preseason" is week 1, "Week N" is N, "Final" is after the season */
+const upWn=l=>l==='Preseason'?1:l==='Final'?99:+(String(l).match(/\d+/)||[0])[0];
+function upCol(S,N){let best=-1,bn=-1;S.w.forEach((l,i)=>{const n=upWn(l);if(n<=N&&n!==99&&n>=bn){best=i;bn=n}});return best}
+function upFit(y){
+  if(upWk[y])return upWk[y];const G=upBy[y]||[],ap=PW.polls.ap&&PW.polls.ap[y],cf=y>=2014&&PW.polls.cfp&&PW.polls.cfp[y];
+  if(!G.length||!ap)return upWk[y]={s:0,c:1,d0:G.length?Math.min(...G.map(g=>g[1])):0};
+  const d0=Math.min(...G.map(g=>g[1]));let best=null;
+  for(let s=0;s<7;s++)for(let c=0;c<3;c++){let m=0,n=0;for(const g of G){const N=Math.floor((g[1]-d0+s)/7)+c;
+      for(const [t,r] of [[g[2],g[14]||0],[g[3],g[15]||0]]){let v;const cc=cf?upCol(cf,N):-1;if(cc>=0&&upWn(cf.w[cc])===N)v=(cf.t[t]||[])[cc]||0;else{const ac=upCol(ap,N);if(ac<0)continue;v=(ap.t[t]||[])[ac]||0}if(r||v){n++;if(r===v)m++}}}
+    if(!best||m/(n||1)>best.r)best={r:m/(n||1),s,c}}
+  return upWk[y]={s:best.s,c:best.c,d0}}
+/* a team's rank at kickoff in a poll: a number (0 unranked) or null (no ranking out yet) */
+function upRank(g,home,poll){
+  const y=g[0];if(y<UP_POLL[poll][1]||y>UP_POLL[poll][2])return null;
+  if(poll==='ap'&&y<2014)return (home?g[14]:g[15])||0;
+  const S=PW&&PW.polls[poll]&&PW.polls[poll][y];if(!S)return null;const t=home?g[2]:g[3];let col;
+  if(g[7]){col=S.w.length-1;if(poll==='ap'&&S.w[col]==='Final'&&S.w.length>1)col--}
+  else{const f=upFit(y),N=Math.floor((g[1]-f.d0+f.s)/7)+f.c;col=upCol(S,N);if(col<0)return null}
+  return (S.t[t]||[])[col]||0}
+/* the underdog side of a game: {h: home is the underdog, p: its Elo chance or null} or null */
+function upDog(g){
+  if(upSt.by==='elo'){if(g.p==null||g.p===50)return null;const ph=g.p/100;return ph<.5?{h:1,p:ph}:{h:0,p:1-ph}}
+  const rh=upRank(g,1,upSt.poll),ra=upRank(g,0,upSt.poll);if(rh==null||ra==null||(!rh&&!ra))return null;const R=x=>x||99;if(R(rh)===R(ra))return null;
+  const h=R(rh)>R(ra)?1:0,ph=g.p==null?null:g.p/100;return {h,p:ph==null?null:h?ph:1-ph,rh,ra}}
 function upGames(){
   const [a,b]=[Math.min(upSt.a,upSt.b),Math.max(upSt.a,upSt.b)],ph=upSt.ph,L=[];
-  for(const g of HI.games){const y=g[0];if(y<a||y>b||g.p==null||g[4]==null||g[5]==null)continue;
+  for(const g of HI.games){const y=g[0];if(y<a||y>b||g[4]==null||g[5]==null)continue;
     if(ph==='reg'&&g[7]||ph==='post'&&!g[7])continue;
-    const T=upTop[y];if(!upSt.low&&!(T&&T.has(g[2])&&T.has(g[3])))continue;
+    if(upSt.pw){const P=upPow[y];if(!P||!P.has(g[2])||!P.has(g[3]))continue}
+    else{const T=upTop[y];if(!upSt.low&&!(T&&T.has(g[2])&&T.has(g[3])))continue}
     L.push(g)}
   return L}
 function renderUP(){
@@ -4027,68 +4071,96 @@ function renderUP(){
   $('upA').innerHTML=yrs.map(v=>`<option${v===a?' selected':''}>${v}</option>`).join('');$('upB').innerHTML=yrs.map(v=>`<option${v===b?' selected':''}>${v}</option>`).join('');
   const PRE=[['All time',1869,mx],['Since 1936 (AP poll)',1936,mx],['Playoff era',2014,mx],['BCS era',1998,2013],['1970–1997',1970,1997],['1936–1969',1936,1969],['Before 1936',1869,1935],['Last 10 seasons',mx-9,mx]];
   $('upP').innerHTML=PRE.map(q=>`<button data-a="${q[1]}" data-b="${q[2]}" aria-pressed="${q[1]===a&&q[2]===b}">${q[0]}</button>`).join('');
-  for(const x of $('upPh').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.v===upSt.ph);
-  for(const x of $('upOne').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.v===upSt.one);
-  $('upT').value=upSt.t;$('upLow').checked=!!upSt.low;
-  const lbl=a===b?String(a):`${a}–${b}`,tm=upSt.t,G=upGames();
+  const press=(id,v)=>{for(const x of $(id).querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.v===String(v))};
+  press('upPh',upSt.ph);press('upOne',upSt.one);press('upPw',upSt.pw);press('upByS',upSt.by);press('upPoll',upSt.poll);press('upRT',upSt.rt);press('upRS',upSt.rs);press('upSite',upSt.st);
+  $('upT').value=upSt.t;$('upLow').checked=!!upSt.low;$('upLowW').hidden=!!upSt.pw;
+  const pn=UP_POLL[upSt.poll],pOut=b<pn[1]||a>pn[2];
+  $('upPollNote').textContent=`${pn[0]}: ${pn[1]}${pn[2]<9999?'–'+pn[2]:' on'}${upSt.poll==='bcs'?', from mid-October each season':upSt.poll==='cfp'?', from late October or early November each season':', at kickoff (no preseason poll before 1950)'}. Used for “Poll ranking” upsets and the “Beating ranked teams” table.${pOut?' None of it falls in these seasons.':''}`;
+  const rk=upSt.by==='rank';
+  const lbl=a===b?String(a):`${a}–${b}`,tm=upSt.t,G=upGames(),grp=upSt.pw?'between two power-conference teams':upSt.low?'':'between two top-division teams';
   const d0=Date.parse(HI.d0+'T12:00'),dt=g=>fmtD(new Date(d0+g[1]*864e5));
-  const rk=(g,home)=>{const r=home?g[14]:g[15];return r?`<small style="display:inline;opacity:.7">#${r}</small> `:''};
+  const showP=rk?upSt.poll:'ap',rkT=(g,home)=>{const r=upRank(g,home,showP);return r?`<small style="display:inline;opacity:.7">#${r}</small> `:''};
   const upV=i=>i>=0?(HI.va&&HI.va[i]!=null?HI.va[i]:i):-1;
   const site=g=>{const v=g[8]>=0&&HI.venues[upV(g[8])];return (g[6]?'Neutral':'')+(v?(g[6]?' · ':'')+esc(v[0])+(v[1]&&!v[0].includes(v[1])?', '+esc(v[1]):''):'')};
+  /* every game's underdog once */
+  const DG=new Map();for(const g of G){const d=upDog(g);if(d)DG.set(g,d)}
+  const won=(g,d)=>d.h?g[4]>g[5]:g[5]>g[4];
   /* biggest upsets */
-  let U=[];for(const g of G){if(g[4]===g[5])continue;const hw=g[4]>g[5],w=hw?g[2]:g[3],l=hw?g[3]:g[2],p=hw?g.p/100:1-g.p/100;if(p>=.5)continue;if(tm&&w!==tm&&l!==tm)continue;U.push({g,w,l,p,hw})}
-  U.sort((x,z)=>x.p-z.p||x.g[0]-z.g[0]);
+  let U=[];for(const [g,d] of DG){if(g[4]===g[5]||!won(g,d))continue;const w=d.h?g[2]:g[3],l=d.h?g[3]:g[2];if(tm&&w!==tm&&l!==tm)continue;U.push({g,w,l,p:d.p,hw:!!d.h,wr:d.h?d.rh:d.ra,lr:d.h?d.ra:d.rh})}
+  const PP=x=>x==null?2:x;
+  U.sort(rk?(x,z)=>x.lr-z.lr||(z.wr||99)-(x.wr||99)||PP(x.p)-PP(z.p):(x,z)=>x.p-z.p||x.g[0]-z.g[0]);
   if(upSt.one){const seen=new Set();U=U.filter(u=>!seen.has(u.g[0])&&seen.add(u.g[0])).sort((x,z)=>z.g[0]-x.g[0])}
-  $('upLH').textContent=`${upSt.one?'The biggest upset of each season':'The biggest upsets'}${tm?` with ${upNm(tm)}`:''}, ${lbl}`;
-  $('upLSub').textContent=`${U.length.toLocaleString('en-US')} upsets in ${G.filter(g=>!tm||g[2]===tm||g[3]===tm).length.toLocaleString('en-US')} games with Elo odds. Ranks are the AP poll at kickoff (from 1936).`;
-  $('upLTbl').innerHTML=`<thead><tr><th>#</th><th>Date</th><th>Winner</th><th>Score</th><th>Loser</th><th>Where</th><th>Winner’s chance</th></tr></thead><tbody>`+U.slice(0,upSt.one?200:100).map((u,i)=>{const g=u.g,ws=u.hw?g[4]:g[5],ls=u.hw?g[5]:g[4];
-    return `<tr${tm&&u.w===tm?' style="background:color-mix(in srgb,var(--bw3) 10%,transparent)"':tm&&u.l===tm?' style="background:color-mix(in srgb,var(--bw2) 10%,transparent)"':''}><td>${i+1}</td><td style="white-space:nowrap">${dt(g)}${g[7]?' <small style="display:inline;opacity:.7">bowl/playoff</small>':''}</td><td style="white-space:nowrap">${upLogo(u.w)}${rk(g,u.hw)}<b>${esc(upNm(u.w))}</b>${u.hw&&!g[6]?' <small style="display:inline;opacity:.7">home</small>':''}</td><td style="white-space:nowrap">${ws}–${ls}</td><td style="white-space:nowrap">${upLogo(u.l)}${rk(g,!u.hw)}${esc(upNm(u.l))}</td><td><small style="display:inline">${site(g)}</small></td><td style="white-space:nowrap"><b>${upOdds(u.p)}</b></td></tr>`}).join('')+'</tbody>';
-  /* upset rate by season */
-  const S={};for(const g of G){if(g[4]===g[5])continue;const p=g.p/100,s=S[g[0]]??={n:0,u:0,e:0};s.n++;const fav=p>=.5;if((g[4]>g[5])!==fav)s.u++;s.e+=Math.min(p,1-p)}
-  upCur={S,a,b,lbl};drawUpChart();
+  const nG=[...DG.keys()].filter(g=>!tm||g[2]===tm||g[3]===tm).length;
+  $('upLH').textContent=`${upSt.one?'The biggest upset of each season':'The biggest upsets'}${rk?` by the ${pn[0]}`:''}${tm?` with ${upNm(tm)}`:''}, ${lbl}`;
+  $('upLSub').textContent=rk?(pOut?`The ${pn[0]} doesn’t cover these seasons.`:`${U.length.toLocaleString('en-US')} wins by the worse-ranked or unranked team in ${nG.toLocaleString('en-US')} games ${grp} with at least one team ranked in the ${pn[0]} at kickoff. Sorted by the loser’s rank, then the winner’s (unranked first), then the Elo odds.`):`${U.length.toLocaleString('en-US')} upsets in ${nG.toLocaleString('en-US')} games ${grp} with Elo odds. Ranks are the AP poll at kickoff (from 1936).`;
+  $('upLTbl').innerHTML=`<thead><tr><th>#</th><th>Date</th><th>Winner</th><th>Score</th><th>Loser</th><th>Where</th><th>Winner’s Elo chance</th></tr></thead><tbody>`+U.slice(0,upSt.one?200:100).map((u,i)=>{const g=u.g,ws=u.hw?g[4]:g[5],ls=u.hw?g[5]:g[4];
+    return `<tr${tm&&u.w===tm?' style="background:color-mix(in srgb,var(--bw3) 10%,transparent)"':tm&&u.l===tm?' style="background:color-mix(in srgb,var(--bw2) 10%,transparent)"':''}><td>${i+1}</td><td style="white-space:nowrap">${dt(g)}${g[7]?' <small style="display:inline;opacity:.7">bowl/playoff</small>':''}</td><td style="white-space:nowrap">${upLogo(u.w)}${rkT(g,u.hw)}<b>${esc(upNm(u.w))}</b>${u.hw&&!g[6]?' <small style="display:inline;opacity:.7">home</small>':''}</td><td style="white-space:nowrap">${ws}–${ls}</td><td style="white-space:nowrap">${upLogo(u.l)}${rkT(g,!u.hw)}${esc(upNm(u.l))}</td><td><small style="display:inline">${site(g)}</small></td><td style="white-space:nowrap"><b>${upOdds(u.p)}</b></td></tr>`}).join('')+'</tbody>';
+  /* underdog win rate by season */
+  const S={};for(const [g,d] of DG){if(g[4]===g[5])continue;const s=S[g[0]]??={n:0,u:0,e:0,en:0};s.n++;if(won(g,d))s.u++;if(d.p!=null){s.e+=d.p;s.en++}}
+  upCur={S,a,b,lbl,rk,pn};drawUpChart();
   /* giant-killers */
-  const T={};for(const g of G){for(const [id,me,them,p] of [[g[2],g[4],g[5],g.p/100],[g[3],g[5],g[4],1-g.p/100]]){if(!byTeam[id])continue;const w=me>them?1:me<them?0:.5,o=T[id]??={id,n:0,dn:0,dw:0,dt:0,de:0,fn:0,fw:0,fe:0,big:0,choke:0,best:null};o.n++;
-    if(p<.5){o.dn++;o.dw+=w;o.de+=p;if(w===.5)o.dt++;if(w===1&&p<.2)o.big++;if(w===1&&(!o.best||p<o.best.p))o.best={p,g}}else{o.fn++;o.fw+=w;o.fe+=p;if(w===0&&p>.8)o.choke++}}}
-  const need=Math.max(10,Math.round(Math.max(...Object.values(T).map(o=>o.dn),0)*.15));
-  const GL=Object.values(T).filter(o=>o.dn>=need).map(o=>({...o,dr:o.dw/o.dn,dx:o.dw-o.de,fx:o.fw-o.fe,fl:o.fn?(o.fn-o.fw)/o.fn:0}));
+  const T={};for(const [g,d] of DG){for(const home of [1,0]){const id=home?g[2]:g[3];if(!byTeam[id])continue;const me=home?g[4]:g[5],them=home?g[5]:g[4],w=me>them?1:me<them?0:.5,dog=d.h===home,p=d.p==null?null:dog?d.p:1-d.p;
+    const o=T[id]??={id,dn:0,dw:0,dt:0,de:0,den:0,dwe:0,fn:0,fw:0,fe:0,fen:0,fwe:0,big:0,choke:0,best:null};
+    if(dog){o.dn++;o.dw+=w;if(w===.5)o.dt++;if(p!=null){o.de+=p;o.den++;o.dwe+=w}if(w===1&&p!=null&&p<.2)o.big++;if(w===1&&(!o.best||(p??1)<(o.best.p??1)))o.best={p,g}}
+    else{o.fn++;o.fw+=w;if(p!=null){o.fe+=p;o.fen++;o.fwe+=w}if(w===0&&p!=null&&p>.8)o.choke++}}}
+  const need=Math.max(5,Math.round(Math.max(0,...Object.values(T).map(o=>o.dn))*.15));
+  const GL=Object.values(T).filter(o=>o.dn>=need).map(o=>({...o,dr:o.dw/o.dn,dx:o.dwe-o.de,fx:o.fwe-o.fe}));
   const k=upSt.gk,dd=upSt.gd,val={nm:o=>upNm(o.id),dn:o=>o.dn,dw:o=>o.dw,dr:o=>o.dr,dx:o=>o.dx,big:o=>o.big,fx:o=>o.fx,choke:o=>o.choke}[k]||(o=>o.dx);
   GL.sort((x,z)=>{const p=val(x),q=val(z);return (typeof p==='string'?p.localeCompare(q):p-q)*dd||z.dx-x.dx});
-  const hd=(c,l,t)=>`<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${k===c?(dd>0?'ascending':'descending'):'none'}" style="cursor:pointer">${l}${k===c?(dd>0?' ↑':' ↓'):''}</th>`;
-  $('upGH').textContent=`Giant-killers and chokers, ${lbl}`;
-  $('upGSub').textContent=`Every top-division team with at least ${need} games as the underdog. “Underdog wins over expected” is wins as the underdog minus the wins its Elo odds called for; “Favorite” does the same when favored, so a negative number means it lost more than it should have. Tap a team to list its upsets; tap a column to sort.`;
-  $('upGTbl').innerHTML=`<thead><tr><th>#</th>${hd('nm','Team')}${hd('dn','Games as underdog')}${hd('dw','Record as underdog','Ties count half')}${hd('dr','Underdog win %')}${hd('dx','Underdog wins over expected')}${hd('big','Big upsets','Wins with under a 20% chance')}${hd('fx','Favorite wins over expected')}${hd('choke','Big chokes','Losses with over an 80% chance')}<th>Biggest upset</th></tr></thead><tbody>`+
-    GL.slice(0,150).map((o,i)=>{const bg=o.best&&o.best.g,opp=bg&&(bg[2]===o.id?bg[3]:bg[2]);return `<tr data-id="${esc(o.id)}" style="cursor:pointer${o.id===tm?';background:color-mix(in srgb,var(--acc) 12%,transparent)':''}"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(o.id)}${esc(upNm(o.id))}</td><td>${o.dn}</td><td>${o.dw-o.dt/2}–${o.dn-(o.dw-o.dt/2)-o.dt}${o.dt?'–'+o.dt:''}</td><td>${(o.dr*100).toFixed(1)}%</td><td><b style="color:${o.dx>=0?'var(--bw3)':'var(--bw2)'}">${o.dx>=0?'+':'−'}${Math.abs(o.dx).toFixed(1)}</b></td><td>${o.big}</td><td style="color:${o.fx>=0?'var(--bw3)':'var(--bw2)'}">${o.fx>=0?'+':'−'}${Math.abs(o.fx).toFixed(1)}</td><td>${o.choke}</td><td style="white-space:nowrap">${bg?`<small style="display:inline">${bg[0]} vs. ${esc(upNm(opp))}, ${Math.round(o.best.p*100)}%</small>`:''}</td></tr>`}).join('')+'</tbody>';
-  $('upGNote').textContent='Records count only games with Elo odds. Big upsets and chokes use the 20% and 80% marks.';
+  const hd=(c,l,t,kk,dk)=>{const K=upSt[kk],D2=upSt[dk];return `<th data-k="${c}"${t?` title="${t}"`:''} aria-sort="${K===c?(D2>0?'ascending':'descending'):'none'}" style="cursor:pointer">${l}${K===c?(D2>0?' ↑':' ↓'):''}</th>`};
+  const dogW=rk?'the worse-ranked team':'the underdog',sgn=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}`;
+  $('upGH').textContent=`Giant-killers and chokers${rk?` by the ${pn[0]}`:''}, ${lbl}`;
+  $('upGSub').textContent=`Every top-division team with at least ${need} games as ${dogW}${rk?' (unranked, or ranked below its opponent)':''}. “Wins over expected” is wins minus the wins its Elo odds called for, as ${dogW} and as the ${rk?'better-ranked team':'favorite'}; a negative number means it lost more than it should have. Tap a team to list its upsets; tap a column to sort.`;
+  $('upGTbl').innerHTML=`<thead><tr><th>#</th>${hd('nm','Team','','gk','gd')}${hd('dn',rk?'Games as lower-ranked':'Games as underdog','','gk','gd')}${hd('dw','Record','Ties count half','gk','gd')}${hd('dr','Win %','','gk','gd')}${hd('dx','Wins over expected','','gk','gd')}${hd('big','Big upsets','Wins with under a 20% Elo chance','gk','gd')}${hd('fx',rk?'As better-ranked, over expected':'As favorite, over expected','','gk','gd')}${hd('choke','Big chokes','Losses with over an 80% Elo chance','gk','gd')}<th>Biggest upset</th></tr></thead><tbody>`+
+    GL.slice(0,150).map((o,i)=>{const bg=o.best&&o.best.g,opp=bg&&(bg[2]===o.id?bg[3]:bg[2]);return `<tr data-id="${esc(o.id)}" style="cursor:pointer${o.id===tm?';background:color-mix(in srgb,var(--acc) 12%,transparent)':''}"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(o.id)}${esc(upNm(o.id))}</td><td>${o.dn}</td><td>${o.dw-o.dt/2}–${o.dn-(o.dw-o.dt/2)-o.dt}${o.dt?'–'+o.dt:''}</td><td>${(o.dr*100).toFixed(1)}%</td><td><b style="color:${o.dx>=0?'var(--bw3)':'var(--bw2)'}">${sgn(o.dx)}</b></td><td>${o.big}</td><td style="color:${o.fx>=0?'var(--bw3)':'var(--bw2)'}">${sgn(o.fx)}</td><td>${o.choke}</td><td style="white-space:nowrap">${bg?`<small style="display:inline">${bg[0]} vs. ${esc(upNm(opp))}${o.best.p!=null?', '+(o.best.p*100<10?(o.best.p*100).toFixed(1):Math.round(o.best.p*100))+'%':''}</small>`:''}</td></tr>`}).join('')+'</tbody>';
+  $('upGNote').textContent='Big upsets and chokes use the 20% and 80% Elo marks.';
+  /* beating ranked teams (always by the chosen poll) */
+  {const tier=+upSt.rt,own=upSt.rs,st=upSt.st,R={};let tg=0,tw=0;
+    for(const g of G){const y=g[0];if(y<pn[1]||y>pn[2])continue;
+      for(const home of [1,0]){const id=home?g[2]:g[3];const ro=upRank(g,!home,upSt.poll);if(ro==null||!ro||ro>tier)continue;const rt=upRank(g,home,upSt.poll);if(rt==null)continue;
+        if(own==='nr'&&rt)continue;if(own==='low'&&rt&&rt<ro)continue;if(own==='rk'&&!rt)continue;
+        if(st==='h'&&(!home||g[6]))continue;if(st==='a'&&(home||g[6]))continue;if(st==='n'&&!g[6])continue;
+        const me=home?g[4]:g[5],them=home?g[5]:g[4],w=me>them?1:me<them?0:.5;tg++;tw+=w;if(!byTeam[id])continue;
+        const o=R[id]??={id,n:0,w:0,t:0,e:0,en:0,ew:0,last:null};o.n++;o.w+=w;if(w===.5)o.t++;if(g.p!=null){o.e+=home?g.p/100:1-g.p/100;o.en++;o.ew+=w}if(w===1&&(!o.last||g[1]>o.last[1]))o.last=g}}
+    const RL=Object.values(R).map(o=>({...o,pct:o.w/o.n,x:o.ew-o.e})),need2=upSt.rk==='pct'?Math.max(3,Math.round(Math.max(0,...RL.map(o=>o.n))*.2)):1;
+    const rv={nm:o=>upNm(o.id),n:o=>o.n,w:o=>o.w,pct:o=>o.pct,x:o=>o.x}[upSt.rk]||(o=>o.w);
+    const RS=RL.filter(o=>o.n>=need2&&(o.w>0||upSt.rk==="n"||upSt.rk==="nm")).sort((x,z)=>{const p=rv(x),q=rv(z);return (typeof p==='string'?p.localeCompare(q):p-q)*upSt.rd||z.w-x.w||x.n-z.n});
+    const tierN=tier===1?'the #1 team':tier===25?'a ranked team':'a top-'+tier+' team',ownN={nr:'unranked',low:'unranked or lower-ranked',rk:'ranked',any:''}[own],stN={any:'',h:' at home',a:' on the road',n:' at a neutral site'}[st];
+    $('upRH').textContent=`Beating ${tierN} in the ${pn[0]}, ${lbl}`;
+    $('upRSum').innerHTML=pOut?`The ${esc(pn[0])} doesn’t cover these seasons. Pick another ranking or other seasons.`:tg?`${ownN?ownN[0].toUpperCase()+ownN.slice(1)+' teams':'Teams'} playing ${tierN}${stN} won <b>${(tw/tg*100).toFixed(1)}%</b> of ${tg.toLocaleString('en-US')} games${grp?' '+grp:''}.${upSt.rk==='pct'?` Sorted by win %, so only teams with at least ${need2} such games are listed.`:''}`:'No games match.';
+    $('upRTbl').innerHTML=`<thead><tr><th>#</th>${hd('nm','Team','','rk','rd')}${hd('n','Games','','rk','rd')}${hd('w','Wins','Most often; ties count half','rk','rd')}<th>Record</th>${hd('pct','Win %','Most likely','rk','rd')}${hd('x','Wins over expected','Wins minus what the Elo odds called for','rk','rd')}<th>Latest win</th></tr></thead><tbody>`+
+      RS.slice(0,100).map((o,i)=>{const lg=o.last,opp=lg&&(lg[2]===o.id?lg[3]:lg[2]),orr=lg&&upRank(lg,lg[2]!==o.id,upSt.poll);return `<tr data-id="${esc(o.id)}" style="cursor:pointer${o.id===tm?';background:color-mix(in srgb,var(--acc) 12%,transparent)':''}"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(o.id)}${esc(upNm(o.id))}</td><td>${o.n}</td><td><b>${o.w}</b></td><td>${o.w-o.t/2}–${o.n-(o.w-o.t/2)-o.t}${o.t?'–'+o.t:''}</td><td>${(o.pct*100).toFixed(1)}%</td><td style="color:${o.x>=0?'var(--bw3)':'var(--bw2)'}">${o.en?sgn(o.x):'—'}</td><td style="white-space:nowrap"><small style="display:inline">${lg?`${dt(lg)}: #${orr} ${esc(upNm(opp))}, ${lg[2]===o.id?lg[4]+'–'+lg[5]:lg[5]+'–'+lg[4]}`:''}</small></td></tr>`}).join('')+'</tbody>';
+    $('upRNote').textContent=`Ranks are the ${pn[0]} at kickoff; bowls and playoff games use the last ranking before the bowls. “Lower-ranked” means a worse rank than the opponent. The Seasons, Games and Teams switches above apply. Tap a team to list its upsets; tap a column to sort.`}
   /* stadiums */
-  const V={};for(const g of G){if(g[8]<0||g[4]===g[5])continue;const vi=upV(g[8]),v=HI.venues[vi];if(!v)continue;const o=V[vi]??={v,n:0,u:0,e:0,hu:0,hf:0,best:null};o.n++;const p=g.p/100,fav=p>=.5,hw=g[4]>g[5];o.e+=Math.min(p,1-p);
-    if(hw!==fav){o.u++;const up=hw?p:1-p;if(!o.best||up<o.best.p)o.best={p:up,g}}if(!g[6]&&fav){o.hf++;if(!hw)o.hu++}}
-  const VL=Object.values(V).filter(o=>o.n>=60).map(o=>({...o,r:o.u/o.n,x:o.u-o.e})).sort((x,z)=>z.x-x.x);
-  $('upVH').textContent=`Where favorites go to lose, ${lbl}`;
-  $('upVSub').textContent=`Stadiums with at least 60 of these games, ranked by upsets above what the odds called for. “Home favorites beaten” counts home teams that were favored and lost.`;
-  $('upVTbl').innerHTML=`<thead><tr><th>#</th><th>Stadium</th><th>Games</th><th>Upsets</th><th>Upset rate</th><th>Upsets over expected</th><th>Home favorites beaten</th><th>Biggest upset there</th></tr></thead><tbody>`+VL.slice(0,30).map((o,i)=>{const bg=o.best&&o.best.g,hw=bg&&bg[4]>bg[5];return `<tr><td>${i+1}</td><td><b>${esc(o.v[0])}</b><small style="display:block;opacity:.7">${esc(o.v[1]||'')}${o.v[2]?', '+esc(o.v[2]):''}</small></td><td>${o.n}</td><td>${o.u}</td><td>${(o.r*100).toFixed(1)}%</td><td><b>${o.x>=0?'+':'−'}${Math.abs(o.x).toFixed(1)}</b></td><td>${o.hu} of ${o.hf}</td><td style="white-space:nowrap"><small style="display:inline">${bg?`${bg[0]}: ${esc(upNm(hw?bg[2]:bg[3]))} over ${esc(upNm(hw?bg[3]:bg[2]))}, ${Math.round(o.best.p*100)}%`:''}</small></td></tr>`}).join('')+'</tbody>';
+  const V={};for(const [g,d] of DG){if(g[8]<0||g[4]===g[5])continue;const vi=upV(g[8]),v=HI.venues[vi];if(!v)continue;const o=V[vi]??={v,n:0,u:0,e:0,en:0,hu:0,hf:0,best:null};o.n++;if(d.p!=null){o.e+=d.p;o.en++}
+    const up=won(g,d);if(up){o.u++;if(!o.best||(d.p??1)<(o.best.p??1))o.best={p:d.p,g}}if(!g[6]&&!d.h){o.hf++;if(up)o.hu++}}
+  const vmin=rk?20:60,VL=Object.values(V).filter(o=>o.n>=vmin).map(o=>({...o,r:o.u/o.n,x:o.u-o.e*(o.n/(o.en||1))})).sort((x,z)=>z.x-x.x);
+  $('upVH').textContent=`Where favorites go to lose${rk?` (by the ${pn[0]})`:''}, ${lbl}`;
+  $('upVSub').textContent=`Stadiums with at least ${vmin} of these games, ranked by upsets above what the Elo odds called for. “Home favorites beaten” counts home teams that were ${rk?'better-ranked':'favored'} and lost.`;
+  $('upVTbl').innerHTML=`<thead><tr><th>#</th><th>Stadium</th><th>Games</th><th>Upsets</th><th>Upset rate</th><th>Upsets over expected</th><th>Home favorites beaten</th><th>Biggest upset there</th></tr></thead><tbody>`+VL.slice(0,30).map((o,i)=>{const bg=o.best&&o.best.g,hw=bg&&bg[4]>bg[5];return `<tr><td>${i+1}</td><td><b>${esc(o.v[0])}</b><small style="display:block;opacity:.7">${esc(o.v[1]||'')}${o.v[2]?', '+esc(o.v[2]):''}</small></td><td>${o.n}</td><td>${o.u}</td><td>${(o.r*100).toFixed(1)}%</td><td><b>${sgn(o.x)}</b></td><td>${o.hu} of ${o.hf}</td><td style="white-space:nowrap"><small style="display:inline">${bg?`${bg[0]}: ${esc(upNm(hw?bg[2]:bg[3]))} over ${esc(upNm(hw?bg[3]:bg[2]))}${o.best.p!=null?', '+(o.best.p*100<10?(o.best.p*100).toFixed(1):Math.round(o.best.p*100))+'%':''}`:''}</small></td></tr>`}).join('')+'</tbody>';
 }
 function drawUpChart(){
-  const {S,a,b,lbl}=upCur,svg=$('upCSvg'),W=$('upCFig').clientWidth||800,H=260,P={l:44,r:12,t:12,b:26};
+  const {S,a,b,lbl,rk,pn}=upCur,svg=$('upCSvg'),W=$('upCFig').clientWidth||800,H=260,P={l:44,r:12,t:12,b:26};
   const ys=Object.keys(S).map(Number).filter(y=>S[y].n>=10).sort((p,q)=>p-q);
-  $('upCH').textContent=`How often the underdog wins, ${lbl}`;
-  $('upCLeg').innerHTML=`<span><i style="display:inline-block;width:18px;height:3px;background:var(--bw1);vertical-align:middle;margin-right:6px;border-radius:2px"></i>Underdog wins (5-season average)</span><span><i style="display:inline-block;width:18px;border-top:2px dashed var(--bw8);vertical-align:middle;margin-right:6px"></i>What the Elo odds expected</span>`;
+  $('upCH').textContent=`How often the ${rk?'worse-ranked team':'underdog'} wins, ${lbl}`;
+  $('upCLeg').innerHTML=`<span><i style="display:inline-block;width:18px;height:3px;background:var(--bw1);vertical-align:middle;margin-right:6px;border-radius:2px"></i>${rk?'Worse-ranked or unranked team wins':'Underdog wins'} (5-season average)</span><span><i style="display:inline-block;width:18px;border-top:2px dashed var(--bw8);vertical-align:middle;margin-right:6px"></i>What the Elo odds expected</span>`;
   if(ys.length<2){svg.innerHTML='';$('upCSub').textContent='Not enough seasons to chart.';$('upCNote').textContent='';return}
-  const sm=(y,f)=>{let n=0,v=0;for(let k=y-2;k<=y+2;k++){const s=S[k];if(s&&s.n>=10){n+=s.n;v+=f(s)}}return n?v/n:null};
-  const act=ys.map(y=>[y,sm(y,s=>s.u)]),exp=ys.map(y=>[y,sm(y,s=>s.e)]);
-  const mxv=Math.max(.35,...act.map(p=>p[1]),...exp.map(p=>p[1])),mnv=Math.min(.1,...act.map(p=>p[1]),...exp.map(p=>p[1]));
+  const sm=(y,f,nk)=>{let n=0,v=0;for(let k=y-2;k<=y+2;k++){const s=S[k];if(s&&s.n>=10){n+=s[nk];v+=f(s)}}return n?v/n:null};
+  const act=ys.map(y=>[y,sm(y,s=>s.u,'n')]),exp=ys.map(y=>[y,sm(y,s=>s.e,'en')]).filter(p=>p[1]!=null);
+  const all=[...act,...exp].map(p=>p[1]),mxv=Math.max(.35,...all),mnv=Math.min(.1,...all);
   const X=y=>P.l+(y-ys[0])/(ys[ys.length-1]-ys[0]||1)*(W-P.l-P.r),Y=v=>P.t+(1-(v-mnv)/(mxv-mnv))*(H-P.t-P.b);
   let h='';for(let v=Math.ceil(mnv*20)/20;v<=mxv;v+=.05)h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" style="font-size:11px;fill:var(--mute)">${Math.round(v*100)}%</text>`;
   const span=ys[ys.length-1]-ys[0],step=span>100?20:span>40?10:span>15?5:1;for(let y=Math.ceil(ys[0]/step)*step;y<=ys[ys.length-1];y+=step)h+=`<text x="${X(y)}" y="${H-6}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">${y}</text>`;
   const line=L=>L.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
   h+=`<path d="${line(exp)}" fill="none" stroke="var(--bw8)" stroke-width="2" stroke-dasharray="5 4"/><path d="${line(act)}" fill="none" stroke="var(--bw1)" stroke-width="2"/><line id="upCX" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" visibility="hidden"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.width='100%';svg.style.height=H+'px';svg.innerHTML=h;
-  const tot=ys.reduce((s,y)=>[s[0]+S[y].u,s[1]+S[y].e,s[2]+S[y].n],[0,0,0]);
-  $('upCSub').textContent=`Underdogs won ${(tot[0]/tot[2]*100).toFixed(1)}% of ${tot[2].toLocaleString('en-US')} games; the Elo odds expected ${(tot[1]/tot[2]*100).toFixed(1)}%.`;
+  const tot=ys.reduce((s,y)=>[s[0]+S[y].u,s[1]+S[y].e,s[2]+S[y].n,s[3]+S[y].en],[0,0,0,0]);
+  $('upCSub').textContent=`${rk?'Worse-ranked or unranked teams':'Underdogs'} won ${(tot[0]/tot[2]*100).toFixed(1)}% of ${tot[2].toLocaleString('en-US')} games; the Elo odds expected ${tot[3]?(tot[1]/tot[3]*100).toFixed(1):'—'}%.`;
   $('upCNote').textContent='Each point averages five seasons (two either side). Seasons with under 10 games are left out. When the solid line sits above the dashed one, favorites lost more often than Elo expected.';
   const tip=$('upCTip');
   svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;let best=ys[0];for(const y of ys)if(Math.abs(X(y)-x)<Math.abs(X(best)-x))best=y;const s=S[best];
     const cx=$('upCX');cx.setAttribute('x1',X(best));cx.setAttribute('x2',X(best));cx.setAttribute('visibility','visible');
-    tip.hidden=false;tip.innerHTML=`<b>${best}</b><br>Underdogs won ${s.u} of ${s.n} (${(s.u/s.n*100).toFixed(1)}%)<br>Elo expected ${(s.e/s.n*100).toFixed(1)}%`;
+    tip.hidden=false;tip.innerHTML=`<b>${best}</b><br>${rk?'Worse-ranked teams':'Underdogs'} won ${s.u} of ${s.n} (${(s.u/s.n*100).toFixed(1)}%)${s.en?`<br>Elo expected ${(s.e/s.en*100).toFixed(1)}%`:''}`;
     tip.style.left=Math.min(r.width-190,e.clientX-r.left+12)+'px';tip.style.top='20px'};
   svg.onpointerleave=()=>{tip.hidden=true;$('upCX')?.setAttribute('visibility','hidden')};
 }
