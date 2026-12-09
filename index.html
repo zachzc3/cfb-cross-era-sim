@@ -4132,7 +4132,7 @@ function ctLinks(){
   return {up,dn}}
 function ctReach(dn,i){const seen=new Set([i]),q=[i];let gen=0;const per=[];while(q.length){const nx=[];for(const x of q)for(const y of (dn.get(x)||new Map()).keys())if(!seen.has(y)){seen.add(y);nx.push(y)}if(nx.length)per.push(nx.length);q.splice(0,q.length,...nx);if(++gen>40)break}seen.delete(i);return {set:seen,per}}
 /* where and when a link happened; links read from an article's text may have no team or no years */
-const ctAt=s=>[s.tm?upNmCT(s.tm):'',s.a?s.a+(s.b>s.a?'–'+s.b:''):''].filter(Boolean).join(' ');
+const ctAt=s=>[s.tm?upNmCT(s.tm):'',s.a?s.a+(s.b>s.a?'–'+s.b:''):''].filter(Boolean).join(' ')||'from his Wikipedia article';
 function ctStint(S){return S.map(s=>`${s.k==='p'?'Played for him at ':s.role?esc(s.role)+', ':'Assistant, '}${esc(ctAt(s))}`).join('<br>')}
 const upNmCT=id=>byTeam[id]?byTeam[id].n:(typeof HI!=='undefined'&&HI&&HI.teams&&HI.teams[id]?HI.teams[id][0]:id);
 const ctRec=c=>`${c.w}–${c.l}${c.t?'–'+c.t:''}`;
