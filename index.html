@@ -439,7 +439,7 @@ const DATA_V='20261209d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px" id="hCoachCard"><h2>Head coaches</h2><p class="note" id="hCoachNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="hCoaches"></table></div></div>
 <div class="card" style="margin-top:20px" id="hFanCard" hidden><h2>Fan base</h2><p class="note" id="hFanSum" style="margin:0 0 8px"></p><div><svg id="hFanSvg" role="img" aria-label="Map of the school's estimated share of each county's college football fans" style="width:100%;display:block"></svg></div><p class="note" id="hFanNote" style="margin-top:6px"></p></div>
 <div class="card" style="margin-top:20px" id="hRivCard" hidden><h2>Rivalries</h2><p class="note" style="margin:0 0 8px">Every meeting in our game data, bowl rematches included. Pick one to open it in Rivalries.</p><div class="scroll"><table class="leg" id="hRivTbl"></table></div></div>
-<div class="mapctl"><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div id="hMapTopCW"><label>Coaches</label><div class="seg" id="hMapTopC"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div><label>Opponents</label><div class="seg" id="hMapTop"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div class="mleg" id="hMapLeg"></div></div><p class="note mfocus" id="hMapFocus" hidden></p><p class="note mfocus" id="hMapTopNote" hidden></p>
+<div class="mapctl"><div><label>Games</label><div class="seg" id="hPh"><button data-v="all">All</button><button data-v="reg">Regular season</button><button data-v="post">Postseason</button></div></div><div><label>Color the maps by</label><div class="seg" id="hMapBy"><button data-v="rec">Record</button><button data-v="coach">Head coach</button></div></div><div id="hMapTopCW"><label>Coaches</label><div class="seg" id="hMapTopC"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div><label>Opponents</label><div class="seg" id="hMapTop"><button data-v="0">All</button><button data-v="3">Top 3</button><button data-v="5">Top 5</button><button data-v="10">Top 10</button></div></div><div class="mleg" id="hMapLeg"></div></div><p class="note mfocus" id="hMapFocus" hidden></p><p class="note mfocus" id="hMapTopNote" hidden></p>
 <div class="maps" style="margin-top:12px">
   <div class="card"><h2>Who they’ve played</h2><div class="fig mfig" id="hMapOpp"><svg role="img" aria-label="Map of opponents' home stadiums"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Each opponent at its home stadium, sized by games played. Colored by record, darker dots mean a better record against them. Click a dot for the series. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Where they’ve played</h2><div class="seg" id="hVenBy" aria-label="Group the map by"><button data-v="st" aria-pressed="true">Stadiums</button><button data-v="city" aria-pressed="false">Cities</button></div></div><div class="fig mfig" id="hMapVen" style="margin-top:10px"><svg role="img" aria-label="Map of stadiums played in"></svg><div class="tip" hidden></div></div><p class="note"></p><p class="note" style="margin-top:4px">Every stadium they played in, sized by games. The star is home. Stadiums come from CollegeFootballData and each season’s Wikipedia article; the few games with neither sit at the home team’s current stadium. Scroll, pinch, double-click or use + and − to zoom; drag to move around.</p></div>
@@ -1598,11 +1598,14 @@ function renderTeam(){
   const offFact=vy.length||fy.length?fact(offTxt,`NCAA official (${((offW+offT/2)/Math.max(1,offW+offL+offT)*100).toFixed(1)}%): ${[vy.length?`${vacW} win${vacW===1?'':'s'} vacated (${spanTxt(vy.sort((a,b)=>a-b))})`:'',fy.length?`forfeits (${fy.sort((a,b)=>a-b).join(', ')})`:''].filter(Boolean).join(', ')}`):'';
   $('hFacts').innerHTML=fact(allX.txt,`Overall, as played, ${era?esc(era.label)+' ('+yrs+')':yrs} (${(allX.pct*100).toFixed(1)}%)${xNote}${lowNote}`)+offFact+fact(h.txt,'At home')+fact(a.txt,'On the road')+fact(n.txt,'Neutral site')+fact(p.txt,'Bowls and playoffs')+fact(`${(pf/G.length).toFixed(1)}–${(pa/G.length).toFixed(1)}`,'Average score');
   drawSeasons(GA.concat(hNC(id)),c);drawAP(c);drawPts(G,c);drawAtt(G,c);drawTv(G,c);renderDraw();renderCoaches(G);renderTrophy(id);renderUpsets(G);
-  const byOpp={};for(const x of G)(byOpp[x.opp]??=[]).push(x);
+  for(const b of $('hPh').children)b.setAttribute('aria-pressed',String(b.dataset.v===hPh));
+  const GO=hPh==='reg'?G.filter(x=>!x.post):hPh==='post'?G.filter(x=>x.post):G;
+  if(!GO.length){hRows=[];$('hOpps').innerHTML=`<tbody><tr><td>No ${hPh==='post'?'bowl or playoff':'regular-season'} games in ${yrs}.</td></tr></tbody>`;$('hOppCount').textContent='';$('hSerHead').innerHTML='';$('hSerList').innerHTML='';$('hSerSvg').innerHTML='';drawMaps([],{},c);return}
+  const byOpp={};for(const x of GO)(byOpp[x.opp]??=[]).push(x);
   hRows=Object.entries(byOpp).map(([o,a])=>{const r=wl(a),lastG=a[a.length-1];const res=x=>x.us>x.them?'W':x.us<x.them?'L':'T';let k=0,kind=res(lastG);for(let i=a.length-1;i>=0;i--){if(res(a[i])!==kind)break;k++}
     return {o,a,r,g:a.length,n:hName(o),last:lastG,streak:kind+k,sv:(kind==='W'?1:kind==='L'?-1:0)*k}});
   if(!hOpp||!byOpp[hOpp])hOpp=hRows.slice().sort((x,y)=>y.g-x.g||x.n.localeCompare(y.n))[0].o;
-  renderOppTable();drawMaps(G,byOpp,c);renderSeries();
+  renderOppTable();drawMaps(GO,byOpp,c);renderSeries();
 }
 function renderCoaches(G){
   const by=new Map();
@@ -2356,6 +2359,8 @@ function drawAttGames(G,c,V,by){
     $(zb).addEventListener('click',e=>{if(!e.target.closest('button[data-z]'))return;set(null);redraw()})};
   wire('hSeaNav','hSeasonSvg','hSeaZoom',()=>hSZ,z=>{hSZ=z},mk(()=>seaLast,drawSeasons));
   wire('hAttNav','hAttSvg','hAttZoom',()=>hAZ,z=>{hAZ=z},mk(()=>attLast,drawAtt))}
+let hPh=(()=>{try{return localStorage.getItem('cfbph')||'all'}catch(e){return 'all'}})();
+$('hPh').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;hPh=b.dataset.v;try{localStorage.setItem('cfbph',hPh)}catch(e){}if(HI&&hTeam)renderTeam()});
 let hMapBy=(()=>{try{return localStorage.getItem('cfbmapby')||'rec'}catch(e){return 'rec'}})();
 const MAPPAL=['#2f6fdb','#e0662b','#2a9d6f','#c2408f','#8a63d2','#c9a227','#1f9bb5','#d1495b'];
 const hCoachOf=x=>(HC[x.s]&&HC[x.s][hTeam])||'';
