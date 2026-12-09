@@ -4258,7 +4258,10 @@ function ftSetYear(y,move){
   if(!y){$('ftYL').innerHTML='';$('ftYr').value=2026;return}
   $('ftYr').value=y;const yy=(y-1869)*FT_YS+40;
   $('ftYL').innerHTML=`<line class="ftyl" x1="${FT.minX}" x2="${FT.maxX}" y1="${yy}" y2="${yy}"/>`;
-  if(move){const h=$('ftFig').clientHeight;ftV.y=h*.35-yy*ftV.k;ftApply()}
+  if(move){const f=$('ftFig'),h=f.clientHeight,w=f.clientWidth,cx=(w/2-ftV.x)/ftV.k,half=w/2/ftV.k;ftV.y=h*.35-yy*ftV.k;
+    /* if no lit coach is on screen, slide sideways to the nearest one */
+    let best=null,bd=1e12;for(const g of svg.querySelectorAll('.ftn.on')){const x=FT.X.get(+g.dataset.i),d=Math.abs(x-cx);if(d<bd){bd=d;best=x}}
+    if(best!==null&&bd>half-FT_W)ftV.x=w/2-best*ftV.k;ftApply()}
 }
 function ftApply(){const g=$('ftG');if(!g)return;g.setAttribute('transform',`translate(${ftV.x} ${ftV.y}) scale(${ftV.k})`);const s=$('ftSvg');s.classList.toggle('ftlo',ftV.k<.42);s.classList.toggle('ftvlo',ftV.k<.16)}
 function ftCenter(i,k){const fig=$('ftFig'),w=fig.clientWidth,h=fig.clientHeight;if(k)ftV.k=k;ftV.x=w/2-FT.X.get(i)*ftV.k;ftV.y=h*.62-ftY(i)*ftV.k;ftApply()}
