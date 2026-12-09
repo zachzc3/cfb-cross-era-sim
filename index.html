@@ -116,6 +116,15 @@ td.win{font-weight:700}
 .thead .nm{font:700 clamp(28px,4vw,42px)/1 "Barlow Condensed"}.thead .rec{opacity:.8;font-size:14px;margin-top:4px}
 .facts.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .nologo{display:inline-block;vertical-align:middle;border-radius:50%;margin-right:8px;transform:scale(.55)}
+#ftSvg .ftl{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.55}
+#ftSvg .ftn{cursor:pointer}#ftSvg .ftn:hover rect{filter:brightness(1.12)}
+#ftSvg .ftt{fill:#fff;font-size:11px;font-weight:700;text-anchor:middle}#ftSvg .fts{fill:#fff;opacity:.85;font-size:9px;text-anchor:middle}
+#ftSvg .ftc{fill:#c9a227;font-size:9px;text-anchor:middle}#ftSvg .fth{font-size:11px;font-weight:800;letter-spacing:.06em}
+#ftSvg .ftax{fill:var(--mute);font-size:28px;font-weight:700;opacity:.5}
+#ftSvg .fthl{fill:none;stroke:var(--ink);stroke-width:3.5}#ftSvg .fthb{fill:none;stroke:var(--ink);stroke-width:3}
+#ftSvg .ftdot{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:3 4;opacity:.7}
+#ftSvg.ftlo .fts,#ftSvg.ftlo .ftc{display:none}#ftSvg.ftvlo .ftt{display:none}
+.ftb{display:inline-flex;align-items:center;gap:4px;border:2px solid;border-radius:14px;background:var(--card);padding:2px 9px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
 .tip{position:absolute;pointer-events:none;background:var(--board);color:var(--bink);font-size:14px;line-height:1.35;padding:8px 10px;border-radius:6px;max-width:260px;box-shadow:0 6px 18px -8px #000;z-index:2}
 .tip .lg{width:20px;height:20px;padding:1px;margin-right:6px}
 .maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
@@ -756,6 +765,14 @@ const DATA_V='20261209c';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <main class="band" style="padding-top:0" id="vStad" hidden><div class="wrap" id="stadRoot"><p class="note">Loading stadiums &amp; home-field advantage data…</p></div></main>
 <main class="band" style="padding-top:0" id="vTitles" hidden><div class="wrap" id="titlesRoot"><p class="note">Loading national title arbitrator &amp; championship paths…</p></div></main>
 <main class="band" style="padding-top:0" id="vCT" hidden><div class="wrap">
+<div class="card" id="ftCard" style="margin:0 0 16px"><h2 style="margin:0 0 4px">The family tree of college football coaching</h2>
+<p class="note" id="ftSum" style="margin:0 0 10px"></p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 8px"><div style="flex:1 1 240px"><label for="ftIn">Find a coach</label><input id="ftIn" class="search" list="ftList" placeholder="e.g. Dan Lanning" autocomplete="off"><datalist id="ftList"></datalist></div>
+<div class="seg" id="ftZ"><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="fit">Whole tree</button></div></div>
+<div class="presets" id="ftHouses" style="margin:0 0 8px"></div>
+<div id="ftPath" style="margin:0 0 10px"></div>
+<div id="ftFig" style="position:relative;height:78vh;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)"><svg id="ftSvg" width="100%" height="100%" role="img" aria-label="Family tree of head coaches, oldest at the top"></svg><div class="tip" id="ftTip" hidden></div></div>
+<p class="note" style="margin:8px 0 0">Each coach hangs under one mentor: the head coach he spent the most seasons with before his first head job, counting assistant years far above playing years and leaving out analyst and support jobs. Boxes sit at the year of the coach’s first head job; stars are national titles; colors are the ten largest families. Drag to move, scroll or pinch to zoom, tap a coach to trace his line back. Careers are from Wikipedia (CC BY-SA).</p></div>
 <div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
   <div style="flex:1 1 260px"><label for="ctIn">Coach</label><input id="ctIn" class="search" list="ctList" placeholder="Type a name, e.g. Bear Bryant" autocomplete="off"><datalist id="ctList"></datalist></div>
   <div><label>Generations</label><div class="seg" id="ctDn"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
@@ -4099,14 +4116,14 @@ function loadCT(){
     const pick=n=>{if(!ctIx.has(n))return;ctSt.c=n;ctOpen.clear();$('ctIn').value='';go();$('ctTreeCard').scrollIntoView({behavior:'smooth',block:'start'})};
     $('ctIn').onchange=e=>pick(e.target.value);$('ctIn').onkeydown=e=>{if(e.key==='Enter')pick(e.target.value)};
     $('ctP').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)pick(b.dataset.n)};
-    $('ctSvg').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){ctOpen.add(m.dataset.more);renderCT();return}const g=e.target.closest('[data-c]');if(g)pick(CT.c[+g.dataset.c].n)});
+    $('ctSvg').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){ctOpen.add(m.dataset.more);renderCT();return}const g=e.target.closest('[data-n]');if(g)pick(g.dataset.n)});
     const tip=$('ctTip');
     $('ctSvg').addEventListener('pointermove',e=>{const g=e.target.closest('[data-tip]');if(!g){tip.hidden=true;return}const r=$('ctFig').getBoundingClientRect();tip.hidden=false;tip.innerHTML=g.dataset.tip;
       tip.style.left=Math.min(r.width-260,e.clientX-r.left+$('ctFig').scrollLeft+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
     $('ctSvg').addEventListener('pointerleave',()=>tip.hidden=true);
     for(const id of ['ctPTbl','ctBTbl'])$(id).addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th&&id==='ctBTbl'){const k=th.dataset.k;if(ctSt.tk===k)ctSt.td=-ctSt.td;else{ctSt.tk=k;ctSt.td=k==='nm'?1:-1}go();return}const tr=e.target.closest('tr[data-n]');if(tr)pick(tr.dataset.n)});
   }
-  return ctLoad.then(renderCT)}
+  return ctLoad.then(()=>{renderCT();ftInit()})}
 /* mentor -> protégé links, merged per pair, under the current switches */
 function ctLinks(){
   const up=new Map(),dn=new Map();
@@ -4168,6 +4185,107 @@ function ctDraw(root,o){
   svgN+=[1,2,3,4].slice(0,Math.max(1,maxG)).map((g,k)=>`<rect x="${X0-20+k*140}" y="${leg}" width="10" height="10" fill="${GENC[k]}"/><text x="${X0-6+k*140}" y="${leg+9}" style="font-size:11px;fill:var(--mute)">${['1st','2nd','3rd','4th'][k]} generation</text>`).join('');
   const svg=o.svg;svg.setAttribute('viewBox',`0 0 ${Wd} ${leg+26}`);svg.style.width=Wd+'px';svg.style.height=(leg+26)+'px';svg.innerHTML=hdr+svgL+svgN;
   return up}
+/* ---------- The whole family tree (Coaching tree tab, first card) ----------
+   Every head coach gets one parent: the mentor he spent the most seasons with before his first head job (a season as his
+   assistant counts ten times a season playing for him; analyst and support jobs don't count). That makes a forest whose
+   roots are the oldest coaches with no known mentor. Each coach sits at the year of his first head job, so the chart
+   reads top to bottom from 1869 to today; families sit side by side, packed so that no box or line overlaps. */
+let FT=null,ftV={k:.55,x:0,y:0},ftSel=null;
+const FT_COL=['#c8553d','#2d6cb5','#3a8f5c','#b07d12','#7b4fa0','#1f8fb3','#a8552c','#c2457a','#4d7a2a','#6b5fb5'],FT_OTHER='#7d8590';
+const FT_W=112,FT_H=38,FT_GAP=10,FT_YS=15;
+function ftBuild(){
+  const AN=/analyst|quality control|administrative|consultant|intern|volunteer|student|staff|advisor|special assistant|director|recruit|strength|video|operations|scout/i;
+  const M=new Map(),ST=new Map();
+  for(const [m,p,k,tm,a,b,role] of CT.e){if(k==='a'&&AN.test(role||'')&&!/coordinator|coach/i.test(role))continue;
+    let o=M.get(p);if(!o)M.set(p,o=new Map());o.set(m,(o.get(m)||0)+(b-a+1)*(k==='a'?10:1));
+    let s=ST.get(p+':'+m);if(!s)ST.set(p+':'+m,s=[]);s.push({k,tm,a,b,role})}
+  const par=new Map(),ch=new Map();
+  for(const [p,o] of M){let best=-1,bw=-1;for(const [m,w] of o)if(w>bw){bw=w;best=m}par.set(p,best);let L=ch.get(best);if(!L)ch.set(best,L=[]);L.push(p)}
+  for(const L of ch.values())L.sort((p,q)=>CT.c[p].a-CT.c[q].a||CT.c[q].w-CT.c[p].w);
+  const roots=[...new Set([...ch.keys()].filter(i=>!par.has(i)))];
+  const size=i=>1+(ch.get(i)||[]).reduce((s,j)=>s+size(j),0),sz=new Map(roots.map(r=>[r,size(r)]));
+  roots.sort((p,q)=>CT.c[p].a-CT.c[q].a);
+  const big=[...roots].sort((p,q)=>sz.get(q)-sz.get(p)),house=new Map(),col=new Map();
+  big.forEach((r,k)=>col.set(r,k<FT_COL.length?FT_COL[k]:FT_OTHER));
+  const mark=(i,r)=>{house.set(i,r);for(const j of ch.get(i)||[])mark(j,r)};roots.forEach(r=>mark(r,r));
+  /* rows: one per year; a box covers ROWS rows; a child starts below its parent's box even if he got a head job a year later */
+  const ROWS=Math.ceil((FT_H+16)/FT_YS),row=new Map();
+  const setRow=(i,min)=>{const r=Math.max(CT.c[i].a-1869,min);row.set(i,r);for(const j of ch.get(i)||[])setRow(j,r+ROWS)};roots.forEach(r=>setRow(r,0));
+  /* contour packing: each subtree keeps, per row, its leftmost and rightmost x (relative to its root) */
+  const off=new Map();
+  const lay=i=>{const r0=row.get(i),K=ch.get(i)||[],C=new Map(),add=(r,lo,hi)=>{const v=C.get(r);if(!v)C.set(r,[lo,hi]);else{if(lo<v[0])v[0]=lo;if(hi>v[1])v[1]=hi}};
+    if(!K.length){for(let r=r0;r<r0+ROWS;r++)add(r,-FT_W/2,FT_W/2);return C}
+    const pos=[];let acc=new Map();
+    K.forEach((j,n)=>{const cj=lay(j);for(let r=r0+ROWS-1;r<row.get(j);r++){const v=cj.get(r);if(!v)cj.set(r,[-2,2]);else{v[0]=Math.min(v[0],-2);v[1]=Math.max(v[1],2)}}
+      let s=0;if(n){s=-1e9;for(const [r,v] of cj){const a=acc.get(r);if(a)s=Math.max(s,a[1]-v[0]+FT_GAP)}if(s===-1e9)s=pos[n-1]+FT_W+FT_GAP}
+      pos.push(s);for(const [r,v] of cj){const a=acc.get(r);if(!a)acc.set(r,[v[0]+s,v[1]+s]);else{a[0]=Math.min(a[0],v[0]+s);a[1]=Math.max(a[1],v[1]+s)}}});
+    const mid=(pos[0]+pos[pos.length-1])/2;K.forEach((j,n)=>off.set(j,pos[n]-mid));add(r0+ROWS-1,pos[0]-mid-2,pos[pos.length-1]-mid+2);
+    for(const [r,v] of acc)add(r,v[0]-mid,v[1]-mid);for(let r=r0;r<r0+ROWS;r++)add(r,-FT_W/2,FT_W/2);return C};
+  /* families side by side the same way */
+  let acc=new Map(),last=null;const rx=new Map();
+  for(const r of roots){const c=lay(r);if(sz.get(r)>=8){const w=Math.max(150,CT.c[r].n.length*8+60)/2,r0=row.get(r);for(let k=r0-3;k<r0;k++){const v=c.get(k);if(!v)c.set(k,[-w,w]);else{v[0]=Math.min(v[0],-w);v[1]=Math.max(v[1],w)}}}let s=0;if(last!==null){s=-1e9;for(const [k,v] of c){const a=acc.get(k);if(a)s=Math.max(s,a[1]-v[0]+FT_GAP*3)}if(s===-1e9)s=last+FT_W+FT_GAP*3}
+    rx.set(r,s);last=s;for(const [k,v] of c){const a=acc.get(k);if(!a)acc.set(k,[v[0]+s,v[1]+s]);else{a[0]=Math.min(a[0],v[0]+s);a[1]=Math.max(a[1],v[1]+s)}}}
+  const X=new Map(),put=(i,x)=>{X.set(i,x);for(const j of ch.get(i)||[])put(j,x+off.get(j))};roots.forEach(r=>put(r,rx.get(r)));
+  let minX=1e9,maxX=-1e9,maxR=0;for(const [i,x] of X){minX=Math.min(minX,x);maxX=Math.max(maxX,x);maxR=Math.max(maxR,row.get(i))}
+  FT={par,ch,roots,sz,house,col,row,X,ST,M,minX:minX-FT_W,maxX:maxX+FT_W,H:(maxR+ROWS)*FT_YS+60,n:X.size};
+}
+const ftY=i=>FT.row.get(i)*FT_YS+40;
+function ftRender(){
+  if(!FT)ftBuild();
+  const P=[],N=[],L=[],AX=[];
+  for(let y=1870;y<=2026;y+=10){const yy=(y-1869)*FT_YS+40;AX.push(`<line x1="${FT.minX}" x2="${FT.maxX}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="2 6"/>`);for(let x=FT.minX;x<FT.maxX;x+=2400)AX.push(`<text x="${x+4}" y="${yy-4}" class="ftax">${y}</text>`)}
+  for(const [i,x] of FT.X){const c=CT.c[i],y=ftY(i),col=FT.col.get(FT.house.get(i)),K=FT.ch.get(i)||[];
+    if(K.length){const bus=y+FT_H+8,xs=K.map(j=>FT.X.get(j));P.push(`<path d="M${x} ${y+FT_H}V${bus}" class="ftl"/>`);if(K.length>1)P.push(`<path d="M${Math.min(...xs)} ${bus}H${Math.max(...xs)}" class="ftl"/>`);for(const j of K)P.push(`<path d="M${FT.X.get(j)} ${bus}V${ftY(j)}" class="ftl" data-e="${j}"/>`)}
+    const nm=c.n.length>17?c.n.slice(0,16)+'…':c.n;
+    N.push(`<g class="ftn" data-i="${i}" transform="translate(${x-FT_W/2} ${y})"><rect width="${FT_W}" height="${FT_H}" rx="3" fill="${col}"/><text x="${FT_W/2}" y="15" class="ftt">${esc(nm)}</text><text x="${FT_W/2}" y="30" class="fts">${c.a}–${c.b>=2026?'':String(c.b).slice(-2)} ${esc(upNmCT(c.main)).slice(0,12)}</text>${c.nt?`<text x="${FT_W/2}" y="-3" class="ftc">${'★'.repeat(Math.min(c.nt,7))}</text>`:''}</g>`)}
+  for(const r of FT.roots){if(FT.sz.get(r)<8)continue;const x=FT.X.get(r),y=ftY(r),nm=CT.c[r].n,w=Math.max(150,nm.length*8+60),col=FT.col.get(r);
+    L.push(`<g transform="translate(${x} ${y-34})"><rect x="${-w/2}" y="-12" width="${w}" height="22" rx="11" fill="var(--card)" stroke="${col}" stroke-width="2.5"/><text y="4" text-anchor="middle" class="fth" style="fill:${col}">HOUSE OF ${esc(nm.toUpperCase())} · ${FT.sz.get(r)}</text></g>`)}
+  const svg=$('ftSvg');svg.innerHTML=`<g id="ftG">${AX.join('')}${P.join('')}<g id="ftHi"></g>${N.join('')}${L.join('')}</g>`;
+  ftApply();
+}
+function ftApply(){const g=$('ftG');if(!g)return;g.setAttribute('transform',`translate(${ftV.x} ${ftV.y}) scale(${ftV.k})`);const s=$('ftSvg');s.classList.toggle('ftlo',ftV.k<.42);s.classList.toggle('ftvlo',ftV.k<.16)}
+function ftCenter(i,k){const fig=$('ftFig'),w=fig.clientWidth,h=fig.clientHeight;if(k)ftV.k=k;ftV.x=w/2-FT.X.get(i)*ftV.k;ftV.y=h*.62-ftY(i)*ftV.k;ftApply()}
+function ftSelect(n){
+  const c=ctIx.get(n);if(!c)return;ftSel=c.i;$('ftIn').value='';
+  if(!FT.X.has(c.i)){$('ftPath').innerHTML=`<b>${esc(c.n)}</b> (${c.a}–${c.b}) has no known mentor or protégé among the site’s head coaches.`;$('ftHi').innerHTML='';return}
+  const line=[c.i];while(FT.par.has(line[line.length-1])&&line.length<40)line.push(FT.par.get(line[line.length-1]));
+  const root=line[line.length-1],col=FT.col.get(root);
+  let h='';for(let k=0;k<line.length-1;k++){const a=line[k],b=line[k+1],xa=FT.X.get(a),xb=FT.X.get(b),bus=ftY(b)+FT_H+8;h+=`<path d="M${xb} ${ftY(b)+FT_H}V${bus}H${xa}V${ftY(a)}" class="fthl"/>`}
+  for(const i of line)h+=`<rect x="${FT.X.get(i)-FT_W/2-4}" y="${ftY(i)-4}" width="${FT_W+8}" height="${FT_H+8}" rx="6" class="fthb"/>`;
+  /* his other mentors: dotted */
+  for(const [m] of FT.M.get(c.i)||[]){if(m===FT.par.get(c.i)||!FT.X.has(m))continue;h+=`<path d="M${FT.X.get(m)} ${ftY(m)+FT_H}L${FT.X.get(c.i)} ${ftY(c.i)}" class="ftdot"/>`}
+  $('ftHi').innerHTML=h;
+  const stint=(p,m)=>{const S=FT.ST.get(p+':'+m)||[];return S.map(s=>`${s.k==='p'?'played':s.role||'assistant'}, ${upNmCT(s.tm)} ${s.a}${s.b>s.a?'–'+String(s.b).slice(-2):''}`).join('; ')};
+  const others=[...(FT.M.get(c.i)||new Map()).keys()].filter(m=>m!==FT.par.get(c.i));
+  $('ftPath').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">`+line.map((i,k)=>`<button class="ftb" data-n="${esc(CT.c[i].n)}" title="${k<line.length-1?esc(stint(i,line[k+1])):'No known mentor'}" style="border-color:${col}">${upLogo(CT.c[i].main,14)}${esc(CT.c[i].n)} <small style="display:inline;opacity:.7">${CT.c[i].a}</small></button>`).join('<span style="opacity:.6">←</span>')+`</div><p class="note" style="margin:6px 0 0">${line.length-1} generation${line.length===2?'':'s'} back to <b>${esc(CT.c[root].n)}</b>, whose house has ${FT.sz.get(root)} head coaches.${others.length?` Dotted lines: he also learned under ${others.map(m=>esc(CT.c[m].n)).join(', ')}.`:''} <a href="#tree" data-tree="${esc(c.n)}">Open his own tree</a></p>`;
+  ftCenter(c.i,Math.max(ftV.k,.8));
+}
+function ftInit(){
+  if(ftInit.done||$('vCT').hidden)return;ftInit.done=1;
+  const fig=$('ftFig'),svg=$('ftSvg'),tip=$('ftTip');
+  ftRender();
+  const big=[...FT.roots].sort((p,q)=>FT.sz.get(q)-FT.sz.get(p)).slice(0,10);
+  $('ftHouses').innerHTML=big.map(r=>`<button data-r="${r}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${FT.col.get(r)};margin-right:6px"></i>${esc(CT.c[r].n)} <small style="display:inline;opacity:.7">${FT.sz.get(r)}</small></button>`).join('');
+  $('ftHouses').onclick=e=>{const b=e.target.closest('button[data-r]');if(b)ftCenter(+b.dataset.r,.5)};
+  $('ftList').innerHTML=CT.c.filter(c=>FT.X.has(c.i)).sort((p,q)=>q.w-p.w).map(c=>`<option value="${esc(c.n)}">${c.a}–${c.b}</option>`).join('');
+  const go=v=>{if(ctIx.has(v))ftSelect(v)};$('ftIn').onchange=e=>go(e.target.value);$('ftIn').onkeydown=e=>{if(e.key==='Enter')go(e.target.value)};
+  $('ftPath').onclick=e=>{const b=e.target.closest('button[data-n]');if(b){ftSelect(b.dataset.n);return}const a=e.target.closest('a[data-tree]');if(a){e.preventDefault();ctSt.c=a.dataset.tree;ctOpen.clear();ctSave();renderCT();$('ctTreeCard').scrollIntoView({behavior:'smooth'})}};
+  const zoom=(f,cx,cy)=>{const k=Math.min(2.5,Math.max(.04,ftV.k*f));ftV.x=cx-(cx-ftV.x)*k/ftV.k;ftV.y=cy-(cy-ftV.y)*k/ftV.k;ftV.k=k;ftApply()};
+  fig.addEventListener('wheel',e=>{e.preventDefault();const r=fig.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  $('ftZ').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z;if(z==='fit'){ftV.k=Math.min(fig.clientWidth/(FT.maxX-FT.minX),fig.clientHeight/FT.H);ftV.x=-FT.minX*ftV.k;ftV.y=0;ftApply()}else zoom(z==='+'?1.4:1/1.4,fig.clientWidth/2,fig.clientHeight/2)};
+  let drag=null,moved=0;const pts=new Map();
+  fig.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={g:e.target.closest('.ftn'),x:e.clientX,y:e.clientY,vx:ftV.x,vy:ftV.y,d:pts.size===2?Math.hypot(...[...pts.values()].reduce((a,p,i)=>i?[a[0]-p[0],a[1]-p[1]]:p,[0,0])):0,k:ftV.k};moved=0;fig.setPointerCapture(e.pointerId)});
+  fig.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(drag&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d){const r=fig.getBoundingClientRect();zoom(d/drag.d*drag.k/ftV.k,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}moved=9;return}
+    if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=1;ftV.x=drag.vx+dx;ftV.y=drag.vy+dy;ftApply();tip.hidden=true;return}
+    const g=e.target.closest('.ftn');if(!g){tip.hidden=true;return}const i=+g.dataset.i,c=CT.c[i],p=FT.par.get(i),r=fig.getBoundingClientRect();
+    const S=p!=null?(FT.ST.get(i+':'+p)||[]):[];tip.hidden=false;tip.innerHTML=`<b>${esc(c.n)}</b><br>Head coach ${c.a}–${c.b}: ${ctRec(c)}${c.nt?`, ${c.nt} national title${c.nt>1?'s':''}`:''}<br>${esc(c.tm.map(t=>upNmCT(t[0])).filter((v,k,a)=>a.indexOf(v)===k).join(' · '))}${p!=null?`<br>Learned under <b>${esc(CT.c[p].n)}</b>: ${esc(S.map(s=>(s.k==='p'?'played':s.role||'assistant')+', '+upNmCT(s.tm)+' '+s.a+(s.b>s.a?'–'+s.b:'')).join('; '))}`:'<br>No known mentor'}`;
+    tip.style.left=Math.min(r.width-270,e.clientX-r.left+14)+'px';tip.style.top=Math.min(r.height-90,e.clientY-r.top+14)+'px'});
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size){if(drag&&!moved){const g=drag.g;if(g)ftSelect(CT.c[+g.dataset.i].n)}drag=null}};
+  fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);fig.addEventListener('pointerleave',()=>tip.hidden=true);
+  $('ftSum').textContent=`${FT.n.toLocaleString('en-US')} of the site’s ${CT.c.length.toLocaleString('en-US')} head coaches connect, in ${FT.roots.length} families. The rest have no known mentor or protégé among the site’s head coaches, mostly early coaches whose careers Wikipedia doesn’t list.`;
+  ftSelect(ctIx.has('Kirby Smart')?'Kirby Smart':CT.c[0].n);
+}
 window.ctApi={load:()=>loadCT(),ready:()=>!!CT,coach:n=>ctIx&&ctIx.get(n),draw:ctDraw,open:k=>ctOpen.add(k)};
 function renderCT(){
   if(!CT||$('vCT').hidden)return;
