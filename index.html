@@ -118,12 +118,13 @@ td.win{font-weight:700}
 .nologo{display:inline-block;vertical-align:middle;border-radius:50%;margin-right:8px;transform:scale(.55)}
 #ftSvg .ftl{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.55}
 #ftSvg .ftn{cursor:pointer}#ftSvg .ftn:hover rect{filter:brightness(1.12)}
-#ftSvg .ftt{fill:#fff;font-size:11px;font-weight:700;text-anchor:middle}#ftSvg .fts{fill:#fff;opacity:.85;font-size:9px;text-anchor:middle}
+#ftSvg .ftt{fill:#fff;font-size:10.5px;font-weight:700}#ftSvg .fts{fill:#fff;opacity:.88;font-size:9px}#ftSvg .ftlb{fill:#fff}
 #ftSvg .ftc{fill:#c9a227;font-size:9px;text-anchor:middle}#ftSvg .fth{font-size:11px;font-weight:800;letter-spacing:.06em}
 #ftSvg .ftax{fill:var(--mute);font-size:28px;font-weight:700;opacity:.5}
 #ftSvg .fthl{fill:none;stroke:var(--ink);stroke-width:3.5}#ftSvg .fthb{fill:none;stroke:var(--ink);stroke-width:3}
 #ftSvg .ftdot{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-dasharray:3 4;opacity:.7}
-#ftSvg.ftlo .fts,#ftSvg.ftlo .ftc{display:none}#ftSvg.ftvlo .ftt{display:none}
+#ftSvg.ftlo .fts,#ftSvg.ftlo .ftc{display:none}#ftSvg.ftvlo .ftt,#ftSvg.ftvlo image,#ftSvg.ftvlo .ftlb{display:none}
+#ftSvg.ftyr .ftn{opacity:.13}#ftSvg.ftyr .ftn.on{opacity:1}#ftSvg.ftyr .ftl{opacity:.18}#ftSvg .ftyl{stroke:#c8553d;stroke-width:3}#ftSvg .ftyt{fill:#c8553d;font-size:34px;font-weight:800}
 .ftb{display:inline-flex;align-items:center;gap:4px;border:2px solid;border-radius:14px;background:var(--card);padding:2px 9px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
 .tip{position:absolute;pointer-events:none;background:var(--board);color:var(--bink);font-size:14px;line-height:1.35;padding:8px 10px;border-radius:6px;max-width:260px;box-shadow:0 6px 18px -8px #000;z-index:2}
 .tip .lg{width:20px;height:20px;padding:1px;margin-right:6px}
@@ -768,7 +769,8 @@ const DATA_V='20261209d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" id="ftCard" style="margin:0 0 16px"><h2 style="margin:0 0 4px">The family tree of college football coaching</h2>
 <p class="note" id="ftSum" style="margin:0 0 10px"></p>
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 8px"><div style="flex:1 1 240px"><label for="ftIn">Find a coach</label><input id="ftIn" class="search" list="ftList" placeholder="e.g. Dan Lanning" autocomplete="off"><datalist id="ftList"></datalist></div>
-<div class="seg" id="ftZ"><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="fit">Whole tree</button></div></div>
+<div class="seg" id="ftZ"><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="fit">Whole tree</button></div>
+<div style="flex:2 1 320px"><label for="ftYr">Year: <b id="ftYo">all years</b> <span class="note" id="ftYn" style="margin:0"></span></label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="ftYr" min="1869" max="2026" value="2026" style="flex:1" aria-label="Show the head coaches of one year"><div class="seg" id="ftYB"><button data-y="play" aria-label="Play through the years">▶ Play</button><button data-y="all" aria-pressed="true">All years</button></div></div></div></div>
 <div class="presets" id="ftHouses" style="margin:0 0 8px"></div>
 <div id="ftPath" style="margin:0 0 10px"></div>
 <div id="ftFig" style="position:relative;height:78vh;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)"><svg id="ftSvg" width="100%" height="100%" role="img" aria-label="Family tree of head coaches, oldest at the top"></svg><div class="tip" id="ftTip" hidden></div></div>
@@ -4194,7 +4196,7 @@ function ctDraw(root,o){
    reads top to bottom from 1869 to today; families sit side by side, packed so that no box or line overlaps. */
 let FT=null,ftV={k:.55,x:0,y:0},ftSel=null;
 const FT_COL=['#c8553d','#2d6cb5','#3a8f5c','#b07d12','#7b4fa0','#1f8fb3','#a8552c','#c2457a','#4d7a2a','#6b5fb5'],FT_OTHER='#7d8590';
-const FT_W=112,FT_H=38,FT_GAP=10,FT_YS=15;
+const FT_W=128,FT_H=38,FT_GAP=10,FT_YS=15;
 function ftBuild(){
   const AN=/analyst|quality control|administrative|consultant|intern|volunteer|student|staff|advisor|special assistant|director|recruit|strength|video|operations|scout/i;
   const M=new Map(),ST=new Map();
@@ -4238,12 +4240,25 @@ function ftRender(){
   for(let y=1870;y<=2026;y+=10){const yy=(y-1869)*FT_YS+40;AX.push(`<line x1="${FT.minX}" x2="${FT.maxX}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="2 6"/>`);for(let x=FT.minX;x<FT.maxX;x+=2400)AX.push(`<text x="${x+4}" y="${yy-4}" class="ftax">${y}</text>`)}
   for(const [i,x] of FT.X){const c=CT.c[i],y=ftY(i),col=FT.col.get(FT.house.get(i)),K=FT.ch.get(i)||[];
     if(K.length){const bus=y+FT_H+8,xs=K.map(j=>FT.X.get(j));P.push(`<path d="M${x} ${y+FT_H}V${bus}" class="ftl"/>`);if(K.length>1)P.push(`<path d="M${Math.min(...xs)} ${bus}H${Math.max(...xs)}" class="ftl"/>`);for(const j of K)P.push(`<path d="M${FT.X.get(j)} ${bus}V${ftY(j)}" class="ftl" data-e="${j}"/>`)}
-    const nm=c.n.length>17?c.n.slice(0,16)+'…':c.n;
-    N.push(`<g class="ftn" data-i="${i}" transform="translate(${x-FT_W/2} ${y})"><rect width="${FT_W}" height="${FT_H}" rx="3" fill="${col}"/><text x="${FT_W/2}" y="15" class="ftt">${esc(nm)}</text><text x="${FT_W/2}" y="30" class="fts">${c.a}–${c.b>=2026?'':String(c.b).slice(-2)} ${esc(upNmCT(c.main)).slice(0,12)}</text>${c.nt?`<text x="${FT_W/2}" y="-3" class="ftc">${'★'.repeat(Math.min(c.nt,7))}</text>`:''}</g>`)}
+    const nm=c.n.length>16?c.n.slice(0,15)+'…':c.n,lg=BLOGO.has(String(c.main)),tx=lg?34:6;
+    N.push(`<g class="ftn" data-i="${i}" transform="translate(${x-FT_W/2} ${y})"><rect width="${FT_W}" height="${FT_H}" rx="3" fill="${col}"/>${lg?`<rect class="ftlb" x="4" y="5" width="27" height="28" rx="4"/><image href="logos/${esc(c.main)}.png" x="6" y="7" width="23" height="23"/>`:''}<text x="${tx}" y="16" class="ftt">${esc(nm)}</text><text x="${tx}" y="30" class="fts">${c.a}–${c.b>=2026?'':String(c.b).slice(-2)} ${esc(upNmCT(c.main)).slice(0,lg?12:16)}</text>${c.nt?`<text x="${FT_W/2}" y="-3" class="ftc">${'★'.repeat(Math.min(c.nt,7))}</text>`:''}</g>`)}
   for(const r of FT.roots){if(FT.sz.get(r)<8)continue;const x=FT.X.get(r),y=ftY(r),nm=CT.c[r].n,w=Math.max(150,nm.length*8+60),col=FT.col.get(r);
     L.push(`<g transform="translate(${x} ${y-34})"><rect x="${-w/2}" y="-12" width="${w}" height="22" rx="11" fill="var(--card)" stroke="${col}" stroke-width="2.5"/><text y="4" text-anchor="middle" class="fth" style="fill:${col}">HOUSE OF ${esc(nm.toUpperCase())} · ${FT.sz.get(r)}</text></g>`)}
-  const svg=$('ftSvg');svg.innerHTML=`<g id="ftG">${AX.join('')}${P.join('')}<g id="ftHi"></g>${N.join('')}${L.join('')}</g>`;
+  const svg=$('ftSvg');svg.innerHTML=`<g id="ftG">${AX.join('')}${P.join('')}<g id="ftHi"></g>${N.join('')}${L.join('')}<g id="ftYL"></g></g>`;
   ftApply();
+}
+/* the year slider: light up the coaches who were head coaches on the site that year, and draw the year across the tree */
+let ftYear=0,ftPlay=0;
+function ftSetYear(y,move){
+  ftYear=y;const svg=$('ftSvg');svg.classList.toggle('ftyr',!!y);
+  $('ftYB').querySelector('[data-y="all"]').setAttribute('aria-pressed',String(!y));
+  let n=0;const fam=new Set();
+  for(const g of svg.querySelectorAll('.ftn')){const c=CT.c[+g.dataset.i],on=!!y&&c.tm.some(t=>t[1]<=y&&y<=t[2]);g.classList.toggle('on',on);if(on){n++;fam.add(FT.house.get(c.i))}}
+  $('ftYo').textContent=y||'all years';$('ftYn').textContent=y?`${n} head coach${n===1?'':'es'} in the tree, from ${fam.size} famil${fam.size===1?'y':'ies'}`:'';
+  if(!y){$('ftYL').innerHTML='';$('ftYr').value=2026;return}
+  $('ftYr').value=y;const yy=(y-1869)*FT_YS+40;
+  $('ftYL').innerHTML=`<line class="ftyl" x1="${FT.minX}" x2="${FT.maxX}" y1="${yy}" y2="${yy}"/>`;
+  if(move){const h=$('ftFig').clientHeight;ftV.y=h*.35-yy*ftV.k;ftApply()}
 }
 function ftApply(){const g=$('ftG');if(!g)return;g.setAttribute('transform',`translate(${ftV.x} ${ftV.y}) scale(${ftV.k})`);const s=$('ftSvg');s.classList.toggle('ftlo',ftV.k<.42);s.classList.toggle('ftvlo',ftV.k<.16)}
 function ftCenter(i,k){const fig=$('ftFig'),w=fig.clientWidth,h=fig.clientHeight;if(k)ftV.k=k;ftV.x=w/2-FT.X.get(i)*ftV.k;ftV.y=h*.62-ftY(i)*ftV.k;ftApply()}
@@ -4274,6 +4289,12 @@ function ftInit(){
   $('ftPath').onclick=e=>{const b=e.target.closest('button[data-n]');if(b){ftSelect(b.dataset.n);return}const a=e.target.closest('a[data-tree]');if(a){e.preventDefault();ctSt.c=a.dataset.tree;ctOpen.clear();ctSave();renderCT();$('ctTreeCard').scrollIntoView({behavior:'smooth'})}};
   const zoom=(f,cx,cy)=>{const k=Math.min(2.5,Math.max(.04,ftV.k*f));ftV.x=cx-(cx-ftV.x)*k/ftV.k;ftV.y=cy-(cy-ftV.y)*k/ftV.k;ftV.k=k;ftApply()};
   fig.addEventListener('wheel',e=>{e.preventDefault();const r=fig.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  $('ftYr').oninput=e=>{clearInterval(ftPlay);ftPlay=0;ftSetYear(+e.target.value,true)};
+  $('ftYB').onclick=e=>{const b=e.target.closest('button[data-y]');if(!b)return;
+    if(b.dataset.y==='all'){clearInterval(ftPlay);ftPlay=0;$('ftYB').querySelector('[data-y="play"]').textContent='▶ Play';ftSetYear(0);return}
+    if(ftPlay){clearInterval(ftPlay);ftPlay=0;b.textContent='▶ Play';return}
+    b.textContent='❚❚ Pause';let y=ftYear&&ftYear<2026?ftYear:1880;ftV.k=Math.min(ftV.k,.3);ftSetYear(y,true);
+    ftPlay=setInterval(()=>{y++;if(y>2026){clearInterval(ftPlay);ftPlay=0;b.textContent='▶ Play';return}ftSetYear(y,true)},220)};
   $('ftZ').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z;if(z==='fit'){ftV.k=Math.min(fig.clientWidth/(FT.maxX-FT.minX),fig.clientHeight/FT.H);ftV.x=-FT.minX*ftV.k;ftV.y=0;ftApply()}else zoom(z==='+'?1.4:1/1.4,fig.clientWidth/2,fig.clientHeight/2)};
   let drag=null,moved=0;const pts=new Map();
   fig.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={g:e.target.closest('.ftn'),x:e.clientX,y:e.clientY,vx:ftV.x,vy:ftV.y,d:pts.size===2?Math.hypot(...[...pts.values()].reduce((a,p,i)=>i?[a[0]-p[0],a[1]-p[1]]:p,[0,0])):0,k:ftV.k};moved=0;fig.setPointerCapture(e.pointerId)});
