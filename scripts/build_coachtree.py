@@ -46,6 +46,7 @@ for y, m in CO.items():
 first = {}
 for (y, tid), nm in head.items(): first[nm] = min(first.get(nm, 9999), y)
 names = sorted(set(head.values()))
+span_first = lambda n: first.get(n, 9999)
 idx = {n: i for i, n in enumerate(names)}
 
 def years(s):
@@ -121,6 +122,59 @@ for l in open(cwp, encoding='utf8'):
             k = (h, me, kind if kind == 'p' else 'a', tid)
             e = E.setdefault(k, [y, y, role]); e[0] = min(e[0], y); e[1] = max(e[1], y)
             if kind != 'p' and role and len(role) < len(e[2] or 'x' * 99): pass
+
+# Second source: head-coaching stops the site doesn't cover (small colleges, the NFL, seasons before the site's records),
+# from each site coach's own career list. An assistant or player on that team in those seasons learned under him.
+norm = lambda lk, disp: re.sub(r'\s+football$', '', (lk or disp or '').strip().lower()).replace('_', ' ')
+HS = defaultdict(list); CAR = {}
+for l in open(cwp, encoding='utf8'):
+    p = json.loads(l)
+    me = title_of.get(p['q']) or title_of.get(p['title'])
+    if not me: continue
+    S = stops(p['text']); CAR[me] = S
+    for kind, lk, disp, (a, b), role in S:
+        if kind == 'c' and (not role or HEADRE.match(role)) and norm(lk, disp): HS[norm(lk, disp)].append((me, a, b))
+n2 = 0
+for me, S in CAR.items():
+    for kind, lk, disp, (a, b), role in S:
+        if kind == 'c' and (not role or HEADRE.match(role)): continue
+        k = norm(lk, disp); tid = team_id(lk, disp)
+        if not k or k not in HS: continue
+        for y in range(a, min(b, 2026, first[me] - 1) + 1):
+            if tid and head.get((y, tid)): continue          # the site already knows this season's head coach
+            for h, ha, hb in HS[k]:
+                if h == me or not ha <= y <= hb: continue
+                kk = (h, me, kind if kind == 'p' else 'a', tid or (disp or lk).strip())
+                if kk not in E: n2 += 1
+                e = E.setdefault(kk, [y, y, role]); e[0] = min(e[0], y); e[1] = max(e[1], y)
+stat['links from career lists'] = n2
+
+# Third source: the article text naming his mentor: "played under [[Amos Alonzo Stagg]]", "an assistant under [[Pop Warner]]".
+# Kept when the linked article is a site head coach who was coaching before the protégé's first head job.
+TI = {t.replace('_', ' ').lower(): n for t, n in title_of.items()}
+PROSE = re.compile(r'\bunder\s+(?:head coach\s+|coach\s+|legendary coach\s+)?\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]', re.I)
+NOT = re.compile(r'\b(?:lost|defeat|beat|against|succeed|replac|named (?:for|after)|award|trophy|stadium|field|compar|rival|fired|hired by)', re.I)
+n3 = 0; has = {k[1] for k in E}
+for l in open(cwp, encoding='utf8'):
+    p = json.loads(l)
+    me = title_of.get(p['q']) or title_of.get(p['title'])
+    if not me or me in has: continue
+    t = re.sub(r'<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->', '', p['text'], flags=re.S)
+    b = t.find("'''"); t = t[b:] if b >= 0 else t
+    t = re.split(r'\n==\s*(?:Head coaching record|References|Notes|External links|See also)', t)[0]
+    for sent in re.split(r'(?<=[.!?])\s+|\n', t):
+        for m in PROSE.finditer(sent):
+            h = TI.get(m.group(1).strip().lower())
+            if not h or h == me or span_first(h) >= first[me] or NOT.search(sent): continue
+            if not re.search(r'play|assistant|coach|captain|letter|varsity|staff|tackle|\bend\b|back|guard|quarterback|line', sent[:m.start()], re.I): continue
+            if any(int(y) >= first[me] for y in re.findall(r'\b(1[89]\d\d|20[0-2]\d)\b', sent)): continue
+            kind = 'p' if re.search(r'\bplay|letter|captain|varsity|quarterback|halfback|fullback|tackle|guard|\bend\b', sent[:m.start()], re.I) and not re.search(r'assistant|coach(?:ed|ing)? (?:the )?(?:line|backs|ends)', sent[:m.start()], re.I) else 'a'
+            ym = [int(y) for y in re.findall(r'\b(1[89]\d\d|20[0-2]\d)\b', sent) if int(y) < first[me]]
+            a0 = min(ym) if ym else 0; b0 = max(ym) if ym else 0   # 0: the article gives no years
+            kk = (h, me, kind, '')
+            if any(k[0] == h and k[1] == me for k in E): continue
+            E[kk] = [a0, b0, 'named in his article']; n3 += 1
+stat['links from article text'] = n3
 
 # records from the game list
 rec = defaultdict(lambda: [0, 0, 0]); span = {}; teams = defaultdict(list); nt = defaultdict(int)
