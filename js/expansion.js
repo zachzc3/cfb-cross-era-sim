@@ -905,7 +905,29 @@
      5. COACHING TREES & BEFORE / DURING / AFTER (inside #coach)
      ========================================================================= */
   let CT = null, ctLoad = null;
-  const ctSt = { tree: 'saban', bdaMode: 'lift', q: '' };
+  const ctSt = { tree: 'saban', bdaMode: 'lift', q: '', gens: 2 };
+
+  /* The tree card: the patriarch on top, his curated disciples as the first generation (with their job under him and
+     record against him), and their own protégés from coachtree.json (the Coaching tree tab's data) after that. */
+  function drawCardTree(tr, selectedCoaches) {
+    const api = window.ctApi, svg = $('ctTreeSvg');
+    if (!api || !svg) return;
+    if (!api.ready()) { svg.innerHTML = '<text x="10" y="24" style="font-size:13px;fill:var(--mute)">Loading the tree…</text>'; api.load().then(() => api.ready() && drawCardTree(tr, selectedCoaches)); return; }
+    const p = tr.patriarch, last = p.n.split(' ').slice(-1)[0];
+    const root = api.coach(p.n) || { i: -1, n: p.n, main: p.id, tm: [[p.id, p.y0, p.y1]], a: p.y0, b: p.y1, w: p.w, l: p.l, t: p.t, nt: p.nt };
+    const extra = new Map();
+    const first = tr.disciples.slice().sort((a, b) => a.y0 - b.y0 || b.w - a.w).map(d => {
+      const h = d.h2h, met = h[0] + h[1] + h[2], role = String(d.role || '');
+      const r1 = role.length > 26 ? role.slice(0, 26).replace(/\s+\S*$/, '') : role, r2 = role.slice(r1.length).trim();
+      extra.set(d.n, [r1, ...(r2 ? [r2.length > 26 ? r2.slice(0, 25) + '…' : r2] : []), met ? `vs ${last}: ${h[1]}–${h[0]}${h[2] ? '–' + h[2] : ''}` : `Never faced ${last}`]);
+      return api.coach(d.n) || { i: -1, n: d.n, main: d.id, tm: [[d.id, d.y0, d.y1]], a: d.y0, b: d.y1, w: d.w, l: d.l, t: d.t, nt: d.nt };
+    });
+    api.draw(root, { svg, gens: ctSt.gens, first, extra, kp: 'card' + tr.id + ':' });
+    const fig = $('ctTreeFig'), tip = $('ctTreeTip');
+    svg.onclick = e => { const m = e.target.closest('[data-more]'); if (m) { api.open(m.dataset.more); drawCardTree(tr, selectedCoaches); return; } const g = e.target.closest('[data-n]'); if (g) C.goCoach(g.dataset.n); };
+    svg.onpointermove = e => { const g = e.target.closest('[data-tip]'); if (!g) { tip.hidden = true; return; } const r = fig.getBoundingClientRect(); tip.hidden = false; tip.innerHTML = g.dataset.tip; tip.style.left = Math.min(r.width - 260, e.clientX - r.left + fig.scrollLeft + 14) + 'px'; tip.style.top = (e.clientY - r.top + fig.scrollTop + 14) + 'px'; };
+    svg.onpointerleave = () => { tip.hidden = true; };
+  }
 
   function loadCT() {
     if (!ctLoad) {
@@ -943,17 +965,12 @@
             </div>
             <p class="note" style="margin:8px 0 0">${esc(tr.note)}</p>
           </div>
-          <div class="tbranch" id="ctNodes">${tr.disciples.map(d => {
-            const h = d.h2h, met = h[0] + h[1] + h[2];
-            return `<div class="tnode" data-cn="${esc(d.n)}">
-              <div class="th">${lg(d.id, 20)}<span>${esc(d.n)}</span>${d.nt ? ` <span class="badge won">${d.nt} 🏆</span>` : ''}</div>
-              <small>${esc(d.role)}</small>
-              <small>${esc(d.sch)} (${d.y0}–${d.y1}) · <b>${d.w}–${d.l}${d.t?'–'+d.t:''}</b>${d.be ? ` · Peak Elo ${d.be}` : ''}</small>
-              <div class="h2">${met ? `vs ${esc(p.n.split(' ').slice(-1)[0])}: <b>${h[1]}–${h[0]}${h[2]?'–'+h[2]:''}</b>` : `<span style="opacity:.6">Never faced ${esc(p.n.split(' ').slice(-1)[0])}</span>`}</div>
-            </div>`;
-          }).join('')}</div>`;
+          <div class="seg" id="ctGens" style="margin:0 0 8px">${[1,2,3].map(g => `<button data-v="${g}" aria-pressed="${ctSt.gens===g}">${g} generation${g>1?'s':''}</button>`).join('')}</div>
+          <div id="ctTreeFig" style="position:relative;overflow:auto;max-height:80vh;border-radius:8px"><svg id="ctTreeSvg" role="img" aria-label="${esc(p.n)} coaching tree"></svg><div class="tip" id="ctTreeTip" hidden></div></div>
+          <p class="note" style="margin:8px 0 0">The first column is ${esc(p.n)}’s disciples above, with the job they held under him and their record against him; the next columns are the assistants who later became head coaches under them, from each coach’s Wikipedia career list. Tap a coach to add him to the comparison above; hover a line for the job and years. The <a href="#tree">Coaching tree</a> tab draws the tree of any head coach.</p>`;
         $('ctPick').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; ctSt.tree = b.dataset.v; renderCoachExtras(selectedCoaches); };
-        $('ctNodes').onclick = e => { const nd = e.target.closest('.tnode[data-cn]'); if (nd) C.goCoach(nd.dataset.cn); };
+        $('ctGens').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; ctSt.gens = +b.dataset.v; renderCoachExtras(selectedCoaches); };
+        drawCardTree(tr, selectedCoaches);
       }
 
       // 5B: Before / During / After Program Elo Impact

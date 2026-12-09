@@ -4117,12 +4117,9 @@ function ctReach(dn,i){const seen=new Set([i]),q=[i];let gen=0;const per=[];whil
 function ctStint(S){return S.map(s=>`${s.k==='p'?'Played for him at ':s.role?esc(s.role)+', ':'Assistant, '}${esc(upNmCT(s.tm))} ${s.a}${s.b>s.a?'–'+s.b:''}`).join('<br>')}
 const upNmCT=id=>byTeam[id]?byTeam[id].n:(typeof HI!=='undefined'&&HI&&HI.teams&&HI.teams[id]?HI.teams[id][0]:id);
 const ctRec=c=>`${c.w}–${c.l}${c.t?'–'+c.t:''}`;
-function renderCT(){
-  if(!CT||$('vCT').hidden)return;
-  for(const [id,v] of [['ctDn',ctSt.dn],['ctK',ctSt.k]])for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===String(v));
-  $('ctAn').checked=!!ctSt.an;
-  for(const b of $('ctP').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.n===ctSt.c);
-  const root=ctIx.get(ctSt.c)||ctIx.get('Nick Saban');ctSt.c=root.n;
+/* draws root's coaching tree into o.svg: o.gens generations, o.first an optional first generation (coach objects), o.extra a
+   Map name -> extra lines under the name, o.kp a prefix for the expand keys */
+function ctDraw(root,o){
   const {up,dn}=ctLinks();
   /* family-tree layout: the coach on top, then one column per generation; a coach's first protégé sits level with
      him in the next column and the rest stack below, joined by elbow lines */
@@ -4131,24 +4128,29 @@ function renderCT(){
   const more=(key,n,lim)=>ctOpen.has(key)?n:Math.min(n,lim),chrono=L=>L.sort((p,q)=>p.a-q.a||q.w-p.w);
   const tipC=c=>esc(`<b>${esc(c.n)}</b><br>Head coach ${c.a}–${c.b}: ${ctRec(c)}${c.nt?`, ${c.nt} national title${c.nt>1?'s':''}`:''}`);
   const stops=c=>c.tm.length>3?[...c.tm.slice(0,2),null,c.tm[c.tm.length-1]]:c.tm;
-  const blockH=c=>84+stops(c).length*20;
+  const ex=c=>(o.extra&&o.extra.get(c.n))||[],blockH=c=>84+ex(c).length*13+stops(c).length*20;
   const lines2=n=>{const u=n.toUpperCase(),w=u.split(' ');if(u.length<=15)return [u];let a='',i=0;while(i<w.length&&(a+' '+w[i]).trim().length<=15){a=(a+' '+w[i]).trim();i++}if(!a){a=w[0];i=1}const b=w.slice(i).join(' ');return [a,b.length>16?b.slice(0,15)+'…':b]};
   const colX=g=>X0+(g-1)*COLW;
   let svgL='',svgN='',maxG=1;
   const circle=(cx,cy,r,c,sw,col)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="${col}" stroke-width="${sw}"/>`+(BLOGO.has(String(c.main))?`<image href="logos/${esc(c.main)}.png" x="${cx-r*.62}" y="${cy-r*.62}" width="${r*1.24}" height="${r*1.24}"/>`:`<text x="${cx}" y="${cy+5}" text-anchor="middle" style="font-size:${r*.6}px;font-weight:700;fill:var(--mute)">${esc(c.n.split(' ').map(w=>w[0]).join('').slice(0,3))}</text>`);
-  const node=(c,g,x,y)=>{const cx=x+NW/2,col=GENC[Math.min(g-1,3)],L=lines2(c.n),S=stops(c);maxG=Math.max(maxG,g);
-    let s=`<g data-c="${c.i}" data-tip="${tipC(c)}" style="cursor:pointer">`+circle(cx,y+26,24,c,2.5,'var(--ink)');
+  const node=(c,g,x,y)=>{const cx=x+NW/2,col=GENC[Math.min(g-1,3)],L=lines2(c.n),S=stops(c),E=ex(c),yo=E.length*13;maxG=Math.max(maxG,g);
+    let s=`<g data-c="${c.i}" data-n="${esc(c.n)}" data-tip="${tipC(c)}" style="cursor:pointer">`+circle(cx,y+26,24,c,2.5,'var(--ink)');
     s+=`<rect x="${x+8}" y="${y+50}" width="${NW-16}" height="28" fill="${col}"/>`+L.map((t,k)=>`<text x="${cx}" y="${y+(L.length>1?61+k*12:68)}" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff;letter-spacing:.02em">${esc(t)}</text>`).join('');
-    s+=`<rect x="${x+14}" y="${y+78}" width="${NW-28}" height="${S.length*20+6}" fill="var(--line)" opacity=".35"/>`;
-    S.forEach((t,k)=>{const yy=y+94+k*20;if(!t){s+=`<text x="${cx}" y="${yy}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">⋯</text>`;return}
+    E.forEach((t,k)=>{s+=`<text x="${cx}" y="${y+90+k*13}" text-anchor="middle" style="font-size:9.5px;fill:${k===E.length-1&&/^vs /.test(t)?'var(--ink)':'var(--mute)'};font-weight:${/^vs /.test(t)?600:400}">${esc(t)}</text>`});
+    s+=`<rect x="${x+14}" y="${y+78+yo}" width="${NW-28}" height="${S.length*20+6}" fill="var(--line)" opacity=".35"/>`;
+    S.forEach((t,k)=>{const yy=y+94+yo+k*20;if(!t){s+=`<text x="${cx}" y="${yy}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">⋯</text>`;return}
       s+=`<text x="${cx+4}" y="${yy}" text-anchor="end" style="font-size:11px;fill:var(--ink)">${t[1]===t[2]?t[1]:t[1]+'–'+(t[2]>=2026?'':String(t[2]).slice(-2))}</text>`+(BLOGO.has(String(t[0]))?`<image href="logos/${esc(t[0])}.png" x="${cx+12}" y="${yy-12}" width="16" height="16"/>`:`<text x="${cx+12}" y="${yy}" style="font-size:10px;fill:var(--mute)">${esc(upNmCT(t[0]).slice(0,10))}</text>`)});
     svgN+=s+'</g>';return y+blockH(c)};
-  const tick=(d,S,a,b)=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"${S.every(s=>s.k==='p')?' stroke-dasharray="4 4"':''}/><path d="${d}" fill="none" stroke="transparent" stroke-width="10" data-tip="${esc(`<b>${esc(a)} → ${esc(b)}</b><br>${ctStint(S)}`)}"/>`;
+  const tick=(d,S,a,b)=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"${S&&S.length&&S.every(s=>s.k==='p')?' stroke-dasharray="4 4"':''}/><path d="${d}" fill="none" stroke="transparent" stroke-width="10" data-tip="${esc(`<b>${esc(a)} → ${esc(b)}</b><br>${S&&S.length?ctStint(S):esc((o.extra&&o.extra.get(b)||[''])[0])}`)}"/>`;
   const pill=(key,n,x,y)=>`<g data-more="${esc(key)}" style="cursor:pointer"><rect x="${x+NW/2-48}" y="${y}" width="96" height="28" rx="14" fill="var(--card)" stroke="var(--line)"/><text x="${x+NW/2}" y="${y+18}" text-anchor="middle" style="font-size:12px;fill:var(--acc);font-weight:600">+${n} more</text></g>`;
   const LIM=[0,99,8,5,4];
   /* lays out c's protégés from row y in column g+1; returns the bottom */
-  const branch=(c,g,y,path,px,pcy)=>{const all=kids(c.i,dn).filter(q=>!path.has(q.i)),key='g'+g+':'+c.i+':'+path.size,lim=more(key,all.length,LIM[g+1]||3),P=new Set(path);P.add(c.i);
-    if(!all.length||g>=ctSt.dn)return y;
+  /* each coach is drawn once, under the mentor he spent the most seasons with: a first pass finds that mentor */
+  const best=new Map(),bestY=new Map(),yrsOf=S=>S?S.reduce((t,s)=>t+s.b-s.a+1,0):0;let pass=1;
+  const branch=(c,g,y,path,px,pcy)=>{let all=kids(c.i,dn).filter(q=>!path.has(q.i));
+    if(pass===1){for(const q of all){const v=yrsOf(dn.get(c.i).get(q.i));if(!best.has(q.i)||v>bestY.get(q.i)){best.set(q.i,c.i);bestY.set(q.i,v)}}}else all=all.filter(q=>best.get(q.i)===c.i);
+    const key=o.kp+'g'+g+':'+c.i+':'+path.size,lim=more(key,all.length,LIM[g+1]||3),P=new Set(path);P.add(c.i);
+    if(!all.length||g>=o.gens)return y;
     const L=chrono(all.slice(0,lim)),x=colX(g+1),xv=x-14,cys=[];let cy=y,bottom=y;
     for(const q of L){cys.push(cy+26);const S=dn.get(c.i).get(q.i);svgL+=tick(`M${xv} ${cy+26}H${x+NW/2-24}`,S,c.n,q.n);const b1=node(q,g+1,x,cy),b2=branch(q,g+1,cy,P,x+NW/2+24,cy+26);bottom=Math.max(b1,b2);cy=bottom+GAP}
     if(all.length>lim){svgN+=pill(key,all.length-lim,x,cy);cys.push(cy+14);svgL+=`<path d="M${xv} ${cy+14}H${x+NW/2-48}" stroke="var(--mute)" stroke-opacity=".5" stroke-dasharray="2 4"/>`;bottom=cy+28}
@@ -4156,14 +4158,24 @@ function renderCT(){
     return bottom};
   /* the header: the coach himself */
   const hdr=`<g>${circle(54,54,44,root,5,'var(--ink)')}<path d="M100 30H${Math.max(340,120+root.n.length*17)}l-14 24l14 0H100Z" fill="var(--ink)"/><text x="116" y="49" style="font:700 26px/1 'Barlow Condensed',system-ui;fill:var(--card);letter-spacing:.01em">${esc(root.n.toUpperCase())}</text><text x="104" y="76" style="font-size:12.5px;fill:var(--mute)">${esc(root.tm.map(t=>`${upNmCT(t[0])} ${t[1]===t[2]?t[1]:t[1]+'–'+String(t[2]).slice(-2)}`).join(' · '))}</text><text x="104" y="94" style="font-size:12px;fill:var(--mute)">${ctRec(root)}${root.nt?` · ${'★'.repeat(Math.min(root.nt,9))}`:''}</text></g>`;
-  const G1=kids(root.i,dn),l1=more('g0',G1.length,LIM[1]),c1=chrono(G1.slice(0,l1)),P0=new Set([root.i]),trunk=X0-22;let cy=TOP,cys=[];
-  for(const q of c1){cys.push(cy+26);const S=dn.get(root.i).get(q.i);svgL+=tick(`M${trunk} ${cy+26}H${X0+NW/2-24}`,S,root.n,q.n);const b1=node(q,1,X0,cy),b2=branch(q,1,cy,P0,X0+NW/2+24,cy+26);cy=Math.max(b1,b2)+GAP+6}
-  if(G1.length>l1){svgN+=pill('g0',G1.length-l1,X0,cy);cys.push(cy+14);cy+=40}
+  const G1=o.first||kids(root.i,dn),l1=more(o.kp+'g0',G1.length,LIM[1]),c1=o.first?G1:chrono(G1.slice(0,l1)),P0=new Set([root.i,...c1.map(c=>c.i).filter(i=>i>=0)]),trunk=X0-22;let cy,cys;
+  for(pass=1;pass<=2;pass++){svgL='';svgN='';maxG=1;cy=TOP;cys=[];
+  for(const q of c1){cys.push(cy+26);const S=(dn.get(root.i)||new Map()).get(q.i);svgL+=tick(`M${trunk} ${cy+26}H${X0+NW/2-24}`,S,root.n,q.n);const b1=node(q,1,X0,cy),b2=branch(q,1,cy,P0,X0+NW/2+24,cy+26);cy=Math.max(b1,b2)+GAP+6}
+  if(G1.length>l1){svgN+=pill(o.kp+'g0',G1.length-l1,X0,cy);cys.push(cy+14);cy+=40}}
   if(cys.length)svgL+=`<path d="M${trunk} 98V${cys[cys.length-1]}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"/>`;
   else{svgN+=`<text x="${X0}" y="${TOP+20}" style="font-size:13px;fill:var(--mute)">None of his assistants became a head coach on this site.</text>`;cy+=40}
-  const Wd=Math.max(colX(Math.max(maxG,ctSt.dn))+NW+16,Math.max(360,130+root.n.length*17)),leg=cy+14;
+  const sub=root.tm.map(t=>`${upNmCT(t[0])} ${t[1]}–${t[2]}`).join(' · '),Wd=Math.max(colX(Math.max(maxG,o.gens))+NW+16,Math.max(360,130+root.n.length*17),110+sub.length*6.4),leg=cy+14;
   svgN+=[1,2,3,4].slice(0,Math.max(1,maxG)).map((g,k)=>`<rect x="${X0-20+k*140}" y="${leg}" width="10" height="10" fill="${GENC[k]}"/><text x="${X0-6+k*140}" y="${leg+9}" style="font-size:11px;fill:var(--mute)">${['1st','2nd','3rd','4th'][k]} generation</text>`).join('');
-  const svg=$('ctSvg');svg.setAttribute('viewBox',`0 0 ${Wd} ${leg+26}`);svg.style.width=Wd+'px';svg.style.height=(leg+26)+'px';svg.innerHTML=hdr+svgL+svgN;
+  const svg=o.svg;svg.setAttribute('viewBox',`0 0 ${Wd} ${leg+26}`);svg.style.width=Wd+'px';svg.style.height=(leg+26)+'px';svg.innerHTML=hdr+svgL+svgN;
+  return up}
+window.ctApi={load:()=>loadCT(),ready:()=>!!CT,coach:n=>ctIx&&ctIx.get(n),draw:ctDraw,open:k=>ctOpen.add(k)};
+function renderCT(){
+  if(!CT||$('vCT').hidden)return;
+  for(const [id,v] of [['ctDn',ctSt.dn],['ctK',ctSt.k]])for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===String(v));
+  $('ctAn').checked=!!ctSt.an;
+  for(const b of $('ctP').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.n===ctSt.c);
+  const root=ctIx.get(ctSt.c)||ctIx.get('Nick Saban');ctSt.c=root.n;
+  const {up,dn}=ctLinks();ctDraw(root,{svg:$('ctSvg'),gens:ctSt.dn,kp:''});
   $('ctFig').scrollLeft=0;
   const MM=[...(up.get(root.i)||new Map()).entries()].map(([j,S])=>({c:CT.c[j],S})).sort((p,q)=>Math.min(...p.S.map(s=>s.a))-Math.min(...q.S.map(s=>s.a)));
   $('ctMent').innerHTML=MM.length?`<span class="note" style="margin:0 8px 0 0;align-self:center">Learned under:</span>`+MM.map(o=>`<button data-n="${esc(o.c.n)}" title="${esc(o.S.map(s=>(s.k==='p'?'Played, ':s.role?s.role+', ':'')+upNmCT(s.tm)+' '+s.a+(s.b>s.a?'–'+s.b:'')).join('; '))}">${upLogo(o.c.main,16)}${esc(o.c.n)} <small style="display:inline;opacity:.7">${esc(upNmCT(o.S[0].tm))} ${Math.min(...o.S.map(s=>s.a))}</small></button>`).join(''):'<span class="note" style="margin:0">No mentors among the site’s head coaches.</span>';
