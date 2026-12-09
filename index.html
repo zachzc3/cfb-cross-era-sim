@@ -294,7 +294,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261209b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261209c';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -758,16 +758,15 @@ const DATA_V='20261209b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <main class="band" style="padding-top:0" id="vCT" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
   <div style="flex:1 1 260px"><label for="ctIn">Coach</label><input id="ctIn" class="search" list="ctList" placeholder="Type a name, e.g. Bear Bryant" autocomplete="off"><datalist id="ctList"></datalist></div>
-  <div><label>Mentors above</label><div class="seg" id="ctUp"><button data-v="0">None</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-  <div><label>Protégés below</label><div class="seg" id="ctDn"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+  <div><label>Generations</label><div class="seg" id="ctDn"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
   <div><label>Links</label><div class="seg" id="ctK"><button data-v="a">Coached under</button><button data-v="p">Coached or played under</button></div></div>
   <label class="pchk" style="margin:0 0 8px"><input type="checkbox" id="ctAn"> Count analysts and support staff</label>
 </div>
 <div class="presets" id="ctP"></div>
 <p id="ctStatus" class="note"></p>
 <div class="card" id="ctTreeCard" style="margin-top:12px"><h2 id="ctTH" style="margin:0 0 4px"></h2><p class="note" id="ctSum" style="margin:0 0 8px"></p>
-  <div id="ctFig" style="position:relative;overflow:auto;max-height:78vh;border-radius:8px"><svg id="ctSvg" role="img" aria-label="Coaching tree: mentors above, protégés below"></svg><div class="tip" id="ctTip" hidden></div></div>
-  <p class="note">Mentors sit above, protégés below; a dashed line means he played for him rather than coached under him. Tap any coach to put him in the middle, hover a line for the job and years, and tap “+ more” to show everyone. Each row runs in order of when they became head coaches; when a row is cut short, the coaches with the most wins are shown first. Stars are national titles.</p></div>
+  <div id="ctMent" class="presets" style="margin:0 0 10px;align-items:center"></div><div id="ctFig" style="position:relative;overflow:auto;max-height:80vh;border-radius:8px"><svg id="ctSvg" role="img" aria-label="Coaching tree: mentors above, protégés below"></svg><div class="tip" id="ctTip" hidden></div></div>
+  <p class="note">Each column is a generation: his assistants who became head coaches, then theirs, in order of when they got their first head job, with every head-coaching stop and its years. A dashed line means he played for him rather than coached under him. Tap any coach to make the tree his, hover a line for the job and years, and tap “+ more” to show everyone (long lists show the winningest first). Circles show each coach’s longest stop.</p></div>
 <div class="card" style="margin-top:20px"><h2 id="ctPH" style="margin:0 0 8px"></h2><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="ctPTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><h2 style="margin:0 0 4px">The biggest coaching trees</h2><p class="note" style="margin:0 0 8px">Every head coach with at least one protégé, by protégés who became head coaches on the site, by the whole tree below him, or by what his tree won. Tap a coach to see his tree; tap a column to sort.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="leg" id="ctBTbl"></table></div>
   <p class="note">From each head coach’s Wikipedia career list (CC BY-SA): every season he spent as an assistant (or, with “played under”, as a player) at a school is matched to that school’s head coach that season. Only head coaches of top-division teams on this site count, so NFL mentors and lower-division head coaches are not in the tree. Analyst, quality-control and support jobs are left out unless the box is ticked.</p></div>
@@ -4089,13 +4088,13 @@ const CT_AN=/analyst|quality control|administrative|consultant|intern|volunteer|
 function loadCT(){
   if(!ctLoad){$('ctStatus').textContent='Loading the coaching tree…';
     ctLoad=Promise.all([fetch('coachtree.json').then(r=>r.json()),ratingsP]).then(([d])=>{
-      CT={c:d.c.map((r,i)=>({i,n:r[0],wt:r[1],a:r[2],b:r[3],w:r[4],l:r[5],t:r[6],tm:r[7],nt:r[8],main:(r[7].slice().sort((p,q)=>q[1]-p[1])[0]||[''])[0]})),e:d.e};
+      CT={c:d.c.map((r,i)=>({i,n:r[0],wt:r[1],a:r[2],b:r[3],w:r[4],l:r[5],t:r[6],tm:r[7],nt:r[8],main:(r[7].slice().sort((p,q)=>(q[2]-q[1])-(p[2]-p[1]))[0]||[''])[0]})),e:d.e};
       ctIx=new Map(CT.c.map(c=>[c.n,c]));
       $('ctList').innerHTML=CT.c.slice().sort((p,q)=>q.w-p.w).map(c=>`<option value="${esc(c.n)}">${esc(c.n)} · ${c.a}–${c.b}</option>`).join('');
       $('ctP').innerHTML=CT_PRE.filter(n=>ctIx.has(n)).map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('');
       $('ctStatus').textContent=''}).catch(()=>{ctLoad=null;$('ctStatus').textContent='The coaching tree could not load. Reload the page to try again.'});
     const go=()=>{ctSave();renderCT()},seg=(id,k,num)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;ctSt[k]=num?+b.dataset.v:b.dataset.v;go()};
-    seg('ctUp','up',1);seg('ctDn','dn',1);seg('ctK','k');
+    $('ctMent').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)pick(b.dataset.n)};seg('ctDn','dn',1);seg('ctK','k');
     $('ctAn').onchange=e=>{ctSt.an=e.target.checked?1:0;go()};
     const pick=n=>{if(!ctIx.has(n))return;ctSt.c=n;ctOpen.clear();$('ctIn').value='';go();$('ctTreeCard').scrollIntoView({behavior:'smooth',block:'start'})};
     $('ctIn').onchange=e=>pick(e.target.value);$('ctIn').onkeydown=e=>{if(e.key==='Enter')pick(e.target.value)};
@@ -4120,56 +4119,54 @@ const upNmCT=id=>byTeam[id]?byTeam[id].n:(typeof HI!=='undefined'&&HI&&HI.teams&
 const ctRec=c=>`${c.w}–${c.l}${c.t?'–'+c.t:''}`;
 function renderCT(){
   if(!CT||$('vCT').hidden)return;
-  for(const [id,v] of [['ctUp',ctSt.up],['ctDn',ctSt.dn],['ctK',ctSt.k]])for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===String(v));
+  for(const [id,v] of [['ctDn',ctSt.dn],['ctK',ctSt.k]])for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===String(v));
   $('ctAn').checked=!!ctSt.an;
   for(const b of $('ctP').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.n===ctSt.c);
   const root=ctIx.get(ctSt.c)||ctIx.get('Nick Saban');ctSt.c=root.n;
-  const {up,dn}=ctLinks(),W=176,NW=160,NH=58,RH=100,SH=46,SW=150,IND=16;
+  const {up,dn}=ctLinks();
+  /* family-tree layout: the coach on top, then one column per generation; a coach's first protégé sits level with
+     him in the next column and the rest stack below, joined by elbow lines */
+  const NW=134,COLW=152,GAP=14,TOP=118,X0=46,GENC=['#1f8fb3','#2d62b8','#7a9a1c','#a0612a'];
   const kids=(i,M)=>[...(M.get(i)||new Map()).keys()].map(j=>CT.c[j]).sort((p,q)=>q.w-p.w);
   const more=(key,n,lim)=>ctOpen.has(key)?n:Math.min(n,lim),chrono=L=>L.sort((p,q)=>p.a-q.a||q.w-p.w);
-  let lines='',nodes='';
-  const tipC=c=>esc(`<b>${esc(c.n)}</b><br>Head coach ${c.a}–${c.b}: ${ctRec(c)}${c.nt?`, ${c.nt} national title${c.nt>1?'s':''}`:''}<br>${c.tm.map(t=>esc(upNmCT(t[0]))).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}`);
-  const box=(c,x,y,w,h,kind)=>{const logo=BLOGO.has(String(c.main))?`<image href="logos/${esc(c.main)}.png" x="${x+6}" y="${y+h/2-(h>50?14:11)}" width="${h>50?28:22}" height="${h>50?28:22}"/>`:'';
-    const lx=x+(h>50?40:34),mx=Math.floor((w-(lx-x)-6)/7),nm=c.n.length>mx?c.n.slice(0,mx-1)+'…':c.n,root=kind==='root';
-    return `<g data-c="${c.i}" data-tip="${tipC(c)}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${root?'color-mix(in srgb,var(--acc) 16%,var(--card))':'var(--card)'}" stroke="${root?'var(--acc)':'var(--line)'}" stroke-width="${root?2:1}"/>${logo}<text x="${lx}" y="${y+(h>50?22:17)}" style="font-size:${h>50?12.5:12}px;font-weight:600;fill:var(--ink)">${esc(nm)}</text><text x="${lx}" y="${y+(h>50?38:32)}" style="font-size:${h>50?11:10.5}px;fill:var(--mute)">${c.a}–${c.b} · ${ctRec(c)}${c.nt&&h<=50?' · '+c.nt+'★':''}</text>${c.nt&&h>50?`<text x="${lx}" y="${y+52}" style="font-size:10.5px;fill:var(--mute)">${'★'.repeat(Math.min(c.nt,7))}${c.nt>7?'+':''}</text>`:''}</g>`};
-  const link=(d,S,a,b,pl)=>`<path d="${d}" fill="none" stroke="var(--mute)" stroke-opacity=".5" stroke-width="1.6"${pl?' stroke-dasharray="4 4"':''}/><path d="${d}" fill="none" stroke="transparent" stroke-width="10" data-tip="${esc(`<b>${esc(a)} → ${esc(b)}</b><br>${ctStint(S)}`)}"/>`;
-  const pill=(key,n,x,y)=>`<g data-more="${esc(key)}" style="cursor:pointer"><rect x="${x}" y="${y}" width="96" height="28" rx="14" fill="var(--card)" stroke="var(--line)"/><text x="${x+48}" y="${y+18}" text-anchor="middle" style="font-size:12px;fill:var(--acc);font-weight:600">+${n} more</text></g>`;
-  /* mentors: a tidy tree upward */
-  const build=(i,depth,path)=>{const n={c:CT.c[i],ch:[],more:0};if(depth>=ctSt.up)return n;const all=kids(i,up).filter(c=>!path.has(c.i)),key='u'+depth+':'+i,lim=more(key,all.length,depth?3:8);
-    const P=new Set(path);P.add(i);n.ch=chrono(all.slice(0,lim)).map(c=>build(c.i,depth+1,P));n.more=all.length-lim;n.key=key;return n};
-  const A=build(root.i,0,new Set());
-  const place=(n,x0,d)=>{n.d=d;let x=x0;for(const c of n.ch)x=place(c,x,d+1);if(n.more){n.mx=x;x+=.7}if(!n.ch.length&&!n.more){n.x=x0;return x0+1}n.x=n.ch.length?(n.ch[0].x+(n.more?n.mx:n.ch[n.ch.length-1].x))/2:x0;return x};
-  place(A,0,0);const hgt=n=>n.ch.length||n.more?1+Math.max(0,...n.ch.map(hgt)):0,upD=hgt(A);
-  /* protégés: one column each under the root, later generations stacked down the column */
-  const top=upD*RH+20,rootY=top,colY=rootY+NH+44;
-  const G1=kids(root.i,dn),l1=more('d0',G1.length,12),cols=chrono(G1.slice(0,l1));
-  let maxY=rootY+NH;
-  const nCols=cols.length+(G1.length>l1?1:0),aMin=(function mn(n){return Math.min(n.x,n.more?n.mx:1e9,...n.ch.map(mn))})(A),aMax=(function mx(n){return Math.max(n.x,n.more?n.mx:-1e9,...n.ch.map(mx))})(A);
-  const dW=Math.max(1,nCols)*W,lN=(A.x-aMin)*W+NW/2,rN=(aMax-A.x)*W+NW/2,RX=16+Math.max(lN,dW/2),Wd=RX+Math.max(rN,dW/2)+16;
-  const rootX=RX-NW/2,AX=x=>RX+(x-A.x)*W,c0=RX-dW/2+(W-NW)/2;
-  const colX=k=>c0+k*W;
-  /* draw mentors */
-  const drawUp=n=>{const x1=AX(n.x),y1=top-n.d*RH;
-    for(const c of n.ch){const x2=AX(c.x),y2=top-c.d*RH+NH,ym=(y1+y2)/2,S=up.get(n.c.i).get(c.c.i);lines+=link(`M${x1} ${y1}V${ym}H${x2}V${y2}`,S,c.c.n,n.c.n,S.every(s=>s.k==='p'));nodes+=box(c.c,x2-NW/2,top-c.d*RH,NW,NH);drawUp(c)}
-    if(n.more){const x2=AX(n.mx),y2=top-(n.d+1)*RH+NH/2;lines+=`<path d="M${x1} ${y1}V${(y1+y2+14)/2}H${x2}V${y2+14}" fill="none" stroke="var(--mute)" stroke-opacity=".35" stroke-dasharray="2 4"/>`;nodes+=pill(n.key,n.more,x2-48,y2-14)}};
-  drawUp(A);
-  nodes+=box(root,rootX,rootY,NW,NH,'root');
-  /* draw protégés */
-  const rx=rootX+NW/2,ry=rootY+NH;
-  cols.forEach((c,k)=>{const x=colX(k),S=dn.get(root.i).get(c.i);lines+=link(`M${rx} ${ry}V${ry+22}H${x+NW/2}V${colY}`,S,root.n,c.n,S.every(s=>s.k==='p'));nodes+=box(c,x,colY,NW,NH);
-    let y=colY+NH+10;
-    const stack=(p,depth,px,py,path)=>{if(depth>ctSt.dn)return;const all=kids(p.i,dn).filter(q=>!path.has(q.i)),key='d'+depth+':'+p.i+':'+k,lim=more(key,all.length,depth===2?6:3),P=new Set(path);P.add(p.i);
-      const ind=(depth-2)*IND+12;
-      for(const q of chrono(all.slice(0,lim))){const S2=dn.get(p.i).get(q.i);lines+=link(`M${px} ${py}V${y+SH/2-3}H${x+ind}`,S2,p.n,q.n,S2.every(s=>s.k==='p'));nodes+=box(q,x+ind,y,Math.min(SW,NW-ind),SH-6);const my=y+SH-6;y+=SH;stack(q,depth+1,x+ind+8,my,P)}
-      if(all.length>lim){lines+=`<path d="M${px} ${py}V${y+14}H${x+ind}" fill="none" stroke="var(--mute)" stroke-opacity=".35" stroke-dasharray="2 4"/>`;nodes+=pill(key,all.length-lim,x+ind,y);y+=36}};
-    stack(c,2,x+10,colY+NH,new Set([root.i]));maxY=Math.max(maxY,y)});
-  if(G1.length>l1){const x=colX(cols.length);lines+=`<path d="M${rx} ${ry}V${ry+22}H${x+48}V${colY+15}" fill="none" stroke="var(--mute)" stroke-opacity=".35" stroke-dasharray="2 4"/>`;nodes+=pill('d0',G1.length-l1,x,colY+15);maxY=Math.max(maxY,colY+60)}
-  if(!G1.length){nodes+=`<text x="${rx}" y="${ry+34}" text-anchor="middle" style="font-size:12px;fill:var(--mute)">No assistants who became head coaches on this site</text>`;maxY=ry+50}
-  if(!upD&&ctSt.up)nodes+=`<text x="${rx}" y="${rootY-8}" text-anchor="middle" style="font-size:12px;fill:var(--mute)">No mentors among the site’s head coaches</text>`;
-  const Hd=maxY+24,svg=$('ctSvg');
-  if(!upD&&ctSt.up){svg.setAttribute('viewBox',`0 -24 ${Wd} ${Hd+24}`);svg.style.height=(Hd+24)+'px'}else{svg.setAttribute('viewBox',`0 0 ${Wd} ${Hd}`);svg.style.height=Hd+'px'}
-  svg.style.width=Wd+'px';svg.innerHTML=lines+nodes;
-  const fig=$('ctFig');fig.scrollLeft=Math.max(0,rx-fig.clientWidth/2);
+  const tipC=c=>esc(`<b>${esc(c.n)}</b><br>Head coach ${c.a}–${c.b}: ${ctRec(c)}${c.nt?`, ${c.nt} national title${c.nt>1?'s':''}`:''}`);
+  const stops=c=>c.tm.length>3?[...c.tm.slice(0,2),null,c.tm[c.tm.length-1]]:c.tm;
+  const blockH=c=>84+stops(c).length*20;
+  const lines2=n=>{const u=n.toUpperCase(),w=u.split(' ');if(u.length<=15)return [u];let a='',i=0;while(i<w.length&&(a+' '+w[i]).trim().length<=15){a=(a+' '+w[i]).trim();i++}if(!a){a=w[0];i=1}const b=w.slice(i).join(' ');return [a,b.length>16?b.slice(0,15)+'…':b]};
+  const colX=g=>X0+(g-1)*COLW;
+  let svgL='',svgN='',maxG=1;
+  const circle=(cx,cy,r,c,sw,col)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="${col}" stroke-width="${sw}"/>`+(BLOGO.has(String(c.main))?`<image href="logos/${esc(c.main)}.png" x="${cx-r*.62}" y="${cy-r*.62}" width="${r*1.24}" height="${r*1.24}"/>`:`<text x="${cx}" y="${cy+5}" text-anchor="middle" style="font-size:${r*.6}px;font-weight:700;fill:var(--mute)">${esc(c.n.split(' ').map(w=>w[0]).join('').slice(0,3))}</text>`);
+  const node=(c,g,x,y)=>{const cx=x+NW/2,col=GENC[Math.min(g-1,3)],L=lines2(c.n),S=stops(c);maxG=Math.max(maxG,g);
+    let s=`<g data-c="${c.i}" data-tip="${tipC(c)}" style="cursor:pointer">`+circle(cx,y+26,24,c,2.5,'var(--ink)');
+    s+=`<rect x="${x+8}" y="${y+50}" width="${NW-16}" height="28" fill="${col}"/>`+L.map((t,k)=>`<text x="${cx}" y="${y+(L.length>1?61+k*12:68)}" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#fff;letter-spacing:.02em">${esc(t)}</text>`).join('');
+    s+=`<rect x="${x+14}" y="${y+78}" width="${NW-28}" height="${S.length*20+6}" fill="var(--line)" opacity=".35"/>`;
+    S.forEach((t,k)=>{const yy=y+94+k*20;if(!t){s+=`<text x="${cx}" y="${yy}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">⋯</text>`;return}
+      s+=`<text x="${cx+4}" y="${yy}" text-anchor="end" style="font-size:11px;fill:var(--ink)">${t[1]===t[2]?t[1]:t[1]+'–'+(t[2]>=2026?'':String(t[2]).slice(-2))}</text>`+(BLOGO.has(String(t[0]))?`<image href="logos/${esc(t[0])}.png" x="${cx+12}" y="${yy-12}" width="16" height="16"/>`:`<text x="${cx+12}" y="${yy}" style="font-size:10px;fill:var(--mute)">${esc(upNmCT(t[0]).slice(0,10))}</text>`)});
+    svgN+=s+'</g>';return y+blockH(c)};
+  const tick=(d,S,a,b)=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"${S.every(s=>s.k==='p')?' stroke-dasharray="4 4"':''}/><path d="${d}" fill="none" stroke="transparent" stroke-width="10" data-tip="${esc(`<b>${esc(a)} → ${esc(b)}</b><br>${ctStint(S)}`)}"/>`;
+  const pill=(key,n,x,y)=>`<g data-more="${esc(key)}" style="cursor:pointer"><rect x="${x+NW/2-48}" y="${y}" width="96" height="28" rx="14" fill="var(--card)" stroke="var(--line)"/><text x="${x+NW/2}" y="${y+18}" text-anchor="middle" style="font-size:12px;fill:var(--acc);font-weight:600">+${n} more</text></g>`;
+  const LIM=[0,99,8,5,4];
+  /* lays out c's protégés from row y in column g+1; returns the bottom */
+  const branch=(c,g,y,path,px,pcy)=>{const all=kids(c.i,dn).filter(q=>!path.has(q.i)),key='g'+g+':'+c.i+':'+path.size,lim=more(key,all.length,LIM[g+1]||3),P=new Set(path);P.add(c.i);
+    if(!all.length||g>=ctSt.dn)return y;
+    const L=chrono(all.slice(0,lim)),x=colX(g+1),xv=x-14,cys=[];let cy=y,bottom=y;
+    for(const q of L){cys.push(cy+26);const S=dn.get(c.i).get(q.i);svgL+=tick(`M${xv} ${cy+26}H${x+NW/2-24}`,S,c.n,q.n);const b1=node(q,g+1,x,cy),b2=branch(q,g+1,cy,P,x+NW/2+24,cy+26);bottom=Math.max(b1,b2);cy=bottom+GAP}
+    if(all.length>lim){svgN+=pill(key,all.length-lim,x,cy);cys.push(cy+14);svgL+=`<path d="M${xv} ${cy+14}H${x+NW/2-48}" stroke="var(--mute)" stroke-opacity=".5" stroke-dasharray="2 4"/>`;bottom=cy+28}
+    svgL+=`<path d="M${px} ${pcy}H${xv}V${cys[cys.length-1]}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"/>`;
+    return bottom};
+  /* the header: the coach himself */
+  const hdr=`<g>${circle(54,54,44,root,5,'var(--ink)')}<path d="M100 30H${Math.max(340,120+root.n.length*17)}l-14 24l14 0H100Z" fill="var(--ink)"/><text x="116" y="49" style="font:700 26px/1 'Barlow Condensed',system-ui;fill:var(--card);letter-spacing:.01em">${esc(root.n.toUpperCase())}</text><text x="104" y="76" style="font-size:12.5px;fill:var(--mute)">${esc(root.tm.map(t=>`${upNmCT(t[0])} ${t[1]===t[2]?t[1]:t[1]+'–'+String(t[2]).slice(-2)}`).join(' · '))}</text><text x="104" y="94" style="font-size:12px;fill:var(--mute)">${ctRec(root)}${root.nt?` · ${'★'.repeat(Math.min(root.nt,9))}`:''}</text></g>`;
+  const G1=kids(root.i,dn),l1=more('g0',G1.length,LIM[1]),c1=chrono(G1.slice(0,l1)),P0=new Set([root.i]),trunk=X0-22;let cy=TOP,cys=[];
+  for(const q of c1){cys.push(cy+26);const S=dn.get(root.i).get(q.i);svgL+=tick(`M${trunk} ${cy+26}H${X0+NW/2-24}`,S,root.n,q.n);const b1=node(q,1,X0,cy),b2=branch(q,1,cy,P0,X0+NW/2+24,cy+26);cy=Math.max(b1,b2)+GAP+6}
+  if(G1.length>l1){svgN+=pill('g0',G1.length-l1,X0,cy);cys.push(cy+14);cy+=40}
+  if(cys.length)svgL+=`<path d="M${trunk} 98V${cys[cys.length-1]}" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.6"/>`;
+  else{svgN+=`<text x="${X0}" y="${TOP+20}" style="font-size:13px;fill:var(--mute)">None of his assistants became a head coach on this site.</text>`;cy+=40}
+  const Wd=Math.max(colX(Math.max(maxG,ctSt.dn))+NW+16,Math.max(360,130+root.n.length*17)),leg=cy+14;
+  svgN+=[1,2,3,4].slice(0,Math.max(1,maxG)).map((g,k)=>`<rect x="${X0-20+k*140}" y="${leg}" width="10" height="10" fill="${GENC[k]}"/><text x="${X0-6+k*140}" y="${leg+9}" style="font-size:11px;fill:var(--mute)">${['1st','2nd','3rd','4th'][k]} generation</text>`).join('');
+  const svg=$('ctSvg');svg.setAttribute('viewBox',`0 0 ${Wd} ${leg+26}`);svg.style.width=Wd+'px';svg.style.height=(leg+26)+'px';svg.innerHTML=hdr+svgL+svgN;
+  $('ctFig').scrollLeft=0;
+  const MM=[...(up.get(root.i)||new Map()).entries()].map(([j,S])=>({c:CT.c[j],S})).sort((p,q)=>Math.min(...p.S.map(s=>s.a))-Math.min(...q.S.map(s=>s.a)));
+  $('ctMent').innerHTML=MM.length?`<span class="note" style="margin:0 8px 0 0;align-self:center">Learned under:</span>`+MM.map(o=>`<button data-n="${esc(o.c.n)}" title="${esc(o.S.map(s=>(s.k==='p'?'Played, ':s.role?s.role+', ':'')+upNmCT(s.tm)+' '+s.a+(s.b>s.a?'–'+s.b:'')).join('; '))}">${upLogo(o.c.main,16)}${esc(o.c.n)} <small style="display:inline;opacity:.7">${esc(upNmCT(o.S[0].tm))} ${Math.min(...o.S.map(s=>s.a))}</small></button>`).join(''):'<span class="note" style="margin:0">No mentors among the site’s head coaches.</span>';
   /* summary */
   const R=ctReach(dn,root.i),Rw=[...R.set].reduce((s,j)=>s+CT.c[j].w,0),Rt=[...R.set].reduce((s,j)=>s+CT.c[j].nt,0),M=up.get(root.i)||new Map(),P=dn.get(root.i)||new Map();
   $('ctTH').textContent=`The ${root.n} coaching tree`;

@@ -8,7 +8,7 @@ covers, the school's head coach that season (from the team-season articles) is t
 are different people, both are head coaches on the site, and the season came before the protégé's own first
 head-coaching season on the site (so a former head coach's later assistant or analyst job is not a link).
 
-Output: {"c": [[name, wiki title, first season, last season, wins, losses, ties, [[team id, seasons] in order], NCAA-recognized national titles]],
+Output: {"c": [[name, wiki title, first season, last season, wins, losses, ties, [[team id, first season, last season] per head-coaching stop, in order], NCAA-recognized national titles]],
          "e": [[mentor index, protege index, kind ("a" assistant, "p" player), team id, first year, last year, role]]}"""
 import json, sys, re, html, os
 from collections import defaultdict
@@ -128,8 +128,8 @@ TT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(histp)), 'title
 for y in sorted(CO, key=int):
     for tid, nm in CO[y].items():
         s = span.setdefault(nm, [int(y), int(y)]); s[1] = int(y)
-        if not teams[nm] or teams[nm][-1][0] != tid: teams[nm].append([tid, 0])
-        teams[nm][-1][1] += 1
+        if not teams[nm] or teams[nm][-1][0] != tid or teams[nm][-1][2] < int(y) - 1: teams[nm].append([tid, int(y), int(y)])
+        teams[nm][-1][2] = int(y)
         if int(y) in TT.get(tid, {}).get('n', []): nt[nm] += 1
 for g in H['games']:
     if g[4] is None or g[5] is None: continue
