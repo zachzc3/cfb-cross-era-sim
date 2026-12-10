@@ -126,6 +126,7 @@ td.win{font-weight:700}
 #ftSvg.ftlo .fts,#ftSvg.ftlo .ftc{display:none}#ftSvg.ftvlo .ftt,#ftSvg.ftvlo image,#ftSvg.ftvlo .ftlb{display:none}
 #ftSvg.ftyr .ftn{opacity:.13}#ftSvg.ftyr .ftn.on{opacity:1}#ftSvg.ftyr .ftl{opacity:.18}#ftSvg .ftyl{stroke:#c8553d;stroke-width:3}#ftSvg .ftyt{fill:#c8553d;font-size:34px;font-weight:800}
 .ftb{display:inline-flex;align-items:center;gap:4px;border:2px solid;border-radius:14px;background:var(--card);padding:2px 9px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+#reSvg .ax{font-size:12px;fill:var(--mute)}
 .tip{position:absolute;pointer-events:none;background:var(--board);color:var(--bink);font-size:14px;line-height:1.35;padding:8px 10px;border-radius:6px;max-width:260px;box-shadow:0 6px 18px -8px #000;z-index:2}
 .tip .lg{width:20px;height:20px;padding:1px;margin-right:6px}
 .maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
@@ -754,6 +755,14 @@ const DATA_V='20261210a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card"><h2 style="margin:0 0 6px">The recruits</h2><p class="note" id="rcLNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcList"></table></div></div>
 <div class="card"><h2 style="margin:0 0 6px" id="rcTH">Best recruiting classes</h2><p class="note" id="rcTNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcTbl"></table></div></div>
 </div>
+<div class="card" style="margin-top:16px"><h2 style="margin:0 0 4px">Recruiting vs. results</h2>
+<p class="note" id="reNote" style="margin:0 0 8px"></p>
+<div class="seg" id="reAx" style="margin:0 0 8px"><button data-v="pts">Talent (class points)</button><button data-v="rk">Talent rank</button></div>
+<div id="reFig" style="position:relative"><svg id="reSvg" viewBox="0 0 900 520" style="width:100%;height:auto;display:block" role="img" aria-label="Recruiting talent against Elo, one logo per school"></svg><div class="tip" id="reTip" hidden></div></div>
+<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px">
+<div><h3 style="margin:0 0 6px">Won more than their recruiting</h3><div class="scroll"><table id="reOver"></table></div></div>
+<div><h3 style="margin:0 0 6px">Won less than their recruiting</h3><div class="scroll"><table id="reUnder"></table></div></div></div>
+<p class="note" style="margin:8px 0 0">Talent is each roster's last four recruiting classes (a season's freshmen through seniors), averaged over the seasons picked: the 247Sports Composite team points, or the school's average class rank. Results are the school's Elo at the end of each season, averaged the same way. The line is the best straight-line fit; the distance above or below it is how many Elo points a school won more or less than its recruiting predicts. Transfers aren't counted, so programs that build through the portal look like overachievers. Tap a logo to map that school’s recruits.</p></div>
 </div></main>
 <main class="band" style="padding-top:0" id="vUP" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
@@ -4404,6 +4413,7 @@ function rcWire(){
   const go=()=>{rcSave();renderRC()};
   $('rcFrom').onchange=e=>{rcSt.a=+e.target.value;if(rcSt.b<rcSt.a)rcSt.b=rcSt.a;go()};$('rcTo').onchange=e=>{rcSt.b=+e.target.value;if(rcSt.a>rcSt.b)rcSt.a=rcSt.b;go()};
   $('rcStars').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){rcSt.st=+b.dataset.v;go()}};
+  $('reAx').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){reAx=b.dataset.v;try{localStorage.setItem('cfbreax',reAx)}catch(_){}reRender()}};
   $('rcBy').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){rcSt.by=b.dataset.v;go()}};
   $('rcPos').onchange=e=>{rcSt.pos=e.target.value;go()};
   const team=v=>{v=v.trim();if(!v){rcSt.tm='';go();return}const id=Object.keys(RC.teams).find(i=>rcName(i).toLowerCase()===v.toLowerCase());if(id){rcSt.tm=id;go()}};
@@ -4453,7 +4463,7 @@ async function renderRC(){
   const topSt=[...bySt].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([s,n])=>`${esc(s)} ${n} (${(n/Math.max(1,rcPts.length)*100).toFixed(0)}%)`).join(', ');
   const fiveSt=new Map();for(const q of rcPts)if(q.r[2]===5&&q.r[8])fiveSt.set(q.r[8],(fiveSt.get(q.r[8])||0)+1);
   $('rcFact').innerHTML=rcPts.length?`Top home states: ${topSt}.${fiveSt.size?` Most 5-stars: ${[...fiveSt].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,n])=>`${esc(s)} ${n}`).join(', ')}.`:''}`:'No recruits match. Widen the classes or stars above.';
-  rcZ={k:1,x:0,y:0};rcDraw(true);rcList();rcTable(ys);
+  rcZ={k:1,x:0,y:0};rcDraw(true);rcList();rcTable(ys);reRender();
 }
 function rcDraw(resize){
   const cv=$('rcCv'),W=cv.clientWidth||900,H=Math.round(W*.6),dpr=window.devicePixelRatio||1;
@@ -4469,6 +4479,51 @@ function rcDraw(resize){
     c.beginPath();c.arc(sx,sy,rad,0,6.2832);c.fillStyle=col;c.globalAlpha=q.r[2]>=4?.95:.75;c.fill();if(q.r[2]===5){c.globalAlpha=1;c.lineWidth=1;c.strokeStyle='#fff';c.stroke()}
     const k=Math.floor(sx/10)+','+Math.floor(sy/10);let L=rcGrid.get(k);if(!L)rcGrid.set(k,L=[]);L.push(q)}
   c.globalAlpha=1;
+}
+/* Recruiting vs. results: four-class talent against season-end Elo (elo.json: h[team] = [[day since d0, elo, opp, ...], ...]) */
+let reElo=null,reLoad=null,reAx=(()=>{try{return localStorage.getItem('cfbreax')||'pts'}catch(e){return 'pts'}})();
+function reSeasonEnd(){
+  if(reElo)return reElo;const d0=Date.parse(ELO_RAW.d0),day=y=>Math.round((Date.UTC(y,0,1)-d0)/864e5),M={};
+  for(const [id,L] of Object.entries(ELO_RAW.h)){const m={};for(const e of L){if(e.length<3)continue;const t=d0+e[0]*864e5,dt=new Date(t),y=dt.getUTCFullYear(),mo=dt.getUTCMonth();const s=mo>=6?y:mo<=1?y-1:null;if(s!=null)m[s]=e[1]}M[id]=m}
+  return reElo=M}
+let ELO_RAW=null;
+function reRender(){
+  if(!RC)return;const fig=$('reFig');
+  if(!ELO_RAW){if(!reLoad){$('reNote').textContent='Loading Elo…';reLoad=fetch('elo.json').then(r=>r.json()).then(d=>{ELO_RAW=d;reRender()}).catch(()=>{reLoad=null;$('reNote').textContent='Elo could not load.'})}return}
+  const E=reSeasonEnd(),T=RC.teams,a=Math.max(2005,Math.min(rcSt.a,2026)),b=Math.max(a,Math.min(rcSt.b,2026)),S=[];for(let y=a;y<=b;y++)S.push(y);
+  for(const btn of $('reAx').children)btn.setAttribute('aria-pressed',String(btn.dataset.v===reAx));
+  let rows=[];
+  for(const [id,m] of Object.entries(T)){const e=E[id];if(!e)continue;let tp=0,tr=0,el=0,n=0;
+    for(const y of S){const C=[y,y-1,y-2,y-3].map(c=>m[c]).filter(Boolean);if(C.length<3||e[y]==null)continue;tp+=C.reduce((s,c)=>s+c[1],0)/C.length;tr+=C.reduce((s,c)=>s+c[0],0)/C.length;el+=e[y];n++}
+    if(n>=Math.max(1,S.length*.6))rows.push({id,pts:tp/n,rk:tr/n,elo:el/n,n})}
+  rows.sort((p,q)=>q.pts-p.pts);rows=rows.slice(0,134);
+  if(rows.length<10){$('reSvg').innerHTML='';$('reNote').textContent='Not enough seasons with both recruiting and Elo. Pick classes from 2005 on.';$('reOver').innerHTML=$('reUnder').innerHTML='';return}
+  const X=r=>reAx==='rk'?-r.rk:r.pts;
+  const n=rows.length,mx=rows.reduce((s,r)=>s+X(r),0)/n,my=rows.reduce((s,r)=>s+r.elo,0)/n;let sxy=0,sxx=0,syy=0;for(const r of rows){sxy+=(X(r)-mx)*(r.elo-my);sxx+=(X(r)-mx)**2;syy+=(r.elo-my)**2}
+  const sl=sxy/sxx,ic=my-sl*mx,r2=sxy*sxy/(sxx*syy);for(const r of rows){r.exp=ic+sl*X(r);r.res=r.elo-r.exp}
+  const byP=rows.slice().sort((p,q)=>q.pts-p.pts),byE=rows.slice().sort((p,q)=>q.elo-p.elo);byP.forEach((r,i)=>r.tRank=i+1);byE.forEach((r,i)=>r.eRank=i+1);
+  const yrs=a===b?`the ${a} season`:`${a}–${b}`;
+  $('reNote').textContent=`${n} schools, ${yrs}. Recruiting explains ${Math.round(r2*100)}% of the differences in Elo; each ${reAx==='rk'?'10 places higher in class rank is worth':'10 more class points is worth'} about ${Math.round(Math.abs(sl)*10)} Elo.`;
+  /* scatter */
+  const W=900,H=520,L=56,R=16,Tp=14,B=44,xs=rows.map(X),ys=rows.map(r=>r.elo),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)-20,y1=Math.max(...ys)+20;
+  const px=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),py=v=>Tp+(y1-v)/(y1-y0||1)*(H-Tp-B);
+  let o='';for(let v=Math.ceil(y0/100)*100;v<=y1;v+=100)o+=`<line x1="${L}" x2="${W-R}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"/><text x="${L-6}" y="${py(v)+4}" text-anchor="end" class="ax">${v}</text>`;
+  const ticks=reAx==='rk'?[1,10,25,50,75,100,125].filter(t=>-t>=x0&&-t<=x1).map(t=>[-t,'#'+t]):(()=>{const st=x1-x0>150?50:25,out=[];for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st)out.push([v,String(v)]);return out})();
+  for(const [v,l] of ticks)o+=`<text x="${px(v)}" y="${H-B+18}" text-anchor="middle" class="ax">${l}</text>`;
+  o+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="ax">${reAx==='rk'?'Average class rank, last four classes (better →)':'Average class points, last four classes (more →)'}</text><text transform="translate(14 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" class="ax">Season-end Elo</text>`;
+  o+=`<line x1="${px(x0)}" y1="${py(ic+sl*x0)}" x2="${px(x1)}" y2="${py(ic+sl*x1)}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".55"/>`;
+  for(const r of rows.slice().sort((p,q)=>(p.id===rcSt.tm)-(q.id===rcSt.tm))){const cx=px(X(r)),cy=py(r.elo),sel=r.id===rcSt.tm,sz=sel?30:18;
+    o+=`<g class="rep" data-t="${r.id}" style="cursor:pointer">${sel?`<circle cx="${cx}" cy="${cy}" r="19" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}${BLOGO.has(String(r.id))?`<image href="logos/${r.id}.png" x="${cx-sz/2}" y="${cy-sz/2}" width="${sz}" height="${sz}"/>`:`<circle cx="${cx}" cy="${cy}" r="5" fill="${r.res>0?'#2a9d6f':'#d1495b'}"/>`}<circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/></g>`}
+  $('reSvg').innerHTML=o;
+  const tip=$('reTip'),R1=new Map(rows.map(r=>[r.id,r]));
+  $('reSvg').onpointermove=e=>{const g=e.target.closest('.rep');if(!g){tip.hidden=true;return}const r=R1.get(g.dataset.t),f=fig.getBoundingClientRect();tip.hidden=false;
+    tip.innerHTML=`<b>${esc(rcName(r.id))}</b><br>Talent #${r.tRank} (avg class rank ${r.rk.toFixed(1)}, ${r.pts.toFixed(1)} points)<br>Elo #${r.eRank}: ${Math.round(r.elo)}, expected ${Math.round(r.exp)}<br><b>${r.res>=0?'+':''}${Math.round(r.res)}</b> Elo ${r.res>=0?'above':'below'} its recruiting`;
+    tip.style.left=Math.min(f.width-250,e.clientX-f.left+14)+'px';tip.style.top=(e.clientY-f.top+14)+'px'};
+  $('reSvg').onpointerleave=()=>tip.hidden=true;
+  $('reSvg').onclick=e=>{const g=e.target.closest('.rep');if(g){rcSt.tm=g.dataset.t;rcSave();renderRC();$('vRC').scrollIntoView({behavior:'smooth'})}};
+  const tbl=L=>'<thead><tr><th>School</th><th>Talent</th><th>Elo</th><th>vs. expected</th></tr></thead><tbody>'+L.map(r=>`<tr data-t="${r.id}" style="cursor:pointer${r.id===rcSt.tm?';font-weight:700':''}"><td style="white-space:nowrap">${upLogo(r.id,16)}${esc(rcName(r.id))}</td><td>#${r.tRank}</td><td>#${r.eRank} · ${Math.round(r.elo)}</td><td style="color:${r.res>=0?'#2a9d6f':'#d1495b'}">${r.res>=0?'+':''}${Math.round(r.res)}</td></tr>`).join('')+'</tbody>';
+  const byR=rows.slice().sort((p,q)=>q.res-p.res);$('reOver').innerHTML=tbl(byR.slice(0,15));$('reUnder').innerHTML=tbl(byR.slice(-15).reverse());
+  for(const id of ['reOver','reUnder'])$(id).onclick=e=>{const tr=e.target.closest('tr[data-t]');if(tr){rcSt.tm=tr.dataset.t;rcSave();renderRC();$('vRC').scrollIntoView({behavior:'smooth'})}};
 }
 function rcList(){
   const L=rcPts.slice().sort((a,b)=>b.r[3]-a.r[3]||a.r[0].localeCompare(b.r[0])),n=Math.min(L.length,300);
