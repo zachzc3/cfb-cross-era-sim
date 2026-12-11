@@ -305,7 +305,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261210c';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261210d';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -757,16 +757,16 @@ const DATA_V='20261210c';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <p class="note" id="rcSF" style="margin:8px 0"></p><div class="scroll"><table id="rcST"></table></div><p class="note" id="rcSN" style="margin:8px 0 0"></p></div>
 <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:16px">
 <div class="card"><h2 style="margin:0 0 6px">The recruits</h2><p class="note" id="rcLNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcList"></table></div></div>
-<div class="card"><h2 style="margin:0 0 6px" id="rcTH">Best recruiting classes</h2><p class="note" id="rcTNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcTbl"></table></div></div>
+<div class="card"><h2 style="margin:0 0 6px" id="rcTH">Best recruiting classes</h2><p class="note" id="rcTNote" style="margin:0 0 8px"></p><div id="rcBCC" style="position:relative"></div><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcTbl"></table></div></div>
 </div>
 <div class="card" style="margin-top:16px"><h2 style="margin:0 0 4px">Recruiting vs. results</h2>
 <p class="note" id="reNote" style="margin:0 0 8px"></p>
-<div class="seg" id="reAx" style="margin:0 0 8px"><button data-v="pts">Talent (class points)</button><button data-v="rk">Talent rank</button></div>
+<div class="seg" id="reAx" style="margin:0 0 8px"><button data-v="pts">Talent (class points)</button><button data-v="rk">Talent rank</button><button data-v="bc">Blue-chip ratio</button></div>
 <div id="reFig" style="position:relative"><svg id="reSvg" viewBox="0 0 900 520" style="width:100%;height:auto;display:block" role="img" aria-label="Recruiting talent against Elo, one logo per school"></svg><div class="tip" id="reTip" hidden></div></div>
 <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px">
 <div><h3 style="margin:0 0 6px">Won more than their recruiting</h3><div class="scroll"><table id="reOver"></table></div></div>
 <div><h3 style="margin:0 0 6px">Won less than their recruiting</h3><div class="scroll"><table id="reUnder"></table></div></div></div>
-<p class="note" style="margin:8px 0 0">Talent is each roster's last four recruiting classes (a season's freshmen through seniors), averaged over the seasons picked: the 247Sports Composite team points, or the school's average class rank. Results are the school's Elo at the end of each season, averaged the same way. The line is the best straight-line fit; the distance above or below it is how many Elo points a school won more or less than its recruiting predicts. Transfers aren't counted, so programs that build through the portal look like overachievers. Tap a logo to map that school’s recruits.</p></div>
+<p class="note" style="margin:8px 0 0">Talent is each roster's last four recruiting classes (a season's freshmen through seniors), averaged over the seasons picked: the 247Sports Composite team points, the school's average class rank, or its blue-chip ratio (the share of those four classes' signees who were 4- or 5-stars; the dotted line marks 50%, the bar often cited for title contenders). Results are the school's Elo at the end of each season, averaged the same way. The line is the best straight-line fit; the distance above or below it is how many Elo points a school won more or less than its recruiting predicts. Transfers aren't counted, so programs that build through the portal look like overachievers. Tap a logo to map that school’s recruits.</p></div>
 </div></main>
 <main class="band" style="padding-top:0" id="vUP" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
@@ -4402,6 +4402,9 @@ const RC_Y0=2000,RC_Y1=2027,RC_COL={5:'#d1495b',4:'#e0a02b',3:'#2f6fdb',2:'#8d99
 const rcSt=(()=>{try{return Object.assign({a:2026,b:2026,st:0,pos:'',tm:'',by:'st',sx:'',sv:'p',sk:'bc'},JSON.parse(localStorage.getItem('cfbrc')||'{}'))}catch(e){return {a:2026,b:2026,st:0,pos:'',tm:'',by:'st',sx:'',sv:'p',sk:'bc'}}})();
 const rcSave=()=>{try{localStorage.setItem('cfbrc',JSON.stringify(rcSt))}catch(e){}};
 const rcName=id=>upNmCT(id),rcStars=n=>n?'★'.repeat(n):'NR';
+/* blue-chip ratio: the share of a roster's last four classes (the season's class and the three before) that were 4- or 5-stars */
+const rcBC=(id,y)=>{const m=RC.teams[id];if(!m)return null;let n=0,b=0;for(let c=y-3;c<=y;c++){const r=m[c];if(!r||r[2]==null)return null;n+=r[2];b+=r[3]||0}return n?b/n:null};
+const rcRk=r=>r?`#${r[0]}${r[4]?'*':''}`:'—',rcPc=v=>v==null?'—':Math.round(v*100)+'%';
 function rcYear(y){if(!rcYears.has(y))rcYears.set(y,fetch(`recruiting/${y}.json?v=${DATA_V}`).then(r=>r.ok?r.json():[]).catch(()=>[]));return rcYears.get(y)}
 function loadRC(){
   if(!rcLoad){$('rcStatus').textContent='Loading recruits…';
@@ -4508,30 +4511,32 @@ function reRender(){
   for(const btn of $('reAx').children)btn.setAttribute('aria-pressed',String(btn.dataset.v===reAx));
   let rows=[];
   for(const [id,m] of Object.entries(T)){const e=E[id];if(!e)continue;let tp=0,tr=0,el=0,n=0;
-    for(const y of S){const C=[y,y-1,y-2,y-3].map(c=>m[c]).filter(Boolean);if(C.length<3||e[y]==null)continue;tp+=C.reduce((s,c)=>s+c[1],0)/C.length;tr+=C.reduce((s,c)=>s+c[0],0)/C.length;el+=e[y];n++}
-    if(n>=Math.max(1,S.length*.6))rows.push({id,pts:tp/n,rk:tr/n,elo:el/n,n})}
+    let tb=0,nb=0;
+    for(const y of S){const C=[y,y-1,y-2,y-3].map(c=>m[c]).filter(Boolean);if(C.length<3||e[y]==null)continue;tp+=C.reduce((s,c)=>s+c[1],0)/C.length;tr+=C.reduce((s,c)=>s+c[0],0)/C.length;el+=e[y];n++;const b=rcBC(id,y);if(b!=null){tb+=b;nb++}}
+    if(n>=Math.max(1,S.length*.6)&&(reAx!=='bc'||nb>=n*.6))rows.push({id,pts:tp/n,rk:tr/n,bc:nb?tb/nb:null,elo:el/n,n})}
   rows.sort((p,q)=>q.pts-p.pts);rows=rows.slice(0,134);
   if(rows.length<10){$('reSvg').innerHTML='';$('reNote').textContent='Not enough seasons with both recruiting and Elo. Pick classes from 2005 on.';$('reOver').innerHTML=$('reUnder').innerHTML='';return}
-  const X=r=>reAx==='rk'?-r.rk:r.pts;
+  const X=r=>reAx==='rk'?-r.rk:reAx==='bc'?r.bc*100:r.pts;
   const n=rows.length,mx=rows.reduce((s,r)=>s+X(r),0)/n,my=rows.reduce((s,r)=>s+r.elo,0)/n;let sxy=0,sxx=0,syy=0;for(const r of rows){sxy+=(X(r)-mx)*(r.elo-my);sxx+=(X(r)-mx)**2;syy+=(r.elo-my)**2}
   const sl=sxy/sxx,ic=my-sl*mx,r2=sxy*sxy/(sxx*syy);for(const r of rows){r.exp=ic+sl*X(r);r.res=r.elo-r.exp}
-  const byP=rows.slice().sort((p,q)=>q.pts-p.pts),byE=rows.slice().sort((p,q)=>q.elo-p.elo);byP.forEach((r,i)=>r.tRank=i+1);byE.forEach((r,i)=>r.eRank=i+1);
+  const byP=rows.slice().sort((p,q)=>X(q)-X(p)),byE=rows.slice().sort((p,q)=>q.elo-p.elo);byP.forEach((r,i)=>r.tRank=i+1);byE.forEach((r,i)=>r.eRank=i+1);
   const yrs=a===b?`the ${a} season`:`${a}–${b}`;
-  $('reNote').textContent=`${n} schools, ${yrs}. Recruiting explains ${Math.round(r2*100)}% of the differences in Elo; each ${reAx==='rk'?'10 places higher in class rank is worth':'10 more class points is worth'} about ${Math.round(Math.abs(sl)*10)} Elo.`;
+  $('reNote').textContent=`${n} schools, ${yrs}. Recruiting explains ${Math.round(r2*100)}% of the differences in Elo; each ${reAx==='rk'?'10 places higher in class rank is worth':reAx==='bc'?'10 points more of blue-chip ratio is worth':'10 more class points is worth'} about ${Math.round(Math.abs(sl)*10)} Elo.`;
   /* scatter */
   const W=900,H=520,L=56,R=16,Tp=14,B=44,xs=rows.map(X),ys=rows.map(r=>r.elo),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)-20,y1=Math.max(...ys)+20;
   const px=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),py=v=>Tp+(y1-v)/(y1-y0||1)*(H-Tp-B);
   let o='';for(let v=Math.ceil(y0/100)*100;v<=y1;v+=100)o+=`<line x1="${L}" x2="${W-R}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"/><text x="${L-6}" y="${py(v)+4}" text-anchor="end" class="ax">${v}</text>`;
-  const ticks=reAx==='rk'?[1,10,25,50,75,100,125].filter(t=>-t>=x0&&-t<=x1).map(t=>[-t,'#'+t]):(()=>{const st=x1-x0>150?50:25,out=[];for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st)out.push([v,String(v)]);return out})();
+  const ticks=reAx==='bc'?[0,10,20,30,40,50,60,70,80,90].filter(v=>v>=x0&&v<=x1).map(v=>[v,v+'%']):reAx==='rk'?[1,10,25,50,75,100,125].filter(t=>-t>=x0&&-t<=x1).map(t=>[-t,'#'+t]):(()=>{const st=x1-x0>150?50:25,out=[];for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st)out.push([v,String(v)]);return out})();
   for(const [v,l] of ticks)o+=`<text x="${px(v)}" y="${H-B+18}" text-anchor="middle" class="ax">${l}</text>`;
-  o+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="ax">${reAx==='rk'?'Average class rank, last four classes (better →)':'Average class points, last four classes (more →)'}</text><text transform="translate(14 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" class="ax">Season-end Elo</text>`;
+  o+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="ax">${reAx==='rk'?'Average class rank, last four classes (better →)':reAx==='bc'?'Blue-chip ratio: 4- and 5-stars among the last four classes (more →)':'Average class points, last four classes (more →)'}</text><text transform="translate(14 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" class="ax">Season-end Elo</text>`;
+  if(reAx==='bc'&&x0<50&&x1>50)o+=`<line x1="${px(50)}" x2="${px(50)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="2 4" opacity=".5"/><text x="${px(50)+5}" y="${Tp+12}" class="ax">50%</text>`;
   o+=`<line x1="${px(x0)}" y1="${py(ic+sl*x0)}" x2="${px(x1)}" y2="${py(ic+sl*x1)}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".55"/>`;
   for(const r of rows.slice().sort((p,q)=>(p.id===rcSt.tm)-(q.id===rcSt.tm))){const cx=px(X(r)),cy=py(r.elo),sel=r.id===rcSt.tm,sz=sel?30:18;
     o+=`<g class="rep" data-t="${r.id}" style="cursor:pointer">${sel?`<circle cx="${cx}" cy="${cy}" r="19" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}${BLOGO.has(String(r.id))?`<image href="logos/${r.id}.png" x="${cx-sz/2}" y="${cy-sz/2}" width="${sz}" height="${sz}"/>`:`<circle cx="${cx}" cy="${cy}" r="5" fill="${r.res>0?'#2a9d6f':'#d1495b'}"/>`}<circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/></g>`}
   $('reSvg').innerHTML=o;
   const tip=$('reTip'),R1=new Map(rows.map(r=>[r.id,r]));
   $('reSvg').onpointermove=e=>{const g=e.target.closest('.rep');if(!g){tip.hidden=true;return}const r=R1.get(g.dataset.t),f=fig.getBoundingClientRect();tip.hidden=false;
-    tip.innerHTML=`<b>${esc(rcName(r.id))}</b><br>Talent #${r.tRank} (avg class rank ${r.rk.toFixed(1)}, ${r.pts.toFixed(1)} points)<br>Elo #${r.eRank}: ${Math.round(r.elo)}, expected ${Math.round(r.exp)}<br><b>${r.res>=0?'+':''}${Math.round(r.res)}</b> Elo ${r.res>=0?'above':'below'} its recruiting`;
+    tip.innerHTML=`<b>${esc(rcName(r.id))}</b><br>Talent #${r.tRank} (avg class rank ${r.rk.toFixed(1)}, ${r.pts.toFixed(1)} points${r.bc!=null?`, ${rcPc(r.bc)} blue-chips`:''})<br>Elo #${r.eRank}: ${Math.round(r.elo)}, expected ${Math.round(r.exp)}<br><b>${r.res>=0?'+':''}${Math.round(r.res)}</b> Elo ${r.res>=0?'above':'below'} its recruiting`;
     tip.style.left=Math.min(f.width-250,e.clientX-f.left+14)+'px';tip.style.top=(e.clientY-f.top+14)+'px'};
   $('reSvg').onpointerleave=()=>tip.hidden=true;
   $('reSvg').onclick=e=>{const g=e.target.closest('.rep');if(g){rcSt.tm=g.dataset.t;rcSave();renderRC();$('vRC').scrollIntoView({behavior:'smooth'})}};
@@ -4565,6 +4570,21 @@ function rcState(){
   const T=S.filter(m=>sk!=='avg'||m.n>=3).sort(cmp).slice(0,10),th=(k,l)=>`<th data-k="${k}" style="cursor:pointer;white-space:nowrap"${k===sk?' aria-sort="descending"':''}>${l}${k===sk?' ▾':''}</th>`;
   $('rcST').innerHTML=`<thead><tr><th>#</th><th>School</th>${th('bc','4★+')}<th>Share</th>${th('s5','5★')}${th('n','Signees')}${th('avg','Avg rating')}</tr></thead><tbody>`+T.map((m,i)=>`<tr data-t="${m.id}" style="cursor:pointer${m.id===rcSt.tm?';font-weight:700':''}"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(m.id,16)}${esc(rcName(m.id))}${inSt(m.id)?' <small class="note" style="margin:0">in-state</small>':''}</td><td>${m.bc}</td><td>${pct(m.bc,bcN)}</td><td>${m.s5||''}</td><td>${m.n}</td><td>${m.avg.toFixed(4)}</td></tr>`).join('')+'</tbody>';
   $('rcSN').textContent=`Share is each school’s part of ${nm}’s 4- and 5-star recruits. Tap a column to rank by it${sk==='avg'?' (schools with at least 3 signees)':''}; tap a school to map its recruits.`}
+/* one school's blue-chip ratio by season, 2005 on, against the 50% line */
+function rcBCChart(id){
+  const P=[];for(let y=2005;y<=RC_Y1;y++){const v=rcBC(id,y);if(v!=null)P.push([y,v])}
+  const el=$('rcBCC');if(P.length<2){el.innerHTML='';return}
+  const W=560,H=150,L=36,R=10,Tp=10,B=22,x0=2005,x1=RC_Y1,px=y=>L+(y-x0)/(x1-x0)*(W-L-R),py=v=>Tp+(1-v)*(H-Tp-B);
+  let o='';for(const v of [0,.25,.5,.75,1])o+=`<line x1="${L}" x2="${W-R}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"${v===.5?' stroke-dasharray="4 3" style="stroke:var(--ink);opacity:.5"':''}/><text x="${L-5}" y="${py(v)+4}" text-anchor="end" class="ax">${v*100}%</text>`;
+  for(let y=2005;y<=x1;y+=5)o+=`<text x="${px(y)}" y="${H-6}" text-anchor="middle" class="ax">${y}</text>`;
+  o+=`<rect x="${px(Math.max(x0,rcSt.a))-3}" y="${Tp}" width="${Math.max(6,px(Math.min(x1,rcSt.b))-px(Math.max(x0,rcSt.a))+6)}" height="${H-Tp-B}" fill="var(--ink)" opacity=".05"/>`;
+  o+=`<path d="${P.map(([y,v],i)=>(i?'L':'M')+px(y).toFixed(1)+' '+py(v).toFixed(1)).join('')}" fill="none" stroke="#2f6fdb" stroke-width="2"/>`;
+  o+=P.map(([y,v])=>`<circle cx="${px(y)}" cy="${py(v)}" r="3" fill="#2f6fdb" stroke="var(--bg)" stroke-width="1.5"/><rect class="bcp" data-y="${y}" data-v="${v}" x="${px(y)-(W-L-R)/(x1-x0)/2}" y="${Tp}" width="${(W-L-R)/(x1-x0)}" height="${H-Tp-B}" fill="transparent"/>`).join('');
+  el.innerHTML=`<div class="note" style="margin:0 0 2px">Blue-chip ratio by season (4- and 5-stars among the last four classes)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-bottom:8px" role="img" aria-label="${esc(rcName(id))} blue-chip ratio by season">${o}</svg><div class="tip" hidden></div>`;
+  const svg=el.querySelector('svg'),tip=el.querySelector('.tip');
+  svg.onpointermove=e=>{const b=e.target.closest('.bcp');if(!b){tip.hidden=true;return}const y=+b.dataset.y,f=el.getBoundingClientRect();tip.hidden=false;tip.innerHTML=`<b>${y} roster</b><br>${rcPc(+b.dataset.v)} blue-chips (classes ${y-3}–${y})`;tip.style.left=Math.min(f.width-200,e.clientX-f.left+12)+'px';tip.style.top=(e.clientY-f.top+12)+'px'};
+  svg.onpointerleave=()=>tip.hidden=true;
+  svg.onclick=e=>{const b=e.target.closest('.bcp');if(b){rcSt.a=rcSt.b=+b.dataset.y;rcSave();renderRC()}}}
 function rcList(){
   const L=rcPts.slice().sort((a,b)=>b.r[3]-a.r[3]||a.r[0].localeCompare(b.r[0])),n=Math.min(L.length,300);
   $('rcLNote').textContent=L.length>n?`The top ${n} of ${L.length.toLocaleString('en-US')} by 247 Composite rating.`:`${L.length} by 247 Composite rating.`;
@@ -4574,13 +4594,17 @@ function rcTable(ys){
   const T=RC.teams;
   if(rcSt.tm){const id=rcSt.tm;
     const cnt=y=>{const c=[0,0,0,0,0,0];let s=0,n=0;for(const q of rcPts)if(q.y===y){c[q.r[2]]++;s+=q.r[3];n++}return {c,avg:n?s/n/10000:0,n}};
-    $('rcTH').textContent=`${rcName(id)}’s classes`;$('rcTNote').textContent='Class rank from the 247Sports Composite team rankings, with the signees in the filters above. Tap a year to map that class.';
-    $('rcTbl').innerHTML='<thead><tr><th>Class</th><th>Rank</th><th>Signees</th><th>5★</th><th>4★</th><th>3★</th><th>Avg rating</th></tr></thead><tbody>'+ys.slice().reverse().map(y=>{const k=cnt(y),r=(T[id]||{})[y];return `<tr data-y="${y}" style="cursor:pointer"><td>${y}</td><td>${r?'#'+r[0]:'—'}</td><td>${k.n}</td><td>${k.c[5]||''}</td><td>${k.c[4]||''}</td><td>${k.c[3]||''}</td><td>${k.n?k.avg.toFixed(4):'—'}</td></tr>`}).join('')+'</tbody>';return}
-  const rows=Object.entries(T).map(([id,m])=>{const r=ys.map(y=>m[y]).filter(Boolean);return {id,n:r.length,avg:r.length?r.reduce((s,x)=>s+x[0],0)/r.length:999,best:r.length?Math.min(...r.map(x=>x[0])):999,top10:r.filter(x=>x[0]<=10).length}}).filter(r=>r.n).sort((a,b)=>a.avg-b.avg||a.best-b.best).slice(0,100);
+    const est=ys.some(y=>((T[id]||{})[y]||[])[4]);
+    $('rcTH').textContent=`${rcName(id)}’s classes`;$('rcTNote').textContent='Class rank from the 247Sports Composite team rankings, with the signees in the filters above. 4★+ is that class’s share of 4- and 5-stars (all signees, whatever the filters); blue-chip ratio is the same over the season’s roster, that class and the three before it.'+(est?' * The class isn’t ranked by 247 yet: rank estimated from its signees’ ratings.':'')+' Tap a year to map that class.';
+    rcBCChart(id);
+    $('rcTbl').innerHTML='<thead><tr><th>Class</th><th>Rank</th><th>Signees</th><th>5★</th><th>4★</th><th>3★</th><th>Avg rating</th><th>4★+</th><th title="4- and 5-stars among the last four classes">Blue-chip ratio</th></tr></thead><tbody>'+ys.slice().reverse().map(y=>{const k=cnt(y),r=(T[id]||{})[y],bc=rcBC(id,y);return `<tr data-y="${y}" style="cursor:pointer"><td>${y}</td><td>${rcRk(r)}</td><td>${k.n}</td><td>${k.c[5]||''}</td><td>${k.c[4]||''}</td><td>${k.c[3]||''}</td><td>${k.n?k.avg.toFixed(4):'—'}</td><td>${r&&r[2]?rcPc((r[3]||0)/r[2]):'—'}</td><td${bc!=null&&bc>=.5?' style="font-weight:700"':''}>${rcPc(bc)}</td></tr>`}).join('')+'</tbody>';return}
+  $('rcBCC').innerHTML='';
+  const rows=Object.entries(T).map(([id,m])=>{const r=ys.map(y=>m[y]).filter(Boolean),sg=r.filter(x=>x[2]);return {id,n:r.length,bcs:sg.length?sg.reduce((s,x)=>s+(x[3]||0),0)/sg.reduce((s,x)=>s+x[2],0):null,avg:r.length?r.reduce((s,x)=>s+x[0],0)/r.length:999,best:r.length?Math.min(...r.map(x=>x[0])):999,top10:r.filter(x=>x[0]<=10).length}}).filter(r=>r.n).sort((a,b)=>a.avg-b.avg||a.best-b.best).slice(0,100);
   const one=ys.length===1;
   $('rcTH').textContent=one?`The ${ys[0]} class rankings`:`Best recruiting classes, ${ys[0]}–${ys[ys.length-1]}`;
-  $('rcTNote').textContent=one?'The 247Sports Composite team rankings. Tap a school to map its class.':'Ranked by average class rank over these classes. Tap a school to map its recruits.';
-  $('rcTbl').innerHTML=`<thead><tr><th>#</th><th>School</th>${one?'<th>Rank</th>':'<th>Avg rank</th><th>Best</th><th>Top-10 classes</th>'}</tr></thead><tbody>`+rows.map((r,i)=>`<tr data-t="${r.id}" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(r.id,16)}${esc(rcName(r.id))}</td>${one?`<td>#${r.best}</td>`:`<td>${r.avg.toFixed(1)}</td><td>#${r.best}</td><td>${r.top10}</td>`}</tr>`).join('')+'</tbody>';
+  const anyEst=ys.some(y=>rows.some(r=>(T[r.id][y]||[])[4]));
+  $('rcTNote').textContent=(one?'The 247Sports Composite team rankings.':'Ranked by average class rank over these classes.')+' 4★+ is the share of signees who were 4- or 5-stars.'+(anyEst?' * Not ranked by 247 yet: estimated from the signees’ ratings.':'')+' Tap a school to map its recruits.';
+  $('rcTbl').innerHTML=`<thead><tr><th>#</th><th>School</th>${one?'<th>Rank</th>':'<th>Avg rank</th><th>Best</th><th>Top-10 classes</th>'}<th>4★+</th></tr></thead><tbody>`+rows.map((r,i)=>`<tr data-t="${r.id}" style="cursor:pointer"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(r.id,16)}${esc(rcName(r.id))}</td>${one?`<td>${rcRk(T[r.id][ys[0]])}</td>`:`<td>${r.avg.toFixed(1)}${ys.some(y=>(T[r.id][y]||[])[4])?'*':''}</td><td>#${r.best}</td><td>${r.top10}</td>`}<td>${rcPc(r.bcs)}</td></tr>`).join('')+'</tbody>';
 }
 function loadUP(){
   if(!upLoad){$('upStatus').textContent='Loading every game since 1869…';
