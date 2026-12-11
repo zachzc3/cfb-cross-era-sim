@@ -23,21 +23,62 @@
      1. NFL DRAFT PIPELINE & STAR-STUDDED GAMES (#draft)
      ========================================================================= */
   let DR = null, drLoad = null;
-  const drSt = { era: 'all', pos: 'ALL', sk: 'r1', sd: -1, gk: 'r1', wk: 'over', wd: -1, q: '' };
+  const drSt = { era: 'all', pos: 'ALL', sk: 'r1', sd: -1, gk: 'r1', wk: 'over', wd: -1, q: '', hr: 'P', hs: '', hq: '' };
 
   function loadDraft() {
     if (!drLoad) {
-      drLoad = fetch('draft.json').then(r => { if (!r.ok) throw 0; return r.json(); })
-        .then(d => { DR = d; })
+      drLoad = Promise.all([fetch('draft.json').then(r => { if (!r.ok) throw 0; return r.json(); }), ratingsP.catch(() => 0)])
+        .then(([d]) => { DR = d; })
         .catch(() => { drLoad = null; $('draftRoot').innerHTML = '<p class="note">NFL Draft data could not load. Reload to try again.</p>'; });
     }
     return drLoad.then(() => { if (DR) renderDraft(); });
   }
 
+  /* Pro Football Hall of Famers by college: draft.json hof rows [name, class, position, role P/C/X, team id, college, [year, round, pick, NFL team] or 0] */
+  const HOF_ROLE = { P: 'Player', C: 'Coach', X: 'Contributor' };
+  const drTn = id => (byTeam[id] && byTeam[id].n) || ((DR.eras.all.find(r => r.id === id) || {}).n) || String(id);
+  function hofRows() { return (DR.hof || []).filter(h => drSt.hr === 'all' || h[3] === drSt.hr); }
+  function hofCard() {
+    if (!DR.hof || !DR.hof.length) return '';
+    const H = hofRows(), by = new Map();
+    for (const h of H) if (h[4]) { const a = by.get(h[4]) || { id: h[4], n: 0, p: 0, c: 0, x: 0, last: 0 }; a.n++; a[h[3].toLowerCase()]++; a.last = Math.max(a.last, h[1]); by.set(h[4], a); }
+    let S = [...by.values()].sort((a, b) => b.n - a.n || b.last - a.last);
+    if (drSt.hq) { const q = drSt.hq.toLowerCase(); S = S.filter(r => drTn(r.id).toLowerCase().includes(q)); }
+    const sel = drSt.hs, L = (sel ? H.filter(h => h[4] === sel) : H).slice().sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const other = H.filter(h => !h[4]).length, top = S[0];
+    const dr = h => h[6] ? `<span title="${h[6][0]} draft, round ${h[6][1]}, pick ${h[6][2]} overall, by ${esc(h[6][3])}">${h[6][0]} · R${h[6][1]} #${h[6][2]}</span>` : `<span class="note" style="margin:0" title="Undrafted, drafted before 1967, or not found in the draft data">—</span>`;
+    return `
+      <div class="card" style="margin-top:20px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end">
+          <div><h2 style="margin:0">Pro Football Hall of Famers by College</h2>
+          <p class="note" style="margin:2px 0 0">All ${DR.hof.length} members of the Pro Football Hall of Fame through the class of ${Math.max(...DR.hof.map(h => h[1]))}, by the college each one finished at${top ? `; ${esc(drTn(top.id))} leads with ${top.n}` : ''}. ${other} went to schools not on the site (Jerry Rice’s Mississippi Valley State, Morgan State and more). Tap a school for its list.</p></div>
+          <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div class="seg" id="hofRole"><button data-v="P" aria-pressed="${drSt.hr === 'P'}">Players</button><button data-v="all" aria-pressed="${drSt.hr === 'all'}">Players, coaches &amp; contributors</button></div>
+          <input id="hofQ" class="search" style="width:180px;min-height:38px;font-size:14px" placeholder="Filter school…" value="${esc(drSt.hq)}"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:10px">
+          <div class="scroll" style="max-height:520px;overflow-y:auto"><table class="leg" id="hofS"><thead><tr><th>#</th><th style="text-align:left">School</th><th>Hall of Famers</th>${drSt.hr === 'all' ? '<th>Players</th><th>Coaches</th><th>Contrib.</th>' : ''}<th>Latest</th></tr></thead><tbody>${S.map((r, i) => `
+            <tr data-hs="${esc(r.id)}" style="cursor:pointer${r.id === sel ? ';font-weight:700;background:var(--line)' : ''}"><td>${i + 1}</td><td style="text-align:left;white-space:nowrap">${lg(r.id, 18)}<b>${esc(drTn(r.id))}</b></td><td><b>${r.n}</b></td>${drSt.hr === 'all' ? `<td>${r.p}</td><td>${r.c || '—'}</td><td>${r.x || '—'}</td>` : ''}<td>${r.last}</td></tr>`).join('')}</tbody></table></div>
+          <div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0 0 6px">${sel ? `${lg(sel, 20)}${esc(drTn(sel))}: ${L.length}` : `Every inductee (${L.length})`}</h3>${sel ? '<button id="hofAll" style="min-height:30px;font-size:12.5px;padding:0 10px">Show all</button>' : ''}</div>
+          <div class="scroll" style="max-height:490px;overflow-y:auto"><table class="leg"><thead><tr><th style="text-align:left">Name</th><th style="text-align:left">Position</th><th>Class</th>${sel ? '' : '<th style="text-align:left">College</th>'}<th>NFL Draft</th></tr></thead><tbody>${L.map(h => `
+            <tr><td style="text-align:left;white-space:nowrap"><b>${esc(h[0])}</b></td><td style="text-align:left">${esc(h[2])}${h[3] !== 'P' ? ` <small style="display:inline">${HOF_ROLE[h[3]]}</small>` : ''}</td><td>${h[1]}</td>${sel ? '' : `<td style="text-align:left;white-space:nowrap">${h[4] ? lg(h[4], 16) + esc(drTn(h[4])) : esc(h[5] || '—')}</td>`}<td style="white-space:nowrap">${dr(h)}</td></tr>`).join('')}</tbody></table></div></div>
+        </div>
+        <p class="note" style="margin:8px 0 0">Inductees, classes and positions from Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_Pro_Football_Hall_of_Fame_inductees" rel="noopener">List of Pro Football Hall of Fame inductees</a>, and colleges from each inductee’s article (CC BY-SA 4.0); where a player attended more than one college, the last one on the site counts. Draft round and pick from the draft data above (1967 on).</p>
+      </div>`;
+  }
+  function hofWire() {
+    if (!$('hofS')) return;
+    $('hofRole').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; drSt.hr = b.dataset.v; renderDraft(); };
+    $('hofQ').oninput = e => { drSt.hq = e.target.value; renderDraft(); const el = $('hofQ'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+    $('hofS').onclick = e => { const tr = e.target.closest('tr[data-hs]'); if (tr) { drSt.hs = drSt.hs === tr.dataset.hs ? '' : tr.dataset.hs; renderDraft(); } };
+    if ($('hofAll')) $('hofAll').onclick = () => { drSt.hs = ''; renderDraft(); };
+  }
+
   function renderDraft() {
     if (!DR || $('vDraft').hidden) return;
     const root = $('draftRoot');
-    const eras = [['all', '1980–2026'], ['2020', '2020s'], ['2010', '2010s'], ['2000', '2000s'], ['1990', '1990s'], ['1980', '1980s']];
+    const F = DR.meta.from || 1980, PBF = DR.meta.pbFrom || 1980, early = drSt.era === '1970';
+    const eras = [['all', `${F}–2026`], ['2020', '2020s'], ['2010', '2010s'], ['2000', '2000s'], ['1990', '1990s'], ['1980', '1980s']].concat(F < 1980 ? [['1970', `${F}–79`]] : []);
+    const nfl = v => early ? '<span title="Pro Bowls, All-Pros and Approximate Value are only available from 1980">—</span>' : v;
     const positions = [
       ['ALL', 'All positions'], ['QB', 'QBU'], ['RB', 'RBU'], ['WR', 'WRU'], ['TE', 'TEU'],
       ['OL', 'OLU'], ['DL', 'DLU'], ['LB', 'LBU'], ['DB', 'DBU']
@@ -88,7 +129,7 @@
 
     root.innerHTML = `
       <div class="kpirow">
-        <div class="kpi"><small>FBS Draft Picks (1980–2026)</small><b>${num(DR.meta.total)}</b><span>Every mapped pick via nflverse</span></div>
+        <div class="kpi"><small>Draft Picks from Schools on the Site (${F}–2026)</small><b>${num(DR.meta.total)}</b><span>${F < 1980 ? `nflverse from 1980; rounds 1–7 of ${F}–79 via CollegeFootballData` : 'Every mapped pick via nflverse'}</span></div>
         <div class="kpi"><small>#1 Pipeline (${eras.find(e=>e[0]===drSt.era)[1]})</small><b>${esc(topSchool ? topSchool.n : '—')}</b><span>${topSchool ? `${topSchool.r1} 1st-rd · ${topSchool.p} picks` : ''}</span></div>
         <div class="kpi"><small>Most 1st-Rounders in 1 Game</small><b>${topR1Game.r1} 1st-Rd</b><span>${topR1Game.y} ${esc(topR1Game.hn)} vs ${esc(topR1Game.an)}</span></div>
         <div class="kpi"><small>Most Pro Bowlers in 1 Game</small><b>${topPBGame.pb} Pro Bowlers</b><span>${topPBGame.y} ${esc(topPBGame.hn)} vs ${esc(topPBGame.an)}</span></div>
@@ -131,7 +172,7 @@
       <div class="card" style="margin-top:20px">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end">
           <div><h2 style="margin:0">${isPos ? positions.find(p=>p[0]===drSt.pos)[1] + ' Leaderboard' : 'NFL Draft Pipeline by Program'} (${eras.find(e=>e[0]===drSt.era)[1]})</h2>
-          <p class="note" style="margin:2px 0 0">Pick a position to settle QBU, WRU, RBU, DBU, and DLU across any decade since 1980.</p></div>
+          <p class="note" style="margin:2px 0 0">Pick a position to settle QBU, WRU, RBU, DBU, and DLU across any decade since ${F}.${F < 1980 ? ` The ${F}–79 drafts count rounds 1–7 only (they ran up to 17 rounds then); Pro Bowlers, Pro Bowls, All-Pros and Career AV count picks from ${PBF} on. HOF counts drafted Hall of Famers; see the full list below.` : ''}</p></div>
           <input id="drSearch" class="search" style="width:200px;min-height:38px;font-size:14px" placeholder="Filter school…" value="${esc(drSt.q)}">
         </div>
         <div class="mapctl" style="margin:10px 0 6px">
@@ -148,14 +189,16 @@
                 <td><b>${r.r1}</b></td>
                 <td>${r.p}</td>
                 ${!isPos ? `<td>${r.t10}</td><td>${r.n1 || '—'}</td>` : ''}
-                <td>${r.pb}</td>
-                ${!isPos ? `<td>${r.pbs}</td><td>${r.ap}</td><td>${r.hof || '—'}</td>` : ''}
-                <td>${num(r.av)}</td>
+                <td>${nfl(r.pb)}</td>
+                ${!isPos ? `<td>${nfl(r.pbs)}</td><td>${nfl(r.ap)}</td><td>${r.hof || '—'}</td>` : ''}
+                <td>${nfl(num(r.av))}</td>
               </tr>`).join('')}
             </tbody>
           </table>
         </div>
       </div>
+
+      ${hofCard()}
 
       <div class="card" style="margin-top:20px">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end">
@@ -187,6 +230,7 @@
         </div>
       </div>`;
 
+    hofWire();
     $('drGMode').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; drSt.gk = b.dataset.v; renderDraft(); };
     $('drEra').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; drSt.era = b.dataset.v; renderDraft(); };
     $('drPos').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; drSt.pos = b.dataset.v; renderDraft(); };

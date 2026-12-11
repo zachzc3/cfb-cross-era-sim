@@ -305,7 +305,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261210g';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261211a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -2598,6 +2598,9 @@ function hTrIndex(){if(hTrIx)return hTrIx;const X={};for(const [k] of TRK)X[k]={
 /* rank among all teams by count in [a,c]: 1 + teams with more; ties share it */
 function hTrRank(k,id,a,c){const X=hTrIndex()[k],cnt=L=>{let n=0;for(const y of L)if(y>=a&&y<=c)n++;else if(y>c)break;return n},me=cnt(X[id]||[]);if(!me)return null;
   let above=0,tie=0,any=0;for(const t in X){const n=cnt(X[t]);if(!n)continue;any++;if(n>me)above++;else if(n===me&&t!==id)tie++}return {r:above+1,tie:tie>0,of:any}}
+/* Pro Football Hall of Famers, from draft.json's hof list (built by scripts/build_hof.py), loaded when a trophy case first needs it */
+let HOFD=null,HOFP=null;
+function hofLoad(){if(!HOFP)HOFP=fetch(`draft.json?v=${DATA_V}`).then(r=>r.json()).then(d=>{HOFD=d.hof||[];if(hTeam!=null&&!$('vTeam').hidden)renderTrophy(hTeam)}).catch(()=>{HOFD=[]});return HOFP}
 function renderTrophy(id){
   const [a,b]=hRange,all=hTrItems(id).filter(x=>x.y>=a&&x.y<=b),cur=hTrY??b,shown=all.filter(x=>x.y<=cur),c=hColor(id),gold='var(--acc)';
   const yrs=a===b?`${a}`:`${a}–${b}`;
@@ -2615,8 +2618,11 @@ function renderTrophy(id){
   drawTrTl(all,a,b,cur,c,gold);
   if(hTrY!=null){$('hTrList').innerHTML='';return}
   const L=(k,l)=>{const A=all.filter(x=>x.k===k);return A.length?`<details><summary>${l} (${A.length})</summary><ol>${A.slice().reverse().map(x=>`<li>${esc(x.l)}</li>`).join('')}</ol></details>`:''};
-  $('hTrList').innerHTML=L('heis','Heisman winners')+L('hfin','Heisman top-four finishes')+L('aa','Consensus All-Americans')+L('awd','National award winners')+L('bowl','Bowl and playoff wins')+
-    `<p class="note" style="margin:8px 0 0">Individual honors are from the NCAA’s Football Award Winners book: consensus All-Americans (a majority at their position among the major selectors, 1889 on), the Heisman voting’s top four (1935 on; the book has only the winner for 2023 and 2024) and the national awards for top-division players. Bowl wins are from the Bowls tab’s list (1936 on, by stadium city and date before the game data names bowls) and, before 1936, the bowl games in our game data. Titles are as the Team history header counts them.</p>`}
+  if(!HOFD)hofLoad();
+  const HF=(HOFD||[]).filter(h=>h[4]===String(id)).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0]));
+  const hofL=HF.length?`<details><summary>Pro Football Hall of Famers, all time (${HF.length})</summary><ol>${HF.map(h=>`<li>${esc(h[0])}, ${esc(h[2].toLowerCase())}${h[3]==='C'?' (coach)':h[3]==='X'?' (contributor)':''}, class of ${h[1]}${h[6]?` · drafted ${h[6][0]}, round ${h[6][1]} by ${esc(h[6][3])}`:''}</li>`).join('')}</ol></details>`:'';
+  $('hTrList').innerHTML=L('heis','Heisman winners')+L('hfin','Heisman top-four finishes')+L('aa','Consensus All-Americans')+L('awd','National award winners')+L('bowl','Bowl and playoff wins')+hofL+
+    `<p class="note" style="margin:8px 0 0">Individual honors are from the NCAA’s Football Award Winners book: consensus All-Americans (a majority at their position among the major selectors, 1889 on), the Heisman voting’s top four (1935 on; the book has only the winner for 2023 and 2024) and the national awards for top-division players. Bowl wins are from the Bowls tab’s list (1936 on, by stadium city and date before the game data names bowls) and, before 1936, the bowl games in our game data. Titles are as the Team history header counts them.${HF.length?' Pro Football Hall of Famers are from Wikipedia (CC BY-SA 4.0), by the college each finished at, whatever seasons are picked.':''}</p>`}
 /* the timeline: a row per kind of trophy, a dot per season with one (bigger for more), the playhead at the season shown */
 let hTrDrag=false;const TRS={nt:'Titles',ct:'Claimed titles',heis:'Heismans',hfin:'Heisman top 4',aa:'All-Americans',awd:'Awards',bowl:'Bowl wins'};
 function drawTrTl(all,a,b,cur,c,gold){const svg=$('hTrTl'),fig=$('hTrTlFig'),tp=$('hTrTlTip'),W=svg.clientWidth;if(!W)return;
@@ -6731,6 +6737,6 @@ window.CFB={$,esc,BLOGO,byTeam,ratingsP,coachesP,DATA_V,fmt,pct,recTxt,trophy,pr
 addEventListener('hashchange',route);route();
 }
 </script>
-<script src="js/expansion.js?v=20261209d"></script>
+<script src="js/expansion.js?v=20261211b"></script>
 </body>
 </html>

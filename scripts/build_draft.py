@@ -1,10 +1,13 @@
-"""Build draft.json from nflverse draft_picks.csv (1980-2026) + ratings.json + history.json:
+"""Build draft.json from nflverse draft_picks.csv (1980-2026) + ratings.json + history.json, plus (optional arguments)
+CollegeFootballData's 1967-1979 picks (rounds 1-7; fetch_draft_cfbd.py) and the Pro Football Hall of Fame list (build_hof.py):
+Usage: python -I build_draft.py [cfbd_draft_dir] [hof.json]
+Pro Bowls, All-Pros and Approximate Value come from nflverse and so count only picks from 1980 on.
 - School totals & era splits (1980-2026, 1980s, 1990s, 2000s, 2010s, 2020s)
 - Draft U by position group (QB, RB, WR, TE, OL, DL, LB, DB)
 - Wins per Draft Pick / Talent Overachievers & Underachievers
 - Most NFL 1st-Rounders & Pro Bowlers on the Field in One Game (top star-studded CFB games)
 """
-import csv, json, os, re, unicodedata
+import csv, json, os, re, sys, glob, unicodedata
 from collections import defaultdict
 
 def strip_acc(s):
@@ -149,6 +152,12 @@ ALIASES = {
     'northwestern': 'Northwestern',
 }
 
+NFLT = {'ARI': 'Arizona', 'ATL': 'Atlanta', 'BAL': 'Baltimore', 'BUF': 'Buffalo', 'CAR': 'Carolina', 'CHI': 'Chicago', 'CIN': 'Cincinnati',
+        'CLE': 'Cleveland', 'DAL': 'Dallas', 'DEN': 'Denver', 'DET': 'Detroit', 'GNB': 'Green Bay', 'HOU': 'Houston', 'IND': 'Indianapolis',
+        'JAX': 'Jacksonville', 'KAN': 'Kansas City', 'LAC': 'Los Angeles Chargers', 'LAR': 'Los Angeles Rams', 'LVR': 'Las Vegas', 'MIA': 'Miami',
+        'MIN': 'Minnesota', 'NOR': 'New Orleans', 'NWE': 'New England', 'NYG': 'New York Giants', 'NYJ': 'New York Jets', 'OAK': 'Oakland',
+        'PHI': 'Philadelphia', 'PHO': 'Phoenix', 'PIT': 'Pittsburgh', 'RAI': 'Los Angeles Raiders', 'RAM': 'Los Angeles Rams', 'SDG': 'San Diego',
+        'SEA': 'Seattle', 'SFO': 'San Francisco', 'STL': 'St. Louis', 'TAM': 'Tampa Bay', 'TEN': 'Tennessee', 'WAS': 'Washington'}
 def pos_group(cat, pos):
     c = (cat or '').upper().strip()
     p = (pos or '').upper().strip()
@@ -162,6 +171,10 @@ def pos_group(cat, pos):
     if p in ('DE', 'DT', 'NT', 'DL', 'EDGE'): return 'DL'
     if p in ('LB', 'ILB', 'OLB', 'MLB'): return 'LB'
     if p in ('CB', 'S', 'FS', 'SS', 'DB', 'SAF'): return 'DB'
+    LONG = {'QUARTERBACK': 'QB', 'RUNNING BACK': 'RB', 'FULLBACK': 'RB', 'WIDE RECEIVER': 'WR', 'TIGHT END': 'TE', 'OFFENSIVE TACKLE': 'OL',
+            'OFFENSIVE GUARD': 'OL', 'CENTER': 'OL', 'DEFENSIVE END': 'DL', 'DEFENSIVE TACKLE': 'DL', 'LINEBACKER': 'LB',
+            'DEFENSIVE BACK': 'DB', 'CORNERBACK': 'DB', 'SAFETY': 'DB'}
+    if p in LONG: return LONG[p]
     return 'ST'
 
 def main():
@@ -212,13 +225,56 @@ def main():
             'pos': defaultdict(lambda: [0, 0, 0, 0])  # [picks, r1, probowlers, av]
         }
 
-    ERAS = ['all', '1980', '1990', '2000', '2010', '2020']
+    ERAS = ['all', '1970', '1980', '1990', '2000', '2010', '2020']
+    cfbd_dir = sys.argv[1] if len(sys.argv) > 1 else None
+    hof_p = sys.argv[2] if len(sys.argv) > 2 else None
+    HOF = json.load(open(hof_p, encoding='utf-8')) if hof_p else []
+    def nkey(nm): return re.sub(r'[^a-z]', '', strip_acc(re.sub(r'\b(jr|sr|ii|iii|iv)\.?$', '', nm.lower())))
+    hof_keys = {nkey(h[0]) for h in HOF if h[3] == 'P'}
+    drafted = {}  # name key -> (year, round, pick, team id, NFL team)
     school_agg = {ek: defaultdict(new_agg) for ek in ERAS}
     # For game-talent cross-reference: draft_by_team_yr[(tid, draft_yr)] = list of players
     draft_by_ty = defaultdict(list)
     unmatched = defaultdict(int)
     matched_cnt = 0
     total_cnt = 0
+
+    def add(tid, yr, rd, pk, pb, ap, hof, av, pg):
+        dec = '1970' if yr < 1980 else str((yr // 10) * 10)
+        for ek in ('all', dec):
+            a = school_agg[ek][tid]
+            a['p'] += 1
+            if rd == 1: a['r1'] += 1
+            if pk <= 10: a['t10'] += 1
+            if pk == 1: a['n1'] += 1
+            if pb >= 1: a['pb'] += 1
+            a['pbs'] += pb
+            if ap >= 1: a['ap'] += 1
+            if hof: a['hof'] += 1
+            a['av'] += max(0, av)
+            if pg != 'ST':
+                ps = a['pos'][pg]
+                ps[0] += 1
+                if rd == 1: ps[1] += 1
+                if pb >= 1: ps[2] += 1
+                ps[3] += max(0, av)
+    early = 0
+    if cfbd_dir:
+        for fp in sorted(glob.glob(os.path.join(cfbd_dir, 'draft_*.json'))):
+            for p in json.load(open(fp, encoding='utf-8')):
+                yr = p['year']
+                if yr >= 1980: continue
+                total_cnt += 1
+                tid = str(p.get('collegeId') or '')
+                if tid not in id_to_name: tid = resolve_college(p.get('collegeTeam', ''))
+                k = nkey(p.get('name') or '')
+                if k and k not in drafted: drafted[k] = (yr, p['round'], p['overall'], tid or '', p.get('nflTeam') or '')
+                if not tid:
+                    unmatched[p.get('collegeTeam', '')] += 1
+                    continue
+                matched_cnt += 1; early += 1
+                add(tid, yr, p['round'], p['overall'], 0, 0, k in hof_keys, 0, pos_group('', (p.get('position') or '').upper()))
+        print(f"1967-1979 picks from CollegeFootballData matched: {early:,}")
 
     with open(CSV_PATH, encoding='utf-8') as f:
         for row in csv.DictReader(f):
@@ -233,30 +289,13 @@ def main():
             pg = pos_group(row.get('category'), row.get('position'))
             nm = row.get('pfr_player_name', '').strip()
             tid = resolve_college(row.get('college', ''))
+            k = nkey(nm)
+            if k and k not in drafted: drafted[k] = (yr, rd, pk, tid or '', NFLT.get(row.get('team'), row.get('team') or ''))
             if not tid:
                 unmatched[row.get('college', '')] += 1
                 continue
             matched_cnt += 1
-            dec = str((yr // 10) * 10)
-            for ek in ('all', dec):
-                if ek not in school_agg:
-                    continue
-                a = school_agg[ek][tid]
-                a['p'] += 1
-                if rd == 1: a['r1'] += 1
-                if pk <= 10: a['t10'] += 1
-                if pk == 1: a['n1'] += 1
-                if pb >= 1: a['pb'] += 1
-                a['pbs'] += pb
-                if ap >= 1: a['ap'] += 1
-                if hof: a['hof'] += 1
-                a['av'] += max(0, av)
-                if pg != 'ST':
-                    ps = a['pos'][pg]
-                    ps[0] += 1
-                    if rd == 1: ps[1] += 1
-                    if pb >= 1: ps[2] += 1
-                    ps[3] += max(0, av)
+            add(tid, yr, rd, pk, pb, ap, hof, av, pg)
 
             draft_by_ty[(tid, yr)].append((nm, rd, pk, pb, ap, hof, pg, av))
 
@@ -289,10 +328,9 @@ def main():
     for tid, (w, l, t, seas) in fbs_wins.items():
         if seas < 20:
             continue
-        a = school_agg['all'].get(tid)
-        picks = a['p'] if a else 0
-        r1 = a['r1'] if a else 0
-        pb = a['pb'] if a else 0
+        # 1980 on only, to match the seasons counted
+        A = [school_agg[d][tid] for d in ('1980', '1990', '2000', '2010', '2020') if tid in school_agg[d]]
+        picks = sum(x['p'] for x in A); r1 = sum(x['r1'] for x in A); pb = sum(x['pb'] for x in A)
         # Normalize to wins per season and picks per season
         wps = (w + 0.5*t) / seas
         pps = picks / seas
@@ -381,7 +419,9 @@ def main():
     selected_games.sort(key=lambda x: (-x['r1'], -x['pb'], -x['p']))
 
     out = {
-        'meta': {'from': 1980, 'to': 2026, 'total': matched_cnt, 'alpha': round(alpha, 3), 'beta': round(beta, 3)},
+        'meta': {'from': 1967 if early else 1980, 'to': 2026, 'total': matched_cnt, 'early': early, 'pbFrom': 1980, 'alpha': round(alpha, 3), 'beta': round(beta, 3)},
+        # Hall of Famers: [name, class, position, role P/C/X, team id or '', college as listed, [draft year, round, overall pick, NFL team] or 0]
+        'hof': [h[:6] + [list(drafted[nkey(h[0])][:3]) + [drafted[nkey(h[0])][4]] if nkey(h[0]) in drafted and h[1] > drafted[nkey(h[0])][0] and (not h[4] or not drafted[nkey(h[0])][3] or drafted[nkey(h[0])][3] == h[4]) else 0] for h in HOF],
         'eras': eras_out,
         'wpt': wpt_raw,
         'games': selected_games,
@@ -389,7 +429,7 @@ def main():
     out_path = os.path.join(BASE, 'draft.json')
     json.dump(out, open(out_path, 'w', encoding='utf-8'), separators=(',', ':'))
     print(f"Wrote {out_path} ({os.path.getsize(out_path):,} bytes)")
-    print("Top 8 Schools by 1st-Rounders (1980-2026):", [(x['n'], x['r1'], x['p'], x['pb']) for x in eras_out['all'][:8]])
+    print(f"Top 8 Schools by 1st-Rounders ({out['meta']['from']}-2026):", [(x['n'], x['r1'], x['p'], x['pb']) for x in eras_out['all'][:8]])
     print("Top 8 Games by Combined Future 1st-Rounders:")
     for gm in selected_games[:8]:
         print(f"  {gm['y']} {gm['hn']} {gm['hs']}-{gm['as']} {gm['an']}: {gm['r1']} 1st-rd ({gm['hr1']}+{gm['ar1']}), {gm['pb']} Pro Bowlers, {gm['p']} total picks")
