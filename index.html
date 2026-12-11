@@ -305,7 +305,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261210e';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261210f';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -767,6 +767,12 @@ const DATA_V='20261210e';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div><h3 style="margin:0 0 6px">Won more than their recruiting</h3><div class="scroll"><table id="reOver"></table></div></div>
 <div><h3 style="margin:0 0 6px">Won less than their recruiting</h3><div class="scroll"><table id="reUnder"></table></div></div></div>
 <p class="note" style="margin:8px 0 0">Talent is each roster's last four recruiting classes (a season's freshmen through seniors), averaged over the seasons picked: the 247Sports Composite team points, the school's average class rank, or its blue-chip ratio (the share of those four classes' signees who were 4- or 5-stars; the dotted line marks 50%, the bar often cited for title contenders). Results are the school's Elo at the end of each season, averaged the same way. The line is the best straight-line fit; the distance above or below it is how many Elo points a school won more or less than its recruiting predicts. Transfers aren't counted, so programs that build through the portal look like overachievers. Tap a logo to map that school’s recruits.</p></div>
+<div class="card" style="margin-top:16px"><h2 style="margin:0 0 4px">Where the blue-chips go</h2>
+<p class="note" id="bqN" style="margin:0 0 8px"></p>
+<div class="seg" id="bqV" style="margin:0 0 8px;width:fit-content"><button data-v="conf">By conference</button><button data-v="top">Concentration</button></div>
+<div class="mleg" id="bqLeg" style="margin:0 0 6px"></div>
+<div id="bqFig" style="position:relative"><svg id="bqSvg" viewBox="0 0 900 380" style="width:100%;height:auto;display:block" role="img" aria-label="Share of each class's 4- and 5-star recruits by conference or by the top schools, 2002 to 2027"></svg><div class="tip" id="bqTip" hidden></div></div>
+<p class="note" style="margin:8px 0 0">Each class’s 4- and 5-star signees (247 Composite) among the schools on the site, split by the conference each school was in that year (the 2027 class by its 2026 conference; Pac-10 counts as Pac-12), or by how many went to that class’s top 5, 10 and 25 schools in blue-chips. The pool itself grew from about 120 blue-chip signees in 2002 to nearly 500 now, partly because more players get rated and partly because the data lists fewer recruits before 2012, so shares compare better across years than counts or one school’s ratio do. Hover a year for the numbers.</p></div>
 <div class="card" style="margin-top:16px"><h2 style="margin:0 0 4px">Coaches: recruiting and results</h2>
 <p class="note" id="rcCoN" style="margin:0 0 8px"></p>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 8px"><div style="flex:0 1 260px"><label for="rcCoQ">Find a coach</label><input id="rcCoQ" class="search" placeholder="e.g. Saban" autocomplete="off"></div></div>
@@ -4414,10 +4420,10 @@ const rcRk=r=>r?`#${r[0]}${r[4]?'*':''}`:'—',rcPc=v=>v==null?'—':Math.round(
 function rcYear(y){if(!rcYears.has(y))rcYears.set(y,fetch(`recruiting/${y}.json?v=${DATA_V}`).then(r=>r.ok?r.json():[]).catch(()=>[]));return rcYears.get(y)}
 function loadRC(){
   if(!rcLoad){$('rcStatus').textContent='Loading recruits…';
-    rcLoad=Promise.all([fetch(`recruiting/teams.json?v=${DATA_V}`).then(r=>r.json()),fetch('states.json').then(r=>r.json()),ratingsP,fetch('teamloc.json').then(r=>r.json()).catch(()=>({})),coachesP,
+    rcLoad=Promise.all([fetch(`recruiting/teams.json?v=${DATA_V}`).then(r=>r.json()),fetch('states.json').then(r=>r.json()),ratingsP,fetch('teamloc.json').then(r=>r.json()).catch(()=>({})),coachesP,fetch('confs.json').then(r=>r.json()).catch(()=>({})),
       window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'),
-      window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')]).then(([t,us,,loc,co])=>{
-      RC={teams:t,loc,co:co||{}};rcGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
+      window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')]).then(([t,us,,loc,co,cf])=>{
+      RC={teams:t,loc,co:co||{},cf:cf||{}};rcGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
       RC.abNm={};for(const f of rcGeo.states.features){const a=FIPS_AB[String(f.id).padStart(2,'0')];if(a){RC.abNm[a]=f.properties.name;f.ab=a}}
       $('rcSx').innerHTML='<option value="">Any</option>'+Object.entries(RC.abNm).sort((a,b)=>a[1].localeCompare(b[1])).map(([a,n])=>`<option value="${a}">${esc(n)}</option>`).join('');
       const ys=[];for(let y=RC_Y1;y>=RC_Y0;y--)ys.push(`<option value="${y}">${y}</option>`);$('rcFrom').innerHTML=ys.join('');$('rcTo').innerHTML=ys.join('');
@@ -4433,6 +4439,7 @@ function rcWire(){
   $('rcPos').onchange=e=>{rcSt.pos=e.target.value;go()};
   $('rcSx').onchange=e=>{rcSt.sx=e.target.value;go()};
   $('rcCoQ').oninput=()=>rcCoaches();
+  $('bqV').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){bqV=b.dataset.v;try{localStorage.setItem('cfbbqv',bqV)}catch(_){}bqRender()}};
   $('rcCoT').onclick=e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;rcCoS=rcCoS.k===k?{k,d:-rcCoS.d}:{k,d:k==='nm'||k==='ark'?1:-1};rcCoaches();return}
     const tr=e.target.closest('tr[data-t]');if(tr){rcSt.tm=tr.dataset.t;rcSt.a=+tr.dataset.ca;rcSt.b=+tr.dataset.cb;go();$('vRC').scrollIntoView({behavior:'smooth'})}};$('rcSX').onclick=()=>{rcSt.sx='';go()};
   $('rcSV').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){rcSt.sv=b.dataset.v;rcSave();rcState()}};
@@ -4487,7 +4494,7 @@ async function renderRC(){
   const topSt=[...bySt].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([s,n])=>`${esc(s)} ${n} (${(n/Math.max(1,rcPts.length)*100).toFixed(0)}%)`).join(', ');
   const fiveSt=new Map();for(const q of rcPts)if(q.r[2]===5&&q.r[8])fiveSt.set(q.r[8],(fiveSt.get(q.r[8])||0)+1);
   $('rcFact').innerHTML=rcPts.length?`Top home states: ${topSt}.${fiveSt.size?` Most 5-stars: ${[...fiveSt].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,n])=>`${esc(s)} ${n}`).join(', ')}.`:''}`:'No recruits match. Widen the classes or stars above.';
-  rcZ={k:1,x:0,y:0};rcDraw(true);rcList();rcTable(ys);rcState();reRender();
+  rcZ={k:1,x:0,y:0};rcDraw(true);rcList();rcTable(ys);rcState();reRender();bqRender();
 }
 function rcDraw(resize){
   const cv=$('rcCv'),W=cv.clientWidth||900,H=Math.round(W*.6),dpr=window.devicePixelRatio||1;
@@ -4622,6 +4629,56 @@ function rcBCChart(id){
   svg.onpointerleave=()=>tip.hidden=true;
   svg.onclick=e=>{const b=e.target.closest('.bcp');if(b){rcSt.a=rcSt.b=+b.dataset.y;rcSave();renderRC()}};
   el.onclick=e=>{const tr=e.target.closest('tr[data-ca]');if(tr){rcSt.a=+tr.dataset.ca;rcSt.b=+tr.dataset.cb;rcSave();renderRC()}}}
+/* the blue-chip landscape: each class's 4- and 5-stars by conference that year, or the share held by the top schools */
+let bqV=(()=>{try{return localStorage.getItem('cfbbqv')||'conf'}catch(e){return 'conf'}})();
+const BQ_G=[['SEC','#2f6fdb'],['Big Ten','#e0662b'],['Big 12','#2a9d6f'],['ACC','#c2408f'],['Pac-12','#8a63d2'],['Big East','#c9a227'],['Notre Dame','#1f9bb5'],['Everyone else','#b8bfc7']];
+function bqData(){
+  if(RC.bq)return RC.bq;const Y=[];
+  for(let y=2002;y<=RC_Y1;y++){const cf=RC.cf[y]||RC.cf[Math.min(y,2026)]||{},of=new Map();
+    for(const [c,ids] of Object.entries(cf)){const L=c==='Pac-10'?'Pac-12':CFLIN[c]||c;for(const id of ids)of.set(String(id),L)}
+    const g=Object.fromEntries(BQ_G.map(([k])=>[k,0])),per=[];let tot=0;
+    for(const [id,m] of Object.entries(RC.teams)){const r=m[y];if(!r||!r[3])continue;tot+=r[3];per.push([id,r[3]]);
+      const c=id==='87'?'Notre Dame':of.get(id),k=g[c]!=null&&c!=='Everyone else'?c:'Everyone else';g[k]+=r[3]}
+    per.sort((a,b)=>b[1]-a[1]);const top=n=>per.slice(0,n).reduce((s,x)=>s+x[1],0)/(tot||1);
+    Y.push({y,tot,g,t5:top(5),t10:top(10),t25:top(25),per:new Map(per),lead:per.slice(0,3)})}
+  return RC.bq=Y}
+function bqRender(){
+  if(!RC)return;const Y=bqData(),W=900,H=380,L=44,R=110,Tp=12,B=28,x0=Y[0].y,x1=Y[Y.length-1].y,px=y=>L+(y-x0)/(x1-x0)*(W-L-R),py=v=>Tp+(1-v)*(H-Tp-B),tm=rcSt.tm;
+  for(const b of $('bqV').children)b.setAttribute('aria-pressed',String(b.dataset.v===bqV));
+  const pc=v=>Math.round(v*100)+'%';let o='',leg='',ser=[];
+  const maxV=bqV==='conf'?1:1;for(const v of [0,.25,.5,.75,1])o+=`<line x1="${L}" x2="${W-R}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"/><text x="${L-6}" y="${py(v)+4}" text-anchor="end" class="ax">${v*100}%</text>`;
+  for(let y=2005;y<=x1;y+=5)o+=`<text x="${px(y)}" y="${H-8}" text-anchor="middle" class="ax">${y}</text>`;
+  if(bqV==='conf'){
+    /* 100% stacked areas, SEC at the bottom; 2px surface gaps between bands */
+    const base=Y.map(()=>0);
+    BQ_G.forEach(([k,col])=>{const lo=base.slice(),hi=Y.map((d,i)=>base[i]+=d.g[k]/(d.tot||1));
+      const d='M'+Y.map((r,i)=>`${px(r.y).toFixed(1)} ${py(hi[i]).toFixed(1)}`).join('L')+'L'+Y.map((r,i)=>`${px(r.y).toFixed(1)} ${py(lo[i]).toFixed(1)}`).reverse().join('L')+'Z';
+      o+=`<path d="${d}" fill="${col}" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round" opacity=".9"/>`;
+      const i=Y.length-1,mid=(hi[i]+lo[i])/2,th=(hi[i]-lo[i])*(H-Tp-B);if(th>=11)o+=`<text x="${W-R+6}" y="${py(mid)+4}" class="ax" style="fill:var(--ink)">${k} ${pc(hi[i]-lo[i])}</text>`});
+    leg=BQ_G.map(([k,c])=>`<span class="mco" style="cursor:default"><i style="background:${c}"></i>${k}</span>`).join('');
+    const f=Y[0],l=Y[Y.length-1],sh=(d,k)=>d.g[k]/(d.tot||1),big=BQ_G.slice(0,5).map(([k])=>k);
+    const moves=big.map(k=>[k,sh(l,k)-sh(f,k)]).sort((a,b)=>b[1]-a[1]);
+    $('bqN').textContent=`Share of each class’s blue-chip signees by conference. From ${f.y} to ${l.y}, the SEC went from ${pc(sh(f,'SEC'))} to ${pc(sh(l,'SEC'))} and the Big Ten from ${pc(sh(f,'Big Ten'))} to ${pc(sh(l,'Big Ten'))}; together they sign ${pc(sh(l,'SEC')+sh(l,'Big Ten'))} of them now.`}
+  else{
+    ser=[['Top 5','t5','#2f6fdb'],['Top 10','t10','#e0662b'],['Top 25','t25','#2a9d6f']];
+    if(tm)ser.push([rcName(tm),'tm','#8d99a6']);
+    const val=(d,k)=>k==='tm'?(d.per.get(tm)||0)/(d.tot||1):d[k];
+    for(const [n,k,col] of ser){o+=`<path d="M${Y.map(d=>`${px(d.y).toFixed(1)} ${py(val(d,k)).toFixed(1)}`).join('L')}" fill="none" stroke="${col}" stroke-width="2"${k==='tm'?' stroke-dasharray="5 3"':''}/>`;
+      const l=Y[Y.length-1];o+=`<text x="${W-R+6}" y="${py(val(l,k))+4}" class="ax" style="fill:var(--ink)">${esc(n)} ${pc(val(l,k))}</text>`}
+    leg=ser.map(([n,,c])=>`<span class="mco" style="cursor:default"><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+    const f=Y.find(d=>d.y===2008)||Y[0],l=Y[Y.length-1];
+    $('bqN').textContent=`Share of each class’s blue-chip signees that went to its top 5, 10 and 25 schools in blue-chips${tm?`, and to ${rcName(tm)}`:' (pick a school above to add its line)'}. The top 10 took ${pc(f.t10)} in ${f.y} and ${pc(l.t10)} in ${l.y}; the higher shares before 2008 partly reflect thinner data.`}
+  $('bqLeg').innerHTML=leg;
+  o+=`<line id="bqX" x1="0" x2="0" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" opacity="0"/>`;
+  const step=(W-L-R)/(x1-x0);o+=Y.map(d=>`<rect class="bqh" data-y="${d.y}" x="${px(d.y)-step/2}" y="${Tp}" width="${step}" height="${H-Tp-B}" fill="transparent"/>`).join('');
+  $('bqSvg').innerHTML=o;
+  const svg=$('bqSvg'),tip=$('bqTip'),fig=$('bqFig'),X=svg.querySelector('#bqX'),byY=new Map(Y.map(d=>[d.y,d]));
+  svg.onpointermove=e=>{const h=e.target.closest('.bqh');if(!h){tip.hidden=true;X.setAttribute('opacity',0);return}const d=byY.get(+h.dataset.y),f=fig.getBoundingClientRect(),xx=px(d.y);
+    X.setAttribute('x1',xx);X.setAttribute('x2',xx);X.setAttribute('opacity',.35);tip.hidden=false;
+    tip.innerHTML=`<b>${d.y} class</b> · ${d.tot} blue-chips<br>`+(bqV==='conf'?BQ_G.slice().reverse().map(([k,c])=>d.g[k]?`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:4px"></i>${k}: ${d.g[k]} (${pc(d.g[k]/d.tot)})`:'').filter(Boolean).join('<br>'):
+      `Top 5: ${pc(d.t5)} · top 10: ${pc(d.t10)} · top 25: ${pc(d.t25)}${tm?`<br>${esc(rcName(tm))}: ${d.per.get(tm)||0} (${pc((d.per.get(tm)||0)/d.tot)})`:''}<br>Most: ${d.lead.map(([id,n])=>`${esc(rcName(id))} ${n}`).join(', ')}`);
+    tip.style.left=Math.min(f.width-230,e.clientX-f.left+14)+'px';tip.style.top=(e.clientY-f.top+14)+'px'};
+  svg.onpointerleave=()=>{tip.hidden=true;X.setAttribute('opacity',0)}}
 /* every coach since 2000: recruiting and results vs. talent */
 let rcCoS={k:'ares',d:-1};
 function rcCoaches(){
