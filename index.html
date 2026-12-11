@@ -305,7 +305,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261210b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261210c';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -742,6 +742,7 @@ const DATA_V='20261210b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
   <div><label>Stars</label><div class="seg" id="rcStars"><button data-v="0">All</button><button data-v="3">3★+</button><button data-v="4">4★+</button><button data-v="5">5★</button></div></div>
   <div><label for="rcPos">Position</label><select id="rcPos" class="search" style="width:auto"><option value="">All</option></select></div>
   <div style="flex:1 1 220px"><label for="rcTeam">Signed with</label><input id="rcTeam" class="search" list="rcTeams" placeholder="Any school, e.g. Iowa" autocomplete="off"><datalist id="rcTeams"></datalist></div>
+  <div><label for="rcSx">Home state</label><select id="rcSx" class="search" style="width:auto"><option value="">Any</option></select></div>
   <div><label>Color by</label><div class="seg" id="rcBy"><button data-v="st">Stars</button><button data-v="tm">School</button></div></div>
 </div>
 <p id="rcStatus" class="note"></p>
@@ -750,7 +751,10 @@ const DATA_V='20261210b';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div id="rcFig" style="position:relative;touch-action:none;cursor:grab"><canvas id="rcCv" style="width:100%;height:auto;display:block" aria-label="Map of recruits' hometowns"></canvas><div class="tip" id="rcTip" hidden></div>
 <div class="mzb" id="rcZ"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset zoom" title="Reset">⟲</button></div></div>
 <p class="note" id="rcFact" style="margin:8px 0 0"></p>
-<p class="note" style="margin:6px 0 0">Each dot is a high-school recruit at his hometown, sized and colored by his stars. Scroll, pinch or use + and − to zoom; drag to move; hover a dot for the player. Ratings are the 247Sports Composite, which blends the 247Sports, Rivals, ESPN and On3 rankings into one, as served by <a href="https://collegefootballdata.com" rel="noopener">CollegeFootballData.com</a>. Only recruits who signed with a school on the site are shown; classes before 2002 list only the top recruits.</p></div>
+<p class="note" style="margin:6px 0 0">Each dot is a high-school recruit at his hometown, sized and colored by his stars. Scroll, pinch or use + and − to zoom; drag to move; hover a dot for the player. Ratings are the 247Sports Composite, which blends the 247Sports, Rivals, ESPN and On3 rankings into one, as served by <a href="https://collegefootballdata.com" rel="noopener">CollegeFootballData.com</a>. Only recruits who signed with a school on the site are shown; classes before 2002 list only the top recruits. Click a state for its top recruits and the schools that recruit it best.</p></div>
+<div class="card" id="rcSC" style="margin-top:16px" hidden><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0" id="rcSH"></h2>
+<div style="display:flex;gap:8px;align-items:center"><div class="seg" id="rcSV"><button data-v="p">Top 10 recruits</button><button data-v="s">Top 10 schools</button></div><button type="button" id="rcSX" aria-label="Clear the state" title="Clear the state" style="min-height:40px;padding:0 12px">✕</button></div></div>
+<p class="note" id="rcSF" style="margin:8px 0"></p><div class="scroll"><table id="rcST"></table></div><p class="note" id="rcSN" style="margin:8px 0 0"></p></div>
 <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:16px">
 <div class="card"><h2 style="margin:0 0 6px">The recruits</h2><p class="note" id="rcLNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcList"></table></div></div>
 <div class="card"><h2 style="margin:0 0 6px" id="rcTH">Best recruiting classes</h2><p class="note" id="rcTNote" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rcTbl"></table></div></div>
@@ -4393,18 +4397,20 @@ const UP_POLL={ap:['AP poll',1936,9999],bcs:['BCS standings',1998,2013],cfp:['CF
 const upPOW=new Set(['SEC','Big Ten','Big 12','ACC']);
 /* ---------- Recruiting (#recruiting): recruiting/<year>.json and recruiting/teams.json from scripts/build_recruiting.py ----------
    rows: [name, position, stars, composite x 10000, national rank, lat, lon, city, state, team id]; teams: {id: {year: [rank, points]}} */
-let RC=null,rcLoad=null,rcGeo=null,rcYears=new Map(),rcPts=[],rcGrid=null,rcZ={k:1,x:0,y:0},rcProj=null,rcBase=null;
+let RC=null,rcLoad=null,rcGeo=null,rcAll=[],rcMoved=false,rcYears=new Map(),rcPts=[],rcGrid=null,rcZ={k:1,x:0,y:0},rcProj=null,rcBase=null;
 const RC_Y0=2000,RC_Y1=2027,RC_COL={5:'#d1495b',4:'#e0a02b',3:'#2f6fdb',2:'#8d99a6',0:'#b8bfc7'},RC_R={5:4.6,4:3.4,3:2.3,2:1.7,0:1.5};
-const rcSt=(()=>{try{return Object.assign({a:2026,b:2026,st:0,pos:'',tm:'',by:'st'},JSON.parse(localStorage.getItem('cfbrc')||'{}'))}catch(e){return {a:2026,b:2026,st:0,pos:'',tm:'',by:'st'}}})();
+const rcSt=(()=>{try{return Object.assign({a:2026,b:2026,st:0,pos:'',tm:'',by:'st',sx:'',sv:'p',sk:'bc'},JSON.parse(localStorage.getItem('cfbrc')||'{}'))}catch(e){return {a:2026,b:2026,st:0,pos:'',tm:'',by:'st',sx:'',sv:'p',sk:'bc'}}})();
 const rcSave=()=>{try{localStorage.setItem('cfbrc',JSON.stringify(rcSt))}catch(e){}};
 const rcName=id=>upNmCT(id),rcStars=n=>n?'★'.repeat(n):'NR';
 function rcYear(y){if(!rcYears.has(y))rcYears.set(y,fetch(`recruiting/${y}.json?v=${DATA_V}`).then(r=>r.ok?r.json():[]).catch(()=>[]));return rcYears.get(y)}
 function loadRC(){
   if(!rcLoad){$('rcStatus').textContent='Loading recruits…';
-    rcLoad=Promise.all([fetch(`recruiting/teams.json?v=${DATA_V}`).then(r=>r.json()),fetch('states.json').then(r=>r.json()),ratingsP,
+    rcLoad=Promise.all([fetch(`recruiting/teams.json?v=${DATA_V}`).then(r=>r.json()),fetch('states.json').then(r=>r.json()),ratingsP,fetch('teamloc.json').then(r=>r.json()).catch(()=>({})),
       window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'),
-      window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')]).then(([t,us])=>{
-      RC={teams:t};rcGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
+      window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')]).then(([t,us,,loc])=>{
+      RC={teams:t,loc};rcGeo={states:topojson.feature(us,us.objects.states),nation:topojson.feature(us,us.objects.nation)};
+      RC.abNm={};for(const f of rcGeo.states.features){const a=FIPS_AB[String(f.id).padStart(2,'0')];if(a){RC.abNm[a]=f.properties.name;f.ab=a}}
+      $('rcSx').innerHTML='<option value="">Any</option>'+Object.entries(RC.abNm).sort((a,b)=>a[1].localeCompare(b[1])).map(([a,n])=>`<option value="${a}">${esc(n)}</option>`).join('');
       const ys=[];for(let y=RC_Y1;y>=RC_Y0;y--)ys.push(`<option value="${y}">${y}</option>`);$('rcFrom').innerHTML=ys.join('');$('rcTo').innerHTML=ys.join('');
       $('rcTeams').innerHTML=Object.keys(t).map(id=>rcName(id)).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('');
       rcWire();$('rcStatus').textContent=''}).catch(()=>{rcLoad=null;$('rcStatus').textContent='The recruiting data could not load. Reload the page to try again.'});}
@@ -4416,6 +4422,9 @@ function rcWire(){
   $('reAx').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){reAx=b.dataset.v;try{localStorage.setItem('cfbreax',reAx)}catch(_){}reRender()}};
   $('rcBy').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){rcSt.by=b.dataset.v;go()}};
   $('rcPos').onchange=e=>{rcSt.pos=e.target.value;go()};
+  $('rcSx').onchange=e=>{rcSt.sx=e.target.value;go()};$('rcSX').onclick=()=>{rcSt.sx='';go()};
+  $('rcSV').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){rcSt.sv=b.dataset.v;rcSave();rcState()}};
+  $('rcST').onclick=e=>{const th=e.target.closest('th[data-k]');if(th){rcSt.sk=th.dataset.k;rcSave();rcState();return}const tr=e.target.closest('tr[data-t]');if(tr){rcSt.tm=tr.dataset.t;go();$('vRC').scrollIntoView({behavior:'smooth'})}};
   const team=v=>{v=v.trim();if(!v){rcSt.tm='';go();return}const id=Object.keys(RC.teams).find(i=>rcName(i).toLowerCase()===v.toLowerCase());if(id){rcSt.tm=id;go()}};
   $('rcTeam').onchange=e=>team(e.target.value);$('rcTeam').onkeydown=e=>{if(e.key==='Enter')team(e.target.value)};
   $('rcTbl').onclick=e=>{const tr=e.target.closest('tr[data-t]');if(tr){rcSt.tm=tr.dataset.t;go();$('vRC').scrollIntoView({behavior:'smooth'})}else{const y=e.target.closest('tr[data-y]');if(y){rcSt.a=rcSt.b=+y.dataset.y;go()}}};
@@ -4426,15 +4435,17 @@ function rcWire(){
   $('rcZ').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;const d=+b.dataset.z;if(!d){rcZ={k:1,x:0,y:0};rcDraw()}else zoomAt(d>0?2:.5,cv.clientWidth/2,cv.clientHeight/2)};
   fig.addEventListener('wheel',e=>{if(!e.ctrlKey&&rcZ.k===1&&e.deltaY>0)return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)},{passive:false});
   const P=new Map();let st=null;
-  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);st={x:rcZ.x,y:rcZ.y,p:[e.clientX,e.clientY],k:rcZ.k,d:P.size===2?Math.hypot(...(([a,b])=>[a[0]-b[0],a[1]-b[1]])([...P.values()])):0}});
+  cv.addEventListener('pointerdown',e=>{if(!P.size)rcMoved=false;P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);st={x:rcZ.x,y:rcZ.y,p:[e.clientX,e.clientY],k:rcZ.k,d:P.size===2?Math.hypot(...(([a,b])=>[a[0]-b[0],a[1]-b[1]])([...P.values()])):0}});
   cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
-    if(P.has(e.pointerId)){P.set(e.pointerId,[e.clientX,e.clientY]);tip.hidden=true;
+    if(P.has(e.pointerId)){P.set(e.pointerId,[e.clientX,e.clientY]);tip.hidden=true;if(st&&Math.hypot(e.clientX-st.p[0],e.clientY-st.p[1])>5)rcMoved=true;
       if(P.size===2&&st.d){const [a,b]=[...P.values()];zoomAt(st.k*Math.hypot(a[0]-b[0],a[1]-b[1])/st.d/rcZ.k,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);return}
       if(rcZ.k>1){const W=cv.clientWidth,H=cv.clientHeight;rcZ.x=Math.min(0,Math.max(W-W*rcZ.k,st.x+e.clientX-st.p[0]));rcZ.y=Math.min(0,Math.max(H-H*rcZ.k,st.y+e.clientY-st.p[1]));rcDraw()}return}
     const q=rcHit(e.clientX-r.left,e.clientY-r.top);if(!q){tip.hidden=true;cv.style.cursor=rcZ.k>1?'grab':'default';return}cv.style.cursor='pointer';
     const p=q.r;tip.hidden=false;tip.innerHTML=`<b>${esc(p[0])}</b> <span style="color:${RC_COL[p[2]]}">${rcStars(p[2])}</span><br>${esc(p[1])} · ${esc(p[7])}${p[8]?', '+esc(p[8]):''}<br>Class of ${q.y}${p[4]?` · #${p[4]} nationally`:''} · ${(p[3]/10000).toFixed(4)}<br>Signed with ${upLogo(p[9],14)}<b>${esc(rcName(p[9]))}</b>`;
     const fw=fig.clientWidth;tip.style.left=Math.min(fw-240,e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
   const end=e=>{P.delete(e.pointerId);if(!P.size)st=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('pointerleave',()=>tip.hidden=true);
+  cv.addEventListener('click',e=>{if(rcMoved||!rcProj)return;const r=cv.getBoundingClientRect(),ll=rcProj.invert([(e.clientX-r.left-rcZ.x)/rcZ.k,(e.clientY-r.top-rcZ.y)/rcZ.k]);
+    const f=ll&&rcGeo.states.features.find(f=>f.ab&&d3.geoContains(f,ll));if(!f)return;rcSt.sx=rcSt.sx===f.ab?'':f.ab;rcSave();renderRC();if(rcSt.sx)setTimeout(()=>$('rcSC').scrollIntoView({behavior:'smooth',block:'nearest'}),50)});
   new ResizeObserver(()=>{if(RC&&!$('vRC').hidden)rcDraw(true)}).observe(fig);
 }
 function rcHit(x,y){if(!rcGrid)return null;const gx=Math.floor(x/10),gy=Math.floor(y/10);let best=null,bd=81;
@@ -4449,7 +4460,8 @@ async function renderRC(){
   const all=await Promise.all(ys.map(rcYear));$('rcStatus').textContent='';
   const pos=new Set();for(const A of all)for(const r of A)pos.add(r[1]);
   $('rcPos').innerHTML='<option value="">All</option>'+[...pos].filter(Boolean).sort().map(p=>`<option${p===rcSt.pos?' selected':''}>${esc(p)}</option>`).join('');
-  rcPts=[];ys.forEach((y,k)=>{for(const r of all[k]){if(rcSt.st&&r[2]<rcSt.st)continue;if(rcSt.pos&&r[1]!==rcSt.pos)continue;if(rcSt.tm&&r[9]!==rcSt.tm)continue;rcPts.push({r,y})}});
+  rcPts=[];rcAll=[];ys.forEach((y,k)=>{for(const r of all[k]){if(rcSt.st&&r[2]<rcSt.st)continue;if(rcSt.pos&&r[1]!==rcSt.pos)continue;if(rcSt.sx&&r[8]===rcSt.sx)rcAll.push({r,y});if(rcSt.tm&&r[9]!==rcSt.tm)continue;rcPts.push({r,y})}});
+  $('rcSx').value=rcSt.sx;
   const yrs=rcSt.a===rcSt.b?`${rcSt.a}`:`${rcSt.a}–${rcSt.b}`,cnt=[0,0,0,0,0,0];for(const q of rcPts)cnt[q.r[2]]++;
   $('rcH').textContent=rcSt.tm?`Where ${rcName(rcSt.tm)} recruits`:'Where the recruits come from';
   $('rcN').textContent=`${rcPts.length.toLocaleString('en-US')} recruit${rcPts.length===1?'':'s'}, class${ys.length>1?'es':''} of ${yrs}`;
@@ -4463,7 +4475,7 @@ async function renderRC(){
   const topSt=[...bySt].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([s,n])=>`${esc(s)} ${n} (${(n/Math.max(1,rcPts.length)*100).toFixed(0)}%)`).join(', ');
   const fiveSt=new Map();for(const q of rcPts)if(q.r[2]===5&&q.r[8])fiveSt.set(q.r[8],(fiveSt.get(q.r[8])||0)+1);
   $('rcFact').innerHTML=rcPts.length?`Top home states: ${topSt}.${fiveSt.size?` Most 5-stars: ${[...fiveSt].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,n])=>`${esc(s)} ${n}`).join(', ')}.`:''}`:'No recruits match. Widen the classes or stars above.';
-  rcZ={k:1,x:0,y:0};rcDraw(true);rcList();rcTable(ys);reRender();
+  rcZ={k:1,x:0,y:0};rcDraw(true);rcList();rcTable(ys);rcState();reRender();
 }
 function rcDraw(resize){
   const cv=$('rcCv'),W=cv.clientWidth||900,H=Math.round(W*.6),dpr=window.devicePixelRatio||1;
@@ -4472,7 +4484,9 @@ function rcDraw(resize){
   else if(!rcBase){const path=d3.geoPath(rcProj);rcBase={nat:new Path2D(path(rcGeo.nation)),st:new Path2D(path(rcGeo.states))}}
   for(const q of rcPts)if(q.x===undefined){const xy=q.r[5]==null?null:rcProj([q.r[6],q.r[5]]);q.x=xy?xy[0]:null;q.y0=xy?xy[1]:null}
   const c=cv.getContext('2d'),ink=getComputedStyle(document.body).color;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
-  c.save();c.translate(rcZ.x,rcZ.y);c.scale(rcZ.k,rcZ.k);c.fillStyle=ink;c.globalAlpha=.06;c.fill(rcBase.nat);c.globalAlpha=.25;c.strokeStyle=ink;c.lineWidth=.7/rcZ.k;c.stroke(rcBase.st);c.restore();c.globalAlpha=1;
+  c.save();c.translate(rcZ.x,rcZ.y);c.scale(rcZ.k,rcZ.k);c.fillStyle=ink;c.globalAlpha=.06;c.fill(rcBase.nat);c.globalAlpha=.25;c.strokeStyle=ink;c.lineWidth=.7/rcZ.k;c.stroke(rcBase.st);
+  if(rcSt.sx){const f=rcGeo.states.features.find(f=>f.ab===rcSt.sx);if(f){const sp=new Path2D(d3.geoPath(rcProj)(f));c.globalAlpha=.1;c.fill(sp);c.globalAlpha=.9;c.lineWidth=2/rcZ.k;c.stroke(sp)}}
+  c.restore();c.globalAlpha=1;
   const f=Math.pow(rcZ.k,.45),order=rcPts.slice().sort((a,b)=>a.r[3]-b.r[3]);rcGrid=new Map();
   for(const q of order){if(q.x==null)continue;const sx=q.x*rcZ.k+rcZ.x,sy=q.y0*rcZ.k+rcZ.y;q.sx=sx;q.sy=sy;if(sx<-6||sy<-6||sx>W+6||sy>H+6)continue;
     const col=rcSt.by==='tm'?(RC.col&&RC.col.get(q.r[9]))||RC_COL[0]:RC_COL[q.r[2]]||RC_COL[0],rad=(RC_R[q.r[2]]||1.5)*f;
@@ -4525,6 +4539,32 @@ function reRender(){
   const byR=rows.slice().sort((p,q)=>q.res-p.res);$('reOver').innerHTML=tbl(byR.slice(0,15));$('reUnder').innerHTML=tbl(byR.slice(-15).reverse());
   for(const id of ['reOver','reUnder'])$(id).onclick=e=>{const tr=e.target.closest('tr[data-t]');if(tr){rcSt.tm=tr.dataset.t;rcSave();renderRC();$('vRC').scrollIntoView({behavior:'smooth'})}};
 }
+/* one state: its top recruits, or the schools that signed the most of them (stars and position filters apply, the school filter doesn't) */
+function rcState(){
+  const box=$('rcSC'),ab=rcSt.sx;if(!ab||!RC){box.hidden=true;return}box.hidden=false;
+  for(const b of $('rcSV').children)b.setAttribute('aria-pressed',String(b.dataset.v===rcSt.sv));
+  const nm=RC.abNm[ab]||ab,L=rcAll,yrs=rcSt.a===rcSt.b?`${rcSt.a}`:`${rcSt.a}–${rcSt.b}`,pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const inSt=id=>RC.loc[id]&&RC.loc[id][3]===ab,bcN=L.filter(q=>q.r[2]>=4).length,s5=L.filter(q=>q.r[2]===5).length;
+  $('rcSH').textContent=`${nm}, ${yrs}`;
+  const M=new Map();for(const q of L){const t=q.r[9];let m=M.get(t);if(!m)M.set(t,m={id:t,n:0,bc:0,s5:0,s4:0,sum:0});m.n++;m.sum+=q.r[3];if(q.r[2]>=4)m.bc++;if(q.r[2]===5)m.s5++;if(q.r[2]===4)m.s4++}
+  const S=[...M.values()];for(const m of S)m.avg=m.sum/m.n/10000;
+  const stay=L.filter(q=>inSt(q.r[9])).length;
+  if(!L.length){$('rcSF').textContent=`No recruits from ${nm} match. Widen the classes, stars or position above.`;$('rcST').innerHTML='';$('rcSN').textContent='';return}
+  /* the headline: the best in-state school against the best from elsewhere, by 4- and 5-stars (or signees when there are none) */
+  const key=bcN?'bc':'n',tot=bcN||L.length,unit=bcN?`${nm}’s 4- and 5-stars`:`${nm}’s recruits`,by=(a,b)=>b[key]-a[key]||b.n-a.n||b.avg-a.avg;
+  const srt=S.slice().sort(by),hi=srt.filter(m=>inSt(m.id))[0],ho=srt.filter(m=>!inSt(m.id))[0];
+  const one=m=>`${upLogo(m.id,14)}<b>${esc(rcName(m.id))}</b> ${m[key]} (${pct(m[key],tot)})`;
+  let head='';if(hi&&ho){const [a,b]=by(hi,ho)<=0?[hi,ho]:[ho,hi];head=` Best in-state school: ${one(hi)}. Best from outside ${esc(nm)}: ${one(ho)}.`+(b[key]?` ${esc(rcName(a.id))} has ${(a[key]/b[key]).toFixed(1)}× as many.`:'')}
+  else if(srt[0])head=` Most: ${one(srt[0])}.`;
+  $('rcSF').innerHTML=`${L.length.toLocaleString('en-US')} recruit${L.length===1?'':'s'} from ${esc(nm)}${s5||bcN?` (${s5} 5-star, ${bcN-s5} 4-star)`:''} signed with ${M.size} school${M.size===1?'':'s'}; ${pct(stay,L.length)} stayed in state.${head}`;
+  if(rcSt.sv==='p'){
+    const P=L.slice().sort((a,b)=>b.r[3]-a.r[3]||a.r[0].localeCompare(b.r[0])).slice(0,10);
+    $('rcST').innerHTML='<thead><tr><th>#</th><th>Player</th><th>Pos</th><th>Stars</th><th>Rating</th><th>Hometown</th><th>Signed with</th><th>Class</th></tr></thead><tbody>'+P.map((q,i)=>{const p=q.r;return `<tr data-t="${p[9]}" style="cursor:pointer"><td>${i+1}</td><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td style="color:${RC_COL[p[2]]};white-space:nowrap">${rcStars(p[2])}</td><td>${(p[3]/10000).toFixed(4)}</td><td>${esc(p[7])}</td><td style="white-space:nowrap">${upLogo(p[9],16)}${esc(rcName(p[9]))}</td><td>${q.y}</td></tr>`}).join('')+'</tbody>';
+    $('rcSN').textContent='By 247 Composite rating. Tap a row to map that school’s recruits.';return}
+  const sk=rcSt.sk,cmp={bc:by,n:(a,b)=>b.n-a.n||b.bc-a.bc,s5:(a,b)=>b.s5-a.s5||b.bc-a.bc,avg:(a,b)=>b.avg-a.avg}[sk]||by;
+  const T=S.filter(m=>sk!=='avg'||m.n>=3).sort(cmp).slice(0,10),th=(k,l)=>`<th data-k="${k}" style="cursor:pointer;white-space:nowrap"${k===sk?' aria-sort="descending"':''}>${l}${k===sk?' ▾':''}</th>`;
+  $('rcST').innerHTML=`<thead><tr><th>#</th><th>School</th>${th('bc','4★+')}<th>Share</th>${th('s5','5★')}${th('n','Signees')}${th('avg','Avg rating')}</tr></thead><tbody>`+T.map((m,i)=>`<tr data-t="${m.id}" style="cursor:pointer${m.id===rcSt.tm?';font-weight:700':''}"><td>${i+1}</td><td style="white-space:nowrap">${upLogo(m.id,16)}${esc(rcName(m.id))}${inSt(m.id)?' <small class="note" style="margin:0">in-state</small>':''}</td><td>${m.bc}</td><td>${pct(m.bc,bcN)}</td><td>${m.s5||''}</td><td>${m.n}</td><td>${m.avg.toFixed(4)}</td></tr>`).join('')+'</tbody>';
+  $('rcSN').textContent=`Share is each school’s part of ${nm}’s 4- and 5-star recruits. Tap a column to rank by it${sk==='avg'?' (schools with at least 3 signees)':''}; tap a school to map its recruits.`}
 function rcList(){
   const L=rcPts.slice().sort((a,b)=>b.r[3]-a.r[3]||a.r[0].localeCompare(b.r[0])),n=Math.min(L.length,300);
   $('rcLNote').textContent=L.length>n?`The top ${n} of ${L.length.toLocaleString('en-US')} by 247 Composite rating.`:`${L.length} by 247 Composite rating.`;
