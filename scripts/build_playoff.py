@@ -70,7 +70,7 @@ seasons, used = {}, set()
 for y in range(1869, 2027):
     if y not in last: continue
     c = cut.get(y) or last[y] + datetime.timedelta(days=1)
-    prov = 0 if y in cut else 1
+    prov = 1 if y not in cut or (y == max(last) and not ap_final(y)) else 0   # 1: still going, no champion yet (bowls may have begun)
     ap = ranks('ap', y, True) if y >= 1936 else {}
     if y >= 2014: sel, src = ranks('cfp', y, False), 'cfp'
     elif y >= 1998: sel, src = ranks('bcs', y, False), 'bcs'

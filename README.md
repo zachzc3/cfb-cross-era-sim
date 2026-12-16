@@ -79,6 +79,16 @@ python -m http.server 8000
 
 ## Data
 
+**During the season**, one command adds the games played since the last update and leaves older seasons alone:
+
+```
+python scripts/update_season.py cfbd.key . season_raw   # then bump DATA_V in index.html
+python scripts/build_coaching_trees.py                  # coaches' records
+python -I scripts/build_coachtree.py history.json coaches.json <coachwiki>/seasons.json <coachwiki>/coaches.jsonl <wiki>/pages.jsonl coachtree.json
+```
+
+It downloads the season's games, polls and FPI from CollegeFootballData (crowds come from the teams' Wikipedia season articles), then updates `history.json`, `pollweeks.json`, `polls.json`, `seasonref.json`, `ratings.json`, `elo.json`, `gprob.json`, `sos.json`, `bowls.json`, `playoff.json`, `rivalries.json`, `schedules.json` and `stadiums.json`. It stops if a game the site already has no longer matches the source. Running it twice changes nothing. Don't use the full rebuild below for this: it starts over and needs every later step.
+
 Game data comes from [CollegeFootballData.com](https://collegefootballdata.com). To rebuild it you need a free API key saved in a local file (never commit it; `*.key` is git-ignored):
 
 ```
@@ -152,4 +162,4 @@ The simulation draws margins from a normal distribution around the projected spr
 
 ## Caveat
 
-Every rating measures a team against the rest of the top division that same season, so cross-era comparisons assume the average FBS team stayed equally good. The further apart two eras are, the shakier that gets. 2026 data runs through games of November 29, 2026.
+Every rating measures a team against the rest of the top division that same season, so cross-era comparisons assume the average FBS team stayed equally good. The further apart two eras are, the shakier that gets. 2026 data runs through games of December 15, 2026.

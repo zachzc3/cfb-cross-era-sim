@@ -85,7 +85,7 @@ for g in H['games']:
     if b == 'Title game' and not r and g[0] >= 1998: r = 'Final'
     apr, postbowl = ap(g[0])
     w, l, ws, ls = (g[2], g[3], g[4], g[5]) if g[4] >= g[5] else (g[3], g[2], g[5], g[4])
-    champ = next((t for t, q in apr.items() if q[1] == 1), None)
+    champ = next((t for t, q in apr.items() if q[1] == 1), None) if AP.get(str(g[0]), {'w': ['']})['w'][-1] == 'Final' else None   # no champion until the final poll
     rw, rl = apr.get(w, (0, 0)), apr.get(l, (0, 0))
     games.append([g[0], date.isoformat(), b, r, w, l, ws, ls, pre(w, date), pre(l, date), rw[0], rl[0], rw[1], rl[1],
                   1 if postbowl else 0, 1 if champ == w and ws > ls else 2 if champ in (w, l) else 0,

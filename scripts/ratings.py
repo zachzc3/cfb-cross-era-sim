@@ -134,7 +134,7 @@ for r in rows:
     r['pct'] = round(100 * np.searchsorted(nets, r['net'], side='right') / len(nets), 1)
 import datetime as dt
 ld = dt.date.fromisoformat(lastd)
-meta = dict(hfa=round(sum(hfas)/len(hfas),1), thru=f'Data runs through games of {ld:%B} {ld.day}, {ld.year}; 2026 ratings will move with conference title games and the playoff.', eloPts=round(slope, 4), sd=round(sd, 2), hfaElo=HFA_ELO, years=[min(YEARS), max(YEARS)])
+meta = dict(hfa=round(sum(hfas)/len(hfas),1), thru=f'Data runs through games of {ld:%B} {ld.day}, {ld.year}; 2026 ratings will move with the bowls and the playoff.', eloPts=round(slope, 4), sd=round(sd, 2), hfaElo=HFA_ELO, years=[min(YEARS), max(YEARS)])
 json.dump(dict(meta=meta, rows=rows), open(out, 'w'), separators=(',', ':'))
 ids = set(hist) | {e[2] for v in hist.values() for e in v if len(e) > 2}
 tm = {i: [teams.get(i, {}).get('name', i), teams.get(i, {}).get('color') or '666666', teams.get(i, {}).get('alt') or ''] for i in ids}

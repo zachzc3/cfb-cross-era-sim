@@ -48,7 +48,7 @@ def team(name, y, links):
 
 polls = {'ap': {}, 'coaches': {}, 'bcs': {}, 'cfp': {}, 'harris': {}}
 CFP_POST = {2020}   # the selection-day ranking is filed as postseason only in 2020; other postseason lists repeat or garble the last one
-LIVE = 2026         # season still going: its last committee ranking is not the final one yet
+LIVE = 2027         # a season whose selection day hasn't come: its last committee ranking is not the final one yet
 # ---- CollegeFootballData: AP every week; Coaches Poll from 2001
 for y in range(1936, 2027):
     p = os.path.join(rdir, f'rank{y}.json')

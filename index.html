@@ -305,7 +305,7 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
-const DATA_V='20261214a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
+const DATA_V='20261216a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -451,7 +451,7 @@ const DATA_V='20261214a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="note zbar" id="hSerZoom" style="margin-top:12px"></div><div class="fig" id="hSerFig" style="min-height:200px;margin-top:4px"><svg id="hSerSvg" role="img" aria-label="Margin of every game in the series"></svg><div class="tip" id="hSerTip" hidden></div></div><svg id="hSerNav" class="tnav" role="slider" aria-label="Timeline: drag the window's edges to zoom, drag the window to move it" tabindex="0"></svg>
 <p class="note">Each bar is one game: above the line is a win by that many points, below is a loss. Seasons they didn’t play are left empty.</p>
 <div class="scroll" style="margin-top:8px"><table id="hSerList"></table></div></div>
-<p class="note">Covers every game involving a top-division (today’s FBS) team from 1869 through November 29, 2026, from CollegeFootballData.com. Older records don’t always say which stadium a game was in, so those home and away games are placed at the home team’s current stadium. Records count games as played on the field, so vacated or forfeited wins still show as wins. Base map from the U.S. Census via us-atlas.</p>
+<p class="note">Covers every game involving a top-division (today’s FBS) team from 1869 through <span id="thruD">December 15, 2026</span>, from CollegeFootballData.com. Older records don’t always say which stadium a game was in, so those home and away games are placed at the home team’s current stadium. Records count games as played on the field, so vacated or forfeited wins still show as wins. Base map from the U.S. Census via us-atlas.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vSeason" hidden><div class="wrap">
 <div class="seg seaMode" style="margin:0 0 12px" aria-label="Which season"><button data-v="season" aria-pressed="true">Real season</button><button data-v="realigned" aria-pressed="false">Realigned season</button></div>
@@ -1298,7 +1298,7 @@ const ratingsP=fetch('ratings.json').then(r=>r.json()).then(d=>{
   else if(s&&byTeam[s.a[0]]&&byTeam[s.b[0]]){setSide('A',s.a[0],s.a[1]);setSide('B',s.b[0],s.b[1]);state.site=s.site||'n';state.model=s.model||'blend';state.era=s.era||'split';
     for(const g of ['site','model','era'])for(const x of $(g).children)x.setAttribute('aria-pressed',x.dataset.v===state[g]);simulate()}
   else{const id=findId('Alabama');setSide('A',id,2019);setSide('B',id,2026);simulate()}
-  $('sdTxt').textContent=M.sd.toFixed(1);$('thru').textContent=M.thru;
+  $('sdTxt').textContent=M.sd.toFixed(1);$('thru').textContent=M.thru;{const d=/games of (\w+ \d+, \d+)/.exec(M.thru||'');if(d)$('thruD').textContent=d[1]}
   renderBest();
 }).catch(()=>{$('status').textContent='Ratings could not load. Reload the page to try again.'});
 Promise.all([ratingsP,coachesP]).then(([_,c])=>{
