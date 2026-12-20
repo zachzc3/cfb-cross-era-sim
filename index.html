@@ -310,9 +310,20 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
 const DATA_V='20261216a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<meta name="description" content="Simulate any two top-division team-seasons from 1869 to 2026, plus Elo history, coaches, polls, bowls, rivalries, recruiting, the NFL Draft, fan maps and retro playoffs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d7a3e'/><text x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='800' text-anchor='middle' fill='%23fff'>Cx</text></svg>">
+<meta property="og:type" content="website">
+<meta property="og:title" content="College Football">
+<meta property="og:description" content="Simulate any two top-division team-seasons from 1869 to 2026, plus Elo history, coaches, polls, bowls, rivalries, recruiting, the NFL Draft, fan maps and retro playoffs.">
+<meta property="og:url" content="https://zachzc3.github.io/cfb-cross-era-sim/">
+<meta property="og:image" content="https://zachzc3.github.io/cfb-cross-era-sim/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
+<a href="https://zachzc3.github.io/" style="display:inline-block;padding:6px 0;font-size:14px;color:inherit;opacity:.8;text-decoration:none;">← All projects</a>
 <div class="mybar"><a id="myLink" href="#team" hidden></a><label for="myT">My team <select id="myT"><option value="">None</option></select></label></div>
 <h1 id="h1">Any team, any season, one neutral field</h1>
 <p class="lede" id="lede">Pick two top-division team-seasons from 1869 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1869.</p>
