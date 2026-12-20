@@ -86,6 +86,9 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 thead th{font-weight:600;font-size:13px;color:var(--mute)}
 td.win{font-weight:700}
 .scroll{overflow-x:auto}
+#sgZ[hidden]{display:none}#sgBox.zoom{overflow:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:6px}#sgBox.zoom canvas{position:sticky;left:0;top:0}
+#sgPick{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:15px;line-height:1.45}
+#sgG td:nth-child(2){text-align:left;white-space:normal;overflow-wrap:anywhere}#sgG td:first-child{vertical-align:top}#sgC th,#sgC td{padding-inline:5px}
 .best td:nth-child(2),.best th:nth-child(2){text-align:left}
 .best tr{cursor:pointer}.best tbody tr:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
@@ -790,10 +793,12 @@ const DATA_V='20261216a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <p id="sgStatus" class="note"></p>
 <div class="kpirow" id="sgK"></div>
 <div class="card" style="margin-top:14px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0" id="sgH">Scorigami</h2><span class="note" id="sgN" style="margin:0"></span></div>
+<div class="seg" id="sgZ" style="width:max-content;margin:8px 0 0" hidden><button data-v="1">Zoomed in</button><button data-v="0">Whole grid</button></div>
 <div class="mleg" id="sgLeg" style="margin:8px 0"></div>
-<div id="sgFig" style="position:relative"><canvas id="sgCv" style="width:100%;display:block;cursor:crosshair" aria-label="Grid of final scores, winning score across and losing score down"></canvas><div class="tip" id="sgTip" hidden></div></div>
+<div id="sgFig" style="position:relative"><div id="sgBox"><div id="sgPad"><canvas id="sgCv" style="width:100%;display:block;cursor:crosshair" role="img" aria-label="Grid of final scores, winning score across and losing score down"></canvas></div></div><div class="tip" id="sgTip" hidden></div></div>
+<p id="sgPick" aria-live="polite" hidden></p>
 <p class="note" id="sgNote" style="margin:8px 0 0"></p></div>
-<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:16px">
+<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-top:16px">
 <div class="card"><h2 style="margin:0 0 6px" id="sgGH">Scorigamis</h2><p class="note" id="sgGN" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="sgG"></table></div></div>
 <div class="card"><h2 style="margin:0 0 6px" id="sgCH">Most common scores</h2><p class="note" id="sgCN" style="margin:0 0 8px"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="sgC"></table></div></div>
 </div></div></main>
@@ -4745,7 +4750,7 @@ function rcTable(ys){
 /* ---------- Scorigami (#scorigami): every final score in HI.games on a winning-by-losing grid, or one team's points by its opponents' ---------- */
 let sgLoad=null,sgTop=null,sgD=null,sgKey='',sgCells=null,sgGeo=null;
 const SG_Y0=1869,SG_Y1=2026;
-const sgSt=(()=>{const d={a:SG_Y0,b:SG_Y1,ph:'all',t:'',by:'n',low:0,sel:null};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsg')||'{}'))}catch(e){return d}})();
+const sgSt=(()=>{const d={a:SG_Y0,b:SG_Y1,ph:'all',t:'',by:'n',low:0,sel:null,z:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('cfbsg')||'{}'))}catch(e){return d}})();
 const sgSave=()=>{try{localStorage.setItem('cfbsg',JSON.stringify(sgSt))}catch(e){}};
 function loadSG(){
   if(!sgLoad){sgLoad=Promise.all([getHist('sgStatus'),ratingsP]).then(()=>{
@@ -4777,13 +4782,19 @@ function sgWire(){
   const team=v=>{v=v.trim();if(!v){sgSt.t='';sgSt.sel=null;go();return}const id=Object.keys(byTeam).find(i=>byTeam[i].n.toLowerCase()===v.toLowerCase());if(id){sgSt.t=id;sgSt.sel=null;go()}};
   $('sgT').onchange=e=>team(e.target.value);$('sgT').onkeydown=e=>{if(e.key==='Enter')team(e.target.value)};
   const cv=$('sgCv'),tip=$('sgTip'),fig=$('sgFig');
-  const cell=e=>{if(!sgGeo)return null;const r=cv.getBoundingClientRect(),G=sgGeo,cx=Math.floor((e.clientX-r.left-G.L)/G.c),cy=Math.floor((e.clientY-r.top-G.T)/G.c);
+  const cell=e=>{if(!sgGeo)return null;const r=cv.getBoundingClientRect(),G=sgGeo,bx=$('sgBox'),ox=G.zoom?bx.scrollLeft:0,oy=G.zoom?bx.scrollTop:0,px=e.clientX-r.left,py=e.clientY-r.top;
+    if(px<G.L||py<G.T||py>G.H-G.B)return null;                   // on an axis, not a square
+    const cx=Math.floor((px-G.L+ox)/G.c),cy=Math.floor((py-G.T+oy)/G.c);
     if(cx<0||cy<0||cx>G.nx||cy>G.ny)return null;if(!sgSt.t&&cy>cx)return null;return [cx,cy]};
-  cv.onpointermove=e=>{const c=cell(e);if(!c){tip.hidden=true;return}const fb=fig.getBoundingClientRect();tipAt(fig,tip,e.clientX-fb.left,e.clientY-fb.top,sgTipHtml(c[0],c[1]))};
+  cv.onpointermove=e=>{const c=e.pointerType==='touch'?null:cell(e);if(!c){tip.hidden=true;return}const fb=fig.getBoundingClientRect();tipAt(fig,tip,e.clientX-fb.left,e.clientY-fb.top,sgTipHtml(c[0],c[1]))};
   cv.onpointerleave=()=>tip.hidden=true;
-  cv.onclick=e=>{const c=cell(e);if(!c)return;sgSt.sel=sgSt.sel&&sgSt.sel[0]===c[0]&&sgSt.sel[1]===c[1]?null:c;sgSave();sgDraw();sgTables()};
+  cv.onclick=e=>{const c=cell(e);if(!c)return;
+    if(sgGeo.small&&!sgGeo.zoom){sgSt.z=1;sgSave();sgDraw();sgCenter(c);return}      // whole grid on a small screen: zoom in there
+    sgSt.sel=sgSt.sel&&sgSt.sel[0]===c[0]&&sgSt.sel[1]===c[1]?null:c;sgSave();sgDraw();sgTables()};
+  $('sgZ').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;sgSt.z=+b.dataset.v;sgSave();const at=sgAt;sgDraw();sgCenter(at)};
+  let raf=0;$('sgBox').addEventListener('scroll',()=>{tip.hidden=true;if(!raf)raf=requestAnimationFrame(()=>{raf=0;sgPaint()})},{passive:true});
   $('sgG').onclick=e=>{const b=e.target.closest('button[data-clear]');if(b){sgSt.sel=null;sgSave();sgDraw();sgTables()}};
-  $('sgC').onclick=e=>{const tr=e.target.closest('tr[data-x]');if(tr){sgSt.sel=[+tr.dataset.x,+tr.dataset.y];sgSave();sgDraw();sgTables();$('sgFig').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+  $('sgC').onclick=e=>{const tr=e.target.closest('tr[data-x]');if(tr){sgSt.sel=[+tr.dataset.x,+tr.dataset.y];sgSt.z=1;sgSave();sgDraw();sgTables();sgCenter(sgSt.sel);$('sgFig').scrollIntoView({behavior:'smooth',block:'nearest'})}};
   new ResizeObserver(()=>{if(!$('vSG').hidden&&sgCells)sgDraw()}).observe(fig);
 }
 const sgScore=(x,y)=>sgSt.t?`${x}–${y}`:`${x}–${y}`;
@@ -4812,37 +4823,66 @@ function renderSG(){
     k('Most common score',top?`${top.x}–${top.y}`:'—',top?`${top.n.toLocaleString('en-US')} games (${(top.n/inSpan.length*100).toFixed(1)}%)`:'')+
     k('Newest scorigami',newest?`${newest.x}–${newest.y}`:'—',newest?sgGameTxt(newest):'');
   sgDraw();sgTables()}
+/* Where squares would come out too small to hit (a phone, or a finger on a tablet), the grid opens zoomed in: squares of
+   SG_CELL pixels in a box that scrolls. The canvas stays the size of the box and draws only the squares in view (a canvas of
+   the whole zoomed grid would be past what phones allow), with the axes pinned to its left and bottom edges. */
+const SG_CELL=30;let sgAt=null,sgFor=null;
+const sgRamp=()=>sgSt.t?{w:['#cdeedd','#1b7a4e'],l:['#f7d3d7','#a8283a'],t:['#e3e6ea','#5f6b78']}:{a:['#d6e4fb','#123f8c']};
 function sgDraw(){
-  const cv=$('sgCv'),W=cv.clientWidth||900,T=sgSt.t,dpr=window.devicePixelRatio||1;let mx=0,my=0;
+  const cv=$('sgCv'),box=$('sgBox'),pad=$('sgPad'),T=sgSt.t;let mx=0,my=0;
   for(const c of sgCells.values()){if(c.x>mx)mx=c.x;if(c.y>my)my=c.y}
-  const nx=Math.min(Math.max(mx,40),T?90:105),ny=Math.min(Math.max(my,30),T?90:75),Lm=34,Rm=8,Tm=8,Bm=30,c=(W-Lm-Rm)/(nx+1),H=Math.round(Tm+Bm+c*(ny+1));
-  sgGeo={L:Lm,T:Tm,c,nx,ny};cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';
-  const x=cv.getContext('2d'),ink=getComputedStyle(document.body).color;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-  let maxN=1;for(const q of sgCells.values())maxN=Math.max(maxN,q.n);
-  const mix=(a,b,t)=>{const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
-  const ramp=T?{w:['#cdeedd','#1b7a4e'],l:['#f7d3d7','#a8283a'],t:['#e3e6ea','#5f6b78']}:{a:['#d6e4fb','#123f8c']};
-  /* empty board: faint cells for scores that could have happened, the impossible 1-0 and x-1 scores aside */
-  x.globalAlpha=.06;x.fillStyle=ink;for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){if(!T&&j>i)continue;x.fillRect(Lm+i*c+.5,Tm+j*c+.5,c-1,c-1)}x.globalAlpha=1;
-  for(const q of sgCells.values()){if(q.x>nx||q.y>ny)continue;const f=sgD.first.get(q.x*1000+q.y),t=sgSt.by==='y'?(f.g[0]-SG_Y0)/(SG_Y1-SG_Y0):Math.log(1+q.n)/Math.log(1+maxN);
-    const R=T?(q.x>q.y?ramp.w:q.x<q.y?ramp.l:ramp.t):ramp.a;x.fillStyle=mix(R[0],R[1],.12+.88*t);x.fillRect(Lm+q.x*c+.5,Tm+q.y*c+.5,c-1,c-1)}
-  /* scores that happened before the span but not in it: outlined */
-  for(const [k,f] of sgD.first){const X=Math.floor(k/1000),Y=k%1000;if(X>nx||Y>ny||sgCells.has(k))continue;x.strokeStyle=ink;x.globalAlpha=.35;x.lineWidth=1;x.strokeRect(Lm+X*c+1,Tm+Y*c+1,c-2,c-2);x.globalAlpha=1}
-  if(sgSt.sel){const [X,Y]=sgSt.sel;x.strokeStyle=ink;x.lineWidth=2;x.strokeRect(Lm+X*c-1,Tm+Y*c-1,c+2,c+2)}
-  x.fillStyle=ink;x.globalAlpha=.7;x.font='11px system-ui, sans-serif';x.textAlign='center';
-  for(let i=0;i<=nx;i+=7)x.fillText(i,Lm+i*c+c/2,Tm+(ny+1)*c+13);
-  x.textAlign='right';for(let j=0;j<=ny;j+=7)x.fillText(j,Lm-5,Tm+j*c+c/2+4);
-  x.textAlign='center';x.fillText(T?`${sgNm(T)}’s points →`:'Winning score →',Lm+(nx+1)*c/2,H-3);
-  x.save();x.translate(10,Tm+(ny+1)*c/2);x.rotate(-Math.PI/2);x.fillText(T?'Opponent’s points →':'Losing score →',0,0);x.restore();x.globalAlpha=1;
+  const nx=Math.min(Math.max(mx,40),T?90:105),ny=Math.min(Math.max(my,30),T?90:75),L=34,R=8,Tp=8,B=30,FW=$('sgFig').clientWidth||900,fit=(FW-L-R)/(nx+1);
+  const small=fit<(matchMedia('(pointer:coarse)').matches?20:6),zoom=small&&!!sgSt.z,c=zoom?SG_CELL:fit,full=[L+R+c*(nx+1),Math.round(Tp+B+c*(ny+1))];
+  box.classList.toggle('zoom',zoom);box.style.height=zoom?Math.round(Math.min(L+c*12,innerHeight*.58))+'px':'';
+  if(zoom){box.tabIndex=0;box.setAttribute('role','region');box.setAttribute('aria-label','Score grid, scrolls both ways')}else for(const k of ['tabindex','role','aria-label'])box.removeAttribute(k);
+  pad.style.width=zoom?full[0]+'px':'';pad.style.height=zoom?full[1]+'px':'';
+  const W=zoom?box.clientWidth:FW,H=zoom?box.clientHeight:full[1];cv.style.width=zoom?W+'px':'100%';cv.style.height=H+'px';
+  sgGeo={L,T:Tp,R,B,c,nx,ny,W,H,small,zoom};
+  $('sgZ').hidden=!small;for(const b of $('sgZ').children)b.setAttribute('aria-pressed',String(+b.dataset.v===(zoom?1:0)));
+  const k=[T,sgSt.ph].join('|');
+  if(zoom&&(sgFor!==k||!sgAt)){sgFor=k;const top=[...sgCells.values()].sort((p,q)=>q.n-p.n)[0];sgCenter(sgSt.sel||(top?[top.x,top.y]:[20,17]))}else sgPaint();
+  const ramp=sgRamp();
   const over=[...sgCells.values()].filter(q=>q.x>nx||q.y>ny).reduce((s,q)=>s+q.n,0);
   $('sgLeg').innerHTML=(T?[['Wins',ramp.w[1]],['Losses',ramp.l[1]],['Ties',ramp.t[1]]]:[[sgSt.by==='y'?'Darker = first happened later':'Darker = more games',ramp.a[1]]]).map(([l,col])=>`<span class="mco" style="cursor:default"><i style="background:${col}"></i>${l}</span>`).join('')+
     (sgSt.a>SG_Y0||sgSt.b<SG_Y1?`<span class="mco" style="cursor:default"><i style="background:transparent;border:1px solid currentColor;opacity:.5"></i>Happened, but not in ${sgSpan()}</span>`:'');
-  $('sgNote').textContent=`${T?`Each square is a final score for ${sgNm(T)}: its points across, its opponent’s down, so wins sit below the diagonal.`:'Each square is a final score: the winner’s points across, the loser’s down; ties sit on the diagonal.'} ${sgSt.by==='y'?'Shade is the season the score first happened (lighter is earlier, 1869 to 2026).':'Shade is how many games ended that way (log scale).'} Empty squares never happened: the next game to land on one is a scorigami. Hover a square for its first and last game; click it to list them.${over?` ${over} game${over>1?'s':''} scored past the edge of the grid (${nx} points across, ${ny} down) and appear only in the lists.`:''} ${sgSt.low?'Includes games against lower-division and non-college teams.':'Games between two top-division teams that season.'} Scores are from our game data, 1869–2026.`}
+  $('sgNote').textContent=`${T?`Each square is a final score for ${sgNm(T)}: its points across, its opponent’s down, so wins sit above the diagonal.`:'Each square is a final score: the winner’s points across, the loser’s down; ties sit on the diagonal.'} ${sgSt.by==='y'?'Shade is the season the score first happened (lighter is earlier, 1869 to 2026).':'Shade is how many games ended that way (log scale).'} Empty squares never happened: the next game to land on one is a scorigami. ${sgGeo.zoom?`The number in a square is ${sgSt.by==='y'?'that season':'its number of games'}. Swipe to move around the grid and tap a square for its first and last game.`:sgGeo.small?'Tap the grid to zoom in there.':'Hover a square for its first and last game; click it to list them.'}${over?` ${over} game${over>1?'s':''} scored past the edge of the grid (${nx} points across, ${ny} down) and appear only in the lists.`:''} ${sgSt.low?'Includes games against lower-division and non-college teams.':'Games between two top-division teams that season.'} Scores are from our game data, 1869–2026.`}
+/* scroll the zoomed grid so a score sits in the middle */
+function sgCenter(p){const G=sgGeo,box=$('sgBox');if(!p||!G||!G.zoom)return;
+  box.scrollLeft=(p[0]+.5)*G.c-(G.W-G.L)/2;box.scrollTop=(p[1]+.5)*G.c-(G.H-G.B-G.T)/2;sgPaint()}
+function sgPaint(){
+  const G=sgGeo;if(!G)return;const cv=$('sgCv'),box=$('sgBox'),T=sgSt.t,{c,nx,ny,W,H,zoom}=G,dpr=window.devicePixelRatio||1;
+  const ox=zoom?box.scrollLeft:0,oy=zoom?box.scrollTop:0,X0=G.L-ox,Y0=G.T-oy,bot=H-G.B,gap=zoom?2:1;
+  if(zoom)sgAt=[Math.floor((ox+(W-G.L)/2)/c),Math.floor((oy+(bot-G.T)/2)/c)];
+  const i0=Math.max(0,Math.floor(ox/c)-1),i1=Math.min(nx,Math.ceil((ox+W-G.L)/c)),j0=Math.max(0,Math.floor(oy/c)-1),j1=zoom?Math.min(ny,Math.ceil((oy+bot-G.T)/c)):ny;
+  const seen=(a,b)=>a>=i0&&a<=i1&&b>=j0&&b<=j1;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const x=cv.getContext('2d'),ink=getComputedStyle(document.body).color;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  let maxN=1;for(const q of sgCells.values())maxN=Math.max(maxN,q.n);
+  const mix=(a,b,t)=>{const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+  const ramp=sgRamp();
+  x.save();if(zoom){x.beginPath();x.rect(G.L,0,W-G.L,bot);x.clip()}
+  /* empty board: faint cells for scores that could have happened, the impossible 1-0 and x-1 scores aside */
+  x.globalAlpha=.06;x.fillStyle=ink;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(!T&&j>i)continue;x.fillRect(X0+i*c+gap/2,Y0+j*c+gap/2,c-gap,c-gap)}x.globalAlpha=1;
+  x.textAlign='center';x.font='600 11px system-ui, sans-serif';
+  for(const q of sgCells.values()){if(q.x>nx||q.y>ny||!seen(q.x,q.y))continue;const f=sgD.first.get(q.x*1000+q.y),t=.12+.88*(sgSt.by==='y'?(f.g[0]-SG_Y0)/(SG_Y1-SG_Y0):Math.log(1+q.n)/Math.log(1+maxN));
+    const R=T?(q.x>q.y?ramp.w:q.x<q.y?ramp.l:ramp.t):ramp.a;x.fillStyle=mix(R[0],R[1],t);x.fillRect(X0+q.x*c+gap/2,Y0+q.y*c+gap/2,c-gap,c-gap);
+    if(zoom){x.fillStyle=t>.65?'#fff':'#16181b';x.fillText(sgSt.by==='y'?f.g[0]:q.n,X0+(q.x+.5)*c,Y0+(q.y+.5)*c+4)}}
+  /* scores that happened before the span but not in it: outlined */
+  for(const [k,f] of sgD.first){const X=Math.floor(k/1000),Y=k%1000;if(X>nx||Y>ny||!seen(X,Y)||sgCells.has(k))continue;x.strokeStyle=ink;x.globalAlpha=.35;x.lineWidth=1;x.strokeRect(X0+X*c+1,Y0+Y*c+1,c-2,c-2);x.globalAlpha=1}
+  if(sgSt.sel){const [X,Y]=sgSt.sel,d=zoom?-1:1;x.strokeStyle=ink;x.lineWidth=zoom?3:2;x.strokeRect(X0+X*c-d,Y0+Y*c-d,c+2*d,c+2*d)}
+  x.restore();
+  x.fillStyle=ink;x.globalAlpha=.7;x.font=(zoom?'12px':'11px')+' system-ui, sans-serif';x.textAlign='center';const st=zoom?1:7,yl=zoom?bot+13:Y0+(ny+1)*c+13;
+  for(let i=zoom?i0:0;i<=nx;i+=st){const u=X0+i*c+c/2;if(zoom&&(u<G.L+6||u>W-6))continue;x.fillText(i,u,yl)}
+  x.textAlign='right';for(let j=zoom?j0:0;j<=ny;j+=st){const v=Y0+j*c+c/2+4;if(zoom&&(v<10||v>bot))continue;x.fillText(j,G.L-5,v)}
+  x.textAlign='center';x.font='11px system-ui, sans-serif';x.fillText(T?`${sgNm(T)}’s points →`:'Winning score →',G.L+(W-G.L-G.R)/2,H-3);
+  x.save();x.translate(10,(G.T+bot)/2);x.rotate(-Math.PI/2);x.fillText(T?'← Opponent’s points':'← Losing score',0,0);x.restore();x.globalAlpha=1}
 function sgTables(){
+  const pk=$('sgPick');pk.hidden=!(sgSt.sel&&sgGeo&&sgGeo.small);pk.innerHTML=pk.hidden?'':sgTipHtml(...sgSt.sel);
   const D0=sgD,T=sgSt.t,inSpan=D0.L.filter(q=>q.g[0]>=sgSt.a&&q.g[0]<=sgSt.b);
   const row=(q,extra)=>`<tr><td style="white-space:nowrap"><b>${T?`${q.x}–${q.y}`:`${q.x}–${q.y}`}</b></td><td>${sgGameTxt(q)}</td>${extra||''}</tr>`;
   if(sgSt.sel){const [X,Y]=sgSt.sel,L=inSpan.filter(q=>q.x===X&&q.y===Y).reverse(),f=D0.first.get(X*1000+Y);
     $('sgGH').textContent=T?`${sgNm(T)} ${X}, opponents ${Y}`:`Games ending ${X}–${Y}`;
-    $('sgGN').innerHTML=(f?`${L.length} in ${sgSpan()}, newest first. The first ever: ${sgGameTxt(f)}.`:`Never happened${T?' to '+esc(sgNm(T)):''}: the first game to end ${X}–${Y} will be a scorigami.`)+' <button data-clear="1" style="min-height:28px;font-size:12.5px;padding:0 10px;margin-left:6px">Back to all scorigamis</button>';
+    $('sgGN').innerHTML=(f?`${L.length} in ${sgSpan()}, newest first. The first ever: ${sgGameTxt(f)}.`:`Never happened${T?' to '+esc(sgNm(T)):''}: the first game to end ${X}–${Y} will be a scorigami.`)+' <button data-clear="1" style="min-height:40px;font-size:14px;padding:0 12px;margin:4px 0 0 6px">Back to all scorigamis</button>';
     $('sgG').innerHTML='<thead><tr><th>Score</th><th style="text-align:left">Game</th></tr></thead><tbody>'+L.slice(0,300).map(q=>row(q)).join('')+'</tbody>'}
   else{const F=inSpan.filter(q=>q.first).reverse();
     $('sgGH').textContent=T?`${sgNm(T)}’s scorigamis`:'Scorigamis';
