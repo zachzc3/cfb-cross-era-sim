@@ -2053,5 +2053,71 @@
   "net": "CBS",
   "h": null,
   "src": "smw_hunt_2026"
+ },
+ {
+  "y": 1973,
+  "d": "12-31",
+  "t": "Alabama / Notre Dame",
+  "rt": 25.3,
+  "ov": 0,
+  "hh": null,
+  "net": "ABC",
+  "h": null,
+  "src": "wiki_hunt_2026"
+ },
+ {
+  "y": 1977,
+  "d": "01-02",
+  "t": "Michigan / Washington",
+  "rt": 29.2,
+  "ov": 0,
+  "hh": null,
+  "net": "NBC",
+  "h": null,
+  "src": "wiki_hunt_2026"
+ },
+ {
+  "y": 1977,
+  "d": "01-02",
+  "t": "Arkansas / Oklahoma",
+  "rt": 27.7,
+  "ov": 0,
+  "hh": null,
+  "net": "NBC",
+  "h": null,
+  "src": "wiki_hunt_2026"
+ },
+ {
+  "y": 1978,
+  "d": "01-01",
+  "t": "USC / Michigan",
+  "rt": 23.3,
+  "ov": 0,
+  "hh": null,
+  "net": "NBC",
+  "h": null,
+  "src": "wiki_hunt_2026"
+ },
+ {
+  "y": 1980,
+  "d": "01-01",
+  "t": "Oklahoma / Florida State",
+  "rt": 24.1,
+  "ov": 0,
+  "hh": null,
+  "net": "NBC",
+  "h": null,
+  "src": "wiki_hunt_2026"
+ },
+ {
+  "y": 1980,
+  "d": "01-01",
+  "t": "Michigan / Washington",
+  "rt": 21.9,
+  "ov": 0,
+  "hh": null,
+  "net": "NBC",
+  "h": null,
+  "src": "wiki_hunt_2026"
  }
 ]
