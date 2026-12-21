@@ -1,1046 +1,1190 @@
 [
-{
-"y": 2013,
-"d": "01-06",
-"t": "Florida State / Auburn",
-"v": 26205,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2013,
-"d": "01-01",
-"t": "Michigan State / Stanford",
-"v": 18636,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2013,
-"d": "01-02",
-"t": "Oklahoma / Alabama",
-"v": 16339,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2013,
-"d": "01-03",
-"t": "Clemson / Ohio State",
-"v": 11400,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2013,
-"d": "01-01",
-"t": "UCF / Baylor",
-"v": 11235,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2012,
-"d": "01-07",
-"t": "Alabama / Notre Dame",
-"v": 26380,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2012,
-"d": "01-01",
-"t": "Stanford / Wisconsin",
-"v": 17024,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2012,
-"d": "01-03",
-"t": "Oregon / Kansas State",
-"v": 12306,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2012,
-"d": "01-01",
-"t": "Florida State / Northern Illinois",
-"v": 10562,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2012,
-"d": "01-02",
-"t": "Louisville / Florida",
-"v": 10125,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2011,
-"d": "01-09",
-"t": "Alabama / LSU",
-"v": 24214,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2011,
-"d": "01-02",
-"t": "Oregon / Wisconsin",
-"v": 17558,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2011,
-"d": "01-02",
-"t": "Oklahoma State / Stanford",
-"v": 13684,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2011,
-"d": "01-03",
-"t": "Michigan / Virginia Tech",
-"v": 9708,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2011,
-"d": "01-04",
-"t": "West Virginia / Clemson",
-"v": 7174,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2010,
-"d": "01-10",
-"t": "Auburn / Oregon",
-"v": 27316,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2010,
-"d": "01-01",
-"t": "TCU / Wisconsin",
-"v": 20558,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2010,
-"d": "01-04",
-"t": "Ohio State / Arkansas",
-"v": 13635,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2010,
-"d": "01-01",
-"t": "Oklahoma / UConn",
-"v": 10819,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2010,
-"d": "01-03",
-"t": "Stanford / Virginia Tech",
-"v": 10682,
-"net": "ESPN",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2009,
-"d": "01-07",
-"t": "Alabama / Texas",
-"v": 30776,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2009,
-"d": "01-01",
-"t": "Ohio State / Oregon",
-"v": 24025,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2009,
-"d": "01-01",
-"t": "Florida / Cincinnati",
-"v": 15533,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2009,
-"d": "01-04",
-"t": "Boise State / TCU",
-"v": 13820,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2009,
-"d": "01-05",
-"t": "Iowa / Georgia Tech",
-"v": 10879,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2008,
-"d": "01-08",
-"t": "Florida / Oklahoma",
-"v": 26767,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2008,
-"d": "01-01",
-"t": "USC / Penn State",
-"v": 20603,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2008,
-"d": "01-05",
-"t": "Texas / Ohio State",
-"v": 17056,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2008,
-"d": "01-02",
-"t": "Utah / Alabama",
-"v": 13369,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2008,
-"d": "01-01",
-"t": "Virginia Tech / Cincinnati",
-"v": 9319,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2007,
-"d": "01-07",
-"t": "LSU / Ohio State",
-"v": 23069,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2007,
-"d": "01-01",
-"t": "USC / Illinois",
-"v": 19003,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2007,
-"d": "01-02",
-"t": "West Virginia / Oklahoma",
-"v": 12164,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2007,
-"d": "01-03",
-"t": "Kansas / Virginia Tech",
-"v": 11958,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2007,
-"d": "01-01",
-"t": "Georgia / Hawaii",
-"v": 11702,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2006,
-"d": "01-08",
-"t": "Florida / Ohio State",
-"v": 28795,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2006,
-"d": "01-01",
-"t": "USC / Michigan",
-"v": 24025,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2006,
-"d": "01-03",
-"t": "LSU / Notre Dame",
-"v": 14417,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2006,
-"d": "01-01",
-"t": "Boise State / Oklahoma",
-"v": 13778,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2006,
-"d": "01-02",
-"t": "Louisville / Wake Forest",
-"v": 10660,
-"net": "FOX",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2005,
-"d": "01-04",
-"t": "Texas / USC",
-"v": 35630,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2005,
-"d": "01-02",
-"t": "Ohio State / Notre Dame",
-"v": 20601,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2005,
-"d": "01-03",
-"t": "Penn State / Florida State",
-"v": 18557,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2005,
-"d": "01-02",
-"t": "West Virginia / Georgia",
-"v": 13590,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2004,
-"d": "01-04",
-"t": "USC / Oklahoma",
-"v": 21419,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2004,
-"d": "01-01",
-"t": "Texas / Michigan",
-"v": 20458,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2004,
-"d": "01-03",
-"t": "Auburn / Virginia Tech",
-"v": 14198,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2004,
-"d": "01-01",
-"t": "Utah / Pittsburgh",
-"v": 12216,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2003,
-"d": "01-04",
-"t": "LSU / Oklahoma",
-"v": 23937,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2003,
-"d": "01-01",
-"t": "USC / Michigan",
-"v": 23871,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2003,
-"d": "01-01",
-"t": "Miami / Florida State",
-"v": 14183,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2003,
-"d": "01-02",
-"t": "Ohio State / Kansas State",
-"v": 13690,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2002,
-"d": "01-03",
-"t": "Ohio State / Miami",
-"v": 29104,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2002,
-"d": "01-01",
-"t": "Oklahoma / Washington State",
-"v": 18298,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2002,
-"d": "01-02",
-"t": "USC / Iowa",
-"v": 15235,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2002,
-"d": "01-01",
-"t": "Georgia / Florida State",
-"v": 15107,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2001,
-"d": "01-03",
-"t": "Miami / Nebraska",
-"v": 21559,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2001,
-"d": "01-01",
-"t": "Oregon / Colorado",
-"v": 18229,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2001,
-"d": "01-02",
-"t": "Florida / Maryland",
-"v": 14027,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2001,
-"d": "01-01",
-"t": "LSU / Illinois",
-"v": 13058,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2000,
-"d": "01-03",
-"t": "Oklahoma / Florida State",
-"v": 27240,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2000,
-"d": "01-01",
-"t": "Miami / Florida",
-"v": 19783,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2000,
-"d": "01-01",
-"t": "Oregon State / Notre Dame",
-"v": 17475,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 1999,
-"d": "01-04",
-"t": "Florida State / Virginia Tech",
-"v": 26962,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 1999,
-"d": "01-01",
-"t": "Michigan / Alabama",
-"v": 17000,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 1999,
-"d": "01-02",
-"t": "Nebraska / Tennessee",
-"v": 14400,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 1998,
-"d": "01-04",
-"t": "Tennessee / Florida State",
-"v": 26112,
-"net": "ABC",
-"h": null,
-"src": "bcs_chart"
-},
-{
-"y": 2023,
-"d": "09-23",
-"t": "Ohio State Notre Dame",
-"v": 10600,
-"net": "NBC",
-"h": 19.5,
-"src": "nbc_2026"
-},
-{
-"y": 2020,
-"d": "11-07",
-"t": "Clemson Notre Dame",
-"v": 10300,
-"net": "NBC",
-"h": 19.5,
-"src": "nbc_2026"
-},
-{
-"y": 2026,
-"d": "11-07",
-"t": "Miami Notre Dame",
-"v": 9100,
-"net": "NBC",
-"h": 19.5,
-"src": "nbc_2026"
-},
-{
-"y": 2026,
-"d": "09-06",
-"t": "Wisconsin Notre Dame",
-"v": 8100,
-"net": "NBC",
-"h": 19.5,
-"src": "nbc_2026"
-},
-{
-"y": 2018,
-"d": "09-01",
-"t": "Michigan Notre Dame",
-"v": 7200,
-"net": "NBC",
-"h": 19.5,
-"src": "nbc_2026"
-},
-{
-"y": 2018,
-"d": "11-17",
-"t": "Syracuse Notre Dame",
-"v": 2870,
-"net": "NBC",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2017,
-"d": "11-18",
-"t": "Navy Notre Dame",
-"v": 3200,
-"net": "NBC",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2016,
-"d": "11-19",
-"t": "Virginia Tech Notre Dame",
-"v": 2450,
-"net": "NBC",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2018,
-"d": "11-17",
-"t": "Missouri Tennessee",
-"v": 2030,
-"net": "CBS",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2017,
-"d": "11-18",
-"t": "Kentucky Georgia",
-"v": 3400,
-"net": "CBS",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2016,
-"d": "11-19",
-"t": "Missouri Tennessee",
-"v": 2450,
-"net": "CBS",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2018,
-"d": "11-17",
-"t": "Kansas Oklahoma",
-"v": 2760,
-"net": "FOX",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2017,
-"d": "11-18",
-"t": "California Stanford",
-"v": 1600,
-"net": "FOX",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2016,
-"d": "11-19",
-"t": "Arizona State Washington",
-"v": 2180,
-"net": "FOX",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2018,
-"d": "11-17",
-"t": "Michigan State Nebraska",
-"v": 2520,
-"net": "FOX",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2018,
-"d": "11-17",
-"t": "USC UCLA",
-"v": 1980,
-"net": "FOX",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2018,
-"d": "11-17",
-"t": "Indiana Michigan",
-"v": 2270,
-"net": "FS1",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2017,
-"d": "11-18",
-"t": "Nebraska Penn State",
-"v": 1560,
-"net": "FS1",
-"h": null,
-"src": "smw_2018_nd"
-},
-{
-"y": 2007,
-"d": "09-15",
-"t": "USC Nebraska",
-"v": 7400,
-"net": "ABC",
-"h": 20,
-"src": "smw_2007_wk3"
-},
-{
-"y": 2007,
-"d": "09-13",
-"t": "West Virginia Maryland",
-"v": 3600,
-"net": "ESPN",
-"h": null,
-"src": "smw_2007_wk3"
-},
-{
-"y": 1993,
-"d": "11-13",
-"t": "Florida State Notre Dame",
-"v": 22019,
-"net": "NBC",
-"h": null,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2006,
-"d": "11-18",
-"t": "Michigan Ohio State",
-"v": 21037,
-"net": "ABC",
-"h": 15.5,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2011,
-"d": "11-05",
-"t": "LSU Alabama",
-"v": 20011,
-"net": "CBS",
-"h": 20,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2009,
-"d": "12-05",
-"t": "Florida Alabama",
-"v": 17969,
-"net": "CBS",
-"h": 16,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2006,
-"d": "11-25",
-"t": "Notre Dame USC",
-"v": 14647,
-"net": "ABC",
-"h": 20,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 1996,
-"d": "11-30",
-"t": "Notre Dame USC",
-"v": 10847,
-"net": "ABC",
-"h": null,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2012,
-"d": "11-24",
-"t": "Notre Dame USC",
-"v": 16059,
-"net": "ABC",
-"h": 20,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2012,
-"d": "11-24",
-"t": "Florida Florida State",
-"v": 8466,
-"net": "ABC",
-"h": 15.5,
-"src": "espn_2012_nd_usc"
-},
-{
-"y": 2019,
-"d": "11-09",
-"t": "LSU Alabama",
-"v": 16729,
-"net": "CBS",
-"h": 15.5,
-"src": "cbs_2019"
-},
-{
-"y": 2019,
-"d": "12-07",
-"t": "LSU Georgia",
-"v": 13703,
-"net": "CBS",
-"h": 16,
-"src": "cbs_2019"
-},
-{
-"y": 2009,
-"d": "09-07",
-"t": "Miami Florida State",
-"v": 8406,
-"net": "ESPN",
-"h": 20,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2006,
-"d": "09-04",
-"t": "Florida State Miami",
-"v": 9120,
-"net": "ESPN",
-"h": 20,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "09-05",
-"t": "BYU Oklahoma",
-"v": 4562,
-"net": "ESPN",
-"h": 19,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "09-05",
-"t": "Navy Ohio State",
-"v": 3877,
-"net": "ESPN",
-"h": 12,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "09-03",
-"t": "Oregon Boise State",
-"v": 3855,
-"net": "ESPN",
-"h": 22.2,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "09-05",
-"t": "LSU Washington",
-"v": 3362,
-"net": "ESPN",
-"h": 22.5,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "09-03",
-"t": "South Carolina NC State",
-"v": 3263,
-"net": "ESPN",
-"h": 19,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "09-06",
-"t": "Ole Miss Memphis",
-"v": 2307,
-"net": "ESPN",
-"h": 15.5,
-"src": "sbj_2009_09_11"
-},
-{
-"y": 2009,
-"d": "11-27",
-"t": "Pittsburgh West Virginia",
-"v": 4100,
-"net": "ESPN2",
-"h": null,
-"src": "nff_2009_review"
-},
-{
-"y": 2009,
-"d": "01-02",
-"t": "Texas Tech Michigan State",
-"v": 7829,
-"net": "ESPN",
-"h": null,
-"src": "nff_2009_review"
-},
-{
-"y": 2009,
-"d": "12-26",
-"t": "USC Boston College",
-"v": 7563,
-"net": "ESPN",
-"h": null,
-"src": "nff_2009_review"
-},
-{
-"y": 2009,
-"d": "12-31",
-"t": "Virginia Tech Tennessee",
-"v": 7513,
-"net": "ESPN",
-"h": null,
-"src": "nff_2009_review"
-},
-{
-"y": 2009,
-"d": "09-12",
-"t": "USC Ohio State",
-"v": 10586,
-"net": "ESPN",
-"h": 20,
-"src": "smw_2009_espn"
-},
-{
-"y": 2009,
-"d": "11-26",
-"t": "Texas Texas A&M",
-"v": 6692,
-"net": "ESPN",
-"h": 20,
-"src": "smw_2009_espn"
-},
-{
-"y": 2009,
-"d": "12-03",
-"t": "Oregon State Oregon",
-"v": 5727,
-"net": "ESPN",
-"h": 21.5,
-"src": "smw_2009_espn"
-},
-{
-"y": 2009,
-"d": "10-24",
-"t": "Florida Mississippi State",
-"v": 5668,
-"net": "ESPN",
-"h": 19,
-"src": "smw_2009_espn"
-},
-{
-"y": 2009,
-"d": "09-26",
-"t": "Florida Kentucky",
-"v": 3600,
-"net": "ESPN2",
-"h": null,
-"src": "smw_2009_espn"
-},
-{
-"y": 1978,
-"d": "11-25",
-"t": "Michigan Ohio State",
-"v": 19240,
-"net": "ABC",
-"h": null,
-"src": "smw_2023_osu_mich"
-},
-{
-"y": 2023,
-"d": "11-25",
-"t": "Ohio State Michigan",
-"v": 19070,
-"net": "FOX",
-"h": 12,
-"src": "smw_2023_osu_mich"
-}
+ {
+  "y": 2013,
+  "d": "01-06",
+  "t": "Florida State / Auburn",
+  "v": 26205,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2013,
+  "d": "01-01",
+  "t": "Michigan State / Stanford",
+  "v": 18636,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2013,
+  "d": "01-02",
+  "t": "Oklahoma / Alabama",
+  "v": 16339,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2013,
+  "d": "01-03",
+  "t": "Clemson / Ohio State",
+  "v": 11400,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2013,
+  "d": "01-01",
+  "t": "UCF / Baylor",
+  "v": 11235,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2012,
+  "d": "01-07",
+  "t": "Alabama / Notre Dame",
+  "v": 26380,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2012,
+  "d": "01-01",
+  "t": "Stanford / Wisconsin",
+  "v": 17024,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2012,
+  "d": "01-03",
+  "t": "Oregon / Kansas State",
+  "v": 12306,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2012,
+  "d": "01-01",
+  "t": "Florida State / Northern Illinois",
+  "v": 10562,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2012,
+  "d": "01-02",
+  "t": "Louisville / Florida",
+  "v": 10125,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2011,
+  "d": "01-09",
+  "t": "Alabama / LSU",
+  "v": 24214,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2011,
+  "d": "01-02",
+  "t": "Oregon / Wisconsin",
+  "v": 17558,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2011,
+  "d": "01-02",
+  "t": "Oklahoma State / Stanford",
+  "v": 13684,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2011,
+  "d": "01-03",
+  "t": "Michigan / Virginia Tech",
+  "v": 9708,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2011,
+  "d": "01-04",
+  "t": "West Virginia / Clemson",
+  "v": 7174,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2010,
+  "d": "01-10",
+  "t": "Auburn / Oregon",
+  "v": 27316,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2010,
+  "d": "01-01",
+  "t": "TCU / Wisconsin",
+  "v": 20558,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2010,
+  "d": "01-04",
+  "t": "Ohio State / Arkansas",
+  "v": 13635,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2010,
+  "d": "01-01",
+  "t": "Oklahoma / UConn",
+  "v": 10819,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2010,
+  "d": "01-03",
+  "t": "Stanford / Virginia Tech",
+  "v": 10682,
+  "net": "ESPN",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2009,
+  "d": "01-07",
+  "t": "Alabama / Texas",
+  "v": 30776,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2009,
+  "d": "01-01",
+  "t": "Ohio State / Oregon",
+  "v": 24025,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2009,
+  "d": "01-01",
+  "t": "Florida / Cincinnati",
+  "v": 15533,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2009,
+  "d": "01-04",
+  "t": "Boise State / TCU",
+  "v": 13820,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2009,
+  "d": "01-05",
+  "t": "Iowa / Georgia Tech",
+  "v": 10879,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2008,
+  "d": "01-08",
+  "t": "Florida / Oklahoma",
+  "v": 26767,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2008,
+  "d": "01-01",
+  "t": "USC / Penn State",
+  "v": 20603,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2008,
+  "d": "01-05",
+  "t": "Texas / Ohio State",
+  "v": 17056,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2008,
+  "d": "01-02",
+  "t": "Utah / Alabama",
+  "v": 13369,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2008,
+  "d": "01-01",
+  "t": "Virginia Tech / Cincinnati",
+  "v": 9319,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2007,
+  "d": "01-07",
+  "t": "LSU / Ohio State",
+  "v": 23069,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2007,
+  "d": "01-01",
+  "t": "USC / Illinois",
+  "v": 19003,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2007,
+  "d": "01-02",
+  "t": "West Virginia / Oklahoma",
+  "v": 12164,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2007,
+  "d": "01-03",
+  "t": "Kansas / Virginia Tech",
+  "v": 11958,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2007,
+  "d": "01-01",
+  "t": "Georgia / Hawaii",
+  "v": 11702,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2006,
+  "d": "01-08",
+  "t": "Florida / Ohio State",
+  "v": 28795,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2006,
+  "d": "01-01",
+  "t": "USC / Michigan",
+  "v": 24025,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2006,
+  "d": "01-03",
+  "t": "LSU / Notre Dame",
+  "v": 14417,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2006,
+  "d": "01-01",
+  "t": "Boise State / Oklahoma",
+  "v": 13778,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2006,
+  "d": "01-02",
+  "t": "Louisville / Wake Forest",
+  "v": 10660,
+  "net": "FOX",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2005,
+  "d": "01-04",
+  "t": "Texas / USC",
+  "v": 35630,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2005,
+  "d": "01-02",
+  "t": "Ohio State / Notre Dame",
+  "v": 20601,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2005,
+  "d": "01-03",
+  "t": "Penn State / Florida State",
+  "v": 18557,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2005,
+  "d": "01-02",
+  "t": "West Virginia / Georgia",
+  "v": 13590,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2004,
+  "d": "01-04",
+  "t": "USC / Oklahoma",
+  "v": 21419,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2004,
+  "d": "01-01",
+  "t": "Texas / Michigan",
+  "v": 20458,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2004,
+  "d": "01-03",
+  "t": "Auburn / Virginia Tech",
+  "v": 14198,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2004,
+  "d": "01-01",
+  "t": "Utah / Pittsburgh",
+  "v": 12216,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2003,
+  "d": "01-04",
+  "t": "LSU / Oklahoma",
+  "v": 23937,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2003,
+  "d": "01-01",
+  "t": "USC / Michigan",
+  "v": 23871,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2003,
+  "d": "01-01",
+  "t": "Miami / Florida State",
+  "v": 14183,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2003,
+  "d": "01-02",
+  "t": "Ohio State / Kansas State",
+  "v": 13690,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2002,
+  "d": "01-03",
+  "t": "Ohio State / Miami",
+  "v": 29104,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2002,
+  "d": "01-01",
+  "t": "Oklahoma / Washington State",
+  "v": 18298,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2002,
+  "d": "01-02",
+  "t": "USC / Iowa",
+  "v": 15235,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2002,
+  "d": "01-01",
+  "t": "Georgia / Florida State",
+  "v": 15107,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2001,
+  "d": "01-03",
+  "t": "Miami / Nebraska",
+  "v": 21559,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2001,
+  "d": "01-01",
+  "t": "Oregon / Colorado",
+  "v": 18229,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2001,
+  "d": "01-02",
+  "t": "Florida / Maryland",
+  "v": 14027,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2001,
+  "d": "01-01",
+  "t": "LSU / Illinois",
+  "v": 13058,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2000,
+  "d": "01-03",
+  "t": "Oklahoma / Florida State",
+  "v": 27240,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2000,
+  "d": "01-01",
+  "t": "Miami / Florida",
+  "v": 19783,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2000,
+  "d": "01-01",
+  "t": "Oregon State / Notre Dame",
+  "v": 17475,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 1999,
+  "d": "01-04",
+  "t": "Florida State / Virginia Tech",
+  "v": 26962,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 1999,
+  "d": "01-01",
+  "t": "Michigan / Alabama",
+  "v": 17000,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 1999,
+  "d": "01-02",
+  "t": "Nebraska / Tennessee",
+  "v": 14400,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 1998,
+  "d": "01-04",
+  "t": "Tennessee / Florida State",
+  "v": 26112,
+  "net": "ABC",
+  "h": null,
+  "src": "bcs_chart"
+ },
+ {
+  "y": 2023,
+  "d": "09-23",
+  "t": "Ohio State Notre Dame",
+  "v": 10600,
+  "net": "NBC",
+  "h": 19.5,
+  "src": "nbc_2026"
+ },
+ {
+  "y": 2020,
+  "d": "11-07",
+  "t": "Clemson Notre Dame",
+  "v": 10300,
+  "net": "NBC",
+  "h": 19.5,
+  "src": "nbc_2026"
+ },
+ {
+  "y": 2026,
+  "d": "11-07",
+  "t": "Miami Notre Dame",
+  "v": 9100,
+  "net": "NBC",
+  "h": 19.5,
+  "src": "nbc_2026"
+ },
+ {
+  "y": 2026,
+  "d": "09-06",
+  "t": "Wisconsin Notre Dame",
+  "v": 8100,
+  "net": "NBC",
+  "h": 19.5,
+  "src": "nbc_2026"
+ },
+ {
+  "y": 2018,
+  "d": "09-01",
+  "t": "Michigan Notre Dame",
+  "v": 7200,
+  "net": "NBC",
+  "h": 19.5,
+  "src": "nbc_2026"
+ },
+ {
+  "y": 2018,
+  "d": "11-17",
+  "t": "Syracuse Notre Dame",
+  "v": 2870,
+  "net": "NBC",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2017,
+  "d": "11-18",
+  "t": "Navy Notre Dame",
+  "v": 3200,
+  "net": "NBC",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2016,
+  "d": "11-19",
+  "t": "Virginia Tech Notre Dame",
+  "v": 2450,
+  "net": "NBC",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2018,
+  "d": "11-17",
+  "t": "Missouri Tennessee",
+  "v": 2030,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2017,
+  "d": "11-18",
+  "t": "Kentucky Georgia",
+  "v": 3400,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2016,
+  "d": "11-19",
+  "t": "Missouri Tennessee",
+  "v": 2450,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2018,
+  "d": "11-17",
+  "t": "Kansas Oklahoma",
+  "v": 2760,
+  "net": "FOX",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2017,
+  "d": "11-18",
+  "t": "California Stanford",
+  "v": 1600,
+  "net": "FOX",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2016,
+  "d": "11-19",
+  "t": "Arizona State Washington",
+  "v": 2180,
+  "net": "FOX",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2018,
+  "d": "11-17",
+  "t": "Michigan State Nebraska",
+  "v": 2520,
+  "net": "FOX",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2018,
+  "d": "11-17",
+  "t": "USC UCLA",
+  "v": 1980,
+  "net": "FOX",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2018,
+  "d": "11-17",
+  "t": "Indiana Michigan",
+  "v": 2270,
+  "net": "FS1",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2017,
+  "d": "11-18",
+  "t": "Nebraska Penn State",
+  "v": 1560,
+  "net": "FS1",
+  "h": null,
+  "src": "smw_2018_nd"
+ },
+ {
+  "y": 2007,
+  "d": "09-15",
+  "t": "USC Nebraska",
+  "v": 7400,
+  "net": "ABC",
+  "h": 20,
+  "src": "smw_2007_wk3"
+ },
+ {
+  "y": 2007,
+  "d": "09-13",
+  "t": "West Virginia Maryland",
+  "v": 3600,
+  "net": "ESPN",
+  "h": null,
+  "src": "smw_2007_wk3"
+ },
+ {
+  "y": 1993,
+  "d": "11-13",
+  "t": "Florida State Notre Dame",
+  "v": 22019,
+  "net": "NBC",
+  "h": null,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2006,
+  "d": "11-18",
+  "t": "Michigan Ohio State",
+  "v": 21037,
+  "net": "ABC",
+  "h": 15.5,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2011,
+  "d": "11-05",
+  "t": "LSU Alabama",
+  "v": 20011,
+  "net": "CBS",
+  "h": 20,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2009,
+  "d": "12-05",
+  "t": "Florida Alabama",
+  "v": 17969,
+  "net": "CBS",
+  "h": 16,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2006,
+  "d": "11-25",
+  "t": "Notre Dame USC",
+  "v": 14647,
+  "net": "ABC",
+  "h": 20,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 1996,
+  "d": "11-30",
+  "t": "Notre Dame USC",
+  "v": 10847,
+  "net": "ABC",
+  "h": null,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2012,
+  "d": "11-24",
+  "t": "Notre Dame USC",
+  "v": 16059,
+  "net": "ABC",
+  "h": 20,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2012,
+  "d": "11-24",
+  "t": "Florida Florida State",
+  "v": 8466,
+  "net": "ABC",
+  "h": 15.5,
+  "src": "espn_2012_nd_usc"
+ },
+ {
+  "y": 2019,
+  "d": "11-09",
+  "t": "LSU Alabama",
+  "v": 16729,
+  "net": "CBS",
+  "h": 15.5,
+  "src": "cbs_2019"
+ },
+ {
+  "y": 2019,
+  "d": "12-07",
+  "t": "LSU Georgia",
+  "v": 13703,
+  "net": "CBS",
+  "h": 16,
+  "src": "cbs_2019"
+ },
+ {
+  "y": 2009,
+  "d": "09-07",
+  "t": "Miami Florida State",
+  "v": 8406,
+  "net": "ESPN",
+  "h": 20,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2006,
+  "d": "09-04",
+  "t": "Florida State Miami",
+  "v": 9120,
+  "net": "ESPN",
+  "h": 20,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "09-05",
+  "t": "BYU Oklahoma",
+  "v": 4562,
+  "net": "ESPN",
+  "h": 19,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "09-05",
+  "t": "Navy Ohio State",
+  "v": 3877,
+  "net": "ESPN",
+  "h": 12,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "09-03",
+  "t": "Oregon Boise State",
+  "v": 3855,
+  "net": "ESPN",
+  "h": 22.2,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "09-05",
+  "t": "LSU Washington",
+  "v": 3362,
+  "net": "ESPN",
+  "h": 22.5,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "09-03",
+  "t": "South Carolina NC State",
+  "v": 3263,
+  "net": "ESPN",
+  "h": 19,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "09-06",
+  "t": "Ole Miss Memphis",
+  "v": 2307,
+  "net": "ESPN",
+  "h": 15.5,
+  "src": "sbj_2009_09_11"
+ },
+ {
+  "y": 2009,
+  "d": "11-27",
+  "t": "Pittsburgh West Virginia",
+  "v": 4100,
+  "net": "ESPN2",
+  "h": null,
+  "src": "nff_2009_review"
+ },
+ {
+  "y": 2009,
+  "d": "01-02",
+  "t": "Texas Tech Michigan State",
+  "v": 7829,
+  "net": "ESPN",
+  "h": null,
+  "src": "nff_2009_review"
+ },
+ {
+  "y": 2009,
+  "d": "12-26",
+  "t": "USC Boston College",
+  "v": 7563,
+  "net": "ESPN",
+  "h": null,
+  "src": "nff_2009_review"
+ },
+ {
+  "y": 2009,
+  "d": "12-31",
+  "t": "Virginia Tech Tennessee",
+  "v": 7513,
+  "net": "ESPN",
+  "h": null,
+  "src": "nff_2009_review"
+ },
+ {
+  "y": 2009,
+  "d": "09-12",
+  "t": "USC Ohio State",
+  "v": 10586,
+  "net": "ESPN",
+  "h": 20,
+  "src": "smw_2009_espn"
+ },
+ {
+  "y": 2009,
+  "d": "11-26",
+  "t": "Texas Texas A&M",
+  "v": 6692,
+  "net": "ESPN",
+  "h": 20,
+  "src": "smw_2009_espn"
+ },
+ {
+  "y": 2009,
+  "d": "12-03",
+  "t": "Oregon State Oregon",
+  "v": 5727,
+  "net": "ESPN",
+  "h": 21.5,
+  "src": "smw_2009_espn"
+ },
+ {
+  "y": 2009,
+  "d": "10-24",
+  "t": "Florida Mississippi State",
+  "v": 5668,
+  "net": "ESPN",
+  "h": 19,
+  "src": "smw_2009_espn"
+ },
+ {
+  "y": 2009,
+  "d": "09-26",
+  "t": "Florida Kentucky",
+  "v": 3600,
+  "net": "ESPN2",
+  "h": null,
+  "src": "smw_2009_espn"
+ },
+ {
+  "y": 1978,
+  "d": "11-25",
+  "t": "Michigan Ohio State",
+  "v": 19240,
+  "net": "ABC",
+  "h": null,
+  "src": "smw_2023_osu_mich"
+ },
+ {
+  "y": 2023,
+  "d": "11-25",
+  "t": "Ohio State Michigan",
+  "v": 19070,
+  "net": "FOX",
+  "h": 12,
+  "src": "smw_2023_osu_mich"
+ },
+ {
+  "y": 2008,
+  "d": "12-06",
+  "t": "Florida / Alabama",
+  "v": 15100,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2008,
+  "d": "10-25",
+  "t": "Penn State / Ohio State",
+  "v": 10400,
+  "net": "ABC",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2010,
+  "d": "11-26",
+  "t": "Auburn / Alabama",
+  "v": 12520,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2010,
+  "d": "09-06",
+  "t": "Boise State / Virginia Tech",
+  "v": 9888,
+  "net": "ESPN",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2010,
+  "d": "12-04",
+  "t": "Oregon / Oregon State",
+  "v": 6620,
+  "net": "ABC",
+  "h": null,
+  "src": "cfbtrack_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "12-03",
+  "t": "Georgia / LSU",
+  "v": 12016,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "11-25",
+  "t": "Arkansas / LSU",
+  "v": 10400,
+  "net": "CBS",
+  "h": null,
+  "src": "cfbtrack_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "11-19",
+  "t": "USC / Oregon",
+  "v": 9744,
+  "net": "ABC",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "11-26",
+  "t": "Ohio State / Michigan",
+  "v": 7960,
+  "net": "ABC",
+  "h": null,
+  "src": "cfbtrack_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "09-03",
+  "t": "Oregon / LSU",
+  "v": 7750,
+  "net": "ABC",
+  "h": null,
+  "src": "cfbtrack_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "10-01",
+  "t": "Alabama / Florida",
+  "v": 7590,
+  "net": "CBS",
+  "h": null,
+  "src": "cfbtrack_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "09-10",
+  "t": "Notre Dame / Michigan",
+  "v": 7541,
+  "net": "ESPN",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "11-26",
+  "t": "Alabama / Auburn",
+  "v": 7510,
+  "net": "CBS",
+  "h": null,
+  "src": "cfbtrack_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "12-03",
+  "t": "Oklahoma / Oklahoma State",
+  "v": 5898,
+  "net": "ABC",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "11-19",
+  "t": "Boston College / Notre Dame",
+  "v": 2321,
+  "net": "NBC",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2011,
+  "d": "10-08",
+  "t": "Air Force / Notre Dame",
+  "v": 1587,
+  "net": "NBC",
+  "h": null,
+  "src": "smw_hunt_2026"
+ }
 ]
