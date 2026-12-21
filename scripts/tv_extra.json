@@ -1186,5 +1186,32 @@
   "net": "NBC",
   "h": null,
   "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2008,
+  "d": "11-01",
+  "t": "Texas / Texas Tech",
+  "v": 12200,
+  "net": "ABC",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2010,
+  "d": "12-04",
+  "t": "Auburn / South Carolina",
+  "v": 10093,
+  "net": "CBS",
+  "h": null,
+  "src": "smw_hunt_2026"
+ },
+ {
+  "y": 2010,
+  "d": "09-25",
+  "t": "Auburn / South Carolina",
+  "v": 3813,
+  "net": "ESPN",
+  "h": null,
+  "src": "smw_hunt_2026"
  }
 ]
