@@ -458,7 +458,7 @@
      ========================================================================= */
   let TA = null, taLoad = null;
   const taSt = {
-    mode: 'every', // 'every' or 'arb'
+    mode: 'arb',
     group: 'p5',   // 'p5', 'g5', 'all'
     tier: 'ALL',
     q: '',
@@ -493,7 +493,7 @@
     const modeBar = `
       <div class="mapctl" style="margin:0 0 12px">
         <div><label>View</label><div class="seg" id="taMode">
-          <button data-v="every" aria-pressed="${taSt.mode==='every'}">Make Every Team a Champion (${TA.p5_paths.length + TA.g5_paths.length} Teams)</button>
+          <a class="rewriteLink" href="../cfb-if-you-keep-it/history.html#titles">Explore alternate title paths ↗</a>
           <button data-v="arb" aria-pressed="${taSt.mode==='arb'}">National Title Arbitrator (1869–2025)</button>
         </div></div>
       </div>`;
