@@ -79,7 +79,9 @@ python -m http.server 8000
 
 ## Data
 
-**During the season**, one command adds the games played since the last update and leaves older seasons alone:
+**Weekly refresh:** `python3 -I scripts/refresh.py` brings the current season up to date from a fresh clone, without an API key: it reads results, crowds, polls and FPI from ESPN's public API, runs `update_season.py` on them in a copy of the site, and checks the result before changing anything. The steps are in [REFRESH.md](REFRESH.md).
+
+**With a CollegeFootballData key**, these commands do the same by hand and also rebuild the coaching tree:
 
 ```
 python scripts/update_season.py cfbd.key . season_raw   # then bump DATA_V in index.html
