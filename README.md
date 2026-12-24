@@ -162,4 +162,4 @@ The simulation draws margins from a normal distribution around the projected spr
 
 ## Caveat
 
-Every rating measures a team against the rest of the top division that same season, so cross-era comparisons assume the average FBS team stayed equally good. The further apart two eras are, the shakier that gets. 2026 data runs through games of December 15, 2026.
+Every rating measures a team against the rest of the top division that same season, so cross-era comparisons assume the average FBS team stayed equally good. The further apart two eras are, the shakier that gets. 2026 data runs through games of December 23, 2026.
