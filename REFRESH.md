@@ -28,7 +28,7 @@ An update with no new games is normal: ESPN's FPI moves between games.
 - `git diff --stat` lists only the files named above.
 - The report says "Records match ESPN's". Any team it lists as an exception must have played in the last three days. (ESPN's team pages leave bowls out of the record, so don't compare with those.)
 - Each new game's stadium in the report looks right. Mention any "Corrected" result, "Poll changed" line, or unknown stadium.
-- Serve the folder (`python3 -m http.server`) and open it in a real browser at 375 px and at desktop width: the start page, `#elo`, `#ap`, `#bowls`, `#rivalries`, `#conferences`, `#stadiums`. No console errors and no new sideways scrolling (`#rivalries` already scrolls 39 px on phones). A missing `/projects.js` is expected locally; it belongs to the main site. If no browser is available, say the check was not done.
+- Serve the folder (`python3 -m http.server`) and open it in a real browser at 375 px and at desktop width: the start page, `#elo`, `#ap`, `#bowls`, `#rivalries`, `#conferences`, `#stadiums`. No console errors and no sideways scrolling. A missing `/projects.js` is expected locally; it belongs to the main site. If no browser is available, say the check was not done.
 
 If a check fails, run `git checkout -- .` and report instead of publishing.
 
