@@ -129,7 +129,7 @@ td.win{font-weight:700}
 .thead .nm{font:700 clamp(28px,4vw,42px)/1 "Barlow Condensed"}.thead .rec{opacity:.8;font-size:14px;margin-top:4px}
 .facts.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .nologo{display:inline-block;vertical-align:middle;border-radius:50%;margin-right:8px;transform:scale(.55)}
-#ftSvg .ftl{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.55}
+#ftSvg{touch-action:pan-y}#ftSvg .ftl{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.55}
 #ftSvg .ftn{cursor:pointer}#ftSvg .ftn:hover rect{filter:brightness(1.12)}
 #ftSvg .ftt{fill:#fff;font-size:10.5px;font-weight:700}#ftSvg .fts{fill:#fff;opacity:.88;font-size:9px}#ftSvg .ftlb{fill:#fff}
 #ftSvg .ftc{fill:#c9a227;font-size:9px;text-anchor:middle}#ftSvg .fth{font-size:11px;font-weight:800;letter-spacing:.06em}
@@ -840,8 +840,8 @@ const DATA_V='20261224a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div style="flex:2 1 320px"><label for="ftYr">Year: <b id="ftYo">all years</b> <span class="note" id="ftYn" style="margin:0"></span></label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="ftYr" min="1869" max="2026" value="2026" style="flex:1" aria-label="Show the head coaches of one year"><div class="seg" id="ftYB"><button data-y="play" aria-label="Play through the years">▶ Play</button><button data-y="all" aria-pressed="true">All years</button></div></div></div></div>
 <div class="presets" id="ftHouses" style="margin:0 0 8px"></div>
 <div id="ftPath" style="margin:0 0 10px"></div>
-<div id="ftFig" style="position:relative;height:78vh;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)"><svg id="ftSvg" width="100%" height="100%" role="img" aria-label="Family tree of head coaches, oldest at the top"></svg><div class="tip" id="ftTip" hidden></div></div>
-<p class="note" style="margin:8px 0 0">Each coach hangs under one mentor: the head coach he spent the most seasons with before his first head job, counting assistant years far above playing years and leaving out analyst and support jobs. Boxes sit at the year of the coach’s first head job; stars are national titles; colors are the ten largest families. Drag to move, scroll or pinch to zoom, tap a coach to trace his line back. Careers are from Wikipedia (CC BY-SA).</p></div>
+<div id="ftFig" style="position:relative;height:78vh;overflow:hidden;touch-action:pan-y;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)"><svg id="ftSvg" width="100%" height="100%" role="img" aria-label="Family tree of head coaches, oldest at the top"></svg><div class="tip" id="ftTip" hidden></div></div>
+<p class="note" style="margin:8px 0 0">Each coach hangs under one mentor: the head coach he spent the most seasons with before his first head job, counting assistant years far above playing years and leaving out analyst and support jobs. Boxes sit at the year of the coach’s first head job; stars are national titles; colors are the ten largest families. Drag to move, scroll or pinch to zoom (on a phone, use two fingers to move up and down), tap a coach to trace his line back. Careers are from Wikipedia (CC BY-SA).</p></div>
 <div class="mapctl" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:end">
   <div style="flex:1 1 260px"><label for="ctIn">Coach</label><input id="ctIn" class="search" list="ctList" placeholder="Type a name, e.g. Bear Bryant" autocomplete="off"><datalist id="ctList"></datalist></div>
   <div><label>Generations</label><div class="seg" id="ctDn"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
@@ -4379,14 +4379,16 @@ function ftInit(){
     ftPlay=setInterval(()=>{y++;if(y>2026){clearInterval(ftPlay);ftPlay=0;b.textContent='▶ Play';return}ftSetYear(y,true)},220)};
   $('ftZ').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z;if(z==='fit'){ftV.k=Math.min(fig.clientWidth/(FT.maxX-FT.minX),fig.clientHeight/FT.H);ftV.x=-FT.minX*ftV.k;ftV.y=0;ftApply()}else zoom(z==='+'?1.4:1/1.4,fig.clientWidth/2,fig.clientHeight/2)};
   let drag=null,moved=0;const pts=new Map();
+  // Up or down swipes scroll the page, sideways drags move the map, two fingers do both.
+  for(const t of ['touchstart','touchmove'])fig.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
   fig.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);drag={g:e.target.closest('.ftn'),x:e.clientX,y:e.clientY,vx:ftV.x,vy:ftV.y,d:pts.size===2?Math.hypot(...[...pts.values()].reduce((a,p,i)=>i?[a[0]-p[0],a[1]-p[1]]:p,[0,0])):0,k:ftV.k};moved=0;fig.setPointerCapture(e.pointerId)});
-  fig.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
-    if(drag&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d){const r=fig.getBoundingClientRect();zoom(d/drag.d*drag.k/ftV.k,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}moved=9;return}
+  fig.addEventListener('pointermove',e=>{const was=pts.get(e.pointerId);if(was)pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(drag&&pts.size===2){if(was){ftV.x+=(e.clientX-was[0])/2;ftV.y+=(e.clientY-was[1])/2;ftApply()}const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d){const r=fig.getBoundingClientRect();zoom(d/drag.d*drag.k/ftV.k,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top)}moved=9;return}
     if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=1;ftV.x=drag.vx+dx;ftV.y=drag.vy+dy;ftApply();tip.hidden=true;return}
     const g=e.target.closest('.ftn');if(!g){tip.hidden=true;return}const i=+g.dataset.i,c=CT.c[i],p=FT.par.get(i),r=fig.getBoundingClientRect();
     const S=p!=null?(FT.ST.get(i+':'+p)||[]):[];tip.hidden=false;tip.innerHTML=`<b>${esc(c.n)}</b><br>Head coach ${c.a}–${c.b}: ${ctRec(c)}${c.nt?`, ${c.nt} national title${c.nt>1?'s':''}`:''}<br>${esc(c.tm.map(t=>upNmCT(t[0])).filter((v,k,a)=>a.indexOf(v)===k).join(' · '))}${p!=null?`<br>Learned under <b>${esc(CT.c[p].n)}</b>: ${esc(S.map(s=>(s.k==='p'?'played':s.role||'assistant')+', '+ctAt(s)).join('; '))}`:'<br>No known mentor'}`;
     tip.style.left=Math.min(r.width-270,e.clientX-r.left+14)+'px';tip.style.top=Math.min(r.height-90,e.clientY-r.top+14)+'px'});
-  const up=e=>{pts.delete(e.pointerId);if(!pts.size){if(drag&&!moved){const g=drag.g;if(g)ftSelect(CT.c[+g.dataset.i].n)}drag=null}};
+  const up=e=>{if(e.type==='pointercancel'&&drag&&pts.size===1){ftV.x=drag.vx;ftV.y=drag.vy;ftApply()}pts.delete(e.pointerId);if(pts.size&&drag){const p=[...pts.values()][0];drag={g:null,x:p[0],y:p[1],vx:ftV.x,vy:ftV.y,d:0,k:ftV.k}}if(!pts.size){if(drag&&!moved&&e.type==='pointerup'){const g=drag.g;if(g)ftSelect(CT.c[+g.dataset.i].n)}drag=null}};
   fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);fig.addEventListener('pointerleave',()=>tip.hidden=true);
   $('ftSum').textContent=`${FT.n.toLocaleString('en-US')} of the site’s ${CT.c.length.toLocaleString('en-US')} head coaches connect, in ${FT.roots.length} families. The rest have no known mentor or protégé among the site’s head coaches, mostly early coaches whose careers Wikipedia doesn’t list.`;
   ftSelect(ctIx.has('Kirby Smart')?'Kirby Smart':CT.c[0].n);
