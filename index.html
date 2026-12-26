@@ -190,7 +190,7 @@ tr.flash td{background:color-mix(in srgb,var(--acc) 18%,transparent);transition:
 #aHeat thead th{position:sticky;top:0;background:var(--card);z-index:2}#aHeat thead th:nth-child(2){z-index:3}
 #aHeat td{border-radius:3px;min-width:24px}#aHeat td.hz{background:color-mix(in srgb,var(--line) 35%,transparent)}#aHeat tr[data-id]{cursor:pointer}
 #aHeat th button,#aPts th button{all:unset;cursor:pointer}#aHeat tr.me td:nth-child(2){font-weight:700}
-.cwg{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:820px){.cwg{grid-template-columns:1fr}}.cwh{margin:0 0 6px;font-size:15px}
+.cwg{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:820px){.cwg{grid-template-columns:minmax(0,1fr)}}.cwh{margin:0 0 6px;font-size:15px}
 #cWarTop tr[data-n],#cWarBot tr[data-n]{cursor:pointer}#cWarTop td,#cWarBot td{white-space:nowrap}
 .atg{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
 .att{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}.att h3{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -316,6 +316,10 @@ button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .swaprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0}@media(max-width:720px){.swaprow{grid-template-columns:1fr}}
 .gslot-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px;margin-top:10px}.gslot{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--card)}.gslot select{min-height:34px;font-size:13.5px;padding:0 6px}
 .copyok{color:#1d7a3e;font-size:13px;font-weight:600;align-self:center}
+@media(max-width:359px){.leg :is(th,td){padding-inline:3px}.bnow,.bnow *{white-space:normal;min-width:0}}
+@media(max-width:600px){#cWarTop :is(th,td):nth-child(3),#cWarBot :is(th,td):nth-child(3){display:none}#cWarTop :is(th,td),#cWarBot :is(th,td){padding-inline:4px}}
+/* iPhones zoom the page when a field under 16px gets focus */
+@media(pointer:coarse){input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=button],[type=submit]),select,textarea{font-size:16px!important}}
 </style>
 <script>/* data version: bump DATA_V whenever a .json data file changes, so browsers fetch the new copy instead of a cached one */
 const DATA_V='20261224a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(typeof u==='string'&&/^[\w-]+\.json$/.test(u)?u+'?v='+DATA_V:u,o)}</script>
@@ -547,7 +551,7 @@ const DATA_V='20261224a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <div class="card" style="margin-top:20px" id="cBdaCard"><h2>Did the coach make the program? (Before / During / After)</h2><p class="note">Loading program Elo history…</p></div>
 <div class="card" style="margin-top:20px"><h2>All-time coaching leaders</h2><p class="note" id="cAtNote" style="margin:0 0 12px"></p><div class="atg" id="cAt"></div></div>
 <div class="card" style="margin-top:20px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><h2 style="margin:0">Wins above replacement</h2><div class="seg" id="cWarM"><button data-m="tot">Career total</button><button data-m="p12">Per 12 games</button></div></div>
-  <p class="note" id="cWarNote" style="margin:8px 0 10px"></p><div class="cwg"><div><h3 class="cwh">Top 10</h3><table class="leg" id="cWarTop"></table></div><div><h3 class="cwh">Bottom 10</h3><table class="leg" id="cWarBot"></table></div></div></div>
+  <p class="note" id="cWarNote" style="margin:8px 0 10px"></p><div class="cwg"><div><h3 class="cwh">Top 10</h3><div class="scroll"><table class="leg" id="cWarTop"></table></div></div><div><h3 class="cwh">Bottom 10</h3><div class="scroll"><table class="leg" id="cWarBot"></table></div></div></div></div>
 <p class="note">Head coaches come from each season’s Wikipedia article. The coach listed first gets the whole season, so interim coaches and mid-season changes aren’t split out. Records count top-division games in our data, as played (vacated wins still count). AP finishes use the final poll, which began in 1936. Team rating is the site’s points rating: points better than an average top-division team on a neutral field.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vConf" hidden><div class="wrap">
@@ -647,7 +651,7 @@ const DATA_V='20261224a';{const f0=window.fetch.bind(window);window.fetch=(u,o)=
 <main class="band" style="padding-top:0" id="vTv" hidden><div class="wrap">
 <div class="mapctl" style="margin:0 0 8px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end"><div><label for="tvA">Seasons</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="tvA" style="width:auto" aria-label="First season"></select><span>to</span><select id="tvB" style="width:auto" aria-label="Last season"></select></div></div>
 <div><label>Games</label><div class="seg" id="tvPPh"><button data-v="reg">Regular season</button><button data-v="post">Postseason</button><button data-v="all">All games</button></div></div>
-<div><label for="tvNet">Network</label><select id="tvNet" style="width:auto"></select></div>
+<div style="min-width:0;max-width:100%"><label for="tvNet">Network</label><select id="tvNet" style="width:auto;max-width:100%"></select></div>
 <div><label>Measure</label><div class="seg" id="tvMet"><button data-v="v" title="Nielsen viewer estimates (mostly 2009 on)">Viewers</button><button data-v="rat" title="Nielsen household ratings: the share of all TV homes watching (mostly 1985–2010)">Nielsen rating</button></div></div></div>
 <div class="presets" id="tvPre"><button data-r="all">All</button><button data-r="2012">Full slate (2012–)</button><button data-r="2014">Playoff era (2014–)</button><button data-r="5">Last 5 seasons</button><button data-r="1">Last season</button></div>
 <p id="tvStatus" class="note"></p>
